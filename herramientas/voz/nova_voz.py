@@ -194,6 +194,14 @@ AVISO_HOOK = os.path.join(CACHE_DIR, "aviso_hook.json")
 MARINA_DIR = os.path.join(CACHE_DIR, "marina")
 
 
+FRASES_AVISO_HOOK = {  # v3.4: para equipos sin clips de Marina (sin GPU NVIDIA): los dice la voz de Microsoft / Windows
+    "gasto": "Freno de gasto: Nova necesita tu permiso para seguir.",
+    "borrar": "Nova quiere borrar algo. Revisa el chat y confirma.",
+    "bloqueo": "El guardián ha bloqueado una acción de Nova.",
+    "permiso": "Nova necesita tu permiso en el chat.",
+}
+
+
 def vigilar_avisos_hook():
     import glob
     import random
@@ -220,13 +228,18 @@ def vigilar_avisos_hook():
             continue
         clips = glob.glob(os.path.join(MARINA_DIR, f"aviso_{tipo}_*.wav")) or glob.glob(
             os.path.join(MARINA_DIR, "aviso_permiso_*.wav"))
+        ultimo = time.time()
         if clips:
-            ultimo = time.time()
             log_event(f"Aviso del hook con Marina: {tipo}")
             try:
                 play_mp3_mci(random.choice(clips), wait=True)
+                continue
             except Exception as e:
                 log_event(f"No pude sonar el aviso de Marina ({type(e).__name__})")
+        # v3.4: SIN pack de voz (equipos sin GPU NVIDIA no tienen clips de Marina) el aviso era MUDO. Ahora lo dice la voz
+        # de Microsoft / Windows (speak_neural: Edge y, sin internet, la voz de Windows)
+        log_event(f"Aviso del hook con la voz del sistema: {tipo}")
+        speak_neural(FRASES_AVISO_HOOK.get(tipo, FRASES_AVISO_HOOK["permiso"]), wait=True)
 
 
 def unir_wavs(rutas, destino, pausa_ms=40):

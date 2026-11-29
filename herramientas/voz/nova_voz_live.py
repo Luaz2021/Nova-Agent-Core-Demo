@@ -590,7 +590,13 @@ class NovaLive:
             req = urllib.request.Request(VOZ_CLON_URL + "/hablar", data=datos, headers={"Content-Type": "application/json"})
             urllib.request.urlopen(req, timeout=120).read()
         except Exception as e:
-            log(f"No pude dar el aviso de gasto con Marina ({type(e).__name__})")
+            # v3.4: sin pack de voz (equipos sin GPU NVIDIA) el aviso era MUDO: ahora lo dice la voz del sistema
+            log(f"Aviso de gasto sin Marina ({type(e).__name__}): voz del sistema")
+            try:
+                import nova_comun
+                nova_comun.hablar(texto, rol="guardian")
+            except Exception as e2:  # noqa: BLE001
+                log(f"No pude dar el aviso de gasto ({type(e2).__name__})")
 
     def _vigilar_permisos(self):
         """Cada 1,5 s: ¿Nova-obrera se ha quedado esperando un permiso? Si es nuevo, te lo pregunta (abre conversacion
