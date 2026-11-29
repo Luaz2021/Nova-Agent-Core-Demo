@@ -1,6 +1,7 @@
 # 🌌 NOVA AGENT: The Google-Native Autonomous Engineering Engine
 ### Agente Autónomo de Ingeniería de Software, Copiloto Técnico Senior & Motor de Eficiencia de Tokens para Google Antigravity 2.0
 
+[![Version](https://img.shields.io/badge/Versión-3.4.1-blueviolet.svg)](https://github.com/Luaz2021/Nova-Agent-Core-Demo/releases/latest)
 [![License: MIT + Attribution](https://img.shields.io/badge/License-MIT%20%2B%20Attribution-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-success.svg)](#-instalación-en-1-clic)
 [![Native Runtime](https://img.shields.io/badge/Native%20Runtime-Google%20Antigravity%202.0-orange.svg)](https://antigravity.google)
@@ -9,7 +10,7 @@
 [![Integrity Shield](https://img.shields.io/badge/Integrity-SHA--256%20Signed%20Manifest-brightgreen.svg)](#-capa-de-integridad-criptográfica-y-anti-plagio)
 [![1-Shot Protocol](https://img.shields.io/badge/Protocol-1--Shot%20Consolidado-red.svg)](#️-arquitectura-del-sistema-la-pirámide-de-escalado-de-5-capas)
 
-**Nova Agent** no es un prompt leak ni una extensión visual de editor: es un **Agente Autónomo de Ingeniería de Software de Código Abierto**, dotado de cerebro agéntico, memoria persistente local, disciplina de trinchera y un árbol de 145 habilidades especializadas diseñado y acoplado nativamente para **Google Antigravity 2.0** y los modelos **Google Gemini**.
+**Nova Agent** no es un prompt leak ni una extensión visual de editor: es un **Agente Autónomo de Ingeniería de Software de Código Abierto**, dotado de cerebro agéntico, memoria persistente local, disciplina de trinchera y un árbol de 171 habilidades especializadas diseñado y acoplado nativamente para **Google Antigravity 2.0** y los modelos **Google Gemini**.
 
 Diseñado, entrenado y probado a fuego durante más de un mes de pruebas de estrés continuas por **Saúl Alexander Martínez Rivas** ([@Luaz2021](https://github.com/Luaz2021)), Nova Agent erradica los tres vicios crónicos de los asistentes de IA convencionales:
 1. **Cero servilismo ni relleno conversacional:** Respuestas directas de arquitecta senior, código limpio bajo filosofía **KISS estricto** (*Keep It Simple, Stupid*) con *early returns*.
@@ -90,23 +91,37 @@ flowchart TD
 ## 📑 Índice de Contenidos
 1. [La Ideología: 100% Ecosistema Google](#-la-ideología-100-ecosistema-google)
 2. [Google Antigravity 2.0 vs. Antigravity IDE](#-distinción-fundamental-google-antigravity-20-vs-antigravity-ide)
-3. [Novedades v3.4](#-novedades-v34-cerebro-de-diseño-google-flow-clonador-sin-ia-local-y-proyectos-profesionales) · [v3.3](#-novedades-v33-nova-director-carriles-frenos-nuevos-y-todo-para-windows-macos-y-linux)
+3. [Novedades v3.4.1](#-novedades-v341-instalación-a-prueba-de-equipos-limpios-y-nova-repárate) · [v3.4](#-novedades-v34-cerebro-de-diseño-google-flow-clonador-sin-ia-local-y-proyectos-profesionales) · [v3.3](#-novedades-v33-nova-director-carriles-frenos-nuevos-y-todo-para-windows-macos-y-linux)
 4. [Novedades v3.2: Nova Sync, Nova Doctor y reparación automática](#-novedades-v32-nova-sync-nova-doctor-y-reparación-automática)
 5. [Novedades de Ingeniería v3.1](#-novedades-de-ingeniería-v31)
 6. [Novedades de Ingeniería v2.3](#-novedades-de-ingeniería-v23)
 7. [Instalación en 1 Clic (Windows, macOS y Linux)](#-instalación-en-1-clic)
-8. [¿Ya tienes Nova? Actualiza a v3.4 sin perder nada](#-ya-tienes-nova-actualiza-a-v34-sin-perder-nada)
+8. [¿Ya tienes Nova? Actualiza a v3.4.1 sin perder nada](#-ya-tienes-nova-actualiza-a-v341-sin-perder-nada)
 9. [Nova Sync: tu Nova en varios equipos](#-nova-sync-tu-nova-en-varios-equipos)
 10. [¿Qué funciona en cada sistema?](#-qué-funciona-en-cada-sistema)
-11. [Si algo falla: Nova Doctor](#-si-algo-falla-nova-doctor)
-12. [Pack de voz: Ayla y Marina](#-pack-de-voz-ayla-y-marina)
+11. [Si algo falla: Nova Doctor y Nova Reparar](#-si-algo-falla-nova-doctor-y-nova-reparar)
+12. [Pack de voz: Ayla y Marina](#️-pack-de-voz-ayla-y-marina)
 13. [Línea directa con el creador](#-línea-directa-con-el-creador)
-14. [Router Multi-Modelo y Herramientas a 0 Tokens](#-router-multi-modelo-y-herramientas-a-0-tokens)
+14. [Router Multi-Modelo y Herramientas a 0 Tokens](#️-router-multi-modelo-y-herramientas-a-0-tokens)
 15. [Catálogo Detallado de Skills por Especialidad](#-catálogo-detallado-de-skills-por-especialidad)
 16. [Atribuciones y Agradecimientos Open Source](#-atribuciones-y-agradecimientos-open-source-cero-cajas-negras)
 17. [Capa de Integridad Criptográfica y Anti-Plagio](#-capa-de-integridad-criptográfica-y-anti-plagio)
 18. [Llamada a Colaboradores: Proyecto Nova GUI](#-llamada-a-colaboradores-proyecto-nova-gui-open-source)
 19. [Créditos, Licencia y Autoría](#-créditos--autoría)
+
+---
+
+## 🔥 Novedades v3.4.1: instalación a prueba de equipos limpios y "Nova, repárate"
+
+Parche importante si instalaste Nova en un **Windows limpio**: en algunos equipos el Python de Nova se quedaba sin librerías y no arrancaban los servicios. Ahora Nova se repara sola.
+
+| Mejora | Qué problema resuelve | Cómo se usa |
+| :--- | :--- | :--- |
+| **1. Doctor que se repara solo** | Una librería sin paquete compilado para Python 3.14 en Windows pedía Visual Studio y la instalación entera fallaba: **ninguna librería**, así que ni guardián de tokens, ni puente de adjuntos, ni aduana de claves, ni voz. Ahora, si algo pide compilar, el Doctor busca en internet **la última versión ya compilada**; si aun así falla, instala librería por librería para que una no tumbe al resto. | Automático al instalar y al actualizar (*"Nova, revísate"*). |
+| **2. Nova Reparar (`scripts/nova_reparar.py`)** | Dejar Nova funcionando "a toda costa": **coteja cada archivo con GitHub** (SHA-256) y baja lo que falte, pasa el Doctor y **comprueba de verdad** librerías, reglas automáticas, guardián de sesión, guardián de tokens, puente, aduana y voz. Hasta 3 rondas; si algo queda, deja un informe **sin tu nombre, rutas ni claves** para enviarlo. | *"Nova, repárate"* · `/reparar` |
+| **3. Un solo guardián de sesión** | Con cada actualización y al encender el equipo se lanzaba otro guardián más y se acumulaban. Ahora solo corre uno por instalación. | Automático. |
+| **4. Voz sin GPU NVIDIA** | Sin el pack de voz (que necesita NVIDIA), los avisos del guardián y el de gasto se quedaban **mudos**. Ahora los dice la voz de Microsoft / Windows. | Automático. |
+| **5. Instalador más claro** | Si algo no quedó bien, el instalador lo dice al terminar (antes no avisaba) y te da la orden para repararlo. La IA local es opcional: si no la elegiste, ya no sale como fallo. | Automático. |
 
 ---
 
@@ -190,7 +205,7 @@ Esta versión introduce el **Motor de Vídeo Programático Dual**, el **Enrutado
 | **2. Motor Dual HyperFrames: 3D Studio vs B-Roll Editorial** | Separa el vídeo procedural en código 3D (Three.js WebGL con avatares procedurales, cámara 9:16 calibrada y lip-sync a 30Hz) del montaje editorial de producto/lifestyle (fotos reales, IA generativa web y código GSAP a pelo). | Rigor técnico para debates y código en 3D; máxima flexibilidad visual para e-commerce y gastronomía. |
 | **3. Contrato de Prompt en 3 Capas (Token Shield)** | Elimina el derroche de reenviar esquemas completos de 3.000 tokens en cada llamada. Capa Fija en Modelfile/System, Capa Semi-Fija en `scene-schema.json` y Capa Variable de mínimo brief en cada prompt. | Conserva la atención de modelos 7B locales y reduce drásticamente tokens de entrada en la nube. |
 | **4. Validador Sub-10ms Safe Zones (`fast_check.py`)** | Valida el discriminador de tema (`theme`), lista blanca de widgets y márgenes de Safe Zone de Instagram Reels (Y: 240..1520px) antes de enviar a renderizar. | Cero fallos estructurales de decodificación y cero elementos tapados por la interfaz de Instagram/TikTok. |
-| **5. Suite de Plantillas 3D Studio (`skills/hyperframes-director/templates/3d_studio/`)** | Plantillas listas para producción: motor Three.js desacoplado (`runtime_studio.js`), escenario HTML con subtítulos karaoke, generador de esquema y renderizador headless Chromium a FFmpeg (CRF 18 + EBU R128). | Puesta en marcha de vídeos verticales 9:16 en minutos sin dependencias complejas de React ni Remotion. |
+| **5. Suite de Plantillas 3D Studio (`almacen/skills/hyperframes-director/templates/3d_studio/`)** | Plantillas listas para producción: motor Three.js desacoplado (`runtime_studio.js`), escenario HTML con subtítulos karaoke, generador de esquema y renderizador headless Chromium a FFmpeg (CRF 18 + EBU R128). | Puesta en marcha de vídeos verticales 9:16 en minutos sin dependencias complejas de React ni Remotion. |
 | **6. Gimnasio de Razonamiento & Antipatrones (`gimnasio.template.md`)** | 20 preguntas senior de debate arquitectónico y 10 antipatrones forenses de la industria desinfectados de datos personales. | Calibra decisiones complejas antes de picar código; evita sobre-ingeniería. |
 | **7. Auto-Aprendizaje de Trinchera (`learnings.template.md`)** | Registra cuando una corrección o atajo define la forma óptima ("Forma B de Saúl") frente a la genérica ("Forma A"). | Cero divagaciones repetitivas en prompts posteriores. |
 
@@ -230,7 +245,9 @@ Con **Nova Sync** tu memoria, proyectos, documentos, skills y reglas viajan entr
 | Extensión de navegador (Brave, Chrome, Edge, Opera, Vivaldi) | ✅ | ✅ | ✅ |
 | Nova Sync | ✅ automático | ✅ con las frases | Con rclone |
 | Nova Doctor y parches que reparan | ✅ | ✅ | ✅ |
+| Nova Reparar: cotejo con GitHub, reparación y comprobaciones (v3.4.1) | ✅ | Sin probar aún | Sin probar aún |
 | Pack de voz (Ayla y Marina, local) | ✅ con GPU NVIDIA | ✅ chip Apple (experimental) · Intel no | ✅ con GPU NVIDIA |
+| Sin pack de voz: Nova y sus avisos hablan con la voz del sistema | ✅ voz de Microsoft / Windows | ✅ `say` | ✅ `spd-say` / `espeak` |
 | Nova Director (CLI `agy`), carriles, frenos y modos | ✅ | ✅ | ✅ |
 | Radiografía de proyectos, estudio web, revisión visual, API X-Ray, arnés de seguridad | ✅ | ✅ | ✅ |
 | Destilador de vídeo (Whisper local) | ✅ (GPU NVIDIA opcional) | ✅ CPU | ✅ (GPU NVIDIA opcional) |
@@ -243,9 +260,14 @@ Con **Nova Sync** tu memoria, proyectos, documentos, skills y reglas viajan entr
 
 ---
 
-## 🩺 Si algo falla: Nova Doctor
+## 🩺 Si algo falla: Nova Doctor y Nova Reparar
 
-Di *"Nova, revísate"* (o en una terminal: `python ~/.gemini/antigravity/scripts/nova_doctor.py --reparar`). Revisa carpetas, skills, reglas automáticas, librerías, navegador, IA local y Nova Sync, **repara lo que sabe reparar** y te da una línea de resumen. Nunca borra tus datos: lo que aparta va a `~/.gemini/antigravity/backups/`. Si sigue fallando, Nova te ofrece `/reportar-fallo`.
+| Frase | Qué hace |
+| :--- | :--- |
+| *"Nova, revísate"* | **Nova Doctor:** revisa carpetas, skills, reglas automáticas, el Python propio de Nova y sus librerías, navegador, IA local y Nova Sync, **repara lo que sabe reparar** y te da una línea de resumen. Si una librería pide compilarse, busca en internet una versión ya compilada. A mano: `python ~/.gemini/antigravity/scripts/nova_doctor.py --reparar`. |
+| *"Nova, repárate"* · `/reparar` | **Nova Reparar (v3.4.1), "a toda costa":** coteja cada archivo con GitHub y baja lo que falte, pasa el Doctor y **comprueba que todo arranca de verdad** (librerías, reglas automáticas, guardián de tokens, puente de adjuntos, aduana de claves y voz). Hasta 3 rondas. A mano: `python ~/.gemini/antigravity/scripts/nova_reparar.py`. |
+
+Ninguno borra tus datos: lo que se aparta va a `~/.gemini/antigravity/backups/`. Si aun así queda algo, Nova Reparar deja `memory/registros/reparacion_<fecha>.md` (sin tu nombre, rutas ni claves): envíalo con `/reportar-fallo`.
 
 ---
 
@@ -258,7 +280,7 @@ Nova tiene dos voces oficiales, de dos personas reales que las han autorizado **
 | **Ayla** | La voz de Nova: respuestas habladas, avisos y voz manos libres. |
 | **Marina** | El guardián de tokens y la narración de los vídeos que hagas con Nova. |
 
-Se generan **en tu equipo** (Qwen3-TTS 1.7B, nada sale a la nube) y el pack es **opcional**: sin él, Nova usa la voz de tu sistema.
+Se generan **en tu equipo** (Qwen3-TTS 1.7B, nada sale a la nube) y el pack es **opcional**: sin él, Nova **y todos sus avisos** (guardián, gasto, permisos) hablan con la voz de tu sistema. El instalador solo lo ofrece si tu equipo puede.
 
 | Equipo | Motor | Instalar |
 | :--- | :--- | :--- |
@@ -302,6 +324,7 @@ Nova CLI Tools
 ├── nova_revisor.py       -> Informe semanal local: qué hizo Nova, cuánto gastó y dónde falló
 ├── actualizar_nova.py    -> Parches oficiales con firma SHA-256 y copia de seguridad
 ├── nova_doctor.py        -> Revisa y repara la instalación (Windows, macOS y Linux)
+├── nova_reparar.py       -> "Nova, repárate": coteja con GitHub, repara y comprueba que todo arranca (v3.4.1)
 ├── nova_sync.py          -> Nova Sync: tu Nova en varios equipos con Google Drive
 └── enviar_feedback.py    -> Mensajes al creador, fallos resueltos, skills e informe de aprendizaje (sanitizados)
 ```
@@ -314,13 +337,17 @@ herramientas/
 │                                  banco de medios reutilizable; kit_premium_3d/ y GUIA_ESTRUCTURA_Y_MARCA.md
 ├── director/                   -> Nova Director: proyectos grandes por fases con la CLI agy (v3.3)
 ├── estudio_web/, revision_visual/ -> Webs a medida con ficha de directora de arte y revisión con capturas PC/móvil
+├── carriles/                   -> Kits cortos por tema (web, backend, consola, vídeo...) que Nova lee antes de escribir
+├── consultas/                  -> Consultas de ventana de la pirámide (Carbon -> Neon -> Opus)
+├── api_xray/, codebase_memory/ -> Radiografía de APIs JSON y de proyectos grandes (piezas, dependencias, impacto)
 ├── trello/trello.py            -> Tableros, listas y tarjetas (claves en tu secrets.env, nunca impresas)
-├── nube/                       -> Groq (Whisper + Llama gratis), Gmail, YouTube y escudo de datos para IA gratis en la nube
-├── seguridad/                  -> Escáner de repos de terceros al clonarlos (git_clone_sentinel + nova_repo_scanner)
+├── nube/                       -> Groq (Whisper + Llama gratis), Gmail, YouTube y escudo de datos para IA gratis en la
+│                                  nube (bloquea tus datos privados: los nombres y palabras de tu perfil)
+├── seguridad/                  -> Arnés de seguridad (nova_seguridad.py) y escáner de repos de terceros al clonarlos
 ├── pruebas/phantom_test.ps1    -> Prueba código en una rama temporal y la descarta si falla
 ├── radar_web.py                -> Mide 3-5 webs reales del sector (estructura y ritmo, sin copiar textos ni fotos)
 ├── video/                      -> Narración, intro de 10 s, hoja de fotogramas auditada por InternVL, destilador de reels
-└── voz/                        -> Manos libres (nova_voz.py) y guardián local de claves (guardian_claves.py) · solo Windows
+└── voz/                        -> Nova Voz Live, aduana de adjuntos y claves (guardian_claves.py) y avisos hablados · solo Windows
 
 clonador/                       -> Motor que rehace una web de REFERENCIA en local (se cambian textos, marcas y fotos).
                                    v3.4: sin IA local por defecto; ojos con Hydrogen (ojos_hydrogen.py) y fuentes de
@@ -374,7 +401,7 @@ python ~/.gemini/antigravity/scripts/nova_instalar_ia_local.py --estado
 > **Primero instala Google Antigravity** desde la página oficial: [antigravity.google](https://antigravity.google/). Ábrelo una vez, inicia sesión y ciérralo. Si el instalador de Nova no lo encuentra, te lo recordará con el enlace (Nova no instala Antigravity por ti).
 
 > [!NOTE]
-> **Requisitos:** Python 3.10 o superior y git (en Windows, si falta Python, el instalador te ofrece instalarlo con winget). La IA local es opcional y el instalador solo la ofrece si tu equipo tiene RAM y disco suficientes.
+> **Requisitos:** Python 3.10 o superior para lanzar el instalador y git (en Windows, si falta Python, el instalador te ofrece instalarlo con winget). Nova monta después **su propio Python** (`~/.gemini/nova_env`; en Windows, Python 3.14 con `uv`) sin tocar el tuyo. La IA local y el pack de voz son opcionales: el instalador solo los ofrece si tu equipo puede.
 
 ### 🪟 En Windows (PowerShell o Doble Clic)
 **Opción A (1 sola línea en PowerShell):**
@@ -395,11 +422,14 @@ curl -fsSL https://raw.githubusercontent.com/Luaz2021/Nova-Agent-Core-Demo/main/
 curl -fsSL https://raw.githubusercontent.com/Luaz2021/Nova-Agent-Core-Demo/main/instalar_nova.sh | bash
 ```
 
-El instalador es interactivo: te pregunta tu nombre y tu perfil, analiza tu equipo, crea el entorno virtual aislado `~/.gemini/nova_env`, te ofrece la IA local, registra las reglas automáticas (hooks) y, si quieres, te deja configurar tus claves gratuitas (como un inicio de sesión, sin mostrarlas en pantalla y solo en tu equipo).
+El instalador es interactivo: te pregunta tu nombre y tu perfil, analiza tu equipo, monta el Python propio de Nova con sus librerías, te ofrece la IA local, registra las reglas automáticas (hooks) y, si quieres, te deja configurar tus claves gratuitas (como un inicio de sesión, sin mostrarlas en pantalla y solo en tu equipo). **Al terminar te dice si todo quedó bien**; si algo falla, te da la orden de *Nova Reparar*.
+
+> [!IMPORTANT]
+> Después de instalar, **abre Antigravity desde su acceso directo** (el Doctor lo prepara para que la aduana de adjuntos y claves pueda entrar). Al abrirlo arrancan solos el guardián de tokens, el puente de adjuntos, la aduana y la voz (tardan unos 15 s). **Nunca pegues claves de API en el chat**: usa `nova_claves.py` o la aduana.
 
 ---
 
-## 🔄 ¿Ya tienes Nova? Actualiza a v3.4 sin perder nada
+## 🔄 ¿Ya tienes Nova? Actualiza a v3.4.1 sin perder nada
 
 No hace falta reinstalar. En el chat de Antigravity escribe:
 
@@ -556,7 +586,8 @@ Nova Agent incorpora **171 skills** (162 en el almacén + 9 índices de 1 salto)
 
 | Skill | Especificación Técnica | Cuándo se Activa |
 | :--- | :--- | :--- |
-| **`android-core`** | **Android nativo.** Kotlin 2.0+, Jetpack Compose, Coroutines/Flow, KSP, flujo unidireccional, Material 3 y R8. | Apps Android nativas. |
+| **`android-compose`** | **Android nativo moderno.** Kotlin 2.0+, Jetpack Compose, Coroutines/Flow, KSP, flujo unidireccional, Material 3 y R8. | Apps Android que ya usan Compose. |
+| **`android-views-xml`** | **Android clásico con Views.** Activities, layouts XML, ViewBinding, Intents, RecyclerView y SQLite/Room básico, al nivel de las prácticas de clase. | Prácticas y proyectos Android con XML. Hay 8 skills oficiales de Google más (testing, permisos, ANR, AGP 9...). |
 | **`ios-apple-core`** | **iOS nativo.** Swift 6, SwiftUI, `@Observable`, Swift Concurrency, SwiftData y SPM. | Apps iPhone, iPad y Mac. |
 | **`flutter-dart-core`** | **Flutter & Dart 2026.** Dart 3 (records, pattern matching), Impeller, Riverpod/BLoC y arquitectura limpia. | Apps multiplataforma con Flutter. |
 | **`react-native-expo`** | **React Native & Expo.** Expo Router, New Architecture (Fabric/TurboModules), NativeWind v4, Zustand, TanStack Query y Reanimated 3. | Apps multiplataforma con JavaScript/TypeScript. |
@@ -579,13 +610,14 @@ Nova Agent incorpora **171 skills** (162 en el almacén + 9 índices de 1 salto)
 | **`fintech-web3-business`** | **Negocio Web3.** Tokenización de activos reales (RWA), tokenomics sostenibles y cumplimiento europeo MiCA. | Modelos de negocio y viabilidad de proyectos cripto. |
 
 ### 14. 🧭 Índices de 1 Salto (el mapa que ahorra tokens)
-*Nova lee primero el índice del tema y solo después las skills que necesita: nunca carga las 145 de golpe.*
+*Nova lee primero el índice del tema y solo después las skills que necesita: nunca carga las 171 de golpe.*
 
 | Índice | Qué cubre |
 | :--- | :--- |
 | **`index-ui-frontend`** | Webs y UI: anti-clichés, 6 arquetipos de negocio, flujo con la biblioteca local, motion y canvas. |
 | **`index-backend-db`** | Arquitectura limpia, FastAPI, Node, PostgreSQL/Supabase RLS, migraciones, Docker y redes. |
 | **`index-mobile-dev`** | Android, iOS, React Native, Flutter y seguridad MASVS. |
+| **`index-java`** | Java de consola, Swing con WindowBuilder, JDBC con MySQL, Spring Boot y estructura de proyectos KISS. |
 | **`index-motion-3d`** | GSAP, ScrollTrigger, Lenis, micro-interacciones y Three.js. |
 | **`index-ai-multimedia`** | IA local, enrutado multi-agente, vídeo en código, FFmpeg, transcripción y scrapers 0-token. |
 | **`index-brand-growth`** | Marca, Instagram 2026, textos humanos y legal (RGPD). |
