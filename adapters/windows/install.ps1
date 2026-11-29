@@ -1,5 +1,5 @@
 # ==============================================================================
-# INSTALADOR INTERACTIVO DE NOVA AGENT v3.1 - WINDOWS (POWERSHELL)
+# INSTALADOR INTERACTIVO DE NOVA AGENT v3.4 - WINDOWS (POWERSHELL)
 # Zero-Tokens | Escaner de Hardware | IA local opcional (Ollama) | Reglas automaticas (hooks)
 # Creado por Saul Alexander Martinez Rivas (@Luaz2021)
 # ==============================================================================
@@ -43,7 +43,7 @@ if (-not $novaPython) {
 
 Clear-Host
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "   BIENVENIDO AL INSTALADOR OFICIAL DE NOVA AGENT v3.1    " -ForegroundColor Cyan
+Write-Host "   BIENVENIDO AL INSTALADOR OFICIAL DE NOVA AGENT v3.4    " -ForegroundColor Cyan
 Write-Host "   Arquitecta de Software & Copiloto Tecnico Senior       " -ForegroundColor Gray
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host ""
@@ -273,6 +273,26 @@ if (Test-Path "$novaLocalScripts\nova_doctor.py") {
 } elseif (Test-Path "$novaLocalScripts\nova_doctor.ps1") {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$novaLocalScripts\nova_doctor.ps1" -SinServicios -SinAviso
 }
+# v3.4: el resultado del Doctor se ENSENA claro (antes, si el Python de Nova quedaba sin librerias, nadie se enteraba
+# y luego no arrancaban ni el guardian de tokens, ni la voz, ni la aduana de claves)
+$estadoDoctor = "$geminiDir\antigravity\memory\doctor_estado.json"
+$novaLista = $false
+if (Test-Path $estadoDoctor) {
+    try {
+        $ed = Get-Content $estadoDoctor -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($ed.ok) {
+            $novaLista = $true
+            Write-Host "[OK] Nova Doctor: Python propio de Nova, librerias y reglas automaticas listos." -ForegroundColor Green
+        } else {
+            Write-Host ""
+            Write-Host "[ATENCION] La instalacion NO ha quedado completa:" -ForegroundColor Red
+            foreach ($f in @($ed.fallos)) { Write-Host "   - $f" -ForegroundColor Red }
+            Write-Host "   Reparalo (coteja con GitHub, repara y comprueba, hasta 3 rondas):" -ForegroundColor Yellow
+            Write-Host "     & `"$novaPython`" `"$novaLocalScripts\nova_reparar.py`"" -ForegroundColor Yellow
+            Write-Host "   Si aun queda algo, envia al creador el informe que deja en memory\registros\reparacion_<fecha>.md" -ForegroundColor Yellow
+        }
+    } catch {}
+}
 
 # IA local (opcional): instala Ollama si falta y descarga los 2 modelos del perfil
 if ($quiereIA) {
@@ -355,7 +375,7 @@ try { Set-Clipboard -Value $promptCorto } catch {}
 
 Write-Host ""
 Write-Host "==========================================================================" -ForegroundColor Green
-Write-Host "   NOVA AGENT v3.1 - INSTALACION COMPLETADA ($nombre)" -ForegroundColor Green
+Write-Host "   NOVA AGENT v3.4 - INSTALACION COMPLETADA ($nombre)" -ForegroundColor Green
 Write-Host "   Arquitectura creada por Saul Alexander Martinez Rivas (@Luaz2021)" -ForegroundColor Cyan
 Write-Host "==========================================================================" -ForegroundColor Green
 Write-Host "ATAJOS RAPIDOS EN EL CHAT (Coste 0 tokens de redaccion):" -ForegroundColor Yellow
@@ -372,6 +392,11 @@ Write-Host "  - '/compartir-skill [nombre]'   -> Propone una skill tuya para inc
 Write-Host "  - '/enviar-informe'             -> Lecciones y errores de Nova (tu lo revisas antes)." -ForegroundColor White
 Write-Host "  - '/actualizar-nova'            -> Busca e instala mejoras oficiales sin borrar tus notas." -ForegroundColor White
 Write-Host "==========================================================================" -ForegroundColor Green
+Write-Host "[!] ABRE Antigravity: al abrirlo arrancan solos el guardian de tokens, el puente de adjuntos, la aduana de" -ForegroundColor Cyan
+Write-Host "    claves y la voz (tardan ~15 s). NUNCA pegues claves de API en el chat si la aduana no esta activa." -ForegroundColor Cyan
+if (-not $novaLista) {
+    Write-Host "[!] OJO: el Doctor encontro fallos (arriba). Sin el Python de Nova completo, esos servicios NO arrancan." -ForegroundColor Red
+}
 Write-Host "[!] Tu primer mensaje corto YA ESTA COPIADO al portapapeles (Ctrl + V):" -ForegroundColor Cyan
 Write-Host "    $promptCorto" -ForegroundColor White
 Write-Host "==========================================================================" -ForegroundColor Green

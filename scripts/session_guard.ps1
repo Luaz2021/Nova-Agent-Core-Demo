@@ -20,6 +20,15 @@ $syncCfg = Join-Path (Split-Path $agDir -Parent) "config\nova_sync.json"
 $pedidoSync = Join-Path $memDir "pedir_sync.json"
 $resultadoSync = Join-Path $memDir "sync_resultado.txt"
 
+# v3.4: UN SOLO guardian por instalacion. Antes cada actualizacion, el Doctor y el Inicio de Windows lanzaban otro y se
+# acumulaban (se vieron 2 en un equipo real y 14 en pruebas). El candado va atado a ESTA carpeta: uno de otra instalacion
+# (pruebas) no bloquea al bueno. Se suelta solo al cerrarse el proceso.
+$huellaDir = [BitConverter]::ToString([Security.Cryptography.SHA1]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($agDir.ToLower()))).Replace("-", "").Substring(0, 12)
+$global:candadoGuardian = New-Object System.Threading.Mutex($false, "Local\NovaSessionGuard_$huellaDir")
+$tengoCandado = $false
+try { $tengoCandado = $global:candadoGuardian.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $tengoCandado = $true }
+if (-not $tengoCandado) { exit 0 }   # ya hay un guardian vigilando esta Nova
+
 function Test-AntigravityAbierto {
     @(Get-Process -Name "Antigravity" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }).Count -gt 0
 }

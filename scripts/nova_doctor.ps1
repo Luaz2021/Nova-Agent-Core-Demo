@@ -22,8 +22,11 @@
 param(
     [switch]$AlAbrir,        # recien abierto Antigravity: espera a que arranquen voz/puente/aduana
     [switch]$SinServicios,   # solo entorno, hooks, Ollama y Vosk (instalador/parche, a veces sin Antigravity)
-    [switch]$SinAviso        # sin globo de Windows
+    [switch]$SinAviso,       # sin globo de Windows
+    [switch]$CasaFalsa          # v3.4: pruebas en una casa falsa: monta Python y hooks, pero NO toca variables de usuario,
+                             # Inicio de Windows, accesos directos ni servicios (lo usa nova_reparar.py con NOVA_DOCTOR_SIN_PS)
 )
+if ($CasaFalsa) { $SinServicios = $true; $SinAviso = $true }
 $ErrorActionPreference = "Continue"
 $G       = Join-Path $env:USERPROFILE ".gemini"
 $AG      = Join-Path $G "antigravity"
@@ -45,7 +48,7 @@ if (Test-Path -LiteralPath $BadAG) {
 }
 $guardStartup = Join-Path ([Environment]::GetFolderPath("Startup")) "Nova_SessionGuard.vbs"
 $guardSrc = Join-Path $AG "scripts\start_session_guard.vbs"
-if ((Test-Path -LiteralPath $guardSrc) -and -not (Test-Path -LiteralPath $guardStartup)) {
+if (-not $CasaFalsa -and (Test-Path -LiteralPath $guardSrc) -and -not (Test-Path -LiteralPath $guardStartup)) {
     Copy-Item -LiteralPath $guardSrc -Destination $guardStartup -Force
 }
 $Modulos = @("sounddevice", "numpy", "speech_recognition", "websocket", "edge_tts", "vosk", "PIL", "pystray",
@@ -77,6 +80,43 @@ function Prueba-Modulos([string]$py) {
     $txt = ("" + ($out | Select-Object -Last 1)).Trim()
     if (-not $txt) { return @() }
     return $txt.Split(",")
+}
+function Instala-Librerias([string]$uv, [string]$py, [string]$req, [ref]$detalle) {
+    <# 29/11 (equipo limpio de un usuario): uv instala TODO o NADA. Una libreria sin paquete compilado para este Python
+       (lxml 6.2.1 pedia Visual Studio) dejaba a Nova sin NINGUNA libreria: ni guardianes, ni voz, ni aduana de claves.
+       Escalera de reparacion (con internet):
+         1. la lista tal cual;
+         2. si alguna pide COMPILAR, se repite prohibiendo compilar SOLO esas (--only-binary): uv busca en internet
+            la ultima version que SI trae paquete compilado para este Python;
+         3. si aun falla, libreria por libreria (con las mismas prohibiciones), para que una no tumbe al resto.
+       Devuelve las librerias que no se pudieron instalar (vacio = todo bien). #>
+    $o = & $uv pip install --python $py -r $req 2>&1 | Out-String
+    $detalle.Value += $o
+    if ($LASTEXITCODE -eq 0) { return @() }
+    $compilar = @([regex]::Matches($o, '(?im)(?:Building|Failed to build\s+`?)\s*([A-Za-z0-9_.\-]+)==') |
+                  ForEach-Object { $_.Groups[1].Value.ToLower() } | Select-Object -Unique)
+    $sinCompilar = @()
+    foreach ($p in $compilar) { $sinCompilar += @("--only-binary", $p) }
+    if ($compilar.Count) {
+        Log "piden compilar: $($compilar -join ', '). Se busca en internet una version ya compilada"
+        $o = & $uv pip install --python $py -r $req @sinCompilar 2>&1 | Out-String
+        $detalle.Value += "`n--- sin compilar $($compilar -join ', ') ---`n$o"
+        if ($LASTEXITCODE -eq 0) { Nota "python" "ARREGLADO" "sin compilar $($compilar -join ', '): se uso la ultima version ya compilada"; return @() }
+    }
+    Log "se reintenta libreria por libreria"
+    $rotas = @()
+    foreach ($linea in (Get-Content -LiteralPath $req)) {
+        $lib = ($linea -replace '#.*$', '').Trim()
+        if (-not $lib) { continue }
+        $o = & $uv pip install --python $py $lib @sinCompilar 2>&1 | Out-String
+        if ($LASTEXITCODE -ne 0) {
+            $nombre = ($lib -split '[=<>!~ ]')[0]
+            $o2 = & $uv pip install --python $py $nombre @sinCompilar 2>&1 | Out-String   # sin version fija: la que haya
+            if ($LASTEXITCODE -ne 0) { $rotas += $lib; $detalle.Value += "`n--- $lib ---`n$o`n$o2" }
+            else { Log "$lib no se pudo; instalada la version disponible de $nombre" }
+        }
+    }
+    return $rotas
 }
 Write-Host "[NOVA DOCTOR] Revisando este equipo ($env:COMPUTERNAME)..." -ForegroundColor Cyan
 Log "---- inicio (AlAbrir=$AlAbrir SinServicios=$SinServicios) ----"
@@ -131,14 +171,17 @@ if ($envSano) {
         $detalle += (& $uv python install $PyVer 2>&1 | Out-String)
         $detalle += (& $uv venv $EnvDir --python $PyVer --managed-python --seed 2>&1 | Out-String)
     }
-    $detalle += (& $uv pip install --python $EnvPy -r $Req 2>&1 | Out-String)
+    $rotas = @(Instala-Librerias $uv $EnvPy $Req ([ref]$detalle))
     $faltan = Prueba-Modulos $EnvPy
-    if ((Test-Path -LiteralPath $EnvPy) -and $faltan.Count -eq 0) {
+    if ((Test-Path -LiteralPath $EnvPy) -and $faltan.Count -eq 0 -and $rotas.Count -eq 0) {
         Set-Content -LiteralPath $Huella -Value $huellaQuiere -Encoding ASCII
         $ver = (& $EnvPy -c "import platform; print(platform.python_version())" 2>$null)
         Nota "python" "ARREGLADO" "Python de Nova $ver montado/actualizado con sus librerias"
     } else {
-        Nota "python" "FALLA" "no se pudieron instalar: $($faltan -join ', ') (detalle en doctor.log)"
+        $motivo = if ($detalle -match "Visual Studio|Microsoft Visual C\+\+") { " (piden compilar con Visual Studio: avisa al creador de Nova)" }
+                  elseif ($detalle -match "(?i)network|connect|timed out|dns") { " (sin internet o red cortada: repite con conexion)" } else { "" }
+        $lista = @($faltan) + @($rotas | Where-Object { $_ }) | Select-Object -Unique
+        Nota "python" "FALLA" "no se pudieron instalar: $($lista -join ', ')$motivo. El resto SI esta instalado (detalle en doctor.log)"
         Log $detalle
     }
 }
@@ -154,7 +197,7 @@ if ((Test-Path -LiteralPath $EnvPy) -and $Modulos -contains "playwright" -and -n
 # 3. Variables NOVA_PYTHON / NOVA_PYTHONW
 # ------------------------------------------------------------------------------
 . (Join-Path $AG "scripts\nova_python.ps1")
-$py = Set-NovaPythonEnv
+$py = if ($CasaFalsa) { if (Test-Path -LiteralPath $EnvPy) { $EnvPy } else { Get-NovaPython } } else { Set-NovaPythonEnv }
 if ($py -and $py -like "$EnvDir*") { Nota "variables" "OK" "NOVA_PYTHON = Python de Nova" }
 elseif ($py) { Nota "variables" "AVISO" "NOVA_PYTHON = $py (el Python de Nova no esta listo; se usa el del sistema)" }
 else { Nota "variables" "FALLA" "no hay ningun Python en este equipo" }
@@ -209,7 +252,7 @@ if ($prueba -match '"decision"' -and $pruebaPre.Trim().StartsWith("{")) {
 $startup = [Environment]::GetFolderPath("Startup")
 $vigiaVbs = Join-Path $startup "Nova_VigiaLint.vbs"
 $vigiaQuiere = "Set WshShell = CreateObject(""WScript.Shell"")`r`n' 11/11 (Claude, Nova Doctor): lanza el vigilante con el Python de este equipo, sin ventana`r`nWshShell.Run ""wscript.exe """"" + (Join-Path $AG "scripts\start_vigia_lint.vbs") + """"""", 0, False`r`n"
-if ((Test-Path -LiteralPath $vigiaVbs) -and ((Get-Content -LiteralPath $vigiaVbs -Raw) -ne $vigiaQuiere)) {
+if (-not $CasaFalsa -and (Test-Path -LiteralPath $vigiaVbs) -and ((Get-Content -LiteralPath $vigiaVbs -Raw) -ne $vigiaQuiere)) {
     [IO.File]::WriteAllText($vigiaVbs, $vigiaQuiere, [System.Text.Encoding]::ASCII)
     Nota "arranque" "ARREGLADO" "Nova_VigiaLint.vbs (Inicio de Windows) ya no lleva rutas de otro equipo"
 }
@@ -220,16 +263,22 @@ if ((Test-Path -LiteralPath $vigiaVbs) -and ((Get-Content -LiteralPath $vigiaVbs
 function Get-OllamaTags { try { return Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -TimeoutSec 3 } catch { return $null } }
 $tags = Get-OllamaTags
 $ollamaArrancado = $false
+# v3.4: la IA local es OPCIONAL (el instalador la ofrece segun el equipo). Si el usuario no la eligio, que falte Ollama
+# es un AVISO, no un fallo (antes el Doctor daba "instalacion incompleta" en todos los equipos sin IA local)
+$quiereIA = $false
+try { $quiereIA = [bool]((Get-Content (Join-Path $AG "memory\perfil_usuario.json") -Raw -Encoding UTF8 | ConvertFrom-Json).ia_local.instalada) } catch {}
 if (-not $tags) {
     $ol = (Get-Command ollama.exe -ErrorAction SilentlyContinue).Source
     if (-not $ol) { $ol = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" }
-    if (Test-Path -LiteralPath $ol) {
+    if (-not $CasaFalsa -and (Test-Path -LiteralPath $ol)) {
         Start-Process -FilePath $ol -ArgumentList "serve" -WindowStyle Hidden
         for ($i = 0; $i -lt 20 -and -not $tags; $i++) { Start-Sleep -Seconds 1; $tags = Get-OllamaTags }
         $ollamaArrancado = [bool]$tags
     }
 }
-if (-not $tags) {
+if (-not $tags -and -not $quiereIA) {
+    Nota "ollama" "AVISO" "IA local sin instalar (opcional): Nova trabaja en la nube. Para activarla: 'Nova, instala la IA local'"
+} elseif (-not $tags) {
     Nota "ollama" "FALLA" "Ollama no esta instalado o no arranca: las webs, la vision y los resumenes locales no iran"
 } else {
     $tiene = @($tags.models | ForEach-Object { $_.name })
@@ -260,7 +309,7 @@ else {
 # (no los de "Antigravity IDE") llevan --remote-debugging-port=0. Una actualizacion puede rehacer los accesos: se revisa siempre.
 # ------------------------------------------------------------------------------
 $accesosArreglados = @(); $accesosVistos = 0
-try {
+if (-not $CasaFalsa) { try {
     $wsh = New-Object -ComObject WScript.Shell
     $sitiosLnk = @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs"),
         (Join-Path $env:APPDATA "Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"),
@@ -281,13 +330,14 @@ try {
             } catch { Log "accesos: no pude cambiar $($f.FullName): $($_.Exception.Message)" }
         }
     }
-} catch { Log "accesos: $($_.Exception.Message)" }
-if ($accesosArreglados.Count) {
+} catch { Log "accesos: $($_.Exception.Message)" } }
+if ($CasaFalsa) { Nota "accesos" "AVISO" "modo prueba: accesos directos sin revisar" }
+elseif ($accesosArreglados.Count) {
     Nota "accesos" "ARREGLADO" "$($accesosArreglados.Count) acceso(s) de Antigravity con puerto de depuracion (aduana): $($accesosArreglados -join ', '). Cierra y abre Antigravity desde el acceso"
 } elseif ($accesosVistos) { Nota "accesos" "OK" "los $accesosVistos accesos de Antigravity abren con puerto de depuracion (aduana)" }
 else { Nota "accesos" "AVISO" "no encontre accesos directos de Antigravity: abrelo con --remote-debugging-port=0 o la aduana no entra" }
 $agVentana = @(Get-Process -Name "Antigravity" -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }).Count -gt 0
-if ($agVentana -and -not (Test-Path (Join-Path $env:APPDATA "Antigravity\DevToolsActivePort"))) {
+if (-not $CasaFalsa -and $agVentana -and -not (Test-Path (Join-Path $env:APPDATA "Antigravity\DevToolsActivePort"))) {
     Nota "puerto_cdp" "FALLA" "Antigravity esta abierto SIN puerto de depuracion: la aduana no entra y los adjuntos irian a la nube. Cierralo y abrelo desde el acceso directo"
 }
 

@@ -173,7 +173,7 @@ def doctor(*args: str) -> None:
 
 
 def reparar_arranque_windows() -> None:
-    if os.name != 'nt':
+    if os.name != 'nt' or os.environ.get("NOVA_DOCTOR_SIN_PS"):  # v3.4: en pruebas no se toca el Inicio ni se lanza nada
         return
     # (v3.2: la carpeta rota de la v3.1 la rescata ahora nova_doctor.py; aqui solo el arranque del guardian)
     vbs = ANTIGRAVITY / 'scripts' / 'start_session_guard.vbs'

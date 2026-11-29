@@ -1,8 +1,8 @@
 {
-    "Version": "3.4",
+    "Version": "3.4.1",
     "Engine": "NovaManifestGuardian v3",
-    "GeneratedAt": "2026-11-29 21:40:16",
-    "TotalComponents": 1277,
+    "GeneratedAt": "2026-11-30 00:03:24",
+    "TotalComponents": 1278,
     "Components": [
         {
             "Id": "rule_gemini_md",
@@ -19,8 +19,8 @@
             "Type": "Config",
             "RelativePath": "AYUDA.md",
             "TargetRelative": "config/AYUDA.md",
-            "SizeBytes": 8303,
-            "SHA256": "EE5636F98AD3028A980145C8286F7A42EFF5A3A929B749198BC7EF82A826B781"
+            "SizeBytes": 8869,
+            "SHA256": "F7E4D134FBBE9095CE878E813E938C07847FF2645F5ADF40033BBC13EDFC3A55"
         },
         {
             "Id": "script_scripts_actualizar_nova_py",
@@ -28,8 +28,8 @@
             "Type": "Script",
             "RelativePath": "scripts/actualizar_nova.py",
             "TargetRelative": "antigravity/scripts/actualizar_nova.py",
-            "SizeBytes": 13729,
-            "SHA256": "4DFD92BA5EDA3C1B202484A8E0B93D40AD045EEACAA4A22A5615908A02DF937C"
+            "SizeBytes": 13827,
+            "SHA256": "CEA9C3C8A9FD344148EF55392A51B462E9A585339E696916E4A624600A5D4FD8"
         },
         {
             "Id": "file_scripts_brave_extension_background_js",
@@ -181,8 +181,8 @@
             "Type": "Script",
             "RelativePath": "scripts/nova_doctor.ps1",
             "TargetRelative": "antigravity/scripts/nova_doctor.ps1",
-            "SizeBytes": 23279,
-            "SHA256": "17E132C947C736FA67B79C191E231D87E1F979E31ADE429BFB62CCAC9903E76B"
+            "SizeBytes": 27280,
+            "SHA256": "B055EA83982A0480BB9120CAF27D1BF817D8DCA529142577F9022C571E8E386E"
         },
         {
             "Id": "script_scripts_nova_doctor_py",
@@ -264,6 +264,15 @@
             "TargetRelative": "antigravity/scripts/nova_python.ps1",
             "SizeBytes": 3179,
             "SHA256": "B222440034D68D7A685941D0128913010693C149AF6FEAA54EF47B304B43B749"
+        },
+        {
+            "Id": "script_scripts_nova_reparar_py",
+            "Name": "nova_reparar.py",
+            "Type": "Script",
+            "RelativePath": "scripts/nova_reparar.py",
+            "TargetRelative": "antigravity/scripts/nova_reparar.py",
+            "SizeBytes": 13248,
+            "SHA256": "8F61B67AC73E0536EF56891B731DD323D8F4929FD9F3AD7FE4B7DC1CEB5204DC"
         },
         {
             "Id": "script_scripts_nova_revisor_py",
@@ -397,8 +406,8 @@
             "Type": "Script",
             "RelativePath": "scripts/session_guard.ps1",
             "TargetRelative": "antigravity/scripts/session_guard.ps1",
-            "SizeBytes": 9459,
-            "SHA256": "EB2D928AD13910EDD7AED2B35671DB7CDDD543777B7E806C80E6873BC1E3C2A2"
+            "SizeBytes": 10288,
+            "SHA256": "849B05BCF566ACC7BBC2ADC834E59B5E8862A5A07A64CB5B276CB0FBAF17FD4B"
         },
         {
             "Id": "script_scripts_start_awake_sentinel_vbs",
@@ -965,8 +974,8 @@
             "Type": "File",
             "RelativePath": "nova_core/requisitos_nova.txt",
             "TargetRelative": "nova_core/requisitos_nova.txt",
-            "SizeBytes": 1061,
-            "SHA256": "AC9DA4D38951251943E14C9F1C650399B6C42F63709262ACE4BCC0DCA983B2DE"
+            "SizeBytes": 1285,
+            "SHA256": "0431DC52A323778DD52BC7407B9D3645AD4BBBF1FF0B8C8258D565A3CAF8764F"
         },
         {
             "Id": "file_nova_core_resumir_py",
@@ -3010,8 +3019,8 @@
             "Type": "File",
             "RelativePath": "herramientas/voz/nova_voz.py",
             "TargetRelative": "antigravity/herramientas/voz/nova_voz.py",
-            "SizeBytes": 67499,
-            "SHA256": "58FA72FFBE705CC8FE6E8D43690F36BDE6F3222D9AA0C1E3A7FD5A766FBC9EB7"
+            "SizeBytes": 68275,
+            "SHA256": "C2EAE4F9A3D3EF70D18504AAF94109DD8B33680A8F1D787E6D069581E9849844"
         },
         {
             "Id": "file_herramientas_voz_nova_voz_live_bat",
@@ -3028,8 +3037,8 @@
             "Type": "File",
             "RelativePath": "herramientas/voz/nova_voz_live.py",
             "TargetRelative": "antigravity/herramientas/voz/nova_voz_live.py",
-            "SizeBytes": 70628,
-            "SHA256": "8E0A95F4418065DC819E7BC87B912803ADB85483E6F8C947340ACA80027B86C0"
+            "SizeBytes": 70979,
+            "SHA256": "3ACDB353F0C4AD6AB3648D72441FE2D9832366AF7BD6187FE008FC258061DABA"
         },
         {
             "Id": "file_herramientas_voz_puente_antigravity_py",
