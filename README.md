@@ -410,9 +410,10 @@ No hace falta reinstalar. En el chat de Antigravity escribe:
 - Después del parche, el **Nova Doctor** revisa y repara tu instalación (en Windows recupera `herramientas` y `clonador`, convierte las skills enlazadas en copias reales y vuelve a registrar las reglas automáticas).
 - **v3.3:** el Doctor deja en `config/skills` solo los 9 índices y aparta las skills repetidas a `backups/` (siguen en el almacén; tus skills propias no se tocan). Menos tokens en cada mensaje.
 - **v3.4:** llegan `herramientas/diseno` (con su banco de medios de muestra, ~33 MB) y la plantilla de proyectos dentro de `almacen/skills/estructura-proyectos/`. Google Flow usa TU sesión de Google en tu navegador: Nova no guarda credenciales.
+- **v3.4.1 (importante si instalaste en un Windows limpio):** en algunos equipos el Python de Nova se quedaba **sin ninguna librería** (una de ellas pedía Visual Studio para compilarse) y no arrancaban el guardián de tokens, el puente de adjuntos, la aduana de claves ni la voz. Ahora el Doctor se repara solo (si una librería pide compilar, busca en internet una versión ya compilada), solo corre **un** guardián de sesión y, sin GPU NVIDIA, los avisos de voz los dice la voz de Microsoft/Windows en vez de quedarse mudos.
 - **Nunca toca** `memory/` (tareas, servilleta, lecciones), tu `perfil_usuario.json`, tus claves ni tu configuración del IDE.
 - Cuando termine, **cierra y abre Antigravity** para activar las reglas automáticas.
-- Si algo sigue sin ir: *"Nova, revísate"*.
+- Si algo sigue sin ir: *"Nova, repárate"* (`/reparar`): coteja tu instalación con GitHub, la repara y comprueba que todo arranca de verdad, hasta 3 rondas. Si aun así queda algo, deja un informe sin datos personales para enviarlo.
 
 ---
 

@@ -1,5 +1,5 @@
 ==========================================================================================
- NOVA AGENT · ESTRUCTURA DEL REPOSITORIO PUBLICO (version 3.4, 29/11/2026)
+ NOVA AGENT · ESTRUCTURA DEL REPOSITORIO PUBLICO (version 3.4.1, 30/11/2026)
  Creado por Saul Alexander Martinez Rivas (@Luaz2021). Licencia MIT (las voces Ayla y Marina NO: LICENCIA_VOCES.md).
  PARA QUIEN HAGA EL PROXIMO PARCHE (persona o IA): lee esto ENTERO antes de tocar nada y, al terminar, ACTUALIZA
  este archivo (estructura, compatibilidad y el registro de cambios del final). Es el mapa del repo.
@@ -59,7 +59,11 @@ scripts/
   actualizar_nova.py, nova_doctor.py (+ .ps1 en Windows), nova_sync.py + nova_sync_pedir.py (Nova Sync con Google
   Drive), nova_buffer_guardian.py (copia de chats y avisos de tokens), nova_mcp.py (encender/apagar MCP: crea la
   entrada de "codebase" y "penpot" si falta), session_guard.ps1 (Windows: servicios con Antigravity abierto),
-  nova_comun.py (pitido / notificacion / voz / nombre del usuario en los 3 sistemas), nova_revisor.py (informe semanal).
+  nova_comun.py (pitido / notificacion / voz / nombre del usuario en los 3 sistemas), nova_revisor.py (informe semanal),
+  nova_reparar.py (v3.4: "Nova, reparate": cotejo con GitHub + Doctor + comprobaciones de verdad, hasta 3 rondas).
+  nova_doctor.ps1 -CasaFalsa: pruebas en una casa falsa (no toca variables de usuario, Inicio, accesos ni servicios).
+  OJO PowerShell: las variables NO distinguen mayusculas ($Prueba y $prueba son la MISMA); un [switch] con el nombre
+  de otra variable la convierte en True/False sin avisar.
 herramientas/ (ver herramientas/LEEME.md, tiene la tabla de sistemas)
   carriles, director, estudio_web, revision_visual, api_xray, consultas, seguridad, codebase_memory (radiografia),
   penpot_mcp, video (destilador_video), voz, voz_clon (pack de voz), nube, trello, horario, pruebas, radar_web.py,
@@ -104,6 +108,16 @@ clonador/motor/ojos_hydrogen.py (v3.4): Hydrogen (CLI agy) mira capturas; Intern
 ------------------------------------------------------------------------------------------
 6. REGISTRO DE CAMBIOS (lo mas nuevo arriba)
 ------------------------------------------------------------------------------------------
+v3.4.1 (30/11/2026) · ARREGLO DE INSTALACION EN EQUIPOS LIMPIOS (Windows)
+  FALLO: lxml 6.2.1 (lo pide python-pptx) no trae paquete compilado para Python 3.14 en Windows: sin Visual Studio, uv
+    fallaba y NO instalaba NINGUNA libreria -> sin guardian de tokens, puente, aduana de claves ni voz.
+  ARREGLO: requisitos_nova.txt fija lxml==6.1.3 · nova_doctor.ps1 con escalera de reparacion (Instala-Librerias:
+    1 la lista; 2 si algo pide compilar, --only-binary de ese paquete = ultima version ya compilada de internet;
+    3 libreria por libreria) · IA local opcional = AVISO, no FALLA · instalador ensena el resultado del Doctor y
+    recomienda nova_reparar.py · NUEVO scripts/nova_reparar.py · voz: sin pack (sin GPU NVIDIA) los avisos del hook
+    y el de gasto de Voz Live los dice la voz de Microsoft/Windows (antes eran mudos).
+  PRUEBAS: lista vieja sin lxml fijado en entorno limpio -> se repara sola (lxml 6.2.0 compilada); casa falsa con
+    Nova sin nova_env -> nova_reparar.py la deja funcionando.
 v3.4 (29/11/2026)
   NUEVO: herramientas/diseno (cerebro de diseno, Google Flow/Veo por el navegador con la cuenta de cada usuario,
     detector de "cara de IA", pelicula_scroll, banco de medios de muestra, kit_premium_3d, GUIA_ESTRUCTURA_Y_MARCA) ·
