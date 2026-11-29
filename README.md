@@ -26,7 +26,7 @@ Mientras la inmensa mayoría de la comunidad open source compite por hacer wrapp
 1. **Alineación con Google DeepMind:** Diseñado para correr de forma nativa en **Google Antigravity 2.0**, aprovechando su runtime por eventos, su sandbox seguro de herramientas y el CLI (`agy`).
 2. **Explotación de la Ventana de Contexto de Gemini:** Las 171 skills están optimizadas para la capacidad de absorción masiva de **Google Gemini** (1M a 2M tokens), permitiendo analizar repositorios completos de golpe sin alucinaciones.
 3. **Multimodalidad Nativa:** Inspección de capturas visuales de UI, análisis de vídeo técnico y procesamiento multimodal directo con Google Cloud.
-4. **Costo Óptimo 1-Shot:** Pensado para operar el 90% del tiempo sobre **Gemini 3.8 Flash** a máxima velocidad y mínimo coste, escalando a **Argon** solo cuando se requiere cirugía sistémica.
+4. **Costo Óptimo 1-Shot:** Pensado para operar el 90% del tiempo sobre **Gemini 4 Hydrogen** (factor 1) a máxima velocidad y mínimo coste, escalando a **Gemini 4 Carbon / Neon** (factor 4) solo cuando se requiere cirugía sistémica. Gemini 3.8 Flash y Gemini 4 Argon se retiran el 30/11/2026 y Nova ya no depende de ellos.
 
 ---
 
@@ -43,46 +43,45 @@ Para entender la arquitectura de Nova Agent, es crítico separar el **runtime ag
 
 ## 🏗️ Arquitectura del Sistema (La Pirámide de Escalado de 5 Capas)
 
-Nova v3.1 trabaja con una regla de oro: **lo pesado se hace en tu equipo a 0 tokens y la nube solo dirige y repara**. Todo el flujo pasa por las **reglas automáticas (hooks)**, que vigila el sistema y no el modelo.
+Nova v3.4 trabaja con una regla de oro: **lo pesado y lo privado se hace en tu equipo a 0 tokens, y la nube dirige, decide y repara**. Todo el flujo pasa por las **reglas automáticas (hooks)**, que vigila el sistema y no el modelo.
 
 ```mermaid
 flowchart TD
-    User([👨‍💻 Tú, en Google Antigravity 2.0]) -->|Mensaje| Pre[🛡️ Hook de turno<br>autorizaciones · lección pendiente · aviso de búfer]
-    Pre --> Flash[⚡ Capa 1: Gemini Flash<br>Arquitecto de contratos y cirujano de guardia]
-    Flash -->|Cada herramienta| Guard{🛡️ Hook guardián<br>carpetas protegidas · claves · rama principal<br>webs +150 líneas · freno de gasto}
+    User([👨‍💻 Tú, en Google Antigravity 2.0]) -->|Mensaje| Pre[🛡️ Hook de turno<br>tipo de proyecto · autorizaciones · lección pendiente · aviso de búfer]
+    Pre --> Hydrogen[⚡ Capa 1: Gemini 4 Hydrogen<br>directora y cirujana de guardia]
+    Hydrogen -->|Cada herramienta| Guard{🛡️ Hook guardián<br>carpetas protegidas · claves · rama asignada<br>webs +150 líneas · freno de gasto}
     Guard -->|Bloqueado o pregunta| User
     Guard -->|Permitido| Dispatcher{¿Qué hay que hacer?}
 
-    Dispatcher -->|Web de un negocio| Biblio[🏪 Biblioteca de webs<br>nova_tarea.py --categoria auto + identidad.py]
-    Dispatcher -->|Web de referencia| Clon[🔍 Clonador<br>mide estructura · cambia textos y marcas]
-    Dispatcher -->|Otra web o app| Secciones[🧩 Qwen por secciones<br>nova_secciones.py + revisión InternVL]
-    Clon --> Capa0
-    Secciones --> Capa0
+    Dispatcher -->|"Quiero una web"| Diseno[🎨 Cerebro de diseño<br>entrevista · ADN · composición · detector de cara de IA]
+    Dispatcher -->|Web de referencia| Clon[🔍 Clonador<br>mide estructura · ojos con Hydrogen]
+    Dispatcher -->|Proyecto grande| Director[🏗️ Nova Director<br>planos caros, obra con Hydrogen por fases]
     Dispatcher -->|Documento PDF / Word / Excel| Redactor[📄 Motor de Redacción Formal<br>redactar.py · resumir.py · conversor.py]
-    Dispatcher -->|Código grande / textos en lote| Obrero[🔧 Obrero local<br>nova_local_worker.py]
-    Biblio --> Capa0
+    Dispatcher -->|Código grande / textos en lote / privado| Obrero[🔧 Obrero local<br>nova_local_worker.py · nova_secciones.py]
+    Diseno --> Capa0
     Redactor --> Capa0
     Obrero --> Capa0[💻 Capa 0: Ollama en tu equipo<br>Qwen 3.5 pica · InternVL 3.5 mira<br>0 tokens de nube]
 
-    Dispatcher -->|Hasta 150 líneas, arreglos, lo delicado| Flash
-    Dispatcher -->|Web de referencia o 'escríbelo tú'| Flash
+    Dispatcher -->|Hasta 150 líneas, arreglos, lo delicado| Hydrogen
     Capa0 -->|Falla 3 veces| Freno[⛔ Freno en seco<br>te avisa y pide permiso<br>nunca sigue en la nube a escondidas]
-    Flash -->|Análisis en frío| Pro[🧠 Capa 2: Gemini Pro<br>subagente bajo demanda]
-    Pro -->|Arquitectura sistémica| Argon[🏛️ Capa 3: Gemini Argon<br>artillería pesada 4.0x]
-    Argon -->|3 fallos combinados| Claude[⚖️ Capa 4: Claude<br>tribunal supremo · servilleta de rescate]
+    Hydrogen -->|No sale tras 2 intentos| Asesor[🧠 Capa 2: asesor + consultas<br>Carbon → Neon → Opus]
+    Asesor -->|Arquitectura sistémica| Pesado[🏛️ Capa 3: Gemini 4 Carbon / Neon<br>artillería pesada 4x]
+    Pesado -->|3 fallos combinados| Claude[⚖️ Capa 4: Claude Sonnet / Opus<br>tribunal supremo · servilleta de rescate]
 
-    Flash --> Stop[🛡️ Hook de cierre<br>código pegado en el chat · lección apuntada]
+    Hydrogen --> Stop[🛡️ Hook de cierre<br>código pegado en el chat · lección apuntada]
     Stop --> Memoria[(🧠 Memoria local<br>tareas · servilleta · lecciones · puente de ventana)]
 ```
 
 | Capa | Motor | Rol principal | Coste |
 | :--- | :--- | :--- | :--- |
-| **🛡️ Hooks** | **`nova_core/nova_hook.py` + `nova_hook_turno.py`** | Vigilan cada mensaje y cada herramienta: bloquean o preguntan ante lo peligroso en `.gemini`, habilitan flujos Git/GitHub con permiso, frenan el gasto cada 300k tokens reales y obligan a apuntar lo aprendido. | **0 tokens (corren en local)** |
-| **Capa 0** | **Ollama: Qwen 3.5 (9B/4B) + InternVL 3.5 (visión)** | El que pica: webs de negocio desde la biblioteca, documentos formales, código grande y autocontenido, textos en lote y todo lo privado. Si falla 3 veces, **freno en seco**: te avisa y no sigue en la nube sin tu permiso. | **0 tokens de nube (0,00 €)** |
-| **Capa 1** | **Gemini Flash** | El que dirige: entiende el pedido, prepara el contrato para la Capa 0, escribe hasta 150 líneas (arreglos, integraciones, lo delicado) y repara lo que salga mal. | **Factor 1.0x** |
-| **Capa 2** | **Gemini Pro (subagente)** | Análisis en frío y asíncrono cuando Flash necesita una segunda opinión. | **Bajo demanda** |
-| **Capa 3** | **Gemini Argon** | Rediseños de arquitectura, incompatibilidades profundas y auditorías forenses. | **Factor 4.0x, solo bajo demanda** |
-| **Capa 4** | **Claude (Sonnet / Opus)** | Tribunal supremo tras 3 fallos combinados: deja una servilleta de rescate en `memory/ultimo_contexto_puente.md`. | **Uso quirúrgico** |
+| **🛡️ Hooks** | **`nova_core/nova_hook.py` + `nova_hook_turno.py`** | Vigilan cada mensaje y cada herramienta: bloquean o preguntan ante lo peligroso en `.gemini`, en proyectos de trabajo solo dejan subir la rama asignada, frenan el gasto al llegar a 1M tokens ponderados por modelo y obligan a apuntar lo aprendido. | **0 tokens (corren en local)** |
+| **Capa 0** | **Ollama: Qwen 3.5 (9B/4B) + InternVL 3.5 (visión)** | El obrero local: documentos formales, código grande y autocontenido, textos en lote, fotos del banco y todo lo privado. Si falla 3 veces, **freno en seco**: te avisa y no sigue en la nube sin tu permiso. | **0 tokens de nube (0,00 €)** |
+| **Capa 1** | **Gemini 4 Hydrogen** | La que dirige: entiende el pedido, prepara el contrato, escribe hasta 150 líneas (arreglos, integraciones, lo delicado), hace de "ojos" del clonador y construye las fases del Director. Pensamiento en Medium/Low; High solo para bugs difíciles. | **Factor 1** |
+| **Capa 2** | **Asesor (sub-agente) + consultas de ventana** | Si algo no sale tras 2 intentos: el asesor y, si hace falta, una consulta a Carbon → Neon → Opus (`herramientas/consultas`, skill `nova-piramide`). | **Bajo demanda** |
+| **Capa 3** | **Gemini 4 Carbon / Neon** (y el orquestador) | Rediseños de arquitectura, incompatibilidades profundas, auditorías forenses y los planos e inspección del Director. | **Factor 4, solo bajo demanda** |
+| **Capa 4** | **Claude (Sonnet / Opus)** | Tribunal supremo tras 3 fallos combinados: deja una servilleta de rescate en `memory/ultimo_contexto_puente.md`. Bolsa de cupo aparte. | **Sonnet factor 4 · Opus factor 10** |
+
+> **Cupo:** todos los Gemini (Hydrogen, Carbon, Neon, orquestador) comparten **una bolsa** de Antigravity y Claude/GPT otra aparte; `nova_core/nova_cupo.py` calcula cuánto gasta cada modelo y avisa antes de agotarla.
 
 > **Escuadrón Cloud Free (opcional):** con tus claves gratuitas, `free_ai_router.py` manda consultas rápidas a Codestral, OpenRouter o Groq (Whisper) sin gastar cuota de Antigravity.
 
