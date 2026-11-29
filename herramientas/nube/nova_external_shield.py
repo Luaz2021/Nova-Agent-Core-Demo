@@ -32,18 +32,31 @@ FORBIDDEN_KEYWORDS = [
     r"connection[_-]?string",
     r"database[_-]?url",
     r"sk-[a-zA-Z0-9]{20,}",
-    r"samnailsstudio",
-    r"airbnb",
-    r"edificio",
-    r"bolivar",
     # 26/11 (Claude, auditoria de Carbon): datos personales y rutas de los equipos tampoco salen
     r"[a-z]:[\\/]+users[\\/]",
-    r"\b(alexander|mart[ií]nez|luaz|cristina)\b",
     r"[\w.+-]+@[\w-]+\.[\w.]+",            # correos
     r"\b\d{8}[a-z]\b|\b[xyz]\d{7}[a-z]\b",  # DNI / NIE
     r"(\+34|\+51)?[\s-]?\b[6-9]\d{2}[\s-]?\d{3}[\s-]?\d{3}\b",  # telefonos ES / PE
     r"\b(AIza|xox[bp]-|gsk_|ghs_|github_pat_)\w{10,}",
 ]
+
+
+def _palabras_privadas() -> list[str]:
+    """v3.4: nombres y proyectos PRIVADOS de cada usuario (antes iban escritos a mano los del autor). Salen de
+    ~/.gemini/antigravity/memory/perfil_usuario.json ("nombre" y la lista opcional "palabras_privadas") y de la
+    variable NOVA_PALABRAS_PRIVADAS (separadas por comas). Ninguna de esas palabras sale hacia una IA externa."""
+    palabras = os.environ.get("NOVA_PALABRAS_PRIVADAS", "").split(",")
+    ruta = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "memory", "perfil_usuario.json")
+    try:
+        with open(ruta, encoding="utf-8-sig") as f:
+            perfil = json.load(f)
+        palabras += str(perfil.get("nombre", "")).split() + [str(p) for p in perfil.get("palabras_privadas", [])]
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    return [r"\b" + re.escape(p.strip()) + r"\b" for p in palabras if len(p.strip()) >= 3]
+
+
+FORBIDDEN_KEYWORDS += _palabras_privadas()
 # Modelo gratis por defecto: 'openrouter/free' (el router de OpenRouter elige uno gratis que este vivo). El anterior,
 # cohere/north-mini-code:free, ya no existe (comprobado en /api/v1/models el 26/11). Cambiable con OPENROUTER_MODEL.
 MODELO_OPENROUTER = os.environ.get("OPENROUTER_MODEL", "openrouter/free")

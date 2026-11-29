@@ -13,3 +13,12 @@ secrets*.json
 *.local-*
 nova_core/*.clave
 herramientas/datos/estudio_web/memoria.json
+# v3.4: estados del cerebro de diseno y caches (de cada usuario, nunca al repo)
+herramientas/diseno/datos/memoria.json
+herramientas/diseno/datos/banco_medios/_*.json
+herramientas/diseno/datos/banco_medios/_rechazadas/
+herramientas/diseno/datos/banco_medios/galeria.html
+almacen/biblioteca_web/memoria_disenos.json
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/

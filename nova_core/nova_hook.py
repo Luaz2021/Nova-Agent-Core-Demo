@@ -532,21 +532,32 @@ def secretos_en_git(comando: str, args: dict) -> str:
 
 RAMAS_INTEGRACION = RAMAS_PRINCIPALES | {"develop", "development", "dev", "staging", "integration", "integracion"}
 RE_GIT_PUSH = re.compile(r"(?i)\bgit\b[^;|&]*\bpush\b([^;|&]*)")
+RE_CD = re.compile(r"(?i)(?:^|[;&|(]|\n)\s*(cd|chdir|set-location|sl|pushd|push-location)\s+(\"([^\"]+)\"|'([^']+)'|([^\s;&|]+))")
+OPCIONES_PUSH_PROHIBIDAS = {"--all", "--mirror", "--tags", "--follow-tags", "--delete", "-d", "--prune", "--force", "-f",
+                            "--force-with-lease", "--force-if-includes"}
 
 
 def freno_trabajo(comando: str, args: dict) -> str:
-    """29/11 noche (Claude, el usuario: "en el curro me dan UNA rama; la principal la tienen bloqueada"). SOLO en repos cuyo
+    """v3.4 (el usuario: "en el curro me dan UNA rama; la principal la tienen bloqueada"). SOLO en repos cuyo
     AGENTS.md dice **Tipo:** trabajo (en los repos del usuario NO hay reglas de ramas: decision del 17/11). Ahi Nova
     no sube a ramas de integracion (main, develop...), no sube sus ramas locales nova/... y, si el AGENTS.md trae
     **Rama asignada:**, no sube a ninguna otra. Devuelve el motivo o '' si puede."""
     m = RE_GIT_PUSH.search(comando)
     if not m:
         return ""
+    cwd = str(args.get("Cwd") or args.get("cwd") or "")
     mc = RE_GIT_C.search(comando)
-    carpeta = (mc and next(g for g in mc.groups()[1:] if g)) or str(args.get("Cwd") or args.get("cwd") or "")
+    carpeta = mc and next(g for g in mc.groups()[1:] if g)
+    if not carpeta:  # v3.4: 'cd "<repo>"; git push ...' se autoaprobaba (solo se miraba -C y Cwd)
+        cds = list(RE_CD.finditer(comando[:m.start()]))
+        carpeta = cds and next(g for g in cds[-1].groups()[2:] if g)
+    carpeta = carpeta or cwd
     if not carpeta:
         return ""
-    rama, repo = rama_git(Path(carpeta))
+    p = Path(carpeta)
+    if not p.is_absolute() and cwd:
+        p = Path(cwd) / p
+    rama, repo = rama_git(p)
     if not repo:
         return ""
     try:
@@ -564,8 +575,17 @@ def freno_trabajo(comando: str, args: dict) -> str:
                               text=True, timeout=4, encoding="utf-8", errors="replace").stdout.strip() or rama
     except Exception:
         pass
+    # v3.4: --all/--mirror subian TODAS las ramas (nova/... y la principal); --tags, --delete y forzar
+    # (+refspec, -f, --force...) tambien tocan lo de la empresa. En trabajo, nunca.
+    opciones = [t.split("=", 1)[0] for t in m.group(1).split() if t.startswith("-")]
+    malas = [o for o in opciones if o in OPCIONES_PUSH_PROHIBIDAS]
+    if malas:
+        return (f"PROYECTO DE TRABAJO: '{malas[0]}' no se usa aqui (sube o borra mas que tu rama). Sube solo la rama "
+                f"asignada{(' ' + repr(asignada)) if asignada else ''}: git push origin <rama>.")
     trozos = [t.strip("'\"") for t in m.group(1).split() if not t.startswith("-")]
-    destinos = [t.split(":", 1)[-1].removeprefix("refs/heads/").lstrip("+") for t in trozos[1:]] or [rama]
+    if any(t.startswith("+") for t in trozos[1:]):
+        return "PROYECTO DE TRABAJO: '+rama' FUERZA la subida (reescribe la historia de la empresa). Sin forzar."
+    destinos = [t.split(":", 1)[-1].removeprefix("refs/heads/") for t in trozos[1:]] or [rama]
     for d in destinos:
         d = rama if d.upper() == "HEAD" else d
         if d.lower() in RAMAS_INTEGRACION or d.lower().startswith("nova/") or (asignada and d != asignada):

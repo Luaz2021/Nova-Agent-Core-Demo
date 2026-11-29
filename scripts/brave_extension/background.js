@@ -1,4 +1,4 @@
-// Nova Agent para Brave - Service Worker (MV3) · v4.0 (09/11/2026, Claude, a pedido de Luaz)
+// Nova Agent para Brave - Service Worker (MV3) · v4.0 (09/11/2026, Claude, a pedido del usuario)
 // Mantiene el WebSocket con el puente local de Nova y enruta los comandos.
 // Las acciones de navegador (pestañas, capturas) se resuelven aqui; las de pagina van al content script.
 // v4: CLICK, TYPE, PRESS_KEY, HOVER, CLICK_AT y UPLOAD_FILE usan RATON Y TECLADO REALES (chrome.debugger -> CDP Input.*),

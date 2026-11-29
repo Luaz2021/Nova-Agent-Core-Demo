@@ -14,7 +14,7 @@ description: "Indice Macro Branding, Instagram, Legal & Negocio: Manuales de mar
 ## Trampas de Nova
 - Nunca inventar datos legales (NIF/RUC, direcciones, razon social) ni cifras de mercado: pedirlos o marcar `[PENDIENTE]`.
 - Respetar el Switch de Etiqueta: compadreo solo en chat interno; entregables, clientes y Airbnb en registro profesional.
-- Reglas de negocio de cada proyecto (ej. Bolivar 1209) estan en `memory/napkin-global.md`: leer la seccion del proyecto antes de redactar para huespedes.
+- Reglas de negocio de cada proyecto (ej. un cliente concreto) estan en `memory/napkin-global.md`: leer la seccion del proyecto antes de redactar para huespedes.
 
 ## Definicion de hecho
 - Texto final auditado contra la lista de muletillas o con `humanize_check.py` (Score < 20); hook < 125 caracteres en Instagram.
