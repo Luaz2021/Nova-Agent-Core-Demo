@@ -1,7 +1,7 @@
 {
     "Version": "3.4",
     "Engine": "NovaManifestGuardian v3",
-    "GeneratedAt": "2026-11-29 20:47:37",
+    "GeneratedAt": "2026-11-29 21:15:37",
     "TotalComponents": 1277,
     "Components": [
         {
@@ -424,8 +424,8 @@
             "Type": "Script",
             "RelativePath": "scripts/start_vigia_lint.vbs",
             "TargetRelative": "antigravity/scripts/start_vigia_lint.vbs",
-            "SizeBytes": 423,
-            "SHA256": "DFA21A4FF29E2E9B2B95E6E4FC809D1A971DFE3637DACD2F85C771CD145BA9F9"
+            "SizeBytes": 422,
+            "SHA256": "6825040A55269DAD0BE087C416C6C0F93109592B4A773BBCF760C15968C11813"
         },
         {
             "Id": "template_memory_templates_gimnasio_template_md",
@@ -4729,8 +4729,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/sistema.css",
             "TargetRelative": "antigravity/almacen/biblioteca_web/sistema.css",
-            "SizeBytes": 9188,
-            "SHA256": "2AC6F4B2EF7615CED96C0C2141477640D36FCD56AFE26A5A297F6B816891FFE1"
+            "SizeBytes": 9192,
+            "SHA256": "BF4525EB013EB71AF5EC458A454F6E2B8A6AF5F9F0A86BAD7A193F1EE8276DD9"
         },
         {
             "Id": "file_almacen_biblioteca_web_textos_py",
