@@ -812,14 +812,29 @@ def esta_en_google(nombre):
     return _EN_GOOGLE[nombre]
 
 
+_CACHE_METRICAS = Path(__file__).resolve().parent / "fuentes_metricas_cache.json"
+
+
+def sustituta_medida(nombre):
+    """29/11 (Claude): la libre que capturar.elegir_sustitutas() MIDIO como la mas parecida (ancho y alturas), si la hay."""
+    try:
+        cache = json.loads(_CACHE_METRICAS.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    return (cache.get((nombre or "").strip().strip("\"'")) or {}).get("elegida")
+
+
 def fuente_google(nombre):
     # si la web ya usa una fuente de Google Fonts, la misma (la mejor sustituta es ella misma)
     if esta_en_google(nombre):
         return (nombre or "").strip().strip("\"'")
     n = (nombre or "").lower()
-    for k, v in FUENTES.items():
+    for k, v in FUENTES.items():  # 1o la tabla hecha a mano: probada pixel a pixel (apple: Inter Tight 97 % vs medidas 95 %)
         if k in n:
             return v
+    medida = sustituta_medida(nombre)  # 29/11: fuente DESCONOCIDA -> la mas parecida por medidas (python.org: Flux, Georgia)
+    if medida:
+        return medida
     if "serif" in n and "sans" not in n:
         return "Lora"
     return "Inter"

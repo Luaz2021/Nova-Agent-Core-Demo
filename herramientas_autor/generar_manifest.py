@@ -22,12 +22,14 @@ import time
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-EXCLUIR_PARTES = {"__pycache__", ".git", "medios_cache", "node_modules", ".DS_Store"}
+EXCLUIR_PARTES = {"__pycache__", ".git", "medios_cache", "node_modules", ".DS_Store",
+                  ".ruff_cache", ".pytest_cache", ".mypy_cache"}  # v3.4: la v3.3 metio .ruff_cache y el actualizador no lo encontraba
 EXCLUIR_NOMBRES = {"perfil_usuario.json", "memoria_disenos.json", "desktop.ini", "Thumbs.db"}  # v3.2: basura de Drive/Windows
 EXCLUIR_EXT = {".pyc"}
 PRESERVAR = {
     "nova_core/nova_hooks_config.json",  # el usuario puede cambiarlo (modo registro/bloqueo)
     "herramientas/datos/estudio_web/casos.json",  # v3.3: Nova le anade las correcciones del usuario
+    "herramientas/diseno/datos/banco_medios/indice.json",  # v3.4: el banco de medios de cada usuario (fotos que genera)
 }
 
 
@@ -46,6 +48,7 @@ def archivos(carpeta: Path):
             or set(rel.parts) & EXCLUIR_PARTES
             or p.name in EXCLUIR_NOMBRES
             or p.suffix in EXCLUIR_EXT
+            or (p.name.startswith(".") and p.suffix == ".json")  # v3.4: estados ocultos (.nova_hooks_estado.json...)
         ):
             continue
         yield p, rel.as_posix()

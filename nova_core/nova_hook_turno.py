@@ -792,11 +792,49 @@ def carpetas_del_mensaje(msg: str) -> list[str]:
     """Rutas de carpeta que el usuario escribe en su mensaje: pasan a ser zona del encargo."""
     zonas = []
     for m in RE_RUTA_MENSAJE.finditer(msg):
-        r = Path(next(g for g in m.groups() if g).rstrip(".\\/")).expanduser()
+        texto = next(g for g in m.groups() if g)
+        if m.group(3):  # 28/11 (Claude): sin comillas, "D:\Mis cosas\..." se cortaba en el espacio -> zona perdida
+            trozos = msg[m.start(3):].split("\n")[0].rstrip(" .,;)").split(" ")
+            cands = [_sin_tilde_real(Path(" ".join(trozos[:n]).rstrip(".\\"))) for n in range(1, len(trozos) + 1)]
+            existe = [c for c in cands if c.exists()]  # la ruta mas larga que exista...
+            nueva = [c for c in cands if not c.exists() and c.parent.is_dir() and len(str(c.parent)) > 3]
+            padre = max((c.parent for c in nueva), key=lambda q: len(str(q)), default=None)
+            if padre is not None and (not existe or len(str(padre)) >= len(str(existe[-1]))):
+                # carpeta nueva: crece palabra a palabra hasta topar con una palabra de frase ("y luego me avisas")
+                hijas = [c for c in nueva if c.parent == padre]
+                texto = str(hijas[0])
+                for c in hijas[1:]:
+                    if _RE_CORTE.match(c.name[len(Path(texto).name):].strip()):
+                        break
+                    texto = str(c)
+            elif existe:
+                texto = str(existe[-1])
+        r = _sin_tilde_real(Path(texto.rstrip(".\\/")).expanduser())  # v3.3: ~ en macOS/Linux
         d = r if r.is_dir() else (r.parent if r.parent.is_dir() else None)
+        if d is not None and not r.exists() and r.parent.is_dir() and not r.suffix:
+            d = r  # carpeta que aun no existe (Nova la creara): la zona es esa, no su padre
         if d is not None and len(str(d)) > 3:
             zonas.append(str(d))
     return zonas
+
+
+_RE_CORTE = re.compile(r"(?i)^(y|e|o|luego|despu[eé]s|que|para|porfa\w*|por|me|cuando|con|sin|pero|ok|vale|gracias)\b")
+
+
+def _sin_tilde_real(p: Path) -> Path:
+    """El usuario escribe "cafetería" y la carpeta es "cafeteria" (o al reves): usa el nombre real si hay uno igual sin tildes.
+    28/11: la tilde a veces llega rota ("cafeter�a", mensaje mal descodificado): ese caracter vale por cualquiera."""
+    import unicodedata
+    plano = lambda s: "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").lower()
+    try:
+        if not p.exists() and p.parent.is_dir():
+            patron = re.compile("^" + re.escape(plano(p.name)).replace("�", ".") + "$")
+            for h in p.parent.iterdir():
+                if patron.match(plano(h.name)):
+                    return h
+    except OSError:
+        pass
+    return p
 
 
 def actualizar_modo(datos: dict) -> dict:

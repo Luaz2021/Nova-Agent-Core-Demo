@@ -33,8 +33,9 @@ def neg(d: dict) -> dict:
 
 
 def rot(d: dict, clave: str, defecto: str) -> str:
-    """Rotulo de la categoria (recetas.json -> rotulos), escapado. Sin rotulo, el texto de hosteleria."""
-    return e((d.get("_rotulos") or {}).get(clave) or defecto)
+    """Rotulo de la categoria (recetas.json -> rotulos), escapado. Sin rotulo, el texto de hosteleria.
+    28/11: los titulos propios del negocio (concepto.py -> datos._titulos) mandan sobre los genericos."""
+    return e((d.get("_titulos") or {}).get(clave) or (d.get("_rotulos") or {}).get(clave) or defecto)
 
 
 _ICONOS: dict[str, str] = {}
@@ -343,7 +344,8 @@ def hero(d, v="tipografico"):
         cuerpo = f'<div class="contenedor hero__partido"><div class="pila hero__texto" style="--pila:1.4rem">{texto}</div>{visual}</div>'
     elif v == "video" and d.get("video"):
         vid = d["video"]
-        cuerpo = (f'<div class="hero__foto"><video class="hero__video" autoplay muted loop playsinline preload="metadata" '
+        poster = f' style="--poster: url(\'{e(vid["poster"])}\')"' if vid.get("poster") else ""  # 28/11: en movil se ve el poster
+        cuerpo = (f'<div class="hero__foto"{poster}><video class="hero__video" autoplay muted loop playsinline preload="metadata" '
                   f'poster="{e(vid.get("poster", ""))}" aria-hidden="true"><source src="{e(vid["src"])}" type="video/mp4"></video></div>'
                   f'<div class="contenedor hero__texto pila" style="--pila:1.4rem">{texto}</div>')
     else:
@@ -377,7 +379,7 @@ def hero(d, v="tipografico"):
   }
 }
 .hero__video { width: 100%; height: min(78svh, 820px); object-fit: cover; }
-@media (max-width: 759px) { .hero__video { display: none; } .hero--video .hero__foto { background: var(--field) center / cover; min-height: 40svh; } }
+@media (max-width: 759px) { .hero__video { display: none; } .hero--video .hero__foto { background: var(--poster, none) center / cover, var(--field); min-height: 46svh; } }
 .hero--video { padding-top: 0; }
 .hero--video .hero__texto { margin-top: clamp(-160px, -12vw, -60px); position: relative; background: var(--bg); padding: clamp(24px, 4vw, 56px); max-width: 760px; }
 .hero--foto { padding-top: 0; }
@@ -459,6 +461,9 @@ def destacados(d, v="tarjetas"):
   .des__rejilla--bento > :nth-child(6n) { grid-column: span 6; }
   .des__rejilla--bento > :nth-child(6n+1) .des__foto, .des__rejilla--bento > :nth-child(6n+1) .des__motivo { aspect-ratio: 16 / 9; }
   .des__rejilla--bento > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+  /* 28/11: sin huecos con 3 y 4 destacados (antes la 3a tarjeta quedaba sola con 4 columnas vacias) */
+  .des__rejilla--bento > :nth-child(3):last-child { grid-column: 1 / -1; }
+  .des__rejilla--bento > :nth-child(3):nth-last-child(2), .des__rejilla--bento > :nth-child(4):last-child { grid-column: span 3; }
 }
 .des__rejilla--bento > li { background: var(--surface); padding: clamp(14px, 1.6vw, 22px); border-radius: var(--radius); }
 .des__zigzag { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(48px, 8vw, 112px); }

@@ -24,6 +24,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import bloques as B  # noqa: E402
+import bloques_comp  # noqa: E402,F401  28/11: registra portadas y secciones de composicion en B.BLOQUES
 
 
 # ---------------------------------------------------------------------------------------------- color
@@ -316,7 +317,9 @@ def montar(datos: dict, categoria: str, receta: str = "", direccion: dict | None
     import identidad as ID
     pf = ID.perfil(rec["categoria"], rec.get("receta", ""), datos)
     paleta, motivo_pal = ID.elegir_paleta(pf, datos, leer_memoria(), semilla)
-    if paleta:
+    if (direccion.get("palette") or {}).get("fijada"):  # 28/11 cerebro de diseno: la paleta del ADN (adn.py) manda
+        motivo_pal = "ADN de diseno (herramientas/diseno/adn.py)"
+    elif paleta:
         direccion["palette"] = paleta
     css_vars, fuentes, estilo, avisos = variables(direccion)
     avisos.append(f"identidad: tipo {pf['tipo'] or '?'} · paleta {(direccion.get('palette') or {}).get('id', '?')} ({motivo_pal})")
@@ -344,7 +347,8 @@ def montar(datos: dict, categoria: str, receta: str = "", direccion: dict | None
     esq = cargar_esqueletos()[nombre_esq]
     # estilos con identidad propia (galeria, tostador): traen sus paletas y su tipografia. Si el cliente pidio colores
     # o una paleta, mandan los suyos (elegir_paleta los respeta).
-    if esq.get("paletas") or esq.get("tipografia"):
+    # 28/11: con ADN (paleta "fijada" por herramientas/diseno/adn.py) mandan su paleta y sus fuentes, no las del estilo
+    if (esq.get("paletas") or esq.get("tipografia")) and not (direccion.get("palette") or {}).get("fijada"):
         if esq.get("paletas"):
             pal_e, motivo_pal = ID.elegir_paleta({**pf, "paletas": esq["paletas"]}, datos, leer_memoria(), semilla)
             if pal_e:
@@ -363,6 +367,10 @@ def montar(datos: dict, categoria: str, receta: str = "", direccion: dict | None
         orden = orden[:orden.index("pie")] + resto + orden[orden.index("pie"):]
     else:
         orden += resto
+    comp = datos.get("_composicion") or {}  # 28/11 cerebro de diseno: el orden y las variantes los decide composicion.py
+    if comp.get("orden"):
+        orden = ["cabecera"] + [b for b in comp["orden"] if b in B.BLOQUES and b not in ("cabecera", "pie")] + ["pie"]
+        esq = {**esq, "variantes": {**(esq.get("variantes") or {}), **(comp.get("variantes") or {})}, "cierre": None, "efecto": None}
     import efectos as EF
     fotos_ef = [{"url": f["src"], "url_movil": f.get("src_movil", f["src"]), "alt": f.get("alt", "")} for f in (datos.get("fotos") or [])]
     usa_efectos = False
@@ -389,6 +397,8 @@ def montar(datos: dict, categoria: str, receta: str = "", direccion: dict | None
             continue
         info = B.BLOQUES[nombre]["variantes"]
         pedida = (esq.get("variantes") or {}).get(nombre)
+        if nombre == "hero" and datos.get("video") and "video" in info and not comp.get("orden"):  # 28/11: video si no hay composicion
+            pedida = "video"
         valida = pedida in info and (datos.get("fotos") or not info[pedida].get("fotos")) and (datos.get("video") or not info[pedida].get("video"))
         variante = pedida if valida else elegir_variante(nombre, datos, estilo, semilla + i)
         trozo, css = B.BLOQUES[nombre]["fn"](datos, variante)
@@ -494,6 +504,8 @@ def montar(datos: dict, categoria: str, receta: str = "", direccion: dict | None
 </html>
 """
     avisos += [f"dato pendiente: {p}" for p in pendientes(datos)]
+    # 28/11 cerebro de diseno (reglas.json "eyebrow"): fuera la etiquetita en mayusculas encima de cada titulo
+    pagina = re.sub(r'<(p|span) class="t-eyebrow(?: revelar)?">[^<]*</\1>\s*(?=<h[12]\b)', "", pagina)
     return pagina, avisos, usados
 
 

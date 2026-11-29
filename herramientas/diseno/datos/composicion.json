@@ -1,0 +1,304 @@
+{
+ "_leeme": "Catalogo de COMPOSICION (28/11/2026). composicion.py elige un ARCO (la historia de la web en golpes) segun lo que compra el cliente, el tipo de portada segun la sensacion, y la variante de cada seccion cuidando el RITMO (pesado -> ligero/respiro) y sin repetir la estructura de las ultimas webs. Bloques en almacen/biblioteca_web/bloques.py + bloques_comp.py. 'foto' (foto con cuadro encima) retirada de las portadas el 28/11: era la que hacia que todas parecieran iguales.",
+ "arcos": {
+  "producto": [
+   [
+    "gancho",
+    "idea",
+    "producto",
+    "ambiente",
+    "carta",
+    "lugar",
+    "accion",
+    "confianza"
+   ],
+   [
+    "gancho",
+    "producto",
+    "idea",
+    "carta",
+    "accion",
+    "ambiente",
+    "lugar",
+    "confianza"
+   ],
+   [
+    "gancho",
+    "ambiente",
+    "producto",
+    "carta",
+    "idea",
+    "accion",
+    "lugar",
+    "confianza"
+   ]
+  ],
+  "espacio": [
+   [
+    "gancho",
+    "ambiente",
+    "idea",
+    "producto",
+    "carta",
+    "accion",
+    "lugar",
+    "confianza"
+   ],
+   [
+    "gancho",
+    "idea",
+    "producto",
+    "ambiente",
+    "carta",
+    "confianza",
+    "accion",
+    "lugar"
+   ],
+   [
+    "gancho",
+    "producto",
+    "ambiente",
+    "idea",
+    "carta",
+    "lugar",
+    "accion",
+    "confianza"
+   ]
+  ],
+  "experiencia": [
+   [
+    "gancho",
+    "idea",
+    "ambiente",
+    "producto",
+    "carta",
+    "accion",
+    "lugar",
+    "confianza"
+   ],
+   [
+    "gancho",
+    "ambiente",
+    "idea",
+    "carta",
+    "producto",
+    "lugar",
+    "accion",
+    "confianza"
+   ],
+   [
+    "gancho",
+    "producto",
+    "idea",
+    "ambiente",
+    "accion",
+    "carta",
+    "lugar",
+    "confianza"
+   ]
+  ],
+  "confianza": [
+   [
+    "gancho",
+    "idea",
+    "producto",
+    "confianza",
+    "carta",
+    "lugar",
+    "accion"
+   ],
+   [
+    "gancho",
+    "producto",
+    "idea",
+    "carta",
+    "confianza",
+    "accion",
+    "lugar"
+   ],
+   [
+    "gancho",
+    "idea",
+    "carta",
+    "producto",
+    "accion",
+    "confianza",
+    "lugar"
+   ]
+  ],
+  "catalogo": [
+   [
+    "gancho",
+    "producto",
+    "carta",
+    "ambiente",
+    "idea",
+    "accion",
+    "confianza",
+    "lugar"
+   ],
+   [
+    "gancho",
+    "carta",
+    "producto",
+    "idea",
+    "ambiente",
+    "confianza",
+    "accion",
+    "lugar"
+   ]
+  ]
+ },
+ "golpes": {
+  "gancho": [
+   [
+    "hero",
+    null
+   ]
+  ],
+  "idea": [
+   [
+    "manifiesto",
+    "grande"
+   ],
+   [
+    "manifiesto",
+    "centro"
+   ],
+   [
+    "cinta",
+    "nombres"
+   ]
+  ],
+  "producto": [
+   [
+    "destacados",
+    "zigzag"
+   ],
+   [
+    "destacados",
+    "bento"
+   ],
+   [
+    "destacados",
+    "tarjetas"
+   ]
+  ],
+  "ambiente": [
+   [
+    "galeria",
+    "tira"
+   ],
+   [
+    "galeria",
+    "mosaico"
+   ]
+  ],
+  "carta": [
+   [
+    "carta",
+    "indice"
+   ],
+   [
+    "carta",
+    "menu"
+   ]
+  ],
+  "lugar": [
+   [
+    "visitanos",
+    "tarjeta"
+   ],
+   [
+    "horario",
+    "tabla"
+   ]
+  ],
+  "confianza": [
+   [
+    "faq",
+    "lista"
+   ],
+   [
+    "resenas",
+    "citas"
+   ],
+   [
+    "eventos",
+    "lista"
+   ]
+  ],
+  "accion": [
+   [
+    "reservar",
+    "gigante"
+   ],
+   [
+    "reservar",
+    "banda"
+   ]
+  ]
+ },
+ "peso": {
+  "hero": "pesado",
+  "manifiesto": "respiro",
+  "cinta": "ligero",
+  "galeria:tira": "pesado",
+  "galeria:mosaico": "pesado",
+  "destacados:zigzag": "pesado",
+  "destacados:bento": "medio",
+  "destacados:lista": "ligero",
+  "destacados:tarjetas": "medio",
+  "carta:indice": "medio",
+  "carta:menu": "medio",
+  "visitanos": "medio",
+  "horario": "ligero",
+  "faq": "ligero",
+  "resenas": "ligero",
+  "eventos": "ligero",
+  "reservar:gigante": "pesado",
+  "reservar:banda": "ligero"
+ },
+ "portadas": {
+  "calido": [
+   "collage",
+   "titular_sangre",
+   "indice",
+   "partido"
+  ],
+  "elegante": [
+   "titular_sangre",
+   "collage",
+   "poster"
+  ],
+  "energico": [
+   "titular_sangre",
+   "poster",
+   "video",
+   "collage"
+  ],
+  "tranquilo": [
+   "partido",
+   "indice",
+   "titular_sangre",
+   "tipografico"
+  ],
+  "tecnico": [
+   "poster",
+   "indice",
+   "partido",
+   "tipografico"
+  ],
+  "divertido": [
+   "collage",
+   "poster",
+   "titular_sangre",
+   "indice"
+  ]
+ },
+ "reglas": {
+  "no_repetir_portada_ultimas": 2,
+  "max_parecido_orden": 0.5,
+  "no_dos_pesados_seguidos": true
+ }
+}
