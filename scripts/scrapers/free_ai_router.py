@@ -39,7 +39,13 @@ OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY") or SECRETS.get("OPENROUTER
 MISTRAL_KEY = os.environ.get("MISTRAL_API_KEY") or SECRETS.get("MISTRAL_API_KEY")
 
 
-def call_openrouter(prompt, model="nvidia/nemotron-3.5-lightning:free", system_prompt="Eres un asistente conciso y tecnico. Responde en español directo al grano."):
+# v3.4.1: "openrouter/free" = el router de OpenRouter elige un modelo GRATIS que este vivo (los nombres concretos
+# caducan: cohere/north-mini-code:free ya no existe). Cambiable con OPENROUTER_MODEL.
+MODELO_GRATIS = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
+
+
+def call_openrouter(prompt, model=None, system_prompt="Eres un asistente conciso y tecnico. Responde en español directo al grano."):
+    model = model or MODELO_GRATIS
     if not OPENROUTER_KEY:
         return {"error": "Falta OPENROUTER_API_KEY. Configura ~/.gemini/config/secrets.env o define la variable de entorno."}
 
@@ -127,7 +133,7 @@ if __name__ == "__main__":
     if cmd == "code":
         out = call_mistral(text, model="codestral-latest")
         if out.get("status") != "ok":
-            out = call_openrouter(text, model="cohere/north-mini-code:free")
+            out = call_openrouter(text, model=MODELO_GRATIS)
         print(json.dumps(out, ensure_ascii=False, indent=2))
     elif cmd == "mistral":
         out = call_mistral(text, model="mistral-small-latest")

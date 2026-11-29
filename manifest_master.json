@@ -1,7 +1,7 @@
 {
     "Version": "3.4.1",
     "Engine": "NovaManifestGuardian v3",
-    "GeneratedAt": "2026-11-30 00:03:24",
+    "GeneratedAt": "2026-11-30 00:19:01",
     "TotalComponents": 1278,
     "Components": [
         {
@@ -370,8 +370,8 @@
             "Type": "File",
             "RelativePath": "scripts/scrapers/free_ai_router.py",
             "TargetRelative": "antigravity/scripts/scrapers/free_ai_router.py",
-            "SizeBytes": 5135,
-            "SHA256": "969B746E29AE9511D40D4A9F0E3B62C0325D5D2BB7577CEB7D4CFE427061BE8F"
+            "SizeBytes": 5394,
+            "SHA256": "E5923DD9E7D0B5B6E54658CD86F121C5EC5F74FCD40E6AC058C1BC1E2EF4554B"
         },
         {
             "Id": "file_scripts_scrapers_youtube_api_client_py",

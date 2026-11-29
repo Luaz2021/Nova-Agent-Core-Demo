@@ -116,6 +116,11 @@ v3.4.1 (30/11/2026) · ARREGLO DE INSTALACION EN EQUIPOS LIMPIOS (Windows)
     3 libreria por libreria) · IA local opcional = AVISO, no FALLA · instalador ensena el resultado del Doctor y
     recomienda nova_reparar.py · NUEVO scripts/nova_reparar.py · voz: sin pack (sin GPU NVIDIA) los avisos del hook
     y el de gasto de Voz Live los dice la voz de Microsoft/Windows (antes eran mudos).
+  REVISION DEL README (30/11): cotejado con el repo -> 171 skills (no 145), android-compose (no android-core),
+    index-java en la tabla de indices, ruta almacen/skills/hyperframes-director, 2 enlaces del indice rotos (emojis con
+    selector de variacion: el ancla de GitHub lo CONSERVA), seccion v3.4.1, Doctor + Reparar, instalacion. Comprobado
+    con script: 27 enlaces internos sin rotos, todas las skills y rutas existen.
+  scrapers/free_ai_router.py: modelo gratis = openrouter/free (OPENROUTER_MODEL); cohere/north-mini-code ya no existia.
   PRUEBAS: lista vieja sin lxml fijado en entorno limpio -> se repara sola (lxml 6.2.0 compilada); casa falsa con
     Nova sin nova_env -> nova_reparar.py la deja funcionando.
 v3.4 (29/11/2026)
