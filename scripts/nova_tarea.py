@@ -33,6 +33,7 @@ NOVA_HOME = Path.home() / ".gemini"
 INDICES = NOVA_HOME / "config" / "skills"
 ALMACEN = NOVA_HOME / "antigravity" / "almacen" / "skills"
 PIPELINE = Path(__file__).resolve().parent / "nova_pipeline_local.py"
+AG_DISENO = NOVA_HOME / "antigravity" / "herramientas" / "diseno"  # 28/11 cerebro de diseno (detector, ADN, web.py)
 
 PRESUPUESTO_SKILLS = 6000  # caracteres (~1.700 tokens): el contexto de Qwen es de 24k y la web necesita sitio
 PRESUPUESTO_DIRECCION = 6500
@@ -257,7 +258,13 @@ def modo_biblioteca(args, carpeta: Path) -> int:
         args.categoria, args.receta = cat, args.receta or rec
     print(f"[NOVA TAREA] Categoria: {args.categoria} · receta: {args.receta or '(segun el tipo)'}")
     direccion = {}
-    if not args.sin_sorteo:
+    adn_dir = carpeta / "diseno" / "direccion_biblioteca.json"  # 28/11 cerebro de diseno: si hay ADN, manda el ADN
+    if adn_dir.exists():
+        direccion = json.loads(adn_dir.read_text(encoding="utf-8"))
+        adn = json.loads((carpeta / "diseno" / "adn.json").read_text(encoding="utf-8")) if (carpeta / "diseno" / "adn.json").exists() else {}
+        args.esqueleto = args.esqueleto or adn.get("estilo_biblioteca", "")
+        print(f"[NOVA TAREA] Direccion de arte: ADN de diseno ({adn.get('sensacion_nombre', '?')}) de {adn_dir}")
+    elif not args.sin_sorteo:
         _, resumen = sortear_direccion(args.pedido or json.dumps(datos.get("negocio", {}), ensure_ascii=False),
                                        args.sector or recetas[args.categoria].get("sector") or "other", carpeta)
         print(f"[NOVA TAREA] Direccion de arte: {resumen}")
@@ -284,6 +291,8 @@ def modo_biblioteca(args, carpeta: Path) -> int:
     ruta = carpeta / "contrato_diseno.json"
     ruta.write_text(json.dumps(contrato, ensure_ascii=False, indent=2), encoding="utf-8")
     r = subprocess.run([sys.executable, "-u", str(PIPELINE), "--contrato", str(ruta), "--intentos", str(args.intentos)], cwd=carpeta)
+    if (AG_DISENO / "detector_ia.py").exists():  # 28/11: juez de "cara de IA" (aqui informa; web.py y el estudio lo exigen)
+        subprocess.run([sys.executable, "-u", str(AG_DISENO / "detector_ia.py"), str(archivo), "--perfil", "web"], cwd=carpeta)
     print("[NOVA TAREA] " + ("OK: lee reporte_final_ok.json de la carpeta de la tarea y ENSENA al usuario los textos de Qwen y los datos [PENDIENTE]."
                              if r.returncode == 0 else "FRENO: lee nova_pendiente.txt y avisa al usuario. NO lo arregles desde la nube sin su permiso."))
     return r.returncode

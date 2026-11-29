@@ -86,6 +86,7 @@
       case "SNAPSHOT": return { ok: true, data: snapshot(args) };
       case "FIND": return find(args);
       case "GET_TEXT": return getText(args);
+      case "GET_MEDIA": return getMedia(args);
       case "GET_SELECTION": return { ok: true, data: { selection: String(window.getSelection() || "") } };
       case "CLICK": return click(args);
       case "HOVER": return hover(args);
@@ -246,6 +247,42 @@
       .slice(0, max)
       .map((el) => describe(el, register(el)));
     return { ok: true, data: { query: args.text, count: matches.length, elements: matches } };
+  }
+
+  // 28/11: fotos y videos de la pagina (p. ej. lo generado en Google Flow) para guardarlos en el banco de medios de Nova.
+  // args.min = lado minimo en px (256); args.index = solo ese elemento; args.base64 = descargarlo con la sesion de la pagina.
+  async function getMedia(args) {
+    const min = Number(args.min) || 256;
+    const lista = [...document.querySelectorAll("img, video")].map((el) => {
+      const fuente = el.querySelector && el.querySelector("source");
+      const src = el.currentSrc || el.src || (fuente ? fuente.src : "");
+      const w = el.naturalWidth || el.videoWidth || el.getBoundingClientRect().width;
+      const h = el.naturalHeight || el.videoHeight || el.getBoundingClientRect().height;
+      return { tipo: el.tagName === "VIDEO" ? "video" : "foto", src, w: Math.round(w), h: Math.round(h), alt: el.alt || "" };
+    }).filter((m) => m.src && !m.src.startsWith("data:image/svg") && Math.min(m.w, m.h) >= min);
+    const sel = args.index !== undefined ? lista.slice(Number(args.index), Number(args.index) + 1) : lista;
+    const salida = [];
+    for (const m of sel) {
+      const item = { tipo: m.tipo, src: m.src.slice(0, 500), w: m.w, h: m.h, alt: m.alt };
+      if (args.base64) {
+        try {
+          const r = await fetch(m.src, { credentials: "include" });
+          const b = await r.blob();
+          if (b.size > 30 * 1024 * 1024) item.error = "demasiado grande (> 30 MB)";
+          else {
+            item.mime = b.type;
+            item.base64 = await new Promise((ok, mal) => {
+              const fr = new FileReader();
+              fr.onload = () => ok(String(fr.result).split(",")[1]);
+              fr.onerror = mal;
+              fr.readAsDataURL(b);
+            });
+          }
+        } catch (e) { item.error = String(e && e.message ? e.message : e); }
+      }
+      salida.push(item);
+    }
+    return { ok: true, data: { url: location.href, total: lista.length, media: salida } };
   }
 
   function getText(args) {

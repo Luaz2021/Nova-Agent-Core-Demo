@@ -1,0 +1,18 @@
+{
+ "detectar": "helad|gelat|ice cream|horchat|granizad|polo artesan",
+ "fotos": "gelato|ice cream|icecream|sorbet|cone|scoop|popsicle|waffle cone",
+ "no_fotos": "snow|glacier|iceberg|frozen lake|hockey",
+ "buscar": [
+  "gelato display",
+  "ice cream cone",
+  "artisan gelato scoop",
+  "gelato shop",
+  "sorbet"
+ ],
+ "paletas": [
+  "galeria-blanca",
+  "galeria-piedra",
+  "espresso-crema",
+  "harina-trigo"
+ ]
+}

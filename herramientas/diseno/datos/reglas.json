@@ -1,0 +1,352 @@
+{
+ "_leeme": "Reglas MEDIBLES del cerebro de diseno de Nova (28/11/2026). Las usa herramientas/diseno/detector_ia.py en TODAS las puertas (biblioteca, estudio, nova_tarea, director). Para ajustar: cambia los numeros o el nivel (falla = bloquea la entrega, aviso = se ensena, off = no se mira). No hace falta tocar codigo.",
+ "perfiles": {
+  "web": "web de negocio o landing: se mira todo lo de 'web' y 'comun'",
+  "panel": "dashboard, panel de admin o app de uso diario: se mira 'panel' y 'comun' (sin reglas de portada)"
+ },
+ "umbrales": {
+  "max_familias_tipograficas": 2,
+  "max_botones_rellenos_portada": 1,
+  "max_caracteres_linea": 80,
+  "min_contraste_texto": 4.5,
+  "min_contraste_texto_grande": 3.0,
+  "max_parrafos_centrados_largos": 1,
+  "min_tarjetas_gemelas": 3,
+  "max_colores_graficas": 5,
+  "max_blur_sombra_px": 30,
+  "max_radio_tarjeta_panel_px": 16,
+  "max_antetitulos": 3,
+  "max_secciones_misma_maqueta": 2,
+  "min_titular_gigante_vw": 8
+ },
+ "frases_ia": [
+  "bienvenid",
+  "sin friccion",
+  "sin fricción",
+  "siguiente nivel",
+  "lleva tu negocio",
+  "eleva tu",
+  "potencia tu",
+  "revoluciona",
+  "transforma tu",
+  "experiencia unica",
+  "experiencia única",
+  "soluciones innovadoras",
+  "todo en un solo lugar",
+  "descubre el poder",
+  "desbloquea",
+  "a otro nivel",
+  "tu aliado",
+  "calidad y confianza",
+  "pasion por",
+  "pasión por"
+ ],
+ "fuentes_genericas_titular": [
+  "inter",
+  "roboto",
+  "poppins",
+  "montserrat",
+  "open sans",
+  "lato",
+  "arial",
+  "helvetica",
+  "space grotesk",
+  "dm sans",
+  "nunito",
+  "raleway",
+  "plus jakarta sans",
+  "geist",
+  "source sans 3",
+  "work sans",
+  "system-ui",
+  "segoe ui",
+  "-apple-system",
+  "sans-serif"
+ ],
+ "colores_ia": {
+  "_nota": "Acentos que delatan plantilla de IA (azul SaaS, indigo y lavanda de Tailwind). Distancia de color < 'tolerancia' = coincide.",
+  "tolerancia": 22,
+  "lista": [
+   "#1D4ED8",
+   "#2563EB",
+   "#3B82F6",
+   "#4F46E5",
+   "#6366F1",
+   "#7C3AED",
+   "#8B5CF6",
+   "#A78BFA",
+   "#A855F7",
+   "#EC4899"
+  ]
+ },
+ "colores_graficas_por_defecto": {
+  "_nota": "Paletas por defecto de Chart.js / Excel / Bootstrap 3: el 'dashboard de 2010'.",
+  "lista": [
+   "#FF6384",
+   "#36A2EB",
+   "#FFCE56",
+   "#4BC0C0",
+   "#9966FF",
+   "#FF9F40",
+   "#4572A7",
+   "#AA4643",
+   "#89A54E",
+   "#80699B",
+   "#337AB7",
+   "#5CB85C",
+   "#F0AD4E",
+   "#D9534F",
+   "#5BC0DE"
+  ]
+ },
+ "chequeos": [
+  {
+   "id": "degradado_violeta",
+   "perfil": "comun",
+   "nivel": "falla",
+   "nombre": "Degradado violeta/rosa/azul",
+   "arreglo": "Fondo plano con 2 colores de marca + 1 neutro. Si quieres textura: grano al 5 % o una foto, no un degradado."
+  },
+  {
+   "id": "eyebrow",
+   "perfil": "comun",
+   "nivel": "falla",
+   "nombre": "Etiqueta en MAYUSCULAS encima del titulo",
+   "arreglo": "Quitala. Si hace falta contexto, va en el propio titular o en una linea normal debajo."
+  },
+  {
+   "id": "badge_sobre_h1",
+   "perfil": "web",
+   "nivel": "falla",
+   "nombre": "Pastilla/badge encima del titular",
+   "arreglo": "Quitala. Lo 'nuevo' se dice en el titular o en un aviso del header."
+  },
+  {
+   "id": "palabra_color_h1",
+   "perfil": "web",
+   "nivel": "aviso",
+   "nombre": "Una palabra del titular en otro color o en cursiva de acento",
+   "arreglo": "Titular de un solo color. El enfasis lo da el tamano, el peso o la foto, no pintar una palabra (tic de IA 2025-2026)."
+  },
+  {
+   "id": "frases_ia",
+   "perfil": "comun",
+   "nivel": "falla",
+   "nombre": "Frases de plantilla ('Bienvenidos', 'siguiente nivel'...)",
+   "arreglo": "Titular con lo que gana el cliente, concreto y en menos de 8 palabras: 'Pan de masa madre, horneado a las 6'."
+  },
+  {
+   "id": "tarjetas_gemelas_icono",
+   "perfil": "web",
+   "nivel": "falla",
+   "nombre": "3 o mas tarjetas identicas con icono o emoji arriba",
+   "arreglo": "Cambia el patron: lista con fotos reales, zigzag, o una tarjeta grande y dos pequenas (bento) con contenido distinto."
+  },
+  {
+   "id": "emoji_icono",
+   "perfil": "comun",
+   "nivel": "falla",
+   "nombre": "Emojis usados como iconos",
+   "arreglo": "Un solo set de iconos de linea (Lucide), 1,5 px de trazo, 20-24 px."
+  },
+  {
+   "id": "botones_portada",
+   "perfil": "web",
+   "nivel": "falla",
+   "nombre": "Mas de un boton relleno en la portada",
+   "arreglo": "UN boton principal. El segundo, como enlace de texto o boton de borde."
+  },
+  {
+   "id": "familias",
+   "perfil": "comun",
+   "nivel": "falla",
+   "nombre": "Demasiadas tipografias",
+   "arreglo": "Maximo 2: una para titulares con caracter y una para texto."
+  },
+  {
+   "id": "fuente_generica_h1",
+   "perfil": "web",
+   "nivel": "falla",
+   "nombre": "Titular con fuente generica (Inter, Poppins, Montserrat...)",
+   "arreglo": "Titular con una fuente con caracter (ver sensaciones.json). Inter y similares solo para texto."
+  },
+  {
+   "id": "color_ia",
+   "perfil": "comun",
+   "nivel": "falla",
+   "nombre": "Acento azul SaaS / indigo / lavanda de plantilla",
+   "arreglo": "Acento sacado de la marca o de las referencias (adn.json). Un solo acento y solo para lo que se pulsa."
+  },
+  {
+   "id": "contraste",
+   "perfil": "comun",
+   "nivel": "falla",
+   "nombre": "Texto con poco contraste",
+   "arreglo": "Minimo 4,5:1 (3:1 en textos grandes). Sobre fotos, velo oscuro de 0 a 60 %."
+  },
+  {
+   "id": "lineas_largas",
+   "perfil": "comun",
+   "nivel": "aviso",
+   "nombre": "Parrafos con lineas eternas",
+   "arreglo": "Ancho maximo ~65 caracteres (max-width: 65ch) e interlineado 1,6."
+  },
+  {
+   "id": "todo_centrado",
+   "perfil": "comun",
+   "nivel": "aviso",
+   "nombre": "Parrafos largos centrados",
+   "arreglo": "Centra solo titulares cortos. El texto corrido, alineado a la izquierda."
+  },
+  {
+   "id": "iconos_mezclados",
+   "perfil": "comun",
+   "nivel": "aviso",
+   "nombre": "Iconos de varios sets",
+   "arreglo": "Un solo set (Lucide) con el mismo grosor y tamano."
+  },
+  {
+   "id": "carrusel_portada",
+   "perfil": "web",
+   "nivel": "aviso",
+   "nombre": "Carrusel automatico en la portada",
+   "arreglo": "Un solo mensaje fijo y fuerte con una foto."
+  },
+  {
+   "id": "glass_glow",
+   "perfil": "comun",
+   "nivel": "aviso",
+   "nombre": "Glass / brillos de neon de adorno",
+   "arreglo": "Quita backdrop-filter y sombras de color. Superficies planas con borde de 1 px."
+  },
+  {
+   "id": "pasos_123",
+   "perfil": "web",
+   "nivel": "aviso",
+   "nombre": "Seccion de pasos 1-2-3 / 01-02-03",
+   "arreglo": "Solo si el proceso es de verdad lo que se vende. Si no, quitala o cuentala con fotos."
+  },
+  {
+   "id": "franja_cifras",
+   "perfil": "web",
+   "nivel": "aviso",
+   "nombre": "Franja de cifras (+500 clientes, 98 %...)",
+   "arreglo": "Solo cifras REALES del negocio y dentro de un contexto (junto a una resena o un caso)."
+  },
+  {
+   "id": "logo_iniciales",
+   "perfil": "comun",
+   "nivel": "aviso",
+   "nombre": "Logo hecho con iniciales en un circulo",
+   "arreglo": "Nombre escrito con la fuente de titulares (logotipo de texto) hasta que el cliente tenga su logo."
+  },
+  {
+   "id": "sin_reduced_motion",
+   "perfil": "comun",
+   "nivel": "aviso",
+   "nombre": "Animaciones sin respetar 'reducir movimiento'",
+   "arreglo": "@media (prefers-reduced-motion: reduce) { animaciones y transiciones fuera }."
+  },
+  {
+   "id": "kpi_icono_circulo",
+   "perfil": "panel",
+   "nivel": "falla",
+   "nombre": "Tarjetas de cifras con icono en circulo de color (el dashboard de 2010)",
+   "arreglo": "KPI = etiqueta pequena + cifra grande con numeros tabulares + variacion (+4,2 %) + minigrafica. Sin icono, sin circulo, sin fondo de color."
+  },
+  {
+   "id": "graficas_arcoiris",
+   "perfil": "panel",
+   "nivel": "falla",
+   "nombre": "Graficas con muchos colores o los colores por defecto de Chart.js/Excel",
+   "arreglo": "Un color de acento para el dato importante y grises para el resto. Maximo 5 series; si hay mas, agrupa en 'Otros'."
+  },
+  {
+   "id": "tarjetas_color_panel",
+   "perfil": "panel",
+   "nivel": "falla",
+   "nombre": "Tarjetas con fondo de color fuerte o degradado",
+   "arreglo": "Tarjetas del color de la superficie con borde de 1 px. El color solo para estados (ok, alerta, error) y el acento."
+  },
+  {
+   "id": "sombras_gordas",
+   "perfil": "panel",
+   "nivel": "aviso",
+   "nombre": "Sombras grandes y difusas en todas las tarjetas",
+   "arreglo": "Borde de 1 px o sombra minima (0 1px 2px). La jerarquia la dan el espacio y la tipografia."
+  },
+  {
+   "id": "numeros_no_tabulares",
+   "perfil": "panel",
+   "nivel": "aviso",
+   "nombre": "Cifras sin numeros tabulares o centradas en tablas",
+   "arreglo": "font-variant-numeric: tabular-nums y columnas de numeros alineadas a la derecha."
+  },
+  {
+   "id": "sidebar_degradado",
+   "perfil": "panel",
+   "nivel": "aviso",
+   "nombre": "Barra lateral con degradado o azul marino saturado",
+   "arreglo": "Barra lateral del color del fondo o un gris un paso mas oscuro, iconos de linea y el activo marcado con el acento."
+  },
+  {
+   "id": "radio_exagerado",
+   "perfil": "panel",
+   "nivel": "aviso",
+   "nombre": "Esquinas muy redondeadas en un panel de trabajo",
+   "arreglo": "Radio 6-12 px en paneles. Las pastillas gigantes son de landing, no de herramienta."
+  },
+  {
+   "id": "tarta_3d",
+   "perfil": "panel",
+   "nivel": "aviso",
+   "nombre": "Graficas de tarta/donut con muchas porciones",
+   "arreglo": "Barras horizontales ordenadas. Donut solo con 2-4 porciones."
+  },
+  {
+   "id": "3d_en_caja",
+   "perfil": "web",
+   "nivel": "falla",
+   "nombre": "Escena 3D metida en una caja (borde, esquinas, fondo)",
+   "arreglo": "El 3D es la pantalla: <canvas> fijo a sangre (position:fixed; inset:0) detras de todo y el texto en las esquinas. Nada de tarjeta alrededor."
+  },
+  {
+   "id": "3d_sin_camara",
+   "perfil": "web",
+   "nivel": "falla",
+   "solo_premium": true,
+   "nombre": "El 3D no cambia al bajar (sin coreografia de camara)",
+   "arreglo": "2-3 planos de camara ligados al scroll (kit: herramientas/diseno/kit_premium_3d/escena.js). Que cada seccion cuente algo distinto del objeto."
+  },
+  {
+   "id": "antetitulos_de_mas",
+   "perfil": "web",
+   "nivel": "falla",
+   "nombre": "Antetitulo pequeno encima de casi cada titular",
+   "arreglo": "Maximo 3 en toda la web. El contexto va en el propio titular. Es la huella numero 1 de plantilla."
+  },
+  {
+   "id": "maqueta_repetida",
+   "perfil": "web",
+   "nivel": "falla",
+   "nombre": "La misma maqueta en 3+ secciones (p.ej. titulo izquierda + caja derecha)",
+   "arreglo": "Cambia el ritmo: una seccion a sangre, otra con tipografia gigante, otra con galeria horizontal o foto que sigue al cursor (composicion.json)."
+  },
+  {
+   "id": "sin_sangre",
+   "perfil": "web",
+   "nivel": "falla",
+   "solo_premium": true,
+   "nombre": "Ninguna seccion a sangre (todo dentro de un contenedor)",
+   "arreglo": "Al menos una foto, video o lienzo de lado a lado de la pantalla."
+  },
+  {
+   "id": "sin_titular_gigante",
+   "perfil": "web",
+   "nivel": "falla",
+   "solo_premium": true,
+   "nombre": "Ningun titular o cifra gigante (momento 'guau')",
+   "arreglo": "Una palabra o cifra a 8vw o mas (la marca en la portada, 1.900 m, la firma del pie)."
+  }
+ ]
+}

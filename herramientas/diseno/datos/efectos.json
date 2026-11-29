@@ -1,0 +1,29 @@
+{
+ "_leeme": "Catalogo de efectos con NOMBRE. Regla del cerebro de diseno: 1 efecto FIRMA por web (cuenta algo del negocio) + maximo 3 MICRO. Siempre con prefers-reduced-motion y quieto en movil si pesa. 'biblioteca' = ya hecho en almacen/biblioteca_web (bloque o decorador data-efecto); 'skill' = como hacerlo a mano (estudio o director).",
+ "firma": {
+  "zoom_producto": {"nombre": "Zoom al producto", "llano": "la foto empieza muy cerca y se aleja al bajar", "pega": ["producto", "espacio"], "biblioteca": {"bloque": "zoom"}, "skill": "cinematic-gsap-lenis-motion-system", "peso": "bajo"},
+  "foto_en_mascara": {"nombre": "Foto que se abre en mascara", "llano": "la foto aparece abriendose dentro de una forma", "pega": ["experiencia", "confianza", "producto"], "biblioteca": {"bloque": "mascara"}, "skill": "cinematic-gsap-lenis-motion-system", "peso": "bajo"},
+  "galeria_horizontal": {"nombre": "Galeria horizontal con scroll", "llano": "al bajar, las fotos pasan de lado", "pega": ["espacio", "experiencia", "catalogo"], "biblioteca": {"bloque": "horizontal"}, "skill": "gsap-scrolltrigger", "peso": "medio"},
+  "tarjetas_apiladas": {"nombre": "Tarjetas que se apilan", "llano": "cada tarjeta se queda pegada y la siguiente se pone encima", "pega": ["confianza", "experiencia"], "biblioteca": {"bloque": "apiladas"}, "skill": "cinematic-gsap-lenis-motion-system", "peso": "bajo"},
+  "pasos_con_fotos": {"nombre": "Proceso con fotos fijadas", "llano": "el texto se queda quieto y las fotos del proceso van cambiando", "pega": ["producto"], "biblioteca": {"bloque": "pasos"}, "skill": "gsap-scrolltrigger", "peso": "medio", "nota": "solo si el proceso ES lo que se vende (obrador, tostado, taller)"},
+  "video_de_fondo": {"nombre": "Video de portada", "llano": "un video corto en bucle detras del titular", "pega": ["espacio", "experiencia"], "biblioteca": {"bloque": "video"}, "skill": "scroll-video-ffmpeg-webcodecs", "peso": "alto", "nota": "mp4 < 6 MB, muted, playsinline, poster; en movil el poster"},
+  "texto_que_se_enciende": {"nombre": "Texto que se enciende con el scroll", "llano": "un parrafo se va iluminando palabra a palabra", "pega": ["confianza", "experiencia"], "biblioteca": {"decorador": "relleno"}, "peso": "bajo"},
+  "mesa_giratoria": {"nombre": "Carrusel circular con el scroll", "llano": "una foto cenital (mesa, plato) gira al bajar y van apareciendo productos", "pega": ["producto"], "skill": "gsap-scrolltrigger", "peso": "medio", "como": "foto cenital circular en una seccion fijada (pin); rotate: scroll * 0.25deg; productos en posiciones polares que aparecen con opacidad"},
+  "vuela_al_carrito": {"nombre": "El producto vuela al carrito", "llano": "al pulsar 'anadir', la foto del producto vuela hasta la bolsa", "pega": ["producto", "catalogo"], "skill": "motion-design", "peso": "bajo", "como": "clonar la imagen, FLIP hasta el icono de la bolsa (transform + 600 ms ease-in-out), y rebote del contador"},
+  "dia_noche": {"nombre": "Dia y noche con la misma foto", "llano": "al pasar el raton o al bajar, el local se hace de noche", "pega": ["espacio", "experiencia"], "skill": "cinematic-gsap-lenis-motion-system", "peso": "bajo", "como": "2 fotos IDENTICAS (la de noche regenerada desde la de dia con generar.py --desde) superpuestas; clip-path o opacidad siguiendo el cursor o el scroll"},
+  "secuencia_scroll": {"nombre": "Secuencia de imagenes con el scroll (truco Apple)", "llano": "el producto gira o se monta segun bajas", "pega": ["producto"], "skill": "scroll-video-ffmpeg-webcodecs", "peso": "alto", "como": "video del producto -> frames webp con FFmpeg -> canvas que pinta el frame segun el scroll"},
+  "pegatinas_arrastrables": {"nombre": "Pegatinas que se arrastran", "llano": "fotos o sellos que puedes mover con el raton", "pega": ["producto"], "skill": "motion-design", "peso": "bajo", "como": "pointer events + transform, inercia corta, solo en escritorio"},
+  "contador_real": {"nombre": "Cifras que cuentan", "llano": "un numero REAL del negocio cuenta desde 0", "pega": ["confianza", "espacio"], "biblioteca": {"decorador": "contador"}, "peso": "bajo", "nota": "solo con cifras reales que de el cliente"},
+  "boton_magnetico": {"nombre": "Boton magnetico", "llano": "el boton principal se acerca un poco al raton", "pega": ["producto", "experiencia"], "biblioteca": {"decorador": "magnetico"}, "peso": "bajo"}
+ },
+ "micro": {
+  "titular_sube": {"nombre": "Titular que sube por palabras", "biblioteca": {"decorador": "titular"}, "spec": "mascara, 60 ms entre palabras, 500 ms"},
+  "boton_magnetico": {"nombre": "Boton magnetico", "biblioteca": {"decorador": "magnetico"}, "spec": "hasta 10 px hacia el cursor a menos de 80 px, vuelve con muelle"},
+  "hover_estados": {"nombre": "Estados al pasar el raton", "spec": "botones suben 2 px, tarjetas escala 1.02, 200 ms ease-out; focus visible con anillo del acento"},
+  "foto_sigue_cursor": {"nombre": "Foto que sigue al cursor en una lista", "spec": "lista de servicios; al pasar, una foto de 320 px sigue al raton con retraso (lerp 0.15)"},
+  "subrayado_dibujado": {"nombre": "Subrayado que se dibuja", "spec": "enlaces: background-size 0 -> 100 % en 250 ms"},
+  "cabecera_encoge": {"nombre": "Cabecera que encoge", "spec": "88 -> 64 px tras 80 px de scroll, fondo solido (sin blur)"},
+  "odometro_precio": {"nombre": "Precio tipo odometro", "spec": "cada digito rueda en vertical al cambiar de tamano/opcion, 400 ms"},
+  "aparece_al_bajar": {"nombre": "Aparece al bajar", "spec": "sube 24 px y aparece, 80 ms de escalonado, una sola vez"}
+ }
+}

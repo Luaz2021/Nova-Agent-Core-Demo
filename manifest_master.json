@@ -1,8 +1,8 @@
 {
-    "Version": "3.3",
+    "Version": "3.4",
     "Engine": "NovaManifestGuardian v3",
-    "GeneratedAt": "2026-11-26 21:36:54",
-    "TotalComponents": 1181,
+    "GeneratedAt": "2026-11-29 20:24:56",
+    "TotalComponents": 1277,
     "Components": [
         {
             "Id": "rule_gemini_md",
@@ -10,8 +10,8 @@
             "Type": "Rule",
             "RelativePath": "GEMINI.md",
             "TargetRelative": "config/GEMINI.md",
-            "SizeBytes": 22807,
-            "SHA256": "759C98D4D14240B60E36C59E810C02DC7369424B8DB3A3A3E9139D14D2472BCE"
+            "SizeBytes": 23034,
+            "SHA256": "813F9D0DC71CC742E43495EC5326E7FB9E6F752B5074F29F53D285DE3E008E61"
         },
         {
             "Id": "config_ayuda_md",
@@ -19,35 +19,8 @@
             "Type": "Config",
             "RelativePath": "AYUDA.md",
             "TargetRelative": "config/AYUDA.md",
-            "SizeBytes": 7738,
-            "SHA256": "76B7BB5800197B315D43323B82DC6282185A9B4B2A1B0428B3B152E0DCB0B6F5"
-        },
-        {
-            "Id": "file_scripts__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "scripts/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/scripts/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_scripts__ruff_cache_0_17_3_3562996381577014235",
-            "Name": "3562996381577014235",
-            "Type": "File",
-            "RelativePath": "scripts/.ruff_cache/0.17.3/3562996381577014235",
-            "TargetRelative": "antigravity/scripts/.ruff_cache/0.17.3/3562996381577014235",
-            "SizeBytes": 644,
-            "SHA256": "4E6E4BDF6F13C7E46C78F2F66B068EE70D25DFCE33F01F9B5F1608D484050F18"
-        },
-        {
-            "Id": "file_scripts__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "scripts/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/scripts/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
+            "SizeBytes": 8297,
+            "SHA256": "49C4F55D4144F040822FC552C948EEA6149023987BD012D7F6FE527354ADF031"
         },
         {
             "Id": "script_scripts_actualizar_nova_py",
@@ -64,8 +37,8 @@
             "Type": "File",
             "RelativePath": "scripts/brave_extension/background.js",
             "TargetRelative": "antigravity/scripts/brave_extension/background.js",
-            "SizeBytes": 27116,
-            "SHA256": "5F2C101F56F14D4C587395E57A11866DFFCE5811CDB08CBC12FAAFFA6EF23CAD"
+            "SizeBytes": 29190,
+            "SHA256": "18BEA73749ED8D50BC27504817A4F9F354F56B5774E852C9ABBF79BDDBC0E3B2"
         },
         {
             "Id": "file_scripts_brave_extension_content_js",
@@ -73,8 +46,8 @@
             "Type": "File",
             "RelativePath": "scripts/brave_extension/content.js",
             "TargetRelative": "antigravity/scripts/brave_extension/content.js",
-            "SizeBytes": 34481,
-            "SHA256": "1C341ECC08807C3229A0B7E57F92646FD1EF75EBC9F53B83A63AA3D588C915C6"
+            "SizeBytes": 36473,
+            "SHA256": "206C59D4FA768430F485BB3885ED56018201B3030201A664B8D841296472C382"
         },
         {
             "Id": "file_scripts_brave_extension_manifest_json",
@@ -334,8 +307,8 @@
             "Type": "Script",
             "RelativePath": "scripts/nova_tarea.py",
             "TargetRelative": "antigravity/scripts/nova_tarea.py",
-            "SizeBytes": 26060,
-            "SHA256": "EEB179EC73190A1F0E605CEB23DC3ECA010BF37A98FBD50A86304BE46DB405A5"
+            "SizeBytes": 26973,
+            "SHA256": "9E83762DBCBA990AC442F00ED2C0808EEBCF76C2E944BE19D9503FFFDE039BEA"
         },
         {
             "Id": "script_scripts_nova_turn_telemetry_py",
@@ -399,33 +372,6 @@
             "TargetRelative": "antigravity/scripts/scrapers/youtube_api_client.py",
             "SizeBytes": 3084,
             "SHA256": "5CCCB1BB05FBF07945BD5AF85152251F074544D5B173238B6125677A7613E01A"
-        },
-        {
-            "Id": "file_scripts_security__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "scripts/security/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/scripts/security/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_scripts_security__ruff_cache_0_17_3_11271427678791791787",
-            "Name": "11271427678791791787",
-            "Type": "File",
-            "RelativePath": "scripts/security/.ruff_cache/0.17.3/11271427678791791787",
-            "TargetRelative": "antigravity/scripts/security/.ruff_cache/0.17.3/11271427678791791787",
-            "SizeBytes": 212,
-            "SHA256": "5EE3FCC07EA3DE8989FBFE4E792B41819CE036C3C9A67F6517CA2AA27378DE08"
-        },
-        {
-            "Id": "file_scripts_security__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "scripts/security/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/scripts/security/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_scripts_security_entropy_secret_scanner_py",
@@ -525,33 +471,6 @@
             "TargetRelative": "antigravity/memory/tasks.template.md",
             "SizeBytes": 349,
             "SHA256": "D868F7EC1ACA27608F76C2E6923FA35D957F43E8066D61768A1E2E07C5E85C0E"
-        },
-        {
-            "Id": "file_nova_core__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "nova_core/.ruff_cache/.gitignore",
-            "TargetRelative": "nova_core/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_nova_core__ruff_cache_0_17_3_10386824692698405185",
-            "Name": "10386824692698405185",
-            "Type": "File",
-            "RelativePath": "nova_core/.ruff_cache/0.17.3/10386824692698405185",
-            "TargetRelative": "nova_core/.ruff_cache/0.17.3/10386824692698405185",
-            "SizeBytes": 628,
-            "SHA256": "C62874DA99C5BAB5994D93B74FF1DEBB0D4E475A805E2A1CB671F4F1999E5BB6"
-        },
-        {
-            "Id": "file_nova_core__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "nova_core/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "nova_core/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_nova_core_analysis_options_yaml",
@@ -685,8 +604,8 @@
             "Type": "File",
             "RelativePath": "nova_core/nova_hook.py",
             "TargetRelative": "nova_core/nova_hook.py",
-            "SizeBytes": 96426,
-            "SHA256": "141924B09CF568CA641FA73F8D64966F1FDA4DC5AEE4FDF499E4E5B4B909FC10"
+            "SizeBytes": 106674,
+            "SHA256": "E98A3C5CD6E69F7F42B6A298DBEA3B16690EDC0EA126BD47BD2FAB9D4D7D6778"
         },
         {
             "Id": "file_nova_core_nova_hook_turno_py",
@@ -694,8 +613,8 @@
             "Type": "File",
             "RelativePath": "nova_core/nova_hook_turno.py",
             "TargetRelative": "nova_core/nova_hook_turno.py",
-            "SizeBytes": 80578,
-            "SHA256": "1463A0899C876406A9FED5165915C7FE8A7001C93601018BB5D6C8D2682A3EC1"
+            "SizeBytes": 82840,
+            "SHA256": "6F78E228520939D68FE984507AFB7B65D2A446EC460EFCC1B155EB379072F423"
         },
         {
             "Id": "file_nova_core_nova_hooks_config_json",
@@ -751,33 +670,6 @@
             "TargetRelative": "nova_core/README.md",
             "SizeBytes": 2329,
             "SHA256": "7705BA3FE82972A3C87BB5EC4A6FF7C97BBCD19C66E97AE81C5EA733F5A40D6F"
-        },
-        {
-            "Id": "file_nova_core_redaccion__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "nova_core/redaccion/.ruff_cache/.gitignore",
-            "TargetRelative": "nova_core/redaccion/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_nova_core_redaccion__ruff_cache_0_17_3_10035843187755916452",
-            "Name": "10035843187755916452",
-            "Type": "File",
-            "RelativePath": "nova_core/redaccion/.ruff_cache/0.17.3/10035843187755916452",
-            "TargetRelative": "nova_core/redaccion/.ruff_cache/0.17.3/10035843187755916452",
-            "SizeBytes": 516,
-            "SHA256": "E929EC65729D4886C515CBD07E230EA30D13F509AB096D8AB95B3E0C26ED5D59"
-        },
-        {
-            "Id": "file_nova_core_redaccion__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "nova_core/redaccion/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "nova_core/redaccion/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_nova_core_redaccion___init___py",
@@ -1122,60 +1014,6 @@
             "SHA256": "F7B4FAA595910B19B9291D0CF76FCB5AA1E4E3C91A05072B40F9C5A1A8DC942B"
         },
         {
-            "Id": "file_herramientas__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas__ruff_cache_0_17_3_6234543295220225891",
-            "Name": "6234543295220225891",
-            "Type": "File",
-            "RelativePath": "herramientas/.ruff_cache/0.17.3/6234543295220225891",
-            "TargetRelative": "antigravity/herramientas/.ruff_cache/0.17.3/6234543295220225891",
-            "SizeBytes": 204,
-            "SHA256": "2FC913AFFABA4B33EFF5050FC518D92C3B9A1E167057AAD803BDE5E6C57EEEED"
-        },
-        {
-            "Id": "file_herramientas__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
-        },
-        {
-            "Id": "file_herramientas_api_xray__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/api_xray/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/api_xray/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_api_xray__ruff_cache_0_17_3_8748947288843617302",
-            "Name": "8748947288843617302",
-            "Type": "File",
-            "RelativePath": "herramientas/api_xray/.ruff_cache/0.17.3/8748947288843617302",
-            "TargetRelative": "antigravity/herramientas/api_xray/.ruff_cache/0.17.3/8748947288843617302",
-            "SizeBytes": 252,
-            "SHA256": "03E17B9D993E6915B97DFAD7ED34D22FBFDC0A425C804492A6B8F25225009DA5"
-        },
-        {
-            "Id": "file_herramientas_api_xray__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/api_xray/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/api_xray/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
-        },
-        {
             "Id": "file_herramientas_api_xray_api_xray_py",
             "Name": "api_xray.py",
             "Type": "File",
@@ -1183,33 +1021,6 @@
             "TargetRelative": "antigravity/herramientas/api_xray/api_xray.py",
             "SizeBytes": 3530,
             "SHA256": "15417F0AB40BD6F505B5B6FBA0B41DEDB3357266E63A2CEE0806A9820301EA65"
-        },
-        {
-            "Id": "file_herramientas_api_xray_core__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/api_xray/core/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/api_xray/core/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_api_xray_core__ruff_cache_0_17_3_6026039868904126481",
-            "Name": "6026039868904126481",
-            "Type": "File",
-            "RelativePath": "herramientas/api_xray/core/.ruff_cache/0.17.3/6026039868904126481",
-            "TargetRelative": "antigravity/herramientas/api_xray/core/.ruff_cache/0.17.3/6026039868904126481",
-            "SizeBytes": 444,
-            "SHA256": "F40752103003EBED0B1D6816A4C544412C4C79F40787B6CAECEF0EB5ED47F086"
-        },
-        {
-            "Id": "file_herramientas_api_xray_core__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/api_xray/core/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/api_xray/core/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_herramientas_api_xray_core___init___py",
@@ -1487,8 +1298,8 @@
             "Type": "File",
             "RelativePath": "herramientas/carriles/carril_web.md",
             "TargetRelative": "antigravity/herramientas/carriles/carril_web.md",
-            "SizeBytes": 1205,
-            "SHA256": "A6F0A5CE3DB879AEEB49A3ED15442C439921E58AC23EE63B8F5767108986F54C"
+            "SizeBytes": 2886,
+            "SHA256": "9532B1F05DF51B769E344DE5297D581B76411822A6119E4C21CA3CECB8237C8E"
         },
         {
             "Id": "file_herramientas_carriles_carriles_json",
@@ -1507,33 +1318,6 @@
             "TargetRelative": "antigravity/herramientas/carriles/LEEME.md",
             "SizeBytes": 1327,
             "SHA256": "C1164D835774FCB135FD2FF0CE1D23697872E828B0E9C346470EC7171A137E20"
-        },
-        {
-            "Id": "file_herramientas_codebase_memory__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/codebase_memory/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/codebase_memory/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_codebase_memory__ruff_cache_0_17_3_8700232955136850420",
-            "Name": "8700232955136850420",
-            "Type": "File",
-            "RelativePath": "herramientas/codebase_memory/.ruff_cache/0.17.3/8700232955136850420",
-            "TargetRelative": "antigravity/herramientas/codebase_memory/.ruff_cache/0.17.3/8700232955136850420",
-            "SizeBytes": 220,
-            "SHA256": "324A78DCD1BDB4C367FFB55059A3566DDF03BCFA7F74C94F7EBA75313100E4E0"
-        },
-        {
-            "Id": "file_herramientas_codebase_memory__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/codebase_memory/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/codebase_memory/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_herramientas_codebase_memory_bin_license",
@@ -1591,33 +1375,6 @@
             "Preserve": true
         },
         {
-            "Id": "file_herramientas_director__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/director/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/director/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_director__ruff_cache_0_17_3_15194884949399083213",
-            "Name": "15194884949399083213",
-            "Type": "File",
-            "RelativePath": "herramientas/director/.ruff_cache/0.17.3/15194884949399083213",
-            "TargetRelative": "antigravity/herramientas/director/.ruff_cache/0.17.3/15194884949399083213",
-            "SizeBytes": 212,
-            "SHA256": "992BE8C99CC7B6CADCCA83B71A83C91D33F2CA13B2D0929E628E850C6C64031A"
-        },
-        {
-            "Id": "file_herramientas_director__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/director/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/director/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
-        },
-        {
             "Id": "file_herramientas_director_catalogo_md",
             "Name": "catalogo.md",
             "Type": "File",
@@ -1650,35 +1407,8 @@
             "Type": "File",
             "RelativePath": "herramientas/director/nova_director.py",
             "TargetRelative": "antigravity/herramientas/director/nova_director.py",
-            "SizeBytes": 71864,
-            "SHA256": "D6A10037444073DFFF48F76FFDEAA79917E5521E068AAD8897C2086139F7B012"
-        },
-        {
-            "Id": "file_herramientas_director_pruebas__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/director/pruebas/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/director/pruebas/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_director_pruebas__ruff_cache_0_17_3_14415187770883147818",
-            "Name": "14415187770883147818",
-            "Type": "File",
-            "RelativePath": "herramientas/director/pruebas/.ruff_cache/0.17.3/14415187770883147818",
-            "TargetRelative": "antigravity/herramientas/director/pruebas/.ruff_cache/0.17.3/14415187770883147818",
-            "SizeBytes": 220,
-            "SHA256": "24AA0885DE3212EB60B8AF83E01B210AEEBC29EEDD889ECD89E1FD768C536913"
-        },
-        {
-            "Id": "file_herramientas_director_pruebas__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/director/pruebas/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/director/pruebas/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
+            "SizeBytes": 73899,
+            "SHA256": "529F0EDEE784182059EE3EC06F25E3D477327210F10B76B02D8C1430A5353302"
         },
         {
             "Id": "file_herramientas_director_pruebas_agy_falso_py",
@@ -1708,31 +1438,1292 @@
             "SHA256": "1077EBACCBEC1F12BBEDEBD57D41BDB5C4A9EC7EC3BA35C97934E7D1D34FEF3C"
         },
         {
-            "Id": "file_herramientas_estudio_web__ruff_cache__gitignore",
-            "Name": ".gitignore",
+            "Id": "file_herramientas_diseno_adn_py",
+            "Name": "adn.py",
             "Type": "File",
-            "RelativePath": "herramientas/estudio_web/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/estudio_web/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
+            "RelativePath": "herramientas/diseno/adn.py",
+            "TargetRelative": "antigravity/herramientas/diseno/adn.py",
+            "SizeBytes": 16349,
+            "SHA256": "06CBF9E5F8C5C901F7A66E00967D41DD2A3243EA0A04EE9FF33829FD4F630351"
         },
         {
-            "Id": "file_herramientas_estudio_web__ruff_cache_0_17_3_16637454019708883018",
-            "Name": "16637454019708883018",
+            "Id": "file_herramientas_diseno_banco_importar_py",
+            "Name": "banco_importar.py",
             "Type": "File",
-            "RelativePath": "herramientas/estudio_web/.ruff_cache/0.17.3/16637454019708883018",
-            "TargetRelative": "antigravity/herramientas/estudio_web/.ruff_cache/0.17.3/16637454019708883018",
-            "SizeBytes": 212,
-            "SHA256": "808101EFFCC5C9E0AAA69BCA293A4EC2A2851F5A6B61A154324116EB73DC605F"
+            "RelativePath": "herramientas/diseno/banco_importar.py",
+            "TargetRelative": "antigravity/herramientas/diseno/banco_importar.py",
+            "SizeBytes": 6615,
+            "SHA256": "4A5CDDC78BF81D74CED171E797E4CE555685A64F6175B64229DA508E1D5127F3"
         },
         {
-            "Id": "file_herramientas_estudio_web__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
+            "Id": "file_herramientas_diseno_composicion_py",
+            "Name": "composicion.py",
             "Type": "File",
-            "RelativePath": "herramientas/estudio_web/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/estudio_web/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
+            "RelativePath": "herramientas/diseno/composicion.py",
+            "TargetRelative": "antigravity/herramientas/diseno/composicion.py",
+            "SizeBytes": 6760,
+            "SHA256": "35F7BF53AFB180BC4AB109D9BD01521528E4F6CC87ADAD3C1CA59A04EE2D0D8C"
+        },
+        {
+            "Id": "file_herramientas_diseno_comun_py",
+            "Name": "comun.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/comun.py",
+            "TargetRelative": "antigravity/herramientas/diseno/comun.py",
+            "SizeBytes": 10800,
+            "SHA256": "03172A5E3D9008FC6AFF71CD110B073EDE0488C7B10EE890A6AFC2911AD62DD2"
+        },
+        {
+            "Id": "file_herramientas_diseno_concepto_py",
+            "Name": "concepto.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/concepto.py",
+            "TargetRelative": "antigravity/herramientas/diseno/concepto.py",
+            "SizeBytes": 6086,
+            "SHA256": "449E8D47E524025A222AC3EF5641E5E400DDE4470D2AE92A0BB767DA950D70D1"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_02beff0d_webp",
+            "Name": "20261128_02beff0d.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_02beff0d.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_02beff0d.webp",
+            "SizeBytes": 110208,
+            "SHA256": "8CE8EFD29CD046FA34AE1D11895AC11203050E5B062228138B9E9DE22B89E998"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_03c5e1d5_webp",
+            "Name": "20261128_03c5e1d5.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_03c5e1d5.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_03c5e1d5.webp",
+            "SizeBytes": 208070,
+            "SHA256": "0A05054CA5F144DD7E8BF479B6DF7249AFC2C1AE66F25D5D113B84F301EBB862"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_149ad19f_webp",
+            "Name": "20261128_149ad19f.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_149ad19f.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_149ad19f.webp",
+            "SizeBytes": 117878,
+            "SHA256": "BEA10BE801EB1D2D7FA8F7DD75E09C9D06397220D03315212E231602532490E0"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_160809_flow0_webp",
+            "Name": "20261128_160809_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_160809_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_160809_flow0.webp",
+            "SizeBytes": 193758,
+            "SHA256": "A1DE6AA2974FAEAD27FB84A387D26EBB052512B97E2DC8BF1BA64A004EB567A2"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_160810_flow1_webp",
+            "Name": "20261128_160810_flow1.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_160810_flow1.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_160810_flow1.webp",
+            "SizeBytes": 242724,
+            "SHA256": "D8833247CA2A57AC3CA5A39CE70391C0DA572A08FD7DB8C61C351D31122F4935"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_160902_flow0_webp",
+            "Name": "20261128_160902_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_160902_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_160902_flow0.webp",
+            "SizeBytes": 109638,
+            "SHA256": "140DF94EF183E235AF3EA669B81D39AB620DEA544D9932A584A23A57EBAA0D67"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_160903_flow1_webp",
+            "Name": "20261128_160903_flow1.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_160903_flow1.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_160903_flow1.webp",
+            "SizeBytes": 80776,
+            "SHA256": "26726A32D3EB0C684E92E6417EF1C782088038A8792CCDB162C250EA4F4A63B7"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_160903_flow2_webp",
+            "Name": "20261128_160903_flow2.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_160903_flow2.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_160903_flow2.webp",
+            "SizeBytes": 104426,
+            "SHA256": "BF07F1F7C0E493FA70C43AC24DFEAECC1A315CAFD3A3D6904BBA87B4140D4C48"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_160904_flow3_webp",
+            "Name": "20261128_160904_flow3.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_160904_flow3.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_160904_flow3.webp",
+            "SizeBytes": 99388,
+            "SHA256": "E3F672A623913D3F34C82B6B59C9F5DA6C38C7FB653E1B1F532498EDC5D8E107"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_161213_flow_hero_webp",
+            "Name": "20261128_161213_flow_hero.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_161213_flow_hero.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_161213_flow_hero.webp",
+            "SizeBytes": 226438,
+            "SHA256": "CF0360D51234344275B92F66DAEDA81024702899ED60A0110E1CF823DC36FDFD"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_172241_flow0_webp",
+            "Name": "20261128_172241_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_172241_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_172241_flow0.webp",
+            "SizeBytes": 9344,
+            "SHA256": "02E8BA4CD0DE99CA83562AF2CDD0778D0BB600DA4BAF4897109792A7689F497A"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_172258_flow0_webp",
+            "Name": "20261128_172258_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_172258_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_172258_flow0.webp",
+            "SizeBytes": 62794,
+            "SHA256": "47E2CEB6DB3CDD33456480F3D4F66A9F4B6564CCF73CF7E1E4C14F99EEAAB987"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_172316_flow0_webp",
+            "Name": "20261128_172316_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_172316_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_172316_flow0.webp",
+            "SizeBytes": 189446,
+            "SHA256": "F00B858B37E2A0BAAF805CF5B4918E2649617C8629EC1E12D246F2BF0E125B6B"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_172333_flow0_webp",
+            "Name": "20261128_172333_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_172333_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_172333_flow0.webp",
+            "SizeBytes": 42824,
+            "SHA256": "44F45E15420DAC06695D4412D9AB63DFD11408E326668B22CC1E8010FCF40D62"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_172351_flow0_webp",
+            "Name": "20261128_172351_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_172351_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_172351_flow0.webp",
+            "SizeBytes": 108244,
+            "SHA256": "069A34AC3D26DAAD0D670E1647A8AFC68A9A8A76CAF55E658C3881D9CBFA5420"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_172408_flow0_webp",
+            "Name": "20261128_172408_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_172408_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_172408_flow0.webp",
+            "SizeBytes": 34316,
+            "SHA256": "7C753D9DD5AF205F02397AEFCFD1D2E5E8D56E614B6B5DC462794C6CA40A8C8C"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_172425_flow0_webp",
+            "Name": "20261128_172425_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_172425_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_172425_flow0.webp",
+            "SizeBytes": 144398,
+            "SHA256": "68737DF621A0DD3E01778D3E2784A3596B79098F8AD772BE154156A30DF191E2"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_173711_flow0_webp",
+            "Name": "20261128_173711_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_173711_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_173711_flow0.webp",
+            "SizeBytes": 103884,
+            "SHA256": "98746C5985DBCEB8DB94CE6592D1454C9401DCCDFED9ED2021BA86771E378908"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_225813_flow0_webp",
+            "Name": "20261128_225813_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_225813_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_225813_flow0.webp",
+            "SizeBytes": 184390,
+            "SHA256": "CE021BD70E1B8F45782C55BEBE10F6947315EED5598082233FA21F8E216354E5"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_225849_flow0_webp",
+            "Name": "20261128_225849_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_225849_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_225849_flow0.webp",
+            "SizeBytes": 44312,
+            "SHA256": "31DD7F5A688B16070242B4F2D171BC1ACCED98A478457C5AC64EF46262D04051"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_225918_flow0_webp",
+            "Name": "20261128_225918_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_225918_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_225918_flow0.webp",
+            "SizeBytes": 81552,
+            "SHA256": "8BCECAD74DE9A3CE4110260A617A5E2D255729661DF69AB6A7C9D2CAB1ADFF1F"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_230008_flow0_webp",
+            "Name": "20261128_230008_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_230008_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_230008_flow0.webp",
+            "SizeBytes": 106610,
+            "SHA256": "BC8668628B04B50CD909C93838D3CDC427184C5DCE1D99FC590B9246F589A436"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_230509_flow0_webp",
+            "Name": "20261128_230509_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_230509_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_230509_flow0.webp",
+            "SizeBytes": 84962,
+            "SHA256": "FA04458117917CF6B0260481FC26D14EA5C6377319700C389AA0067E714C2C19"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_230544_flow0_webp",
+            "Name": "20261128_230544_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_230544_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_230544_flow0.webp",
+            "SizeBytes": 87070,
+            "SHA256": "55834E10ECC4498EA7D548083341E2173B677667839D475ECDE5D50030EBCACC"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_230619_flow0_webp",
+            "Name": "20261128_230619_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_230619_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_230619_flow0.webp",
+            "SizeBytes": 135318,
+            "SHA256": "BC2790ED592D7AED77F2673A4E1263B6C3994967E011642AB801F709F11AD0C6"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_230649_flow0_webp",
+            "Name": "20261128_230649_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_230649_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_230649_flow0.webp",
+            "SizeBytes": 49822,
+            "SHA256": "4464708CAB408618B2F162B1A127EFFB16145071F784B6B747334DF8F3560400"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_230718_flow0_webp",
+            "Name": "20261128_230718_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_230718_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_230718_flow0.webp",
+            "SizeBytes": 127698,
+            "SHA256": "CC4CE396501905E7C049A52D35EADE652B828A165986C77C835136B0A401A90B"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_230747_flow0_webp",
+            "Name": "20261128_230747_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_230747_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_230747_flow0.webp",
+            "SizeBytes": 175904,
+            "SHA256": "736C7C4916066B23E7AFB1EDF3A8033759CC0295FBC1648A165B5206B38B8E24"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_230817_flow0_webp",
+            "Name": "20261128_230817_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_230817_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_230817_flow0.webp",
+            "SizeBytes": 94646,
+            "SHA256": "2D893C3D7A3AC7B73B2DD283F2B28CA2FBBA9A622BE1F7F2AC21117497906C69"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234926_fta_limon_webp",
+            "Name": "20261128_234926_fta_limon.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234926_fta_limon.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234926_fta_limon.webp",
+            "SizeBytes": 157430,
+            "SHA256": "764D37573D240B4B46CC36AE57FC6222B881737223970D8C27ED3AEE4D7E15A0"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234927_fapuchino_webp",
+            "Name": "20261128_234927_fapuchino.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234927_fapuchino.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234927_fapuchino.webp",
+            "SizeBytes": 91836,
+            "SHA256": "962508AEB14B3F91C00EAE625771E506AFEE11B8C7B95E9A3EEC0083E9EB0418"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234927_fchocolat_webp",
+            "Name": "20261128_234927_fchocolat.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234927_fchocolat.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234927_fchocolat.webp",
+            "SizeBytes": 125274,
+            "SHA256": "27A115957D7EDB869B5FA0CA9B06F8BAD690120453CE97EFB72B01C7BF891997"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234928_fadalenas_webp",
+            "Name": "20261128_234928_fadalenas.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234928_fadalenas.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234928_fadalenas.webp",
+            "SizeBytes": 120358,
+            "SHA256": "AAAB4868D4C29E4C25B17A77406DE937100FD46F67992AD8A0C914F07C06F2CB"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234928_fmacarons_webp",
+            "Name": "20261128_234928_fmacarons.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234928_fmacarons.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234928_fmacarons.webp",
+            "SizeBytes": 49606,
+            "SHA256": "DEEE90BBFA2BAC293FEE2BD874DB2E9353893E7F472DFB99E714BE838254C3F9"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234929_fcaliente_webp",
+            "Name": "20261128_234929_fcaliente.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234929_fcaliente.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234929_fcaliente.webp",
+            "SizeBytes": 22516,
+            "SHA256": "93807037B00EB830D81E9001CAE99A6EC7608FA548BB6128980D07B854C8246A"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234929_felo_frio_webp",
+            "Name": "20261128_234929_felo_frio.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234929_felo_frio.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234929_felo_frio.webp",
+            "SizeBytes": 34392,
+            "SHA256": "03B9CB5C92E40A1E795F71800AAA5152A3FBBA812B40B8A5B5C2F927A4B8C38D"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234929_frew_nata_webp",
+            "Name": "20261128_234929_frew_nata.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234929_frew_nata.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234929_frew_nata.webp",
+            "SizeBytes": 46088,
+            "SHA256": "D8A237821181A3F9F9C22AC9EB3B798906198803FC6752F9F2F2709CF0D66716"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234929_fsalon_webp",
+            "Name": "20261128_234929_fsalon.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234929_fsalon.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234929_fsalon.webp",
+            "SizeBytes": 98436,
+            "SHA256": "033802FD4683C2E3B3CB1835417CBBF6BA7DD19AE64BD23B945781A97E7586B9"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234930_fcha_frio_webp",
+            "Name": "20261128_234930_fcha_frio.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234930_fcha_frio.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234930_fcha_frio.webp",
+            "SizeBytes": 29712,
+            "SHA256": "E6E2539B05720251F8761E5D1020DE81663F6BCD06CE57833BEDDB6424BCC2E0"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234930_ffrappe_webp",
+            "Name": "20261128_234930_ffrappe.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234930_ffrappe.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234930_ffrappe.webp",
+            "SizeBytes": 41994,
+            "SHA256": "0EF3305209922771A93EE93D3228D06E8E567B95E6FE333ACF2C1BCD51E62C7A"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234931_f_platano_webp",
+            "Name": "20261128_234931_f_platano.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234931_f_platano.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234931_f_platano.webp",
+            "SizeBytes": 79874,
+            "SHA256": "FC6E6AC4907B4E5A6FB8C458B255746E2C42620D586104E500FF336356A3B870"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234931_fnos_mano_webp",
+            "Name": "20261128_234931_fnos_mano.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234931_fnos_mano.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234931_fnos_mano.webp",
+            "SizeBytes": 83274,
+            "SHA256": "F08005C56FFEAC61789225D258A78B737975AEAF7EBEAA89E55ADA581D991CA9"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234931_fs_tueste_webp",
+            "Name": "20261128_234931_fs_tueste.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234931_fs_tueste.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234931_fs_tueste.webp",
+            "SizeBytes": 94398,
+            "SHA256": "40475DE2FDFFFA89F16EC05E997D14F25EB9F1C9FB31D6C64F15827A7B634166"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234931_ftienda_webp",
+            "Name": "20261128_234931_ftienda.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234931_ftienda.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234931_ftienda.webp",
+            "SizeBytes": 80902,
+            "SHA256": "B7F816FBA7EFB9CC4BE08438FCF0B4270123DDE41CBCFDEB5A8B4EBA13ECE917"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234932_f_vertido_webp",
+            "Name": "20261128_234932_f_vertido.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234932_f_vertido.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234932_f_vertido.webp",
+            "SizeBytes": 68846,
+            "SHA256": "8E905164D1D7E62E13CCF1E5FDB9366309612708F2B720F73A8844867E969C82"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234932_fas_verde_webp",
+            "Name": "20261128_234932_fas_verde.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234932_fas_verde.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234932_fas_verde.webp",
+            "SizeBytes": 89854,
+            "SHA256": "7E916CBC4AD35B5385260D17D361A9FA45ECC8775EE84981ECDBD4F70AC84E2E"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234932_ftostados_webp",
+            "Name": "20261128_234932_ftostados.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234932_ftostados.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234932_ftostados.webp",
+            "SizeBytes": 62048,
+            "SHA256": "43976704B73D5C025789AAB517DFB55D7DE3DEF1FC8169D1E8FD4B9998BFEFE7"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234933_fg_cereza_webp",
+            "Name": "20261128_234933_fg_cereza.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234933_fg_cereza.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234933_fg_cereza.webp",
+            "SizeBytes": 49074,
+            "SHA256": "24A27CB5489C76638ABC188FA0ACC513CFF6427E3AEE07C0F3F466573203AAAC"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234933_fng_verde_webp",
+            "Name": "20261128_234933_fng_verde.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234933_fng_verde.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234933_fng_verde.webp",
+            "SizeBytes": 68520,
+            "SHA256": "497A518A974C52B168C57D7F184B81C65B176CBE6F82FDE0EF1D056234184136"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234933_fsa_negra_webp",
+            "Name": "20261128_234933_fsa_negra.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234933_fsa_negra.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234933_fsa_negra.webp",
+            "SizeBytes": 70576,
+            "SHA256": "1D49E0A79888A179F6E00AD178D288ED4B732E2C783A04C75313A6E295BD3018"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234934_f_tostado_webp",
+            "Name": "20261128_234934_f_tostado.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234934_f_tostado.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234934_f_tostado.webp",
+            "SizeBytes": 45168,
+            "SHA256": "C3DBC51930E8EE748CCE38BC1CE23F54ED14B1667B5289723DDD35CA6B86C7C0"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234934_fing_sal_webp",
+            "Name": "20261128_234934_fing_sal.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234934_fing_sal.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234934_fing_sal.webp",
+            "SizeBytes": 91410,
+            "SHA256": "CC382F49F61A929EE06D4C0484016BB9BFC9E4C276BA35540208E602F7AC858A"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234934_fng_leche_webp",
+            "Name": "20261128_234934_fng_leche.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234934_fng_leche.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234934_fng_leche.webp",
+            "SizeBytes": 60104,
+            "SHA256": "9DEF9786403A9C822685DE4A6A6C1964A480F5A1202A0EFA7066B51F31976C31"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234935_far_noche_webp",
+            "Name": "20261128_234935_far_noche.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234935_far_noche.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234935_far_noche.webp",
+            "SizeBytes": 72546,
+            "SHA256": "186E1B0919D3BFB5561A48A59D6750437B66C597A3570C83FDA7EC47433275A1"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234935_fat_white_webp",
+            "Name": "20261128_234935_fat_white.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234935_fat_white.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234935_fat_white.webp",
+            "SizeBytes": 63736,
+            "SHA256": "35055EC1D6ED4231814D32A399E4194EA57122BE1B1805850DB1BD9199D49FAE"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234935_fxplosion_webp",
+            "Name": "20261128_234935_fxplosion.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234935_fxplosion.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234935_fxplosion.webp",
+            "SizeBytes": 169250,
+            "SHA256": "9AC37203DA24F764B17EDE8FA869F4C5510D8B0808C788259BCCD351BC664A23"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234936_f_cortado_webp",
+            "Name": "20261128_234936_f_cortado.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234936_f_cortado.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234936_f_cortado.webp",
+            "SizeBytes": 71882,
+            "SHA256": "B90132009D237D15A51B080C6D39918279CFC48FA37967BE94667247FC23921C"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234936_fmenu_v60_webp",
+            "Name": "20261128_234936_fmenu_v60.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234936_fmenu_v60.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234936_fmenu_v60.webp",
+            "SizeBytes": 71596,
+            "SHA256": "B10676EF94C30265B17FEED5752BE479D6E3C6C2C093437C6192C7EAD56F0981"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234936_fmolino_webp",
+            "Name": "20261128_234936_fmolino.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234936_fmolino.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234936_fmolino.webp",
+            "SizeBytes": 70510,
+            "SHA256": "5C704FEB96CCEA2B09CEE470214125AA8C02B86555C081D64E8F591837C3CECD"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_234936_fold_brew_webp",
+            "Name": "20261128_234936_fold_brew.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_234936_fold_brew.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_234936_fold_brew.webp",
+            "SizeBytes": 84970,
+            "SHA256": "8B95A76FCC61A5A3C9A6E11DCB3FD0FC6A82E3329C77E20676A938C8555313B3"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_2d02556c_webp",
+            "Name": "20261128_2d02556c.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_2d02556c.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_2d02556c.webp",
+            "SizeBytes": 64298,
+            "SHA256": "E8934808D53E4FAF3AC9D6F2871A912700423A35556CA1C1F65EABAA6F5B634B"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_9efdfa52_webp",
+            "Name": "20261128_9efdfa52.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_9efdfa52.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_9efdfa52.webp",
+            "SizeBytes": 111368,
+            "SHA256": "39D94799FEE13BF934ADB7D9A62C47C4EB61C8E77CA6B674434CEDE415784079"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_be7b8dae_webp",
+            "Name": "20261128_be7b8dae.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_be7b8dae.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_be7b8dae.webp",
+            "SizeBytes": 76102,
+            "SHA256": "677993D942EDFD0BC1DCA6AE26E8ADB468B29AE4B4AAFBD97B1CC61D621266EA"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_d2788d80_webp",
+            "Name": "20261128_d2788d80.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_d2788d80.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_d2788d80.webp",
+            "SizeBytes": 78706,
+            "SHA256": "5CBE7CB52F75FDEC48C8234A58832D8FFB125AE117F2507EBCEF0AFB575F6CDF"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261128_gymhero1_webp",
+            "Name": "20261128_gymhero1.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261128_gymhero1.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_gymhero1.webp",
+            "SizeBytes": 220856,
+            "SHA256": "D2AFF983AAF9FBBF91F88719C226ABCD013C67AFD06012554053A378E1874261"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_111807_flow0_webp",
+            "Name": "20261129_111807_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_111807_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_111807_flow0.webp",
+            "SizeBytes": 69866,
+            "SHA256": "FB0C8C50781FAB083D209893AC18CA103E84CA18138395D4B97A1727CC018A47"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_111927_flow0_webp",
+            "Name": "20261129_111927_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_111927_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_111927_flow0.webp",
+            "SizeBytes": 124458,
+            "SHA256": "A170CAA33FFA4397984FD1C815A2E5C328395E46456EBA979F1637795F38942A"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112015_flow0_webp",
+            "Name": "20261129_112015_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112015_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112015_flow0.webp",
+            "SizeBytes": 83444,
+            "SHA256": "92BE4C6CDC958E67DE364447DD43C78C70AB515001A1E33BC0F5B18B0C1742E0"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112054_flow0_webp",
+            "Name": "20261129_112054_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112054_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112054_flow0.webp",
+            "SizeBytes": 51832,
+            "SHA256": "C2140EF98C7B17E4737A81F56FEB01CB917CCE8EF91EEF26F3766C9F56CFBD41"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112128_flow0_webp",
+            "Name": "20261129_112128_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112128_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112128_flow0.webp",
+            "SizeBytes": 185798,
+            "SHA256": "17C3D2197FC9EFD8B49C984B3DA58AB8ABDFABD28F3234E763D08F68F1AA700E"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112207_flow0_webp",
+            "Name": "20261129_112207_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112207_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112207_flow0.webp",
+            "SizeBytes": 147868,
+            "SHA256": "68A922DBFA0F98F2EDF06B6B1A9D0559B31B794DEE9F4E3D04A79AD0B378B95E"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112247_flow0_webp",
+            "Name": "20261129_112247_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112247_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112247_flow0.webp",
+            "SizeBytes": 74220,
+            "SHA256": "183A33F4D4DF848EF05C55F1A2E200FCA803D845C7BF9BA64E0B7424629818EF"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112327_flow0_webp",
+            "Name": "20261129_112327_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112327_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112327_flow0.webp",
+            "SizeBytes": 115284,
+            "SHA256": "343E1F4D0F2FAC86F1AA3B48A065576920BBBA9C76DA3EE984267FD5AC5E506E"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112409_flow0_webp",
+            "Name": "20261129_112409_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112409_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112409_flow0.webp",
+            "SizeBytes": 56528,
+            "SHA256": "6F342D638FFD964C1E2C8848774CFB01F441F1F6317F30B04BAD150F471647B2"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112449_flow0_webp",
+            "Name": "20261129_112449_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112449_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112449_flow0.webp",
+            "SizeBytes": 43802,
+            "SHA256": "798FF844C5D4CECAC5985F962DC41EC2DA709D79B04D2D8FCF2F7228FE0FC12D"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112528_flow0_webp",
+            "Name": "20261129_112528_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112528_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112528_flow0.webp",
+            "SizeBytes": 44622,
+            "SHA256": "97852A951797395C91B4F49A829147E067D8A965F3CB7B806F19F22FFF7818C0"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112609_flow0_webp",
+            "Name": "20261129_112609_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112609_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112609_flow0.webp",
+            "SizeBytes": 56818,
+            "SHA256": "B283072F72BCF6DF6BB5DA1FAEF25D4F60B9618FCDE82D02A626F50FB387E4AE"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_112649_flow0_webp",
+            "Name": "20261129_112649_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_112649_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_112649_flow0.webp",
+            "SizeBytes": 181592,
+            "SHA256": "8F4BAED30D264C21E95BA64DD8F76CF2CE28095E60AD428F803E1E85A85F3D0F"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_152513_flow0_webp",
+            "Name": "20261129_152513_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_152513_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_152513_flow0.webp",
+            "SizeBytes": 93806,
+            "SHA256": "9DAD57AF95FD691D885FA506F1F3EE196311069F03B85B5BCDBBFAA49E315662"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_152549_flow0_webp",
+            "Name": "20261129_152549_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_152549_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_152549_flow0.webp",
+            "SizeBytes": 70018,
+            "SHA256": "88E6AB61E0DF5A8B80465E7F9006C972C33C03A01C6872ED754CB4FAAD08360D"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_152624_flow0_webp",
+            "Name": "20261129_152624_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_152624_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_152624_flow0.webp",
+            "SizeBytes": 128598,
+            "SHA256": "C68BC20EF65DBBE16E757266A3E370F0E249C7E1ADD49A07B5292C0785839088"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_152654_flow0_webp",
+            "Name": "20261129_152654_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_152654_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_152654_flow0.webp",
+            "SizeBytes": 83234,
+            "SHA256": "DC002F9E3ED78187DA1123B200DE2B60D2DF5EA4EFEFBFF3CDC4492500635CE7"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_152729_flow0_webp",
+            "Name": "20261129_152729_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_152729_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_152729_flow0.webp",
+            "SizeBytes": 94518,
+            "SHA256": "3B03831FC2512EADF6824D0D17BC5362CD17336BA154E098B53C6804FF53B3FB"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_152759_flow0_webp",
+            "Name": "20261129_152759_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_152759_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_152759_flow0.webp",
+            "SizeBytes": 67738,
+            "SHA256": "4F7BFB56671EFB34A71B64ACA41A80A9C80F194D21B6B46FE5876925F6470085"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_152834_flow0_webp",
+            "Name": "20261129_152834_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_152834_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_152834_flow0.webp",
+            "SizeBytes": 90720,
+            "SHA256": "2E06F9CF7164D05F6F85768F70C9E10F2424A05366C1FB08FD9AFBC762196BEA"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_152903_flow0_webp",
+            "Name": "20261129_152903_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_152903_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_152903_flow0.webp",
+            "SizeBytes": 105198,
+            "SHA256": "2B85DFA474FBB2FC697E0CD1C13E40EAF30A694B0A533ADCBD3A6371C1107A80"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_152944_flow0_webp",
+            "Name": "20261129_152944_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_152944_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_152944_flow0.webp",
+            "SizeBytes": 57126,
+            "SHA256": "69A3459A61E6FD949369F30AD9C0E1DF78C24E615567A60583DCA9BD5A71996F"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_153013_flow0_webp",
+            "Name": "20261129_153013_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_153013_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_153013_flow0.webp",
+            "SizeBytes": 63730,
+            "SHA256": "269CCC66A90D2B409107838BC7216197D265409CC21283C8E69DC833ADAE5ADB"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_153048_flow0_webp",
+            "Name": "20261129_153048_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_153048_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_153048_flow0.webp",
+            "SizeBytes": 16398,
+            "SHA256": "37F1A511E02D151546670A777ACA83CF6C6E6D93FB405C2F50C7B33C14725370"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_153129_flow0_webp",
+            "Name": "20261129_153129_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_153129_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_153129_flow0.webp",
+            "SizeBytes": 53650,
+            "SHA256": "B4A448360BFF6C983E857BDEEA0492725F1782805C76FA3C0472A26430C69530"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_153206_flow0_webp",
+            "Name": "20261129_153206_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_153206_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_153206_flow0.webp",
+            "SizeBytes": 14314,
+            "SHA256": "765BCDD933D9561EC483B8ABCD39D75395D6AD024A724FA1167E288956FDEB34"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_fotos_20261129_153235_flow0_webp",
+            "Name": "20261129_153235_flow0.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/fotos/20261129_153235_flow0.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261129_153235_flow0.webp",
+            "SizeBytes": 42950,
+            "SHA256": "FFAD6F7C480140F6A2014E9D65014F57E48B9D785E7A45DB592B4CF2BFCE28EC"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_indice_json",
+            "Name": "indice.json",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/indice.json",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/indice.json",
+            "SizeBytes": 210920,
+            "SHA256": "47E297E4D5EB91091DCF7F5BE9C18D39FE618947A5B1AC35E01100E226052AC4",
+            "Preserve": true
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234851_vcc_1080p_jpg",
+            "Name": "20261128_234851_vcc_1080p.jpg",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234851_vcc_1080p.jpg",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234851_vcc_1080p.jpg",
+            "SizeBytes": 37208,
+            "SHA256": "DCCF1A391E12D0C36F1412176688A2194E4DDD6B6B5ECFB40DFBE957585480B7"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234851_vcc_1080p_mp4",
+            "Name": "20261128_234851_vcc_1080p.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234851_vcc_1080p.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234851_vcc_1080p.mp4",
+            "SizeBytes": 2323164,
+            "SHA256": "8A88041D99135B8587504248E784FE2F13B2E27086D214E3D8F86DC898E14C60"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234855_vf4_1080p_jpg",
+            "Name": "20261128_234855_vf4_1080p.jpg",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234855_vf4_1080p.jpg",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234855_vf4_1080p.jpg",
+            "SizeBytes": 23508,
+            "SHA256": "0893DD28E33C0E5076F4A62D258FDB65BABAEBEB7613EC638D1C7B70E2AF753C"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234855_vf4_1080p_mp4",
+            "Name": "20261128_234855_vf4_1080p.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234855_vf4_1080p.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234855_vf4_1080p.mp4",
+            "SizeBytes": 1636869,
+            "SHA256": "CB5D1218E9E54506AB884E6B7E110FBE452AF5A407838910FA2F1A0A80194A82"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234858_vc8_1080p_jpg",
+            "Name": "20261128_234858_vc8_1080p.jpg",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234858_vc8_1080p.jpg",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234858_vc8_1080p.jpg",
+            "SizeBytes": 19922,
+            "SHA256": "6A550A25537EBC48097638BE1A9352763A3360E344B0BD0798D4CF481FC316CF"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234858_vc8_1080p_mp4",
+            "Name": "20261128_234858_vc8_1080p.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234858_vc8_1080p.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234858_vc8_1080p.mp4",
+            "SizeBytes": 951923,
+            "SHA256": "2747A2F7D3B138970D7B437D6E1AAB7A0C4C86F7F4D9561FE024EB658332C7CC"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234901_v84_1080p_jpg",
+            "Name": "20261128_234901_v84_1080p.jpg",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234901_v84_1080p.jpg",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234901_v84_1080p.jpg",
+            "SizeBytes": 48479,
+            "SHA256": "E329827B13209FF9DCD3601829686EB5141C3DA138595997A27A8D53580BF447"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234901_v84_1080p_mp4",
+            "Name": "20261128_234901_v84_1080p.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234901_v84_1080p.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234901_v84_1080p.mp4",
+            "SizeBytes": 1316755,
+            "SHA256": "C9BA82C575D0A58D7F7ED1EF442E6969B8E60AEA6B5229D4F5804FCE25D9AC39"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234904_vc8_1080p_jpg",
+            "Name": "20261128_234904_vc8_1080p.jpg",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234904_vc8_1080p.jpg",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234904_vc8_1080p.jpg",
+            "SizeBytes": 23150,
+            "SHA256": "6C1D8ABBA87F96908840D01BF7FB3A2B3F202903ACADE4D9142F494E30C051DB"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234904_vc8_1080p_mp4",
+            "Name": "20261128_234904_vc8_1080p.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234904_vc8_1080p.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234904_vc8_1080p.mp4",
+            "SizeBytes": 1780479,
+            "SHA256": "79F97EC1C30FE32004EA596849350B3BF54075AD81934BE0C37308FE29983C87"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234908_v3c_1080p_jpg",
+            "Name": "20261128_234908_v3c_1080p.jpg",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234908_v3c_1080p.jpg",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234908_v3c_1080p.jpg",
+            "SizeBytes": 26155,
+            "SHA256": "C6C1E7115AFE302344C883A7CF515AE930F8F2505E7E71725BECC34AAF80EFF6"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_234908_v3c_1080p_mp4",
+            "Name": "20261128_234908_v3c_1080p.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_234908_v3c_1080p.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_234908_v3c_1080p.mp4",
+            "SizeBytes": 2808759,
+            "SHA256": "7A695011E9B503A2C2AAAB2F7F63F74795CC16EF6394374D8656167E609EF13C"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_ff3ad733_mp4",
+            "Name": "20261128_ff3ad733.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_ff3ad733.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_ff3ad733.mp4",
+            "SizeBytes": 1006191,
+            "SHA256": "C40515BCC2F3E1DAF8D9844B23312D13D7CA9B8E685CB857E805C11C0CF70E0D"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261128_ff3ad733_poster_webp",
+            "Name": "20261128_ff3ad733_poster.webp",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261128_ff3ad733_poster.webp",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261128_ff3ad733_poster.webp",
+            "SizeBytes": 220856,
+            "SHA256": "D2AFF983AAF9FBBF91F88719C226ABCD013C67AFD06012554053A378E1874261"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261129_113418_02_cap_hierro_mp4",
+            "Name": "20261129_113418_02_cap_hierro.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261129_113418_02_cap_hierro.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261129_113418_02_cap_hierro.mp4",
+            "SizeBytes": 3388704,
+            "SHA256": "0DC6C1B5A88F22B72599079A916731582DB6B693156CCC8261893A338838A118"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261129_113535_03_cap_pista_mp4",
+            "Name": "20261129_113535_03_cap_pista.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261129_113535_03_cap_pista.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261129_113535_03_cap_pista.mp4",
+            "SizeBytes": 3830766,
+            "SHA256": "2E381E2087E6555211DCFA72119462BA2D384AD1E7BD1DF4593418798C3E407F"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261129_113817_04_cap_hielo_mp4",
+            "Name": "20261129_113817_04_cap_hielo.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261129_113817_04_cap_hielo.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261129_113817_04_cap_hielo.mp4",
+            "SizeBytes": 3640190,
+            "SHA256": "BED951A2F33F7FEFF1B52320E2F4FF5DCB594DF0A12C7A98595FD0CEE31C10A1"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261129_153829_vo_agarre_jpg",
+            "Name": "20261129_153829_vo_agarre.jpg",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261129_153829_vo_agarre.jpg",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261129_153829_vo_agarre.jpg",
+            "SizeBytes": 26051,
+            "SHA256": "1A4530557DE32B7BB9956C9B6EB4E323B7322860A74C9612286D7CC293AB42A3"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_banco_medios_videos_20261129_153829_vo_agarre_mp4",
+            "Name": "20261129_153829_vo_agarre.mp4",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/banco_medios/videos/20261129_153829_vo_agarre.mp4",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/banco_medios/videos/20261129_153829_vo_agarre.mp4",
+            "SizeBytes": 2050564,
+            "SHA256": "DDC7B8621C63E098A2E5A102273DD44B7FF54296E0EA993A6031BCC36D78FA6E"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_composicion_json",
+            "Name": "composicion.json",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/composicion.json",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/composicion.json",
+            "SizeBytes": 4277,
+            "SHA256": "89602855B747D2AEE99F56360E51B6A3EAD71DAD9EAC34D6CC21F7343A7E907A"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_efectos_json",
+            "Name": "efectos.json",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/efectos.json",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/efectos.json",
+            "SizeBytes": 5550,
+            "SHA256": "9AF3D72F3873409F76AC1E3ED2E73635E969D37574F138CDBB3C6477C585B233"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_fuentes_externas_json",
+            "Name": "fuentes_externas.json",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/fuentes_externas.json",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/fuentes_externas.json",
+            "SizeBytes": 3066,
+            "SHA256": "6DBF433D667B17922C8BCA2847656DD0D30F85F0DD05BEB6E8C2EB506A1000D0"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_glosario_json",
+            "Name": "glosario.json",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/glosario.json",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/glosario.json",
+            "SizeBytes": 7144,
+            "SHA256": "F1DA7726B94C87AF38DA6EA58F3E8F5B00608671A450F32A8F13A03E6777AA19"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_paneles_panel_base_html",
+            "Name": "panel_base.html",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/paneles/panel_base.html",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/paneles/panel_base.html",
+            "SizeBytes": 11077,
+            "SHA256": "8BF5F1F82BB944B5D4B72FF11D2645190E4EF3417514A051AF330D6DBC017288"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_reglas_json",
+            "Name": "reglas.json",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/reglas.json",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/reglas.json",
+            "SizeBytes": 11134,
+            "SHA256": "88665E188C10CEED881D43FEF2F19044F2A9D5AB0B6EEFF71C1D6CFF7F6F0C52"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_sensaciones_json",
+            "Name": "sensaciones.json",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/sensaciones.json",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/sensaciones.json",
+            "SizeBytes": 11398,
+            "SHA256": "7552B3FED364C97361FEFB3E26B6A7967A3AC683C1098A25D1213707F04E215B"
+        },
+        {
+            "Id": "file_herramientas_diseno_datos_skills_por_fase_json",
+            "Name": "skills_por_fase.json",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/datos/skills_por_fase.json",
+            "TargetRelative": "antigravity/herramientas/diseno/datos/skills_por_fase.json",
+            "SizeBytes": 866,
+            "SHA256": "D1C5B0BF34CB282735CEA6742327AB3E760F0D7CEAD22C7414FB6720BB2CAAEA"
+        },
+        {
+            "Id": "file_herramientas_diseno_detector_ia_py",
+            "Name": "detector_ia.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/detector_ia.py",
+            "TargetRelative": "antigravity/herramientas/diseno/detector_ia.py",
+            "SizeBytes": 35487,
+            "SHA256": "7A9EDF9A10B89F36A8BEFE9AB1A38F120205B6E70AC716D7545DEF8941E063A7"
+        },
+        {
+            "Id": "file_herramientas_diseno_entrevista_py",
+            "Name": "entrevista.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/entrevista.py",
+            "TargetRelative": "antigravity/herramientas/diseno/entrevista.py",
+            "SizeBytes": 10027,
+            "SHA256": "59015E2A09A2A5445050B701B104CEED1F95309A7F867C2DB708499C3C9131CB"
+        },
+        {
+            "Id": "file_herramientas_diseno_flow_py",
+            "Name": "flow.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/flow.py",
+            "TargetRelative": "antigravity/herramientas/diseno/flow.py",
+            "SizeBytes": 13282,
+            "SHA256": "5F68A4E10DC22357D3BA4C427DF195F63742836AFCE96B0A5EB39F4E7BA301F3"
+        },
+        {
+            "Id": "file_herramientas_diseno_generar_py",
+            "Name": "generar.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/generar.py",
+            "TargetRelative": "antigravity/herramientas/diseno/generar.py",
+            "SizeBytes": 31590,
+            "SHA256": "E7C3B1F587086742F1B3C7C81E8FA151ED9CA81D9261EBCC4DF45A8BBE19FE62"
+        },
+        {
+            "Id": "file_herramientas_diseno_guia_estructura_y_marca_md",
+            "Name": "GUIA_ESTRUCTURA_Y_MARCA.md",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/GUIA_ESTRUCTURA_Y_MARCA.md",
+            "TargetRelative": "antigravity/herramientas/diseno/GUIA_ESTRUCTURA_Y_MARCA.md",
+            "SizeBytes": 6952,
+            "SHA256": "F6F399B191675644EDD61C7F42FB4D092BAA702146C364A9604D35144E80C489"
+        },
+        {
+            "Id": "file_herramientas_diseno_kit_premium_3d_ejemplo_taza_py",
+            "Name": "ejemplo_taza.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/kit_premium_3d/ejemplo_taza.py",
+            "TargetRelative": "antigravity/herramientas/diseno/kit_premium_3d/ejemplo_taza.py",
+            "SizeBytes": 8738,
+            "SHA256": "F0398D97475E9A1E91E24E4E93BC8B83B613C20E016BA05736EAA14EE6253815"
+        },
+        {
+            "Id": "file_herramientas_diseno_kit_premium_3d_escena_js",
+            "Name": "escena.js",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/kit_premium_3d/escena.js",
+            "TargetRelative": "antigravity/herramientas/diseno/kit_premium_3d/escena.js",
+            "SizeBytes": 11150,
+            "SHA256": "767362D9FDDA34EE5E429A3865A72D2EDBA9AC090485F2F5E6EBA06E9C84BB40"
+        },
+        {
+            "Id": "file_herramientas_diseno_kit_premium_3d_estudio_blender_py",
+            "Name": "estudio_blender.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/kit_premium_3d/estudio_blender.py",
+            "TargetRelative": "antigravity/herramientas/diseno/kit_premium_3d/estudio_blender.py",
+            "SizeBytes": 7565,
+            "SHA256": "CC4C5CDFBDAA2D7035BE00D441CAFE93F33C39F6F5117093DB92BF684721F86A"
+        },
+        {
+            "Id": "file_herramientas_diseno_kit_premium_3d_leeme_md",
+            "Name": "LEEME.md",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/kit_premium_3d/LEEME.md",
+            "TargetRelative": "antigravity/herramientas/diseno/kit_premium_3d/LEEME.md",
+            "SizeBytes": 4103,
+            "SHA256": "B54D7377F17B53AE99008DE5310B0E3B3BC7199EBAC6628E54A5328D03944F30"
+        },
+        {
+            "Id": "file_herramientas_diseno_kit_premium_3d_nivel_premium_md",
+            "Name": "NIVEL_PREMIUM.md",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/kit_premium_3d/NIVEL_PREMIUM.md",
+            "TargetRelative": "antigravity/herramientas/diseno/kit_premium_3d/NIVEL_PREMIUM.md",
+            "SizeBytes": 11918,
+            "SHA256": "40C47D6EB9C7BACDD5F7CF01C5F87258275FD4A3D3CE474D86D045AA176D69AD"
+        },
+        {
+            "Id": "file_herramientas_diseno_kit_premium_3d_referencias_28_11_md",
+            "Name": "REFERENCIAS_28-11.md",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/kit_premium_3d/REFERENCIAS_28-11.md",
+            "TargetRelative": "antigravity/herramientas/diseno/kit_premium_3d/REFERENCIAS_28-11.md",
+            "SizeBytes": 4030,
+            "SHA256": "36469EEC0DE95E6E9B3FC4534AD538780F89088FEF73E35AEF789A07B873605E"
+        },
+        {
+            "Id": "file_herramientas_diseno_leeme_md",
+            "Name": "LEEME.md",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/LEEME.md",
+            "TargetRelative": "antigravity/herramientas/diseno/LEEME.md",
+            "SizeBytes": 6558,
+            "SHA256": "2AA4F241108D8A1D268BA7F6F941A5C9444973B0197019CC3EC5E68D1E3FDA85"
+        },
+        {
+            "Id": "file_herramientas_diseno_leer_flow_py",
+            "Name": "leer_flow.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/leer_flow.py",
+            "TargetRelative": "antigravity/herramientas/diseno/leer_flow.py",
+            "SizeBytes": 2168,
+            "SHA256": "9DDBDBCB7B3C279C3E1C6290B31AC52092A36D8C73CC6674654EB3B94559D7E2"
+        },
+        {
+            "Id": "file_herramientas_diseno_pelicula_scroll_py",
+            "Name": "pelicula_scroll.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/pelicula_scroll.py",
+            "TargetRelative": "antigravity/herramientas/diseno/pelicula_scroll.py",
+            "SizeBytes": 2711,
+            "SHA256": "395F78AA5A41D662D60D2820CDC3C44A999DE563951BC0F33D9D297DA1D5B62B"
+        },
+        {
+            "Id": "file_herramientas_diseno_recoger_descargas_py",
+            "Name": "recoger_descargas.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/recoger_descargas.py",
+            "TargetRelative": "antigravity/herramientas/diseno/recoger_descargas.py",
+            "SizeBytes": 2318,
+            "SHA256": "99F138591220E87A90CE2F39BF2B0AC5AC67913C68C0F29B42A6947F0AACD10D"
+        },
+        {
+            "Id": "file_herramientas_diseno_recoger_videos_py",
+            "Name": "recoger_videos.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/recoger_videos.py",
+            "TargetRelative": "antigravity/herramientas/diseno/recoger_videos.py",
+            "SizeBytes": 1849,
+            "SHA256": "449E7E01C6E89245D64DFCBDEC8315F5D03FA58D05300A0CAA8A8CF39074FE64"
+        },
+        {
+            "Id": "file_herramientas_diseno_recortar_py",
+            "Name": "recortar.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/recortar.py",
+            "TargetRelative": "antigravity/herramientas/diseno/recortar.py",
+            "SizeBytes": 1450,
+            "SHA256": "7C8780F38EBC4593811041A97128339EB6EAA6ECA4B30A1FCAB9CC6EFEE6F602"
+        },
+        {
+            "Id": "file_herramientas_diseno_web_py",
+            "Name": "web.py",
+            "Type": "File",
+            "RelativePath": "herramientas/diseno/web.py",
+            "TargetRelative": "antigravity/herramientas/diseno/web.py",
+            "SizeBytes": 16812,
+            "SHA256": "3683334438D1CE8CA37864BDD402E61177DE5F05DF5D5F5C362718C1289085FE"
         },
         {
             "Id": "file_herramientas_estudio_web_estudio_py",
@@ -1740,8 +2731,8 @@
             "Type": "File",
             "RelativePath": "herramientas/estudio_web/estudio.py",
             "TargetRelative": "antigravity/herramientas/estudio_web/estudio.py",
-            "SizeBytes": 75956,
-            "SHA256": "439A374036C2D4F9895ACA8BEDDA383E6AAB462AAB4D4DE53A4757A94A6605F4"
+            "SizeBytes": 78267,
+            "SHA256": "419BC8B04F27D5EF37712EB9F03B6BE37366FEB438B9D501D3DAD7C6BF07D97D"
         },
         {
             "Id": "file_herramientas_horario_nova_horario_py",
@@ -1758,35 +2749,8 @@
             "Type": "File",
             "RelativePath": "herramientas/LEEME.md",
             "TargetRelative": "antigravity/herramientas/LEEME.md",
-            "SizeBytes": 12839,
-            "SHA256": "F70C2FA9813D267D41F85225B980258A4F52DD90313E22A3BBB871692BE49DA1"
-        },
-        {
-            "Id": "file_herramientas_nube__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/nube/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/nube/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_nube__ruff_cache_0_17_3_2236839667318717049",
-            "Name": "2236839667318717049",
-            "Type": "File",
-            "RelativePath": "herramientas/nube/.ruff_cache/0.17.3/2236839667318717049",
-            "TargetRelative": "antigravity/herramientas/nube/.ruff_cache/0.17.3/2236839667318717049",
-            "SizeBytes": 324,
-            "SHA256": "22F5E80FF15EEC698B1FDD60E823C02D35B739F0EDE209F13CDB0A3085DE08D1"
-        },
-        {
-            "Id": "file_herramientas_nube__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/nube/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/nube/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
+            "SizeBytes": 13668,
+            "SHA256": "86C864E76FEF0AC506014F5C1024829EA52396749BF7E61408F2E40599D0CA3C"
         },
         {
             "Id": "file_herramientas_nube_gmail_api_client_py",
@@ -1823,33 +2787,6 @@
             "TargetRelative": "antigravity/herramientas/nube/youtube_api_client.py",
             "SizeBytes": 4199,
             "SHA256": "FDEEDA051B7262D75636A5F7B9E796F2A8CCAABED0EBC4B63ACDE3F76AB7D547"
-        },
-        {
-            "Id": "file_herramientas_penpot_mcp__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/penpot_mcp/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/penpot_mcp/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_penpot_mcp__ruff_cache_0_17_3_4921726440320676420",
-            "Name": "4921726440320676420",
-            "Type": "File",
-            "RelativePath": "herramientas/penpot_mcp/.ruff_cache/0.17.3/4921726440320676420",
-            "TargetRelative": "antigravity/herramientas/penpot_mcp/.ruff_cache/0.17.3/4921726440320676420",
-            "SizeBytes": 212,
-            "SHA256": "030483BCF8D47551BD34DE3D2981BA7A40E7996E454D2D32460EC3D73C0A6724"
-        },
-        {
-            "Id": "file_herramientas_penpot_mcp__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/penpot_mcp/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/penpot_mcp/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_herramientas_penpot_mcp_lanzar_py",
@@ -1906,33 +2843,6 @@
             "SHA256": "D573764F9533972294ABE1E0CD765153B05269966FAFE3A5DC497A0D6F0106E1"
         },
         {
-            "Id": "file_herramientas_revision_visual__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/revision_visual/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/revision_visual/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_revision_visual__ruff_cache_0_17_3_8677496326401570122",
-            "Name": "8677496326401570122",
-            "Type": "File",
-            "RelativePath": "herramientas/revision_visual/.ruff_cache/0.17.3/8677496326401570122",
-            "TargetRelative": "antigravity/herramientas/revision_visual/.ruff_cache/0.17.3/8677496326401570122",
-            "SizeBytes": 212,
-            "SHA256": "8E40E4AC7DFDB3AE4D1A37CE0D2A9CA026E2FE4F58DC91392066335491B318F8"
-        },
-        {
-            "Id": "file_herramientas_revision_visual__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/revision_visual/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/revision_visual/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
-        },
-        {
             "Id": "file_herramientas_revision_visual_revisar_py",
             "Name": "revisar.py",
             "Type": "File",
@@ -1940,33 +2850,6 @@
             "TargetRelative": "antigravity/herramientas/revision_visual/revisar.py",
             "SizeBytes": 11005,
             "SHA256": "C53C7804C1EB3E12DEA42B8099B8A7C04FEA6F60638C76DFEC990D19BFEF6BE4"
-        },
-        {
-            "Id": "file_herramientas_seguridad__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/seguridad/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/seguridad/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_seguridad__ruff_cache_0_17_3_6342149654153362252",
-            "Name": "6342149654153362252",
-            "Type": "File",
-            "RelativePath": "herramientas/seguridad/.ruff_cache/0.17.3/6342149654153362252",
-            "TargetRelative": "antigravity/herramientas/seguridad/.ruff_cache/0.17.3/6342149654153362252",
-            "SizeBytes": 212,
-            "SHA256": "2FFF1195A872BF5D73465630338A20048848E779069B9BEE3F5B4660BAC2ED34"
-        },
-        {
-            "Id": "file_herramientas_seguridad__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/seguridad/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/seguridad/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_herramientas_seguridad_git_clone_sentinel_ps1",
@@ -2005,33 +2888,6 @@
             "SHA256": "C84CEEBFDC1FC95B44BF125B9F17BC4BCB2426BD6046C551FAC6E69C3EA59928"
         },
         {
-            "Id": "file_herramientas_video__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/video/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/video/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_video__ruff_cache_0_17_3_15411287879634405761",
-            "Name": "15411287879634405761",
-            "Type": "File",
-            "RelativePath": "herramientas/video/.ruff_cache/0.17.3/15411287879634405761",
-            "TargetRelative": "antigravity/herramientas/video/.ruff_cache/0.17.3/15411287879634405761",
-            "SizeBytes": 212,
-            "SHA256": "A64DCF91B28E7F69DEF366C86FAB1F452E420AB86BA0333C04057551369E0B4F"
-        },
-        {
-            "Id": "file_herramientas_video__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/video/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/video/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
-        },
-        {
             "Id": "file_herramientas_video_auditar_hoja_vl_py",
             "Name": "auditar_hoja_vl.py",
             "Type": "File",
@@ -2057,33 +2913,6 @@
             "TargetRelative": "antigravity/herramientas/video/capturar_fotogramas.py",
             "SizeBytes": 892,
             "SHA256": "7F2AC894ACD240B0C7A095AE7E354AFD93206CD1DEA05978AFDDE3CC80667278"
-        },
-        {
-            "Id": "file_herramientas_video_destilador_video__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/video/destilador_video/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/video/destilador_video/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_video_destilador_video__ruff_cache_0_17_3_17187753545508867268",
-            "Name": "17187753545508867268",
-            "Type": "File",
-            "RelativePath": "herramientas/video/destilador_video/.ruff_cache/0.17.3/17187753545508867268",
-            "TargetRelative": "antigravity/herramientas/video/destilador_video/.ruff_cache/0.17.3/17187753545508867268",
-            "SizeBytes": 220,
-            "SHA256": "3855D8503C934EB637EB459B3DAE716DDC2A28BC06A087CA2321C67B283697D3"
-        },
-        {
-            "Id": "file_herramientas_video_destilador_video__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/video/destilador_video/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/video/destilador_video/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_herramientas_video_destilador_video_destilar_py",
@@ -2140,31 +2969,13 @@
             "SHA256": "1FA0778CF9257212AE01A2824CC7948E05859725191533D5A9D1389078CE74F5"
         },
         {
-            "Id": "file_herramientas_voz__ruff_cache__gitignore",
-            "Name": ".gitignore",
+            "Id": "file_herramientas_video_pipeline_video_programatico_previo_md",
+            "Name": "PIPELINE_VIDEO_PROGRAMATICO_PREVIO.md",
             "Type": "File",
-            "RelativePath": "herramientas/voz/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/voz/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_voz__ruff_cache_0_17_3_16809567378891867283",
-            "Name": "16809567378891867283",
-            "Type": "File",
-            "RelativePath": "herramientas/voz/.ruff_cache/0.17.3/16809567378891867283",
-            "TargetRelative": "antigravity/herramientas/voz/.ruff_cache/0.17.3/16809567378891867283",
-            "SizeBytes": 300,
-            "SHA256": "F9123FB2CE591849DA49D3C75ABB4C1D15D56D2CF8D8437330BED0D47FCC0134"
-        },
-        {
-            "Id": "file_herramientas_voz__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/voz/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/voz/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
+            "RelativePath": "herramientas/video/PIPELINE_VIDEO_PROGRAMATICO_PREVIO.md",
+            "TargetRelative": "antigravity/herramientas/video/PIPELINE_VIDEO_PROGRAMATICO_PREVIO.md",
+            "SizeBytes": 7257,
+            "SHA256": "E3200ECC06357A7F863BA7D0CF38C9A365C518C3C5E8BB89581D34C04B305E31"
         },
         {
             "Id": "file_herramientas_voz_aduana_js",
@@ -2228,33 +3039,6 @@
             "TargetRelative": "antigravity/herramientas/voz/puente_antigravity.py",
             "SizeBytes": 14239,
             "SHA256": "7D5E53698787441F6235C0FB72DC321AE333545D8C91204A3F0BD70D3A55449E"
-        },
-        {
-            "Id": "file_herramientas_voz_widget__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/voz/widget/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/voz/widget/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_voz_widget__ruff_cache_0_17_3_18242747430858464088",
-            "Name": "18242747430858464088",
-            "Type": "File",
-            "RelativePath": "herramientas/voz/widget/.ruff_cache/0.17.3/18242747430858464088",
-            "TargetRelative": "antigravity/herramientas/voz/widget/.ruff_cache/0.17.3/18242747430858464088",
-            "SizeBytes": 268,
-            "SHA256": "A9ACDD3FB05D8C73648AD75F2BBE928EE2918DB3688A17C8500C2FA2971AE8E1"
-        },
-        {
-            "Id": "file_herramientas_voz_widget__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/voz/widget/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/voz/widget/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_herramientas_voz_widget_fotogramas_error_webp",
@@ -2345,33 +3129,6 @@
             "TargetRelative": "antigravity/herramientas/voz/widget/nova_widget.py",
             "SizeBytes": 18368,
             "SHA256": "A704208D19628041D5B26254E57033A64D0F37BA67CFCA6DCCCFFD35A36EF272"
-        },
-        {
-            "Id": "file_herramientas_voz_clon__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "herramientas/voz_clon/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/herramientas/voz_clon/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_herramientas_voz_clon__ruff_cache_0_17_3_5262360492704515006",
-            "Name": "5262360492704515006",
-            "Type": "File",
-            "RelativePath": "herramientas/voz_clon/.ruff_cache/0.17.3/5262360492704515006",
-            "TargetRelative": "antigravity/herramientas/voz_clon/.ruff_cache/0.17.3/5262360492704515006",
-            "SizeBytes": 212,
-            "SHA256": "B5390D5D722C882D3FBE6C0BE730103621C0306A1240679B6874D55E504683CC"
-        },
-        {
-            "Id": "file_herramientas_voz_clon__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "herramientas/voz_clon/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/herramientas/voz_clon/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_herramientas_voz_clon_clonador_py",
@@ -2536,33 +3293,6 @@
             "SHA256": "E1219504670B206E62D7A89CBD97F895E4D64922D51A2ADEF044D9D2FA87EFE1"
         },
         {
-            "Id": "file_clonador_motor__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "clonador/motor/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/clonador/motor/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_clonador_motor__ruff_cache_0_17_3_7548741785429170045",
-            "Name": "7548741785429170045",
-            "Type": "File",
-            "RelativePath": "clonador/motor/.ruff_cache/0.17.3/7548741785429170045",
-            "TargetRelative": "antigravity/clonador/motor/.ruff_cache/0.17.3/7548741785429170045",
-            "SizeBytes": 636,
-            "SHA256": "6D2F4B32C396DDE2DD0CE4FEC0C83EC29B4B0234136FE19DD8E2CBA36886243F"
-        },
-        {
-            "Id": "file_clonador_motor__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "clonador/motor/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/clonador/motor/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
-        },
-        {
             "Id": "file_clonador_motor_0_vigilante_bat",
             "Name": "0_VIGILANTE.bat",
             "Type": "File",
@@ -2640,8 +3370,8 @@
             "Type": "File",
             "RelativePath": "clonador/motor/analizar.py",
             "TargetRelative": "antigravity/clonador/motor/analizar.py",
-            "SizeBytes": 39562,
-            "SHA256": "2090D516AD7CE14922BC7E86092E9F43339BD7A33BA64A5DD14661BD4C9BC919"
+            "SizeBytes": 39638,
+            "SHA256": "BA49DDBCB10F2DFCC39B98DD6BDF7526215AD492C76B15B44D2C53AAD17766C5"
         },
         {
             "Id": "file_clonador_motor_auto_planos_py",
@@ -2667,8 +3397,8 @@
             "Type": "File",
             "RelativePath": "clonador/motor/capturar.py",
             "TargetRelative": "antigravity/clonador/motor/capturar.py",
-            "SizeBytes": 69131,
-            "SHA256": "3187DB9B8563AB2B10794999D677BA8D45C46E470E4195D01488F2A9993FF653"
+            "SizeBytes": 82763,
+            "SHA256": "B9A17B9D6105CFDCE630D1D24AAFA240C01CAC6F1850F97174B1161B300761F3"
         },
         {
             "Id": "file_clonador_motor_clon_interacciones_js",
@@ -2703,8 +3433,8 @@
             "Type": "File",
             "RelativePath": "clonador/motor/clonar.py",
             "TargetRelative": "antigravity/clonador/motor/clonar.py",
-            "SizeBytes": 5092,
-            "SHA256": "48254E576F9D3E8BC76EFE39F845312E1096E0D7DECDE742B811053980D97A14"
+            "SizeBytes": 5324,
+            "SHA256": "33E8A0013EE1F88449CEE701BBAB95718D003B1FB65E8D86D41330B3D7E486BE"
         },
         {
             "Id": "file_clonador_motor_clonar_sh",
@@ -2748,8 +3478,8 @@
             "Type": "File",
             "RelativePath": "clonador/motor/convertir.py",
             "TargetRelative": "antigravity/clonador/motor/convertir.py",
-            "SizeBytes": 10784,
-            "SHA256": "E1EED75C2C8952CA3653D6D5278DD61AEE4D8541F3B4C2EDCF083A0B0FD77921"
+            "SizeBytes": 10844,
+            "SHA256": "BF3329A4F49B5E1AB231B2762B0C44B50E88F0D67118E0A43A4AFFFFA5AA9EB6"
         },
         {
             "Id": "file_clonador_motor_crear_py",
@@ -2802,8 +3532,8 @@
             "Type": "File",
             "RelativePath": "clonador/motor/extraer.py",
             "TargetRelative": "antigravity/clonador/motor/extraer.py",
-            "SizeBytes": 74695,
-            "SHA256": "58A32DB9A7940046B70239E57735F795C8B53D29BA9D5208E2A8A701E18AAC47"
+            "SizeBytes": 75396,
+            "SHA256": "F899A2BB3BF11901E989AC4854B6DD799F27AAEEC91AE66C6C89421E9560F63C"
         },
         {
             "Id": "file_clonador_motor_fuentes_google_cache_json",
@@ -2811,8 +3541,17 @@
             "Type": "File",
             "RelativePath": "clonador/motor/fuentes_google_cache.json",
             "TargetRelative": "antigravity/clonador/motor/fuentes_google_cache.json",
-            "SizeBytes": 430,
-            "SHA256": "126DCCD881A18F104C8876F267317714511CF246E67517FD2D13EEBF90367B61"
+            "SizeBytes": 456,
+            "SHA256": "FB24AB4E3F2FD13322C26A5EDB5E8C3568E4FC61AE7E770AD8ACDD908CC020E6"
+        },
+        {
+            "Id": "file_clonador_motor_fuentes_metricas_cache_json",
+            "Name": "fuentes_metricas_cache.json",
+            "Type": "File",
+            "RelativePath": "clonador/motor/fuentes_metricas_cache.json",
+            "TargetRelative": "antigravity/clonador/motor/fuentes_metricas_cache.json",
+            "SizeBytes": 822,
+            "SHA256": "101C327126704058277326260FBEA1C747C8D8B167695845FEA13A5C4534B2AB"
         },
         {
             "Id": "file_clonador_motor_guia_qwen_md",
@@ -2986,6 +3725,15 @@
             "SHA256": "8A60E8B14EAAF2B0E48FBE617A56FA6FCF81D990EB0805452109157D3A8F326F"
         },
         {
+            "Id": "file_clonador_motor_ojos_hydrogen_py",
+            "Name": "ojos_hydrogen.py",
+            "Type": "File",
+            "RelativePath": "clonador/motor/ojos_hydrogen.py",
+            "TargetRelative": "antigravity/clonador/motor/ojos_hydrogen.py",
+            "SizeBytes": 3848,
+            "SHA256": "41048AA30E853B7E000694C4E4ED225C38D493075F0C117771547C1050712626"
+        },
+        {
             "Id": "file_clonador_motor_ordenes_py",
             "Name": "ordenes.py",
             "Type": "File",
@@ -3054,8 +3802,8 @@
             "Type": "File",
             "RelativePath": "clonador/motor/verificar.py",
             "TargetRelative": "antigravity/clonador/motor/verificar.py",
-            "SizeBytes": 17390,
-            "SHA256": "0EF6F30EB3288800EE45EACF54C22AEAC61E3B472EFB7090B385D42DB10389AD"
+            "SizeBytes": 17499,
+            "SHA256": "89EB076E8C5AB2D6370903D8E763944FBF65F852F06EB6BCABF958BE24CB951F"
         },
         {
             "Id": "file_clonador_motor_vigilante_py",
@@ -3076,40 +3824,22 @@
             "SHA256": "DBFB85D3697AE83700CFD9655A5C5E72A3EED4A3684D9ED4F065162CEA346F1E"
         },
         {
-            "Id": "file_almacen_biblioteca_web__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "almacen/biblioteca_web/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/almacen/biblioteca_web/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_almacen_biblioteca_web__ruff_cache_0_17_3_677448278192428660",
-            "Name": "677448278192428660",
-            "Type": "File",
-            "RelativePath": "almacen/biblioteca_web/.ruff_cache/0.17.3/677448278192428660",
-            "TargetRelative": "antigravity/almacen/biblioteca_web/.ruff_cache/0.17.3/677448278192428660",
-            "SizeBytes": 372,
-            "SHA256": "6886AE670E2F707AF2281C90EB3FC4BDF31C3F87B7B043656F2EEB749185245A"
-        },
-        {
-            "Id": "file_almacen_biblioteca_web__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "almacen/biblioteca_web/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/almacen/biblioteca_web/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
-        },
-        {
             "Id": "file_almacen_biblioteca_web_bloques_py",
             "Name": "bloques.py",
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/bloques.py",
             "TargetRelative": "antigravity/almacen/biblioteca_web/bloques.py",
-            "SizeBytes": 36649,
-            "SHA256": "54F14E4090FAE0EED0C447D3ABFA0B385C787D20B243DFD5C025F72EE29DD6EB"
+            "SizeBytes": 37262,
+            "SHA256": "81A1A7E74F91F874204BEABDC6140CBDEA4C908693E0E6CC4445FC1DB22E4225"
+        },
+        {
+            "Id": "file_almacen_biblioteca_web_bloques_comp_py",
+            "Name": "bloques_comp.py",
+            "Type": "File",
+            "RelativePath": "almacen/biblioteca_web/bloques_comp.py",
+            "TargetRelative": "antigravity/almacen/biblioteca_web/bloques_comp.py",
+            "SizeBytes": 16707,
+            "SHA256": "D5F470FAA497BC2B0F01035F3AEB6A7117D0171EA68E568EA42D12A9BB23EA6D"
         },
         {
             "Id": "file_almacen_biblioteca_web_carga_py",
@@ -3288,8 +4018,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/categorias/hosteleria/_categoria.json",
             "TargetRelative": "antigravity/almacen/biblioteca_web/categorias/hosteleria/_categoria.json",
-            "SizeBytes": 1002,
-            "SHA256": "28EBE42BA7D104C070BD9ED65E7C0533803443B348610CCA39B8CF6980D792B7"
+            "SizeBytes": 1066,
+            "SHA256": "599BEEB2FB5C47F4CE792790EBB5739C6DCD306936D77743FC172C5967ADEC60"
         },
         {
             "Id": "file_almacen_biblioteca_web_categorias_hosteleria_bar_json",
@@ -3308,6 +4038,15 @@
             "TargetRelative": "antigravity/almacen/biblioteca_web/categorias/hosteleria/cafeteria.json",
             "SizeBytes": 507,
             "SHA256": "F486376E82D4233889C6AB059F0883C12D62CEF287CBA2C753903E8C91DD903E"
+        },
+        {
+            "Id": "file_almacen_biblioteca_web_categorias_hosteleria_heladeria_json",
+            "Name": "heladeria.json",
+            "Type": "File",
+            "RelativePath": "almacen/biblioteca_web/categorias/hosteleria/heladeria.json",
+            "TargetRelative": "antigravity/almacen/biblioteca_web/categorias/hosteleria/heladeria.json",
+            "SizeBytes": 411,
+            "SHA256": "DA614F91D13E0337174E7121AA7991E00025F6DDC9F9ADEE83F92D015DB2FF9D"
         },
         {
             "Id": "file_almacen_biblioteca_web_categorias_hosteleria_panaderia_json",
@@ -3630,8 +4369,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/general/estilos/galeria.json",
             "TargetRelative": "antigravity/almacen/biblioteca_web/general/estilos/galeria.json",
-            "SizeBytes": 1227,
-            "SHA256": "4BF0FA96EB98316085843BFAC4127CA82DAA3412FA2BBD472B34A495AC370061"
+            "SizeBytes": 1242,
+            "SHA256": "FDE92096226D003044CBF0E9CBCD97A5373AB4A73E6ACE5EDE83E5A45CA9FF3C"
         },
         {
             "Id": "file_almacen_biblioteca_web_general_estilos_gradiente_suave_json",
@@ -3963,8 +4702,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/montar.py",
             "TargetRelative": "antigravity/almacen/biblioteca_web/montar.py",
-            "SizeBytes": 28344,
-            "SHA256": "E114FFB5F2932F694EC724646D1BFEDFDE8F685924BDA4994A992088166A9B37"
+            "SizeBytes": 29590,
+            "SHA256": "4C01637A3BC581D0C0EEBCFE27DD8BCD65D628409F06F49AF3BC9A264A14147F"
         },
         {
             "Id": "file_almacen_biblioteca_web_plantilla_datos_json",
@@ -5047,13 +5786,166 @@
             "SHA256": "3DBAED98FB4953CBB0EAEF16921BF45E180869B938909032D2075738D59F9E5D"
         },
         {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_agents_md_plantilla",
+            "Name": "AGENTS.md.plantilla",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/AGENTS.md.plantilla",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/AGENTS.md.plantilla",
+            "SizeBytes": 3220,
+            "SHA256": "A8C941E91A52CFD3381063124E633A745B3EA13017695971C4BD9D2D27B4D9A1"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_claude_md_plantilla",
+            "Name": "CLAUDE.md.plantilla",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/CLAUDE.md.plantilla",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/CLAUDE.md.plantilla",
+            "SizeBytes": 11,
+            "SHA256": "336CC4FBF19BEAADA7CCF9986414FA91851A8D7A07DFB3CCBE800A69EED0AB49"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_docs_adr_0000_plantilla_md",
+            "Name": "0000-plantilla.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/docs/adr/0000-plantilla.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/adr/0000-plantilla.md",
+            "SizeBytes": 500,
+            "SHA256": "285007376A63D468DA5C9B9800D638AE54F14E97FF6403389FDA92CC22A12656"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_docs_costes_md",
+            "Name": "COSTES.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/docs/COSTES.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/COSTES.md",
+            "SizeBytes": 2387,
+            "SHA256": "3C2D48FA5C2526037C231ED840075539B78E833CE766DF87C13F969FF81F0352"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_docs_despliegue_despliegue_md",
+            "Name": "DESPLIEGUE.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/docs/despliegue/DESPLIEGUE.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/despliegue/DESPLIEGUE.md",
+            "SizeBytes": 2086,
+            "SHA256": "494034D77ABFA58589D333B766B8E26947E165D5A1E94562E8EAAA886D328444"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_docs_despliegue_glosario_devops_md",
+            "Name": "GLOSARIO_DEVOPS.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/docs/despliegue/GLOSARIO_DEVOPS.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/despliegue/GLOSARIO_DEVOPS.md",
+            "SizeBytes": 2128,
+            "SHA256": "33DCFAF0DB681974FE0FAECA610996E959AE9FC647FC3A6C1A3266D71F8B97E6"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_docs_entregas_md",
+            "Name": "ENTREGAS.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/docs/ENTREGAS.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/ENTREGAS.md",
+            "SizeBytes": 1353,
+            "SHA256": "5C2A3FEBCD011C67EBEF8A1110321D3D9077F139389E35BA2DD5A1F43F14BAC7"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_docs_incidentes_0000_plantilla_md",
+            "Name": "0000-plantilla.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/docs/incidentes/0000-plantilla.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/incidentes/0000-plantilla.md",
+            "SizeBytes": 886,
+            "SHA256": "865682A204BD6EF4F84C08233AD95C8C55D0C6694F99DF0C84F224D63F94EF06"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_docs_incidentes_readme_md",
+            "Name": "README.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/docs/incidentes/README.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/incidentes/README.md",
+            "SizeBytes": 867,
+            "SHA256": "AC240708DEDC4BB0F9D39B2B9A293D1B6ACA379C0AF893821ABC8907F3A23D51"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_docs_mapa_md",
+            "Name": "MAPA.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/docs/MAPA.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/MAPA.md",
+            "SizeBytes": 951,
+            "SHA256": "B91389AAD4FABE1228FBBBED1796971434D20822C41B78FF73011827052B1174"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_docs_specs_0000_plantilla_md",
+            "Name": "0000-plantilla.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/docs/specs/0000-plantilla.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/specs/0000-plantilla.md",
+            "SizeBytes": 721,
+            "SHA256": "238A73874F4C1904A234B08D5C1D0B80972A1A872317ECE9D19D97A89F352D49"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_extras_ci_java_maven_yml",
+            "Name": "ci-java-maven.yml",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/extras/ci-java-maven.yml",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/extras/ci-java-maven.yml",
+            "SizeBytes": 540,
+            "SHA256": "1D1946167EEE756F644D6AD7AB6AC615FF02BDA0AD5A9182F6F0F099260C2EAC"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_extras_env_example_txt",
+            "Name": "env.example.txt",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/extras/env.example.txt",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/extras/env.example.txt",
+            "SizeBytes": 277,
+            "SHA256": "21FD89EB8D6230FCA2ADA767E450A0AF83C8A830BC7E15ADA28ECBC9EAB7A594"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_extras_gitignore_txt",
+            "Name": "gitignore.txt",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/extras/gitignore.txt",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/extras/gitignore.txt",
+            "SizeBytes": 218,
+            "SHA256": "DF0FF6ABEFCAACE164AF8935C8ADE6AA3E16DA9F983CC9BEADA098156199D933"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_gemini_md_plantilla",
+            "Name": "GEMINI.md.plantilla",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/GEMINI.md.plantilla",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/GEMINI.md.plantilla",
+            "SizeBytes": 11,
+            "SHA256": "336CC4FBF19BEAADA7CCF9986414FA91851A8D7A07DFB3CCBE800A69EED0AB49"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_leeme_plantilla_md",
+            "Name": "LEEME_PLANTILLA.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/LEEME_PLANTILLA.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/LEEME_PLANTILLA.md",
+            "SizeBytes": 2333,
+            "SHA256": "DFBC7DD464799A12B1F76913A9289AD0C539C53B47355C7120512087B16F0FD3"
+        },
+        {
+            "Id": "file_almacen_skills_estructura_proyectos_plantilla_profesional_readme_md",
+            "Name": "README.md",
+            "Type": "File",
+            "RelativePath": "almacen/skills/estructura-proyectos/plantilla_profesional/README.md",
+            "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/README.md",
+            "SizeBytes": 629,
+            "SHA256": "143617D38DA47CE24C2BB21C512735D89705C8D2DB0BEC6E45915B76DA452AE0"
+        },
+        {
             "Id": "file_almacen_skills_estructura_proyectos_skill_md",
             "Name": "SKILL.md",
             "Type": "File",
             "RelativePath": "almacen/skills/estructura-proyectos/SKILL.md",
             "TargetRelative": "antigravity/almacen/skills/estructura-proyectos/SKILL.md",
-            "SizeBytes": 3878,
-            "SHA256": "19F9CF96EAFED1A79405B4F77C62D0BA5CA1D8089D84647A9B14ACFDA18B277B"
+            "SizeBytes": 8100,
+            "SHA256": "2B69B0C47532083454D62762A5A75C6475E794928CC5B6CD468862D0D16C4D8E"
         },
         {
             "Id": "file_almacen_skills_fastapi_patterns_skill_md",
@@ -8186,33 +9078,6 @@
             "TargetRelative": "antigravity/almacen/skills/gemini-humanizer-prose/SKILL.md",
             "SizeBytes": 7771,
             "SHA256": "001ECBF72465EAD2BA6EA411552FE72B3CF8823FADF6281DB050F6CD38E6D7B6"
-        },
-        {
-            "Id": "file_almacen_skills_gemini_lecture_transcriber_scripts__ruff_cache__gitignore",
-            "Name": ".gitignore",
-            "Type": "File",
-            "RelativePath": "almacen/skills/gemini-lecture-transcriber/scripts/.ruff_cache/.gitignore",
-            "TargetRelative": "antigravity/almacen/skills/gemini-lecture-transcriber/scripts/.ruff_cache/.gitignore",
-            "SizeBytes": 35,
-            "SHA256": "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-        },
-        {
-            "Id": "file_almacen_skills_gemini_lecture_transcriber_scripts__ruff_cache_0_17_3_12104275687831709201",
-            "Name": "12104275687831709201",
-            "Type": "File",
-            "RelativePath": "almacen/skills/gemini-lecture-transcriber/scripts/.ruff_cache/0.17.3/12104275687831709201",
-            "TargetRelative": "antigravity/almacen/skills/gemini-lecture-transcriber/scripts/.ruff_cache/0.17.3/12104275687831709201",
-            "SizeBytes": 244,
-            "SHA256": "B8008A343B310618F61AE655AF74547154EAE72AA56CC6B54C34AEA09198AD83"
-        },
-        {
-            "Id": "file_almacen_skills_gemini_lecture_transcriber_scripts__ruff_cache_cachedir_tag",
-            "Name": "CACHEDIR.TAG",
-            "Type": "File",
-            "RelativePath": "almacen/skills/gemini-lecture-transcriber/scripts/.ruff_cache/CACHEDIR.TAG",
-            "TargetRelative": "antigravity/almacen/skills/gemini-lecture-transcriber/scripts/.ruff_cache/CACHEDIR.TAG",
-            "SizeBytes": 43,
-            "SHA256": "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
         },
         {
             "Id": "file_almacen_skills_gemini_lecture_transcriber_scripts_procesar_clase_py",

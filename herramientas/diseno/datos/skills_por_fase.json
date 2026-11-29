@@ -1,0 +1,9 @@
+{
+ "_leeme": "Que skills (almacen/skills/<nombre>/SKILL.md) lee Nova en cada fase del diseno, igual para TODAS las puertas (estudio, director, web.py). El estudio lo usa para comprobar en la telemetria que las leyo.",
+ "direccion": ["frontend-design-direction", "typography-system", "color-palette-builder"],
+ "pieza": {"video-scroll": ["scroll-video-ffmpeg-webcodecs"], "webgl": ["webgl-shaders-postprocessing"], "3d": ["threejs-web-experience"], "canvas": ["gemini-motion-artifacts"]},
+ "herramienta": {"gsap": ["gsap-scrolltrigger", "cinematic-gsap-lenis-motion-system"], "lenis": ["cinematic-gsap-lenis-motion-system"]},
+ "construir": ["site-motion-excellence-director", "motion-design"],
+ "cierre": ["design-critique", "frontend-a11y", "web-seo-mastery", "gemini-webperf"],
+ "panel": ["design-system", "frontend-patterns", "frontend-a11y", "design-critique"]
+}

@@ -531,6 +531,35 @@ async function handleCommand(msg) {
         return { ok: true, data: { ...simpleTab(await chrome.tabs.get(tab.id)), load: status } };
       }
 
+      // 28/11 (el usuario): ventana APARTE para que Nova trabaje mientras el usuario usa la suya (YouTube...), sin quitarle el foco.
+      // Con Brave arrancado con --disable-backgrounding-occluded-windows, el raton real llega aunque quede tapada.
+      case "NEW_WINDOW": {
+        const url = args.url ? normalizeUrl(args.url) : null;
+        if (args.url && !url) return { ok: false, error: "URL no valida: solo se permiten http/https" };
+        // biome-ignore lint/correctness/noUndeclaredVariables: chrome es el global que el navegador da a la extension
+        const w = await chrome.windows.create({ url: url || undefined, focused: false, state: "normal",
+          width: Number(args.width) || 1440, height: Number(args.height) || 900 });
+        const tab = w.tabs && w.tabs[0];
+        const status = tab && url && args.wait !== false ? await waitForLoad(tab.id) : "skipped";
+        // biome-ignore lint/correctness/noUndeclaredVariables: chrome es el global que el navegador da a la extension
+        return { ok: true, data: { ...(tab ? simpleTab(await chrome.tabs.get(tab.id)) : {}), windowId: w.id, load: status } };
+      }
+
+      // 28/11: descargar un archivo (p. ej. el video de Flow) desde el service worker, con la sesion de Brave:
+      // el content script no puede (CORS del dominio de videos). Devuelve base64 (maximo 40 MB).
+      case "FETCH_URL": {
+        const url = normalizeUrl(args.url);
+        if (!url) return { ok: false, error: "URL no valida: solo http/https" };
+        const r = await fetch(url, { credentials: "include" });
+        if (!r.ok) return { ok: false, error: `HTTP ${r.status}` };
+        const b = await r.blob();
+        if (b.size > 40 * 1024 * 1024) return { ok: false, error: "demasiado grande (> 40 MB)" };
+        const bytes = new Uint8Array(await b.arrayBuffer());
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        return { ok: true, data: { mime: b.type, size: b.size, base64: btoa(bin) } };
+      }
+
       case "NAVIGATE_TAB": {
         const url = normalizeUrl(args.url);
         if (!url) return { ok: false, error: "URL no valida: solo se permiten http/https" };

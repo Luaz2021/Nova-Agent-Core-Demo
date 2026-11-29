@@ -67,6 +67,7 @@
 10. **Nuevos Proyectos, Sprints y GitHub-First:**
     - Ante *"Nuevo proyecto: [idea]"* o *"Planifiquemos el Sprint [X]"*: nada de codigo ni terminal; 3-5 preguntas quirurgicas (MVP, dependencias, restricciones, aceptacion) y guardar el desglose aprobado en `memory\tasks.md`.
     - Proyecto real desde 0, o *"mira este proyecto"* sobre carpeta sin remoto (`git remote -v`): recordar subirlo a GitHub (`gh repo create` + `git push`) y clonarlo en el otro equipo (`git clone`).
+    - **TIPO primero** (`uni`/`prueba`/`cliente`/`trabajo`; `Modo encargo [tipo]:`). `cliente` o `trabajo`: skill `estructura-proyectos` sec. 5-6 (plantilla, Trello, incidentes); desglose en su `ENTREGAS.md`, no en `tasks.md`.
 
 11. **Triaje y Auditoria Tanque Web (Read-Only):** ante *"Nova analiza este proyecto: [ruta]"*, **Reporte Tanque de 8 Puntos**: (1) Ficha y Stack, (2) UX/UI Anti-Slop y 8 estados, (3) a11y, (4) SEO y JSON-LD, (5) RGPD/LSSI/Ley 29733, (6) Ciberseguridad, secretos y CSP/Helmet, (7) Despliegue a 0 EUR, (8) Veredicto y checklist priorizado. Con inventario al inicio y `[CIERRE]` al final.
 

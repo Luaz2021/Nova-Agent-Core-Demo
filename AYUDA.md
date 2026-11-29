@@ -39,6 +39,8 @@ sobre tu rama activa y permiso primero antes de tocar tu terminal.
 | `Nova analiza este proyecto: [ruta]` | Triaje Read-Only en 60s y entrega del **Reporte Tanque de 7 Puntos** (Stack, UI Anti-Slop, a11y, SEO, Legal/RGPD, Ciberseguridad y Deploy 0 EUR). |
 | `te lo dejo en tus manos` | Activa el modo autonomo: ejecucion `1-Shot` consolidada, `unittest` en verde, Chaos QA y reporte final. |
 | `/director hazme una app de [idea]` (v3.3) | NOVA DIRECTOR: planos -> obra por fases -> inspeccion, sin ventanas y con tope de gasto. Pausa y te pregunta si falta algo. Necesita la CLI `agy`. |
+| `Modo encargo [cliente]: ...` (v3.4) | Tipo de proyecto: `uni`, `prueba`, `cliente` o `trabajo`. En **cliente** y **trabajo** Nova monta la organizacion profesional (plantilla, fechas en Trello, mapa de zonas, despliegue, costes, incidentes con quien metio cada fallo); en **trabajo** solo sube a la rama asignada. |
+| `quiero una web para ...` (v3.4) | Cerebro de diseno: te entrevista (o decide con `--auto`), elige ADN, composicion y concepto, pone fotos (Google Flow por tu Brave, con TU cuenta) y pasa el detector de "cara de IA" antes de ensenarla. |
 | `hazlo tu` / `te doy permiso` (v3.3) | Modo ENCARGO (trabaja sola en su zona) / permiso para tocar lo protegido en ESTE mensaje (con copia). Los hooks, reglas y el Doctor nunca. |
 | `¿seguro?` / `/verifica` (v3.3) | Nova lo comprueba antes de responder y contesta en modo profe (OK / NO / En parte + como comprobarlo tu). |
 | `desglosa este proyecto [ruta]` (v3.3) | Radiografia del proyecto (piezas, dependencias, ciclos, codigo muerto). La 1a vez Nova te ofrece instalar el programa. |

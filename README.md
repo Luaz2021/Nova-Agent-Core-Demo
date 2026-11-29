@@ -91,12 +91,12 @@ flowchart TD
 ## 📑 Índice de Contenidos
 1. [La Ideología: 100% Ecosistema Google](#-la-ideología-100-ecosistema-google)
 2. [Google Antigravity 2.0 vs. Antigravity IDE](#-distinción-fundamental-google-antigravity-20-vs-antigravity-ide)
-3. [Novedades v3.3](#-novedades-v33-nova-director-carriles-frenos-nuevos-y-todo-para-windows-macos-y-linux)
+3. [Novedades v3.4](#-novedades-v34-cerebro-de-diseño-google-flow-clonador-sin-ia-local-y-proyectos-profesionales) · [v3.3](#-novedades-v33-nova-director-carriles-frenos-nuevos-y-todo-para-windows-macos-y-linux)
 4. [Novedades v3.2: Nova Sync, Nova Doctor y reparación automática](#-novedades-v32-nova-sync-nova-doctor-y-reparación-automática)
 5. [Novedades de Ingeniería v3.1](#-novedades-de-ingeniería-v31)
 6. [Novedades de Ingeniería v2.3](#-novedades-de-ingeniería-v23)
 7. [Instalación en 1 Clic (Windows, macOS y Linux)](#-instalación-en-1-clic)
-8. [¿Ya tienes Nova? Actualiza a v3.3 sin perder nada](#-ya-tienes-nova-actualiza-a-v33-sin-perder-nada)
+8. [¿Ya tienes Nova? Actualiza a v3.4 sin perder nada](#-ya-tienes-nova-actualiza-a-v34-sin-perder-nada)
 9. [Nova Sync: tu Nova en varios equipos](#-nova-sync-tu-nova-en-varios-equipos)
 10. [¿Qué funciona en cada sistema?](#-qué-funciona-en-cada-sistema)
 11. [Si algo falla: Nova Doctor](#-si-algo-falla-nova-doctor)
@@ -108,6 +108,18 @@ flowchart TD
 17. [Capa de Integridad Criptográfica y Anti-Plagio](#-capa-de-integridad-criptográfica-y-anti-plagio)
 18. [Llamada a Colaboradores: Proyecto Nova GUI](#-llamada-a-colaboradores-proyecto-nova-gui-open-source)
 19. [Créditos, Licencia y Autoría](#-créditos--autoría)
+
+---
+
+## 🔥 Novedades v3.4: cerebro de diseño, Google Flow, clonador sin IA local y proyectos profesionales
+
+| Mejora | Qué problema resuelve | Cómo se usa |
+| :--- | :--- | :--- |
+| **1. Cerebro de diseño (`herramientas/diseno/`)** | "Quiero una web bonita" sin saber de diseño: entrevista con opciones, ADN de diseño, **composición y concepto** (para que dos webs no sean la misma con otra piel), fotos de muestra y web completa. **Detector de "cara de IA"** para webs y paneles, **película de scroll** para revisar la web bajando, guía de estructura y marca y kit premium/3D. | *"quiero una web para mi heladería"* · `diseno/web.py nueva <carpeta> "<pedido>" [--auto]` |
+| **2. Google Flow y Veo por tu navegador** | Fotos (Nano Banana) y vídeos (Veo) con **tu propia suscripción de Google**, por la extensión de Brave, en una ventana aparte y **al ritmo de una persona** (una cada vez). Nova no guarda credenciales: cada usuario inicia sesión en su navegador. Banco de medios reutilizable con ~100 fotos y vídeos de muestra. | `diseno/flow.py foto\|video "<prompt>"` · `diseno/generar.py kit <carpeta>` |
+| **3. Clonador sin IA local por defecto** | Sin Qwen ni InternVL (daban "OK" falsos): los **ojos los pone Hydrogen** (CLI `agy`). Fuentes de pago sustituidas **por medidas**, móvil con las clases reales de la web, pseudo-elementos, alturas de texto, tablas, código en monoespaciada y `::placeholder`. Referencias: apple.com 97 %, python.org 96 %. | `clonador/motor/clonar.py <url>` (`--con-ojos` para encender InternVL) |
+| **4. Proyectos profesionales** | Nova distingue **uni / prueba / cliente / trabajo**. En cliente y trabajo monta la organización: `AGENTS.md`, mapa de zonas, specs, decisiones (ADR), fechas en Trello, guía de despliegue con glosario DevOps, **hoja de costes** (cliente) y **registro de incidentes** con quién metió cada fallo. En trabajo, **solo sube a la rama asignada** (el hook lo frena). | `Modo encargo [cliente]: ...` · skill `estructura-proyectos` |
+| **5. Menos clics y frenos afinados** | Leer fuera de su carpeta es libre; borrar SUS archivos dentro del proyecto abierto en Drive no pregunta; rutas con tildes, espacios o comillas invertidas se reconocen; freno de gasto subido a 1M tokens ponderados. | Automático. |
 
 ---
 
@@ -224,6 +236,9 @@ Con **Nova Sync** tu memoria, proyectos, documentos, skills y reglas viajan entr
 | Radiografía de proyectos, estudio web, revisión visual, API X-Ray, arnés de seguridad | ✅ | ✅ | ✅ |
 | Destilador de vídeo (Whisper local) | ✅ (GPU NVIDIA opcional) | ✅ CPU | ✅ (GPU NVIDIA opcional) |
 | Penpot (MCP, necesita Node.js) | ✅ | ✅ | ✅ |
+| Cerebro de diseño, detector de "cara de IA", película de scroll (v3.4) | ✅ | Sin probar aún | Sin probar aún |
+| Google Flow / Veo por la extensión del navegador (v3.4) | ✅ | Sin probar aún | Sin probar aún |
+| Organización de proyectos y freno de rama en proyectos de trabajo (v3.4) | ✅ | ✅ | ✅ |
 | Voz manos libres, aduana de adjuntos y mascota | ✅ | — | — |
 | Servicios de fondo automáticos (guardián de sesión) | ✅ | Próximamente | Próximamente |
 
@@ -366,7 +381,7 @@ El instalador es interactivo: te pregunta tu nombre y tu perfil, analiza tu equi
 
 ---
 
-## 🔄 ¿Ya tienes Nova? Actualiza a v3.3 sin perder nada
+## 🔄 ¿Ya tienes Nova? Actualiza a v3.4 sin perder nada
 
 No hace falta reinstalar. En el chat de Antigravity escribe:
 
@@ -376,6 +391,7 @@ No hace falta reinstalar. En el chat de Antigravity escribe:
 - Antes de cambiar nada guarda una copia en `~/.gemini/antigravity/backups/`.
 - Después del parche, el **Nova Doctor** revisa y repara tu instalación (en Windows recupera `herramientas` y `clonador`, convierte las skills enlazadas en copias reales y vuelve a registrar las reglas automáticas).
 - **v3.3:** el Doctor deja en `config/skills` solo los 9 índices y aparta las skills repetidas a `backups/` (siguen en el almacén; tus skills propias no se tocan). Menos tokens en cada mensaje.
+- **v3.4:** llegan `herramientas/diseno` (con su banco de medios de muestra, ~33 MB) y la plantilla de proyectos dentro de `almacen/skills/estructura-proyectos/`. Google Flow usa TU sesión de Google en tu navegador: Nova no guarda credenciales.
 - **Nunca toca** `memory/` (tareas, servilleta, lecciones), tu `perfil_usuario.json`, tus claves ni tu configuración del IDE.
 - Cuando termine, **cierra y abre Antigravity** para activar las reglas automáticas.
 - Si algo sigue sin ir: *"Nova, revísate"*.
