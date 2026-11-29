@@ -310,6 +310,11 @@ Nova CLI Tools
 ### Herramientas internas (`~/.gemini/antigravity/herramientas/`, índice en `herramientas/LEEME.md`)
 ```text
 herramientas/
+├── diseno/                     -> CEREBRO DE DISEÑO (v3.4): web.py ("quiero una web"), entrevista, ADN, composición,
+│                                  concepto, detector de "cara de IA", película de scroll, Google Flow/Veo (flow.py) y
+│                                  banco de medios reutilizable; kit_premium_3d/ y GUIA_ESTRUCTURA_Y_MARCA.md
+├── director/                   -> Nova Director: proyectos grandes por fases con la CLI agy (v3.3)
+├── estudio_web/, revision_visual/ -> Webs a medida con ficha de directora de arte y revisión con capturas PC/móvil
 ├── trello/trello.py            -> Tableros, listas y tarjetas (claves en tu secrets.env, nunca impresas)
 ├── nube/                       -> Groq (Whisper + Llama gratis), Gmail, YouTube y escudo de datos para IA gratis en la nube
 ├── seguridad/                  -> Escáner de repos de terceros al clonarlos (git_clone_sentinel + nova_repo_scanner)
@@ -318,7 +323,9 @@ herramientas/
 ├── video/                      -> Narración, intro de 10 s, hoja de fotogramas auditada por InternVL, destilador de reels
 └── voz/                        -> Manos libres (nova_voz.py) y guardián local de claves (guardian_claves.py) · solo Windows
 
-clonador/                       -> Motor que rehace una web de REFERENCIA en local (se cambian textos, marcas y fotos)
+clonador/                       -> Motor que rehace una web de REFERENCIA en local (se cambian textos, marcas y fotos).
+                                   v3.4: sin IA local por defecto; ojos con Hydrogen (ojos_hydrogen.py) y fuentes de
+                                   pago sustituidas por medidas (apple.com 97 %, python.org 96 % de parecido)
 ```
 
 ### Ejemplos de uso directo desde terminal:
@@ -340,6 +347,18 @@ python scripts/scrapers/youtube_api_client.py search "Arquitectura Limpia Hexago
 
 # Montar una web de negocio desde la biblioteca local (0 tokens de nube)
 python ~/.gemini/antigravity/almacen/biblioteca_web/montar.py --datos mi_web/datos.json --categoria auto --out mi_web/index.html
+
+# v3.4 · Web completa con el cerebro de diseño (pregunta lo que falte; con --auto decide Nova; --sin-ia = solo banco)
+python ~/.gemini/antigravity/herramientas/diseno/web.py nueva mi_web "quiero una web para mi heladería en Valencia" --auto
+
+# v3.4 · Juez de "cara de IA" para una web o un panel (0 FALLAS antes de enseñarla)
+python ~/.gemini/antigravity/herramientas/diseno/detector_ia.py mi_web --perfil web
+
+# v3.4 · Foto o vídeo con Google Flow / Veo por tu navegador, con TU cuenta de Google (al ritmo de una persona)
+python ~/.gemini/antigravity/herramientas/diseno/flow.py foto "taza de café humeante sobre madera, luz de mañana"
+
+# v3.4 · Clonar una web de referencia y medir el parecido (sin IA local)
+python ~/.gemini/antigravity/clonador/motor/clonar.py https://www.python.org/
 
 # Listar tipos de documentos formales soportados por el motor de redacción
 python ~/.gemini/nova_core/redactar.py tipos
@@ -400,7 +419,7 @@ No hace falta reinstalar. En el chat de Antigravity escribe:
 
 ## 🧰 Catálogo Detallado de Skills por Especialidad
 
-Nova Agent incorpora **145 skills de ingeniería de software** optimizadas para Google Gemini. Cada módulo cuenta con su especificación formal en `SKILL.md`:
+Nova Agent incorpora **171 skills** (162 en el almacén + 9 índices de 1 salto) optimizadas para Google Gemini. Cada módulo cuenta con su especificación formal en `SKILL.md`. Aquí van las principales por especialidad:
 
 ### 1. 🎯 Planificación, Estructuración & Dirección Agéntica
 *Módulos dedicados a la preventa técnica, descomposición de historias de usuario, mitigación de sesgos y bucles autónomos.*
@@ -413,6 +432,7 @@ Nova Agent incorpora **145 skills de ingeniería de software** optimizadas para 
 | **`council-multi-model`** | **Arbitraje Externo Multi-Modelo.** Crítica cruzada sobre borradores de decisión mediante modelos externos para eliminar sesgos de proveedor. | Validaciones críticas de arquitectura previa confirmación del usuario. |
 | **`agentic-engineering`** | **Ingeniería Agéntica Eval-First.** Metodología de descomposición modular de tareas, diseño de pruebas previas y enrutamiento por presupuesto. | Tareas de alta complejidad con múltiples componentes interconectados. |
 | **`architecture-decision-records`** | **Registro de Decisiones Arquitectónicas (ADRs).** Redacción estandarizada de documentos numerados en `docs/adr/` con contexto, consecuencias y alternativas. | Creación o cambios mayores en la arquitectura de un software. |
+| **`estructura-proyectos`** (v3.4) | **Estructura KISS y Proyectos Profesionales.** Distingue *uni / prueba / cliente / trabajo*. En cliente y trabajo monta una plantilla con `AGENTS.md`, mapa de zonas, specs, ADR, entregas con fechas en Trello, despliegue paso a paso con glosario DevOps, hoja de costes y registro de incidentes (quién metió cada fallo). En trabajo solo se sube la rama asignada. | *"Modo encargo [cliente]: ..."*, proyecto nuevo o reorganización. |
 | **`gemini-system-architect`** | **Arquitectura Modular y Multirepo (DDD & C4 Model).** Mapeo de límites de contexto (*Bounded Contexts*), costuras de aislamiento (*Seam Mapping*) y radio de impacto. | Diseño estructural de sistemas distribuidos, microservicios o monorepos. |
 
 ### 2. 🧪 Testing Riguroso, TDD & Depuración Sistemática
@@ -591,6 +611,8 @@ Nova Agent es un proyecto de código abierto construido con orgullo sobre los ho
 | **Vercel Labs & Comunidad skills.sh** | [skills.sh](https://skills.sh) / [vercel.com](https://vercel.com) | **Web Interface Guidelines:** Por los estándares de diseño de componentes, micro-interacciones, accesibilidad y Core Web Vitals. |
 | **OWASP Foundation** | [owasp.org](https://owasp.org) | **Seguridad Global:** Por los estándares internacionales de mitigación de vulnerabilidades web (OWASP Top 10) aplicados en nuestros centinelas. |
 | **Comunidad Awesome Cursorrules** | [`PatrickJS/awesome-cursorrules`](https://github.com/PatrickJS/awesome-cursorrules) | **Ecosistema de Reglas:** Por recopilar y refinar las mejores directrices de desarrollo para frameworks contemporáneos. |
+| **Google Flow, Veo y Nano Banana** | [flow.google.com](https://flow.google.com/) | **Fotos y Vídeo con IA (v3.4):** el cerebro de diseño genera fotos y vídeos de muestra con la suscripción de Google de cada usuario, desde su propio navegador. |
+| **Diátaxis, C4 Model, ADR, Spring Modulith y Backstage** | [diataxis.fr](https://diataxis.fr) · [c4model.com](https://c4model.com) · [spring.io/projects/spring-modulith](https://spring.io/projects/spring-modulith) · [backstage.io](https://backstage.io) | **Organización de Proyectos (v3.4):** la plantilla profesional de `estructura-proyectos` se inspira en estos estándares (documentación por tipos, diagramas por niveles, registro de decisiones, monolito modular y un dueño por módulo). |
 | **Cisco Networking Academy** | [netacad.com](https://www.netacad.com) | **Arquitectura de Redes:** Por los estándares de diseño jerárquico de redes, direccionamiento VLSM y protocolos de enrutamiento. |
 
 ---
