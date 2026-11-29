@@ -1,7 +1,7 @@
 {
     "Version": "3.4",
     "Engine": "NovaManifestGuardian v3",
-    "GeneratedAt": "2026-11-29 21:24:02",
+    "GeneratedAt": "2026-11-29 21:40:16",
     "TotalComponents": 1277,
     "Components": [
         {
@@ -19,8 +19,8 @@
             "Type": "Config",
             "RelativePath": "AYUDA.md",
             "TargetRelative": "config/AYUDA.md",
-            "SizeBytes": 8297,
-            "SHA256": "49C4F55D4144F040822FC552C948EEA6149023987BD012D7F6FE527354ADF031"
+            "SizeBytes": 8303,
+            "SHA256": "EE5636F98AD3028A980145C8286F7A42EFF5A3A929B749198BC7EF82A826B781"
         },
         {
             "Id": "script_scripts_actualizar_nova_py",
@@ -11495,9 +11495,9 @@
             "Type": "Skill",
             "RelativePath": "skills/index-security-deploy",
             "TargetRelative": "config/skills/index-security-deploy",
-            "SizeBytes": 5743,
-            "SHA256": "FCEB271973E8AAEA6A15FEA618121B77ECC0A40440136A3D8DBB758A856F90E3",
-            "SkillSHA256": "FCEB271973E8AAEA6A15FEA618121B77ECC0A40440136A3D8DBB758A856F90E3"
+            "SizeBytes": 5750,
+            "SHA256": "B65DE261343D7B4AAAE0A81B01DDB4FF61C6860FC9E110113047752C96C18692",
+            "SkillSHA256": "B65DE261343D7B4AAAE0A81B01DDB4FF61C6860FC9E110113047752C96C18692"
         },
         {
             "Id": "skill_index_ui_frontend",
