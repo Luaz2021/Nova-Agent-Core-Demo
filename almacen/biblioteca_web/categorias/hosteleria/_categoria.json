@@ -2,7 +2,7 @@
  "sector": "restaurant",
  "rotulos": {},
  "cafeteria": {
-  "descripcion": "cafeteria, cafe de especialidad, brunch, panaderia, pasteleria",
+  "descripcion": "cafeteria, cafe de especialidad, brunch, panaderia, pasteleria, heladeria, gelateria, horchateria, chocolateria",
   "schema": "CafeOrCoffeeShop",
   "bloques": [
    "cabecera",
@@ -55,6 +55,7 @@
  "_fotografica": true,
  "_tipos": [
   "cafeteria",
+  "heladeria",
   "restaurante",
   "bar",
   "panaderia"

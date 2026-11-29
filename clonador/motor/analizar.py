@@ -742,7 +742,7 @@ def _analizar(url, con_ojos=True, max_paginas=1, dinamico=True):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     url = args[0] if args else (BASE / "url.txt").read_text(encoding="utf-8").strip().splitlines()[0].strip()
-    con_ojos = "--sin-ojos" not in sys.argv
+    con_ojos = "--con-ojos" in sys.argv  # 29/11 (el usuario): InternVL apagado por defecto; se enciende con --con-ojos
     max_pags = 1
     for a in sys.argv[1:]:
         if a.startswith("--paginas="):

@@ -59,10 +59,13 @@ PROPS = [
     "object-fit", "object-position", "vertical-align", "list-style-type", "aspect-ratio", "clip-path",
     "fill", "stroke", "cursor",
     "scrollbar-width",          # carruseles: Apple oculta la barra con scrollbar-width:none (si no, sale una barra gris)
+    # 29/11 noche (Claude, W1): tablas. python.org (cita de Success Stories) usa border-collapse:collapse; sin copiarlo
+    # la tabla vuelve a separate + 2 px de border-spacing y crece 10 px (todo lo de debajo baja)
+    "border-collapse", "border-spacing",
 ]
 HEREDADAS = {"color", "font-family", "font-size", "font-weight", "font-style", "line-height", "letter-spacing",
              "text-align", "text-transform", "white-space", "word-break", "visibility", "list-style-type", "cursor",
-             "fill", "stroke", "word-spacing"}
+             "fill", "stroke", "word-spacing", "border-collapse", "border-spacing"}
 
 JS_CAPTURA = r"""
 ([props, heredadas, vista, inicial]) => {
@@ -226,6 +229,13 @@ JS_CAPTURA = r"""
       if (r.height - pv - contenido > 4 && !esMargen && !['inline'].includes(cs.display)) {
         est['min-height'] = (cs.boxSizing === 'border-box' ? r.height : r.height - pv).toFixed(2) + 'px';
       }
+      // 29/11 noche (Claude, W1): bloque con TEXTO PROPIO. La fuente sustituta tiene otra ascendente/descendente y la
+      // caja de línea cambia aunque el line-height sea el mismo: los h2 de python.org (icono Pythonicon + Flux) miden
+      // 31,2 px y con Source Sans 3 30,2: 1 px por título que se va sumando (sec. 3 móvil -5 px al llegar a Success
+      // Stories). Su altura medida queda como mínimo: con la fuente original no cambia nada y con la sustituta no encoge.
+      else if (textoSuelto && ['block', 'list-item', 'flow-root'].includes(cs.display) && r.height - pv > 0) {
+        est['min-height'] = (cs.boxSizing === 'border-box' ? r.height : r.height - pv).toFixed(2) + 'px';
+      }
       // altura impuesta que APRIETA el contenido (flex en columna con altura fija: los hijos se encogen y los márgenes
       // no suman): con height:auto crecería. Se prueba de verdad y, si crece, la altura se guarda tal cual
       if (['flex', 'inline-flex', 'grid', 'inline-grid', 'block', 'flow-root'].includes(cs.display)) {
@@ -276,18 +286,36 @@ JS_CAPTURA = r"""
         // altura a las filas de flotantes; sin clear el contenedor medía 0 (python.org)
         for (const q of ['display', 'position', 'top', 'right', 'bottom', 'left', 'width', 'height', 'clear', 'float', 'color', 'background-color', 'background-image',
           'background-size', 'font-family', 'font-size', 'font-weight', 'line-height', 'margin-right', 'margin-left',
+          // 29/11 (Claude): el ">>>" de python.org (::before, Flux 24px) lleva letter-spacing -1.5px y salia a 0: mas ancho
+          'letter-spacing', 'text-transform', 'font-style', 'white-space', 'text-decoration-line', 'word-spacing',
           'padding-left', 'padding-right', 'padding-top', 'padding-bottom', 'vertical-align', 'border-top-left-radius',
           'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius', 'transform', 'opacity', 'z-index',
+          // 29/11 noche (Claude, W1): TRIÁNGULOS hechos con bordes (el pico amarillo de la cita de python.org: ::after de
+          // 0x0 con border-top 24px amarillo y los laterales transparentes). Sin bordes salía un cuadro vacío.
+          'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+          'border-top-style', 'border-right-style', 'border-bottom-style', 'border-left-style',
+          'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+          'margin-top', 'margin-bottom', 'box-sizing', 'box-shadow',
           // 22/11 (Claude, W1): iconos dibujados con MÁSCARA (logo de Apple y › del pie de apple.com): sin ella el ::before
           // es un cuadro del color de fondo
           '-webkit-mask-image', '-webkit-mask-size', '-webkit-mask-position', '-webkit-mask-repeat',
           'mask-image', 'mask-size', 'mask-position', 'mask-repeat'])
           { const v = p.getPropertyValue(q); const pos0 = ['top', 'right', 'bottom', 'left'].includes(q);
+            // color de borde: solo si ese lado tiene grosor, y el TRANSPARENTE se guarda (los lados del triángulo; si no,
+            // se pintarían con el color del texto)
+            const lado = q.match(/^border-(top|right|bottom|left)-color$/);
+            if (lado) { if (parseFloat(p.getPropertyValue(`border-${lado[1]}-width`)) > 0 && v) o[q] = v; continue; }
             if (v && v !== 'auto' && v !== 'none' && v !== 'normal' && (pos0 || v !== '0px') && v !== 'rgba(0, 0, 0, 0)') o[q] = v; }
         for (const q of ['background-image', '-webkit-mask-image', 'mask-image'])
           if (o[q]) o[q] = o[q].replace(/url\("?(?!data:)([^")]+)"?\)/g, (m, u) => 'url("' + new URL(u, document.baseURI).href + '")');
         d[ps === '::before' ? 'antes' : 'despues'] = o;
       }
+    }
+    // 29/11 noche (Claude, W1): color del ::placeholder (python.org lo pone #BBB como el texto; sin copiarlo sale el gris
+    // por defecto de Chrome, #757575, más oscuro)
+    if ((tag === 'INPUT' || tag === 'TEXTAREA') && el.placeholder) {
+      const p = getComputedStyle(el, '::placeholder');
+      d.ph = { color: p.color, opacity: p.opacity };
     }
     datos[k] = d;
     if (['IFRAME', 'CANVAS', 'VIDEO', 'EMBED', 'OBJECT'].includes(tag) && r.width > 4 && r.height > 4) {
@@ -456,6 +484,11 @@ def construir_css(esc, mov):
                 pseudo_m.append(f".{k}::{lado}{{{_css(pe)}}}")
             elif pm and not pe:
                 pseudo_m.append(f".{k}::{lado}{{content:none}}")
+        phm, phe = m.get("ph"), e.get("ph")
+        if phm:
+            pseudo_b.append(f".{k}::placeholder{{{_css(phm)}}}")
+        if phe and phe != phm:
+            pseudo_m.append(f".{k}::placeholder{{{_css(phe)}}}")
     return ("\n".join(base + pseudo_b)
             + "\n@media (min-width: 768px){\n" + "\n".join(media + pseudo_m) + "\n}\n")
 
@@ -566,6 +599,13 @@ def es_de_iconos(familia):
     return "icon" in f or "awesome" in f or "material symbols" in f or "glyph" in f
 
 
+def es_mono(pila):
+    """29/11 noche (Claude, W1): pila de CÓDIGO (acaba en el genérico monospace: "Consolas, ..., monospace"). Se deja tal
+    cual: todo equipo tiene una monoespaciada (Consolas en Windows es la misma). Antes Consolas no estaba en la tabla, caía
+    en Inter (proporcional) y el bloque de código de python.org salía descuadrado."""
+    return bool(re.search(r"(^|,)\s*monospace\s*(,|$)", (pila or "").lower()))
+
+
 def solo_iconos(css_fuentes):
     """De las reglas @font-face de la web, las de fuentes de iconos."""
     return "\n".join(b for b in re.findall(r"@font-face\s*{[^}]*}", css_fuentes or "", re.I)
@@ -603,6 +643,8 @@ def sustituir_fuentes(css):
         primera = m.group(1).split(",")[0].strip().strip("\"'")
         if es_de_iconos(primera):
             return m.group(0)              # los iconos (› de Apple, Font Awesome...) no tienen equivalente: se quedan
+        if es_mono(m.group(1)):
+            return m.group(0)              # código: la pila del sistema tal cual (siempre monoespaciada)
         g = fuente_google(primera)
         usadas.add(g)
         return f"font-family:'{g}',sans-serif"
@@ -657,6 +699,35 @@ async ([fuentes, mapa]) => {
     const ls = cs.letterSpacing === 'normal' ? 0 : (parseFloat(cs.letterSpacing) || 0);
     out[el.getAttribute('data-k')] = (ls + delta).toFixed(3) + 'px';
   }
+  // 29/11 (Claude): tambien los ::before/::after con TEXTO (el ">>>" de python.org en Flux es mucho mas estrecho que en la
+  // sustituta y "Learn More" saltaba de linea). Clave "k::before" / "k::after".
+  for (const el of document.querySelectorAll('[data-k]')) {
+    for (const ps of ['::before', '::after']) {
+      const p = getComputedStyle(el, ps), c = p.content;
+      if (!c || c === 'none' || c === 'normal' || p.display === 'none' || !/^".*"$/.test(c)) continue;
+      const texto = c.slice(1, -1).replace(/\\"/g, '"');
+      const n = [...texto].length; if (n < 1) continue;
+      const alias = mapa[p.fontFamily]; if (!alias) continue;
+      for (const q of COPIAR) caja.style[q] = p[q];
+      caja.textContent = texto; caja.style.fontFamily = p.fontFamily;
+      const wo = caja.getBoundingClientRect().width;
+      caja.style.fontFamily = `"${alias}", sans-serif`;
+      const ws = caja.getBoundingClientRect().width;
+      const fs = parseFloat(p.fontSize) || 16, delta = (wo - ws - 0.5) / n;
+      if (!wo || !ws || Math.abs(delta) < 0.01 || Math.abs(delta) > fs * 0.35) continue;  // 0.15 perdia el movil (sec.2 97 -> 76 %)
+      const ls = p.letterSpacing === 'normal' ? 0 : (parseFloat(p.letterSpacing) || 0);
+      // 29/11 noche (Claude, W1): SÍMBOLOS cortos (">>>", "›", "→") con mucha diferencia: con letter-spacing se montan
+      // unos sobre otros (-4,4 px por ">" en python.org) y el espaciado de detrás del último se come el hueco con el texto.
+      // Encoger la letra lo dejaba diminuto (19,2 -> 12,8 px): caja del ancho ORIGINAL y el símbolo estrechado solo en
+      // horizontal (scaleX desde la izquierda): mismo alto de letra, mismo hueco con el texto de al lado.
+      if (n <= 4 && Math.abs(delta) > fs * 0.1 && !(p.transform && p.transform !== 'none')) {
+        const objetivo = wo - 0.5;
+        if (ws > 0 && objetivo > 0) { out[el.getAttribute('data-k') + ps] = { display: 'inline-block', width: objetivo.toFixed(2) + 'px',
+          'white-space': 'nowrap', transform: `scaleX(${(objetivo / ws).toFixed(4)})`, 'transform-origin': '0 50%' }; continue; }
+      }
+      out[el.getAttribute('data-k') + ps] = (ls + delta).toFixed(3) + 'px';
+    }
+  }
   caja.remove();
   return out;
 }
@@ -696,11 +767,98 @@ def binarios_google(page, familias):
     return [x for f in familias for x in _BINARIOS.get(f, [])]
 
 
+# 29/11 (Claude, W1): las fuentes de PAGO (SF Pro, Flux, Graphik...) no estan en Google Fonts. Antes la sustituta salia del
+# NOMBRE (tabla FUENTES) y compensar_letras solo igualaba el ANCHO: la ALTURA (mayusculas, x, descendentes) no cuadraba y las
+# lineas se movian (python.org movil 72 %). Con la web original abierta, su fuente ya esta cargada: se mide en un canvas
+# contra varias libres y gana la mas parecida. Se guarda en fuentes_metricas_cache.json y extraer.fuente_google() la usa
+# antes que la tabla (asi todo el motor elige lo mismo). Una vez por familia (la cache vale para otras webs).
+CANDIDATAS_SANS = ["Inter", "Inter Tight", "Roboto", "IBM Plex Sans", "Source Sans 3", "Work Sans", "DM Sans", "Manrope",
+                   "Figtree", "Public Sans", "Archivo", "Barlow", "Nunito Sans", "Montserrat", "Instrument Sans", "Open Sans"]
+CANDIDATAS_SERIF = ["Lora", "Source Serif 4", "Libre Baskerville", "Playfair Display", "EB Garamond", "Merriweather",
+                    "Newsreader", "Crimson Pro"]
+JS_METRICAS = r"""
+async ([fuentes, originales]) => {
+  const bytes = (s) => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; };
+  for (const f of fuentes) { try { const ff = new FontFace(f.familia, bytes(f.datos), { weight: f.peso || '400', style: f.estilo || 'normal', unicodeRange: f.rango });
+    await ff.load(); document.fonts.add(ff); } catch (e) {} }
+  await document.fonts.ready;
+  const c = document.createElement('canvas').getContext('2d');
+  const MUESTRA = 'Hamburgefonstiv Quick brown fox 0123456789';
+  const medir = (fam, peso) => { c.font = `${peso} 100px ${fam}`; const m = (s) => c.measureText(s);
+    return { ancho: m(MUESTRA).width, may: m('H').actualBoundingBoxAscent, x: m('x').actualBoundingBoxAscent, desc: m('p').actualBoundingBoxDescent }; };
+  const ref = medir('monospace', 400);  // si la original no esta cargada, el canvas cae a la de respaldo: se detecta
+  // ¿tiene serifas? Se dibuja una "l" grande y se compara la tinta del PIE con la del PALO (con serifas el pie es mucho
+  // mas ancho). Las medidas de ancho/alto no lo distinguen: Flux (sin serifa) salia EB Garamond y Georgia, DM Sans.
+  const lienzo = document.createElement('canvas'); lienzo.width = 240; lienzo.height = 240;
+  const g = lienzo.getContext('2d', { willReadFrequently: true });
+  const tinta = (y) => { const d = g.getImageData(0, y, 240, 1).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 100) n++; return n; };
+  const serifa = (fam) => { g.clearRect(0, 0, 240, 240); g.font = `400 180px ${fam}`; g.textBaseline = 'alphabetic'; g.fillText('l', 60, 200);
+    const pie = Math.max(tinta(197), tinta(198)), palo = tinta(120); return palo > 0 && pie / palo > 1.6; };
+  const out = {};
+  for (const orig of originales) {
+    const fam = `"${orig}", monospace`;
+    // familias de un solo peso (Flux-Bold, X-Light...): se comparan las candidatas en ESE peso
+    const pn = /black|heavy/i.test(orig) ? 900 : /extrabold/i.test(orig) ? 800 : /semibold|demibold/i.test(orig) ? 600 : /bold/i.test(orig) ? 700 : /medium/i.test(orig) ? 500 : /light/i.test(orig) ? 300 : 0;
+    const r4 = medir(fam, pn || 400), r7 = medir(fam, pn || 700);
+    if (Math.abs(r4.ancho - ref.ancho) < 0.5 && Math.abs(r4.x - ref.x) < 0.5) { out[orig] = null; continue; }
+    const notas = {};
+    const conSerifa = serifa(fam);
+    for (const f of new Set(fuentes.map(x => x.familia))) {
+      if (serifa(`"${f}"`) !== conSerifa) continue;  // solo candidatas del mismo tipo (con / sin serifa)
+      const n4 = medir(`"${f}"`, pn || 400), n7 = medir(`"${f}"`, pn || 700);
+      const err = (a, b) => Math.abs(a - b) / Math.max(b, 1);
+      notas[f.replace('__clon_', '')] = +(2 * err(n4.ancho, r4.ancho) + err(n7.ancho, r7.ancho) + 1.5 * err(n4.x, r4.x)
+        + err(n4.may, r4.may) + 0.5 * err(n4.desc, r4.desc)).toFixed(4);
+    }
+    if (!Object.keys(notas).length) { out[orig] = null; continue; }
+    out[orig] = notas;
+  }
+  return out;
+}
+"""
+
+
+def elegir_sustitutas(page):
+    """Rellena fuentes_metricas_cache.json con la libre mas parecida a cada fuente de pago de la pagina abierta."""
+    import extraer
+    try:
+        cache = json.loads(extraer._CACHE_METRICAS.read_text(encoding="utf-8"))
+    except Exception:
+        cache = {}
+    familias = sorted({f.split(",")[0].strip().strip("\"'") for f in page.evaluate(JS_FAMILIAS) if not es_mono(f)})
+    nuevas = [f for f in familias if f and not f.startswith("-") and f.lower() not in ("sans-serif", "serif", "system-ui")
+              and not es_de_iconos(f) and f not in cache and not extraer.esta_en_google(f)
+              and not any(k in f.lower() for k in extraer.FUENTES)]  # las de la tabla ya tienen sustituta probada
+    if not nuevas:
+        return
+    # siempre las dos familias: Georgia (con serifa) no dice "serif" en el nombre y salia DM Sans
+    fuentes = binarios_google(page, CANDIDATAS_SANS + CANDIDATAS_SERIF)
+    if not fuentes:
+        return
+    try:
+        notas = page.evaluate(JS_METRICAS, [fuentes, nuevas])
+    except Exception as ex:
+        print(f"  (medir fuentes: {ex})")
+        return
+    for f in nuevas:
+        n = notas.get(f)
+        if not n:
+            continue  # la original no estaba cargada: se queda la tabla por nombre
+        orden = sorted(n, key=n.get)
+        cache[f] = {"elegida": orden[0], "error": n[orden[0]], "top3": orden[:3]}
+        print(f"  fuente de pago '{f}' -> '{orden[0]}' por medidas (error {n[orden[0]]:.3f}; siguientes {orden[1:3]})")
+    extraer._CACHE_METRICAS.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def compensar_letras(page):
     """{k: letter-spacing} para que cada texto mida con la fuente sustituta lo mismo que en la página abierta."""
     try:
-        mapa = {f: fuente_google(f.split(",")[0].strip().strip("\"'")) for f in page.evaluate(JS_FAMILIAS)
-                if not es_de_iconos(f.split(",")[0].strip().strip("\"'"))}
+        try:
+            elegir_sustitutas(page)
+        except Exception as ex:
+            print(f"  (elegir sustitutas: {ex})")
+        mapa ={f: fuente_google(f.split(",")[0].strip().strip("\"'")) for f in page.evaluate(JS_FAMILIAS)
+                if not es_de_iconos(f.split(",")[0].strip().strip("\"'")) and not es_mono(f)}
         fuentes = binarios_google(page, sorted(set(mapa.values())))
         if not fuentes:
             return {}
@@ -712,6 +870,15 @@ def compensar_letras(page):
 
 def aplicar_compensacion(datos, comp):
     for k, ls in comp.items():
+        if "::" in k:  # 29/11: pseudo-elemento con texto ("k12::before")
+            base, ps = k.split("::", 1)
+            o = (datos.get(base) or {}).get("antes" if ps == "before" else "despues")
+            if o:
+                if isinstance(ls, dict):   # símbolo corto: se compensa con el tamaño de letra
+                    o.update(ls)
+                else:
+                    o["letter-spacing"] = ls
+            continue
         d = datos.get(k)
         if d and d.get("e", {}).get("display") != "none":
             d["e"]["letter-spacing"] = ls
@@ -880,6 +1047,36 @@ def _foto_especial(page, k, destino, ref_img, src=""):
         img.crop(caja).save(destino)
 
 
+# 29/11 (Claude, python.org movil 71-74 %): hay webs que deciden el MOVIL con JavaScript al cargar, no solo con CSS:
+# Modernizr pone "touch"/"no-touch" en <html> y el CSS ensena "Menu" y "A A" y oculta "GO" segun esa clase. El motor mide el
+# movil redimensionando la pagina de PC (no tactil) y se perdia. Se carga UNA vez como movil real (iPhone, tactil) y sus
+# clases de <html> y <body> se copian a la pagina que se mide en movil (viva o copia congelada).
+def clases_movil_reales(nav, pw, url):
+    from extraer import opciones_movil
+    try:
+        ctx = nav.new_context(**{**opciones_movil(pw), "locale": LOCALE})
+        p = ctx.new_page()
+        p.goto(url, wait_until="domcontentloaded", timeout=45000)
+        try:
+            p.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass
+        c = p.evaluate("() => ({html: document.documentElement.className, body: document.body ? document.body.className : ''})")
+        ctx.close()
+        return c
+    except Exception as ex:
+        print(f"  (clases del movil real: {ex})")
+        return None
+
+
+def aplicar_clases_movil(page, clases):
+    if not clases:
+        return False
+    return page.evaluate("""(c) => { const h = document.documentElement, b = document.body;
+      const cambia = h.className !== c.html || (b && c.body && b.className !== c.body);
+      h.className = c.html; if (b && c.body) b.className = c.body; return cambia; }""", clases)
+
+
 def capturar_web(url, carpeta, fuentes="originales", imagenes="originales", spec=None, ref_dir=None):
     from playwright.sync_api import sync_playwright
     carpeta = Path(carpeta)
@@ -911,6 +1108,9 @@ def capturar_web(url, carpeta, fuentes="originales", imagenes="originales", spec
         page.evaluate(JS_CONGELAR_CSS)
         foto_pc = page.content()                     # copia congelada de PC (con data-k y data-clon-sec)
         page.set_viewport_size({"width": MOVIL[0], "height": MOVIL[1]})
+        clases_mov = clases_movil_reales(nav, pw, page_url)
+        if aplicar_clases_movil(page, clases_mov):
+            print(f"  movil: la web cambia clases al cargar en un movil real (p. ej. touch): aplicadas ({clases_mov['html'][:60]})")
         recargar_medios(page)
         vivos = page.evaluate("document.querySelectorAll('[data-k]').length")
         # La web puede redibujarse al cambiar de tamaño: entera (React/Vue montan otro árbol en móvil) o SOLO ALGUNOS
@@ -946,6 +1146,7 @@ def capturar_web(url, carpeta, fuentes="originales", imagenes="originales", spec
             except Exception:
                 pass
             page.wait_for_timeout(1500)
+            aplicar_clases_movil(page, clases_mov)  # 29/11: la copia congelada es de PC: lleva las clases de PC
         page.add_style_tag(content=CSS_DESPLEGAR)
         page.evaluate(JS_DESPLEGAR)
         page.evaluate(JS_LIMPIAR)

@@ -1,0 +1,56 @@
+{
+ "Flux-Bold": {
+  "elegida": "Source Sans 3",
+  "error": 0.6474,
+  "top3": [
+   "Source Sans 3",
+   "Barlow",
+   "Figtree"
+  ]
+ },
+ "Flux-Regular": {
+  "elegida": "Source Sans 3",
+  "error": 0.6541,
+  "top3": [
+   "Source Sans 3",
+   "Barlow",
+   "Figtree"
+  ]
+ },
+ "Georgia": {
+  "elegida": "Source Serif 4",
+  "error": 0.2847,
+  "top3": [
+   "Source Serif 4",
+   "Nunito Sans",
+   "Lora"
+  ]
+ },
+ "SourceSansProBold": {
+  "elegida": "Source Sans 3",
+  "error": 0.0511,
+  "top3": [
+   "Source Sans 3",
+   "Barlow",
+   "Figtree"
+  ]
+ },
+ "SourceSansProItalic": {
+  "elegida": "Source Sans 3",
+  "error": 0.1537,
+  "top3": [
+   "Source Sans 3",
+   "Barlow",
+   "Figtree"
+  ]
+ },
+ "SourceSansProRegular": {
+  "elegida": "Source Sans 3",
+  "error": 0.0631,
+  "top3": [
+   "Source Sans 3",
+   "Barlow",
+   "Figtree"
+  ]
+ }
+}

@@ -375,6 +375,14 @@ def orden_ficha(a) -> int:
         escribir_json(ruta, ficha)
         print(f"[ESTUDIO] Ficha creada: {ruta}")
     print(GUIA_DIRECTORA)
+    adn = leer_json(carpeta / "diseno" / "adn.json")  # 28/11 cerebro de diseno
+    if adn:
+        print(f"ADN YA DECIDIDO (diseno/adn.json, ficha rellenada con el): {adn.get('sensacion_nombre')} · paleta {adn['paleta']['bg']}/"
+              f"{adn['paleta']['accent']} · {adn['tipografia']['display']} + {adn['tipografia']['texto']} · foto '{adn.get('estilo_foto')}' · "
+              f"efecto firma {adn['efecto_firma']['id']} (1 firma + max 3 micro). Fotos de muestra: generar.py kit <carpeta>")
+    else:
+        print(f"PRIMERO el brief y el ADN: & $env:NOVA_PYTHON \"{DISENO / 'entrevista.py'}\" preguntas <carpeta> \"<pedido>\" -> "
+              f"adn.py <carpeta> (rellena paleta y fuentes sin repetir webs anteriores)")
     print("QUE COMPRA EL CLIENTE -> QUE ENSENA LA WEB:")
     for k, v in QUE_COMPRA.items():
         print(f"  - {k}: {v}")
@@ -471,8 +479,14 @@ def orden_fotos(a) -> int:
 # ---------------------------------------------------------------- 3. validar
 
 
+DISENO = AG / "herramientas" / "diseno"  # 28/11 cerebro de diseno: entrevista, ADN, detector, banco de medios
+
+
 def validar_ficha(carpeta: Path, ficha: dict) -> tuple[list[str], list[str], dict]:
     fallos, avisos, extra = [], [], {}
+    if not (carpeta / "diseno" / "brief.json").exists():  # 28/11: sin brief no hay front
+        fallos.append(f"falta el brief: & $env:NOVA_PYTHON \"{DISENO / 'entrevista.py'}\" preguntas \"{carpeta}\" \"<pedido>\" "
+                      "(o 'auto' si el usuario dice 'tu decides') y despues adn.py: rellena paleta y fuentes de la ficha sin repetir webs")
     crit = ficha.get("criterio") or {}
     compra = str(crit.get("que_compra", "")).strip().lower()
     escala = str(crit.get("escala", "")).strip().lower()
@@ -1281,6 +1295,16 @@ def orden_revisar(a) -> int:
             except Exception as e:
                 vl_ok = False
                 avisos.append(f"InternVL no disponible ({type(e).__name__}): fotos sin describir")
+    try:  # 28/11 cerebro de diseno: detector de "cara de IA" (herramientas/diseno/datos/reglas.json)
+        sys.path.insert(0, str(DISENO))
+        import detector_ia
+        det = detector_ia.revisar(str(index), "web")
+        (carpeta / "diseno").mkdir(exist_ok=True)
+        (carpeta / "diseno" / "detector_ia.md").write_text(detector_ia.informe_md(det), encoding="utf-8")
+        fallos += [f"cara de IA: {x['nombre']} ({x['donde']}) -> {x['arreglo']}" for x in det["fallas"]]
+        avisos += [f"cara de IA: {x['nombre']} ({x['donde']}) -> {x['arreglo']}" for x in det["avisos"]]
+    except Exception as e:
+        avisos.append(f"detector de cara de IA no disponible ({type(e).__name__}: {str(e)[:80]})")
     sin_leer = faltan_skills(SKILLS_CIERRE)
     if sin_leer:
         fallos.append("antes de entregar, lee y aplica las skills de cierre (critica, accesibilidad, SEO, rendimiento): "
@@ -1319,6 +1343,13 @@ def apuntar_memoria(carpeta: Path, ficha: dict) -> None:
                 "display": t.get("display"), "texto": t.get("texto"), "pieza": (ficha.get("pieza_principal") or {}).get("tipo"),
                 "patrones": [normal(str(s.get("patron", ""))) for s in ficha.get("secciones", [])]})
     escribir_json(MEMORIA, mem[-30:])
+    try:  # 28/11: memoria UNICA de todas las puertas (herramientas/diseno/datos/memoria.json, D8)
+        sys.path.insert(0, str(DISENO))
+        import comun
+        comun.apuntar({"proyecto": carpeta.name, "puerta": "estudio", "bg": p.get("bg"), "accent": p.get("accent"),
+                       "display": t.get("display"), "texto": t.get("texto")})
+    except Exception:
+        pass
 
 
 # ---------------------------------------------------------------- herramientas

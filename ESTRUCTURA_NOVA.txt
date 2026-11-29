@@ -1,5 +1,5 @@
 ==========================================================================================
- NOVA AGENT · ESTRUCTURA DEL REPOSITORIO PUBLICO (version 3.3, 26/11/2026)
+ NOVA AGENT · ESTRUCTURA DEL REPOSITORIO PUBLICO (version 3.4, 29/11/2026)
  Creado por Saul Alexander Martinez Rivas (@Luaz2021). Licencia MIT (las voces Ayla y Marina NO: LICENCIA_VOCES.md).
  PARA QUIEN HAGA EL PROXIMO PARCHE (persona o IA): lee esto ENTERO antes de tocar nada y, al terminar, ACTUALIZA
  este archivo (estructura, compatibilidad y el registro de cambios del final). Es el mapa del repo.
@@ -62,7 +62,12 @@ scripts/
   nova_comun.py (pitido / notificacion / voz / nombre del usuario en los 3 sistemas), nova_revisor.py (informe semanal).
 herramientas/ (ver herramientas/LEEME.md, tiene la tabla de sistemas)
   carriles, director, estudio_web, revision_visual, api_xray, consultas, seguridad, codebase_memory (radiografia),
-  penpot_mcp, video (destilador_video), voz, voz_clon (pack de voz), nube, trello, horario, pruebas, radar_web.py.
+  penpot_mcp, video (destilador_video), voz, voz_clon (pack de voz), nube, trello, horario, pruebas, radar_web.py,
+  diseno (v3.4: cerebro de diseno -> web.py, entrevista, adn, composicion, concepto, detector_ia, generar, flow,
+  pelicula_scroll; datos/ con el banco de medios de muestra; kit_premium_3d/ y GUIA_ESTRUCTURA_Y_MARCA.md).
+almacen/skills/estructura-proyectos/ (v3.4): tipos de proyecto (uni/prueba/cliente/trabajo) y plantilla_profesional/
+  (sus AGENTS.md, CLAUDE.md y GEMINI.md llevan ".plantilla" al final para que ningun agente los cargue como reglas).
+clonador/motor/ojos_hydrogen.py (v3.4): Hydrogen (CLI agy) mira capturas; InternVL y Qwen apagados por defecto.
 
 ------------------------------------------------------------------------------------------
 4. COMPATIBILIDAD (regla: TODO lo nuevo funciona en Windows, macOS y Linux o lo dice claro)
@@ -71,6 +76,8 @@ herramientas/ (ver herramientas/LEEME.md, tiene la tabla de sistemas)
   estudio web, revision visual, API X-Ray, consultas, arnes de seguridad, radiografia (instalar.py elige el binario),
   Penpot (Node.js), destilador de video (instalar.py), Nova Sync (Linux con rclone), Doctor, actualizador, clonador
   (.bat en Windows; .sh y CLONAR.command en macOS/Linux).
+- v3.4 probado SOLO en Windows (codigo pensado para los 3, sin probar en Mac/Linux): cerebro de diseno, Google Flow por
+  la extension del navegador, pelicula_scroll. Freno de rama de proyectos de trabajo: los 3 (solo usa git).
 - Solo Windows: voz manos libres, aduana de adjuntos, mascota/monito, guardian de claves, horario, session_guard.ps1,
   pruebas/phantom_test.ps1, seguridad/git_clone_sentinel.ps1.
 - Trucos de portabilidad usados (repetirlos): CREATE_NO_WINDOW solo si os.name == "nt"; en macOS/Linux procesos de
@@ -97,6 +104,25 @@ herramientas/ (ver herramientas/LEEME.md, tiene la tabla de sistemas)
 ------------------------------------------------------------------------------------------
 6. REGISTRO DE CAMBIOS (lo mas nuevo arriba)
 ------------------------------------------------------------------------------------------
+v3.4 (29/11/2026)
+  NUEVO: herramientas/diseno (cerebro de diseno, Google Flow/Veo por el navegador con la cuenta de cada usuario,
+    detector de "cara de IA", pelicula_scroll, banco de medios de muestra, kit_premium_3d, GUIA_ESTRUCTURA_Y_MARCA) ·
+    clonador/motor/ojos_hydrogen.py + fuentes_metricas_cache.json · almacen/skills/estructura-proyectos/
+    plantilla_profesional · almacen/biblioteca_web/bloques_comp.py y heladeria.json ·
+    herramientas/video/PIPELINE_VIDEO_PROGRAMATICO_PREVIO.md (borrador).
+  MODIFICADO: nova_hook.py (freno_trabajo: en repos con AGENTS.md "**Tipo:** trabajo" solo se sube la rama asignada;
+    leer fuera libre; borrar sus archivos dentro del proyecto de Drive sin clic, en cualquier unidad/idioma; rutas con
+    tildes y entre comillas invertidas; freno de gasto 1M; limite de 150 lineas con guia premium) · nova_hook_turno.py
+    (carpetas del mensaje sin comillas, con espacios y tildes) · GEMINI.md (regla 10: tipo de proyecto primero) ·
+    skill estructura-proyectos (secciones 5 y 6) · carriles (web: cerebro de diseno) · estudio.py, nova_tarea.py y
+    nova_director.py (cerebro de diseno y detector) · clonador (sin Qwen/InternVL por defecto, fuentes por medidas,
+    movil con clases reales, pseudo-elementos, alturas de texto, tablas, codigo monoespaciado, ::placeholder) ·
+    extension de Brave (ventana aparte para Flow) · biblioteca_web (composicion) · README, AYUDA.
+  REVISION (antes de publicar): freno_trabajo tambien frena push --all/--mirror/--tags/--delete/--force y +rama, y
+    mira 'cd <repo>; git push' (antes se autoaprobaba) · nube/nova_external_shield.py: los nombres y proyectos
+    privados ya no van escritos a mano: salen del perfil ("nombre" y "palabras_privadas") y de NOVA_PALABRAS_PRIVADAS ·
+    la etiqueta del guardian pasa a ULTIMA_ORDEN_USUARIO (GEMINI.md y nova_buffer_guardian.py a la vez) · restos de
+    datos personales de la v3.3 quitados · .gitignore con los estados del cerebro de diseno.
 v3.3 (26/11/2026)
   NUEVO: nova_core/nova_autonomia.py, nova_verificacion.py, nova_carriles.py, nova_aprendido.py, nova_cupo.py ·
     agents/asesor.md · herramientas/carriles, director, estudio_web, revision_visual, api_xray, consultas,

@@ -30,6 +30,7 @@ import argparse
 import difflib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -535,11 +536,26 @@ def lecturas_del_arnes(proy: Path, f: dict) -> str:
                          "no su contenido): " + ", ".join(f"`{r}`" for r in refs))
         adn = proy / "diseno" / "adn.json"
         if adn.exists():
-            extra.append(f"- ADN de diseno de esas referencias: `{adn}`")
-        extra.append("- NADA de lo generico de IA: eyebrow en mayusculas sobre el titulo, badge encima del H1, 3 tarjetas "
-                     "identicas con icono, pasos 1-2-3, franjas de cifras, degradados, brillos, glass, logo de iniciales, "
-                     "copy de marketing ('sin friccion', 'siguiente nivel') en pantallas de trabajo. Una app de uso diario "
-                     "ensena DATOS y ACCIONES, no un discurso.")
+            extra.append(f"- ADN de diseno (paleta 60-30-10, 2 fuentes, efecto firma, estilo de foto; NO lo cambies): `{adn}`"
+                         + (f" y sus variables `{proy / 'diseno' / 'tokens.css'}`" if (proy / "diseno" / "tokens.css").exists() else ""))
+        dis = NOVA / "herramientas" / "diseno"  # 28/11 cerebro de diseno: las prohibiciones salen de reglas.json (una fuente)
+        reglas = next((p for p in (dis / "datos" / "reglas.json", NOVA / "almacen" / "diseno" / "reglas.json") if p.exists()), None)
+        try:
+            chequeos = json.loads(reglas.read_text(encoding="utf-8"))["chequeos"] if reglas else []
+        except (OSError, ValueError, KeyError):
+            chequeos = []
+        panel = any(re.search(r"dashboard|panel|admin|app", str(f.get(k, "")), re.I) for k in ("titulo", "objetivo"))
+        perfil = "panel" if panel else "web"
+        if chequeos:
+            extra.append(f"- PROHIBIDO (lo comprueba {dis / 'detector_ia.py'} --perfil {perfil}; con FALLAS la fase no pasa): "
+                         + "; ".join(f"{c['nombre']} -> {c['arreglo']}" for c in chequeos
+                                     if c.get("nivel") == "falla" and c.get("perfil") in ("comun", perfil)))
+        else:
+            extra.append("- NADA de lo generico de IA: eyebrow en mayusculas sobre el titulo, badge encima del H1, 3 tarjetas "
+                         "identicas con icono, pasos 1-2-3, franjas de cifras, degradados, brillos, glass, logo de iniciales, "
+                         "copy de marketing ('sin friccion', 'siguiente nivel') en pantallas de trabajo.")
+        extra.append("- Una app de uso diario ensena DATOS y ACCIONES, no un discurso."
+                     + (f" Base de panel moderna (copiala y cambia tokens y datos): `{dis / 'datos' / 'paneles' / 'panel_base.html'}`" if panel else ""))
     if not kits and not extra:
         return ""
     return ("## Antes de escribir: lee en UNA llamada en paralelo (es lo esencial de tus skills de este tema)\n"
@@ -771,6 +787,13 @@ def visual(proy: Path) -> str:
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
         informe = next((ln.split("Informe:")[-1].strip() for ln in p.stdout.splitlines() if "Informe:" in ln), "")
         texto = Path(informe).read_text(encoding="utf-8")[:12000] if informe else p.stdout[-3000:]
+        det = NOVA / "herramientas" / "diseno" / "detector_ia.py"  # 28/11: juez de "cara de IA" (webs y paneles)
+        pagina = objetivo if objetivo.startswith("http") else next(
+            (str(x) for x in (proy / "index.html", proy / "static" / "index.html", proy / "public" / "index.html") if x.exists()), "")
+        if det.exists() and pagina:
+            pd = subprocess.run([os.environ.get("NOVA_PYTHON") or sys.executable, str(det), pagina, "--perfil", "auto"],
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+            texto += "\n\n### Detector de cara de IA (FALLAS = criterio no cumplido)\n" + pd.stdout[-4000:]
     except (OSError, subprocess.TimeoutExpired) as ex:
         texto = f"(fallo: {ex})"
     finally:

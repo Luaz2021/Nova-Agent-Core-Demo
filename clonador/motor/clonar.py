@@ -62,8 +62,10 @@ def main():
     congelado.mkdir(parents=True, exist_ok=True)
     os.environ["CLON_CONGELAR_DIR"] = str(congelado)
 
+    # 29/11 (el usuario): sin Qwen ni InternVL por defecto. Los "ojos" de InternVL describian flojo y gastaban ~1 min; las
+    # capturas las mira Claude (o Hydrogen cuando lo use Nova). Se encienden a proposito con --con-ojos.
     analizar_cmd = ["analizar.py", url]
-    if "--sin-ojos" in sys.argv:
+    if "--con-ojos" not in sys.argv:
         analizar_cmd.append("--sin-ojos")
     analizar_cmd += extra
     c, salida = paso("1/3 ANALIZAR (medir la original)", analizar_cmd, 2400)

@@ -150,11 +150,11 @@ def convertir(ruta_fiel, ruta_salida):
     i = css.find("@media (min-width: 768px){")
     previo, media = (css[:i], css[i + len("@media (min-width: 768px){"):css.rfind("}")]) if i >= 0 else (css, "")
     # lo que no son reglas .kN (fuentes, reset) se conserva tal cual
-    cabecera = re.sub(r"\.k\d+(::?(before|after))?\{[^}]*\}\n?", "", previo)
-    pseudo_base = re.findall(r"(\.k\d+::(?:before|after)\{[^}]*\})", previo)
-    pseudo_md = re.findall(r"(\.k\d+::(?:before|after)\{[^}]*\})", media)
-    base = _reglas(re.sub(r"\.k\d+::(before|after)\{[^}]*\}", "", previo))
-    md = _reglas(re.sub(r"\.k\d+::(before|after)\{[^}]*\}", "", media))
+    cabecera = re.sub(r"\.k\d+(::?(before|after|placeholder))?\{[^}]*\}\n?", "", previo)
+    pseudo_base = re.findall(r"(\.k\d+::(?:before|after|placeholder)\{[^}]*\})", previo)
+    pseudo_md = re.findall(r"(\.k\d+::(?:before|after|placeholder)\{[^}]*\})", media)
+    base = _reglas(re.sub(r"\.k\d+::(before|after|placeholder)\{[^}]*\}", "", previo))
+    md = _reglas(re.sub(r"\.k\d+::(before|after|placeholder)\{[^}]*\}", "", media))
 
     clases, resto_base, resto_md = {}, [], []
     for k in set(base) | set(md):

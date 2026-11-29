@@ -33,7 +33,7 @@
 
 3. **Memoria Persistente, Puente de Traspaso & Freno Anti-Bucle:**
    - Sincronizar progreso y decisiones en `memory\` (`checkpoint_sesion_actual.md`, `tasks.md`).
-   - **Traspaso de ventana:** al iniciar ventana o si el usuario dice *"seguimos"*, *"continuamos"* o *"hola"*, **PROHIBIDO buscar en disco**. Leer en **1 llamada** `<NOVA_HOME>\antigravity\memory\ultimo_contexto_puente.md` (`## Ultimas lineas habladas` y `ULTIMA_ORDEN_ALEXANDER`) y responder en **2-3 lineas** retomando la ultima tarea.
+   - **Traspaso de ventana:** al iniciar ventana o si el usuario dice *"seguimos"*, *"continuamos"* o *"hola"*, **PROHIBIDO buscar en disco**. Leer en **1 llamada** `<NOVA_HOME>\antigravity\memory\ultimo_contexto_puente.md` (`## Ultimas lineas habladas` y `ULTIMA_ORDEN_USUARIO`) y responder en **2-3 lineas** retomando la ultima tarea.
    - **Tope del puente:** maximo 10k tokens (objetivo ~1-2k: ultimas 4-6 lineas, archivos tocados, ultima orden). Si falta contexto, leerlo bajo demanda de `memory\chat_logs\chat_*.txt` en 1 llamada; nunca inflar el puente.
    - **FRENO ANTI-BUCLE:** toda la memoria es LOCAL; nunca leer memoria ni skills desde la carpeta de Drive. Si el puente da `file does not exist`, **PROHIBIDO** probar otras rutas: parar (`N=1`) y decir en 1 linea que no hay puente en este equipo (falta cerrar Antigravity en el otro o un "sincroniza").
    - **Lecciones (1 linea):** si el usuario corrige, un test falla o un error se repite, anadir a `memory\inbox_lecciones.md` (UNICA entrada, tambien las quejas): `- [AAAA-MM-DD] [tema] (de: usuario|nova) cuando ... -> hacer en su lugar`, tema = web|backend|consola|redaccion|investigacion|video|rea|nova. No leas el inbox: lo que ya aprendiste esta en "Errores que ya cometiste" de cada kit.
@@ -67,6 +67,7 @@
 10. **Nuevos Proyectos, Sprints y GitHub-First:**
     - Ante *"Nuevo proyecto: [idea]"* o *"Planifiquemos el Sprint [X]"*: nada de codigo ni terminal; 3-5 preguntas quirurgicas (MVP, dependencias, restricciones, aceptacion) y guardar el desglose aprobado en `memory\tasks.md`.
     - Proyecto real desde 0, o *"mira este proyecto"* sobre carpeta sin remoto (`git remote -v`): recordar subirlo a GitHub (`gh repo create` + `git push`) y clonarlo en el otro equipo (`git clone`).
+    - **TIPO primero** (`uni`/`prueba`/`cliente`/`trabajo`; `Modo encargo [tipo]:`). `cliente` o `trabajo`: skill `estructura-proyectos` sec. 5-6 (plantilla, Trello, incidentes); desglose en su `ENTREGAS.md`, no en `tasks.md`.
 
 11. **Triaje y Auditoria Tanque Web (Read-Only):** ante *"Nova analiza este proyecto: [ruta]"*, **Reporte Tanque de 8 Puntos**: (1) Ficha y Stack, (2) UX/UI Anti-Slop y 8 estados, (3) a11y, (4) SEO y JSON-LD, (5) RGPD/LSSI/Ley 29733, (6) Ciberseguridad, secretos y CSP/Helmet, (7) Despliegue a 0 EUR, (8) Veredicto y checklist priorizado. Con inventario al inicio y `[CIERRE]` al final.
 
