@@ -26,7 +26,7 @@ sobre tu rama activa y permiso primero antes de tocar tu terminal.
 | `Nova` (en voz alta, Windows) | **Nova Voz Live:** dices "Nova" y hablas normal; te pregunta lo que falte y le pasa el encargo a Nova en Antigravity. Te avisa hablando al terminar y te pregunta los permisos por voz. Necesita `GEMINI_API_KEY` (gratis en AI Studio). El **monito flotante** va fuera de Antigravity: arrastralo donde quieras; clic derecho para apagar la voz. Se esconde con juegos a pantalla completa. |
 | `Nova, instala tu voz` | **Pack de voz (opcional):** Ayla (voz de Nova) y Marina (guardian y videos), generadas en tu equipo. Windows/Linux con GPU NVIDIA o Mac con chip Apple. Escribe en el chat *acepto la licencia de las voces* (`LICENCIA_VOCES.md`: solo para uso dentro de Nova) y Nova la instala. A mano en Windows: `powershell -ExecutionPolicy Bypass -File "%USERPROFILE%\.gemini\antigravity\herramientas\voz_clon\instalar.ps1"`; Mac/Linux: `sh ~/.gemini/antigravity/herramientas/voz_clon/instalar.sh` (y escribes ACEPTO). |
 | `Nova, revisate` | **Nova Doctor:** revisa y repara la instalacion (carpetas, skills, reglas automaticas, librerias, navegador). |
-| `/destilar` | Con Claude o Argon: pasa el inbox de lecciones y `mis_quejas.md` a las secciones Trampas / Definicion de hecho de cada indice y vacia el inbox. |
+| `/destilar` | Con Claude o Carbon/Neon: pasa el inbox de lecciones y `mis_quejas.md` a las secciones Trampas / Definicion de hecho de cada indice y vacia el inbox. |
 | `/keys` o `configurar llaves` | Despliega la guia paso a paso para activar el Router Multi-Modelo y herramientas a 0 EUR. |
 | `buenos dias` / `que tenemos pendiente` | Entrega el resumen ejecutivo matutino de proyectos activos y tareas abiertas. |
 

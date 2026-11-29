@@ -12,7 +12,7 @@ Este documento contiene los enlaces exactos, repositorios y plantillas de texto 
 - **Sección:** *Coding & Software Engineering Agents*
 - **Línea a agregar en Markdown:**
   ```markdown
-  - [Nova Agent](https://github.com/Luaz2021/Nova-Agent-Core-Demo) - Open-source autonomous engineering engine built natively for Google Antigravity 2.0 and Gemini models with 119 skills, continuous learning, and token cost optimization.
+  - [Nova Agent](https://github.com/Luaz2021/Nova-Agent-Core-Demo) - Open-source autonomous engineering engine built natively for Google Antigravity 2.0 and Gemini models with 171 skills, continuous learning, and token cost optimization.
   ```
 
 ### B. `awesome-autonomous-agents` (Kyrolabs)
@@ -30,13 +30,13 @@ Este documento contiene los enlaces exactos, repositorios y plantillas de texto 
 - **Texto de PR:**
   ```markdown
   ### Add Nova Agent: Google-Native Autonomous Engineering Engine
-  Nova Agent is the first open-source software engineering agent built exclusively for Google Antigravity 2.0 and Gemini 3.8/Argon models, featuring 119 specialized engineering skills, persistent memory, and a 4-tier token cost hierarchy.
+  Nova Agent is the first open-source software engineering agent built exclusively for Google Antigravity 2.0 and Gemini 4 models (Hydrogen, Carbon, Neon), featuring 171 specialized engineering skills, persistent memory, and a 4-tier token cost hierarchy.
   ```
 
 ### B. Google Developer Groups (GDG) & Discord de Google AI
 - **Discord Oficial de Google DeepMind / Gemini:** Canal `#projects-showcase` o `#community-tools`.
 - **Pitch sugerido (en inglés para máxima repercusión):**
-  > *"Hey everyone! While most agent frameworks focus on Claude or Cursor, I spent the last month building and stress-testing **Nova Agent**: the first open-source autonomous engineering agent designed 100% natively for **Google Antigravity 2.0** and the **Gemini** ecosystem. It features 119 domain skills, a 4-tier cost architecture (including local Ollama for zero-cost logs), strict TDD, and a 38% cold-start token reduction. Check it out and let me know your thoughts: https://github.com/Luaz2021/Nova-Agent-Core-Demo"*
+  > *"Hey everyone! While most agent frameworks focus on Claude or Cursor, I spent the last month building and stress-testing **Nova Agent**: the first open-source autonomous engineering agent designed 100% natively for **Google Antigravity 2.0** and the **Gemini** ecosystem. It features 171 domain skills, a 4-tier cost architecture (including local Ollama for zero-cost logs), strict TDD, and a 38% cold-start token reduction. Check it out and let me know your thoughts: https://github.com/Luaz2021/Nova-Agent-Core-Demo"*
 
 ---
 
@@ -67,7 +67,7 @@ Este documento contiene los enlaces exactos, repositorios y plantillas de texto 
 - **Título:** `Show HN: Nova Agent – Open-source autonomous engineering engine for Google Antigravity 2.0`
 - **URL:** `https://github.com/Luaz2021/Nova-Agent-Core-Demo`
 - **Texto:**
-  > *"Hi HN, I built Nova Agent because almost every open-source AI agent project is focused on OpenAI or Anthropic wrappers. Google Antigravity 2.0 and Gemini models have massive context windows and great latency, but lacked a dedicated agentic framework with strict engineering discipline. Nova includes 119 specialized skills, 1-shot execution protocols, local Ollama routing for free logs, and anti-slop frontend standards. Feedback and contributions (especially for a dedicated Flutter GUI) are welcome!"*
+  > *"Hi HN, I built Nova Agent because almost every open-source AI agent project is focused on OpenAI or Anthropic wrappers. Google Antigravity 2.0 and Gemini models have massive context windows and great latency, but lacked a dedicated agentic framework with strict engineering discipline. Nova includes 171 specialized skills, 1-shot execution protocols, local Ollama routing for free logs, and anti-slop frontend standards. Feedback and contributions (especially for a dedicated Flutter GUI) are welcome!"*
 
 ### B. Reddit
 - **Subreddits recomendados:**
