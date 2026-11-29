@@ -235,6 +235,16 @@ RE_COPIA_DE_DRIVE = re.compile(
     r"(?i)\b(Copy-Item|copy|xcopy|robocopy|cp|Move-Item|move|mv|Expand-Archive)\b.*"
     r"(Mi unidad|My Drive|Google Drive|\bG:[\\/])"
 )
+RE_ANTIGRAVITY_DRIVE = re.compile(r"(?i)[\\/](Mi unidad|My Drive)[\\/]Antigravity\b")
+
+
+def copia_salta_sync(cmd: str) -> bool:
+    """29/11 (Claude): la copia a mano es peligrosa si toca el Antigravity de Drive (origen del sync) o si el DESTINO
+    (ultima ruta) esta en la casa de Nova (.gemini). Leer de .gemini y copiar a un proyecto de Drive es trabajo normal."""
+    if RE_ANTIGRAVITY_DRIVE.search(cmd):
+        return True
+    rutas = [next(g for g in m.groups() if g) for m in RE_RUTA_EN_CMD.finditer(cmd)]
+    return not rutas or "\\.gemini" in rutas[-1].lower().replace("/", "\\")
 # pip/uv instalando en el Python de Nova o en el de Windows (las librerias de Nova las pone el Doctor)
 RE_PIP_INSTALA = re.compile(r"(?i)\b(pip3?|uv\s+pip)\s+install\b|-m\s+pip\s+install\b")
 # 26/11 (Claude, prueba A/B del orquestador): Nova creo el venv del proyecto en %LOCALAPPDATA%\venvs\<proyecto> (lo
@@ -520,6 +530,72 @@ def secretos_en_git(comando: str, args: dict) -> str:
     return ""
 
 
+RAMAS_INTEGRACION = RAMAS_PRINCIPALES | {"develop", "development", "dev", "staging", "integration", "integracion"}
+RE_GIT_PUSH = re.compile(r"(?i)\bgit\b[^;|&]*\bpush\b([^;|&]*)")
+RE_CD = re.compile(r"(?i)(?:^|[;&|(]|\n)\s*(cd|chdir|set-location|sl|pushd|push-location)\s+(\"([^\"]+)\"|'([^']+)'|([^\s;&|]+))")
+OPCIONES_PUSH_PROHIBIDAS = {"--all", "--mirror", "--tags", "--follow-tags", "--delete", "-d", "--prune", "--force", "-f",
+                            "--force-with-lease", "--force-if-includes"}
+
+
+def freno_trabajo(comando: str, args: dict) -> str:
+    """v3.4 (el usuario: "en el curro me dan UNA rama; la principal la tienen bloqueada"). SOLO en repos cuyo
+    AGENTS.md dice **Tipo:** trabajo (en los repos del usuario NO hay reglas de ramas: decision del 17/11). Ahi Nova
+    no sube a ramas de integracion (main, develop...), no sube sus ramas locales nova/... y, si el AGENTS.md trae
+    **Rama asignada:**, no sube a ninguna otra. Devuelve el motivo o '' si puede."""
+    m = RE_GIT_PUSH.search(comando)
+    if not m:
+        return ""
+    cwd = str(args.get("Cwd") or args.get("cwd") or "")
+    mc = RE_GIT_C.search(comando)
+    carpeta = mc and next(g for g in mc.groups()[1:] if g)
+    if not carpeta:  # v3.4: 'cd "<repo>"; git push ...' se autoaprobaba (solo se miraba -C y Cwd)
+        cds = list(RE_CD.finditer(comando[:m.start()]))
+        carpeta = cds and next(g for g in cds[-1].groups()[2:] if g)
+    carpeta = carpeta or cwd
+    if not carpeta:
+        return ""
+    p = Path(carpeta)
+    if not p.is_absolute() and cwd:
+        p = Path(cwd) / p
+    rama, repo = rama_git(p)
+    if not repo:
+        return ""
+    try:
+        agents = (repo / "AGENTS.md").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    if not re.search(r"(?im)^\W*tipo\W*:?\W*trabajo\b", agents):
+        return ""
+    a = re.search(r"(?im)^\W*rama asignada\W*:?\W*`?([\w./-]+)", agents)
+    asignada = a.group(1) if a else ""
+    # rama_git() corta por la ultima barra (feature/login -> login): aqui hace falta el nombre COMPLETO
+    try:
+        import subprocess
+        rama = subprocess.run(["git", "-C", str(repo), "symbolic-ref", "--short", "HEAD"], capture_output=True,
+                              text=True, timeout=4, encoding="utf-8", errors="replace").stdout.strip() or rama
+    except Exception:
+        pass
+    # v3.4: --all/--mirror subian TODAS las ramas (nova/... y la principal); --tags, --delete y forzar
+    # (+refspec, -f, --force...) tambien tocan lo de la empresa. En trabajo, nunca.
+    opciones = [t.split("=", 1)[0] for t in m.group(1).split() if t.startswith("-")]
+    malas = [o for o in opciones if o in OPCIONES_PUSH_PROHIBIDAS]
+    if malas:
+        return (f"PROYECTO DE TRABAJO: '{malas[0]}' no se usa aqui (sube o borra mas que tu rama). Sube solo la rama "
+                f"asignada{(' ' + repr(asignada)) if asignada else ''}: git push origin <rama>.")
+    trozos = [t.strip("'\"") for t in m.group(1).split() if not t.startswith("-")]
+    if any(t.startswith("+") for t in trozos[1:]):
+        return "PROYECTO DE TRABAJO: '+rama' FUERZA la subida (reescribe la historia de la empresa). Sin forzar."
+    destinos = [t.split(":", 1)[-1].removeprefix("refs/heads/") for t in trozos[1:]] or [rama]
+    for d in destinos:
+        d = rama if d.upper() == "HEAD" else d
+        if d.lower() in RAMAS_INTEGRACION or d.lower().startswith("nova/") or (asignada and d != asignada):
+            return (f"PROYECTO DE TRABAJO: no se sube a '{d}'. "
+                    + (f"Solo se sube la rama asignada '{asignada}'. " if asignada else "")
+                    + "Las ramas de integracion (main, develop...) son de la empresa y tus ramas nova/... son LOCALES: "
+                    "el usuario revisa tu diff y lo pasa el a su rama.")
+    return ""
+
+
 RE_HERRAMIENTA_SQL = re.compile(r"(?i)sql|query|postgres|supabase|database|mysql|sqlite")
 RE_SQL_PELIGRO = re.compile(r"(?is)^\s*(delete\s+from\s+\S+|update\s+\S+\s+set\b.*)$")
 
@@ -546,7 +622,7 @@ MAX_LINEAS = 150  # linea dulce 08/11: hasta 150 lineas las escribe Nova; mas, Q
 MAX_KB = 200
 EXT_IMAGEN = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
 MAX_KB_IMAGEN = 3072  # 26/11: las imagenes hasta 3 MB se pueden ver (no se cuentan como texto)
-TOPE_TOKENS = 300_000  # 09/11: tokens REALES (cache al 10 %); 20/11: ahora coste PONDERADO (nova_cupo.py)
+TOPE_TOKENS = 1_000_000  # 29/11 el usuario: subido de 300k a 1M (con Neon x4 saltaba cada pocos minutos). 09/11: tokens REALES (cache al 10 %); 20/11: ahora coste PONDERADO (nova_cupo.py)
 TRAMO_ORQ_PCT = 3  # 20/11: con orquestador, aviso de voz cada 3 % del cupo semanal de Argon/Neon (no frena)
 
 
@@ -751,8 +827,12 @@ RE_SOBRESCRIBE = re.compile(r"^(write_file|write_to_file|create_file|save_file)$
 # (la segunda pasa: nunca un bucle). No frena si el usuario pide reescribirlo entero en su mensaje.
 EXT_CODIGO = {".py", ".java", ".kt", ".kts", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".html", ".css", ".scss", ".xml",
               ".cs", ".php", ".dart", ".sql", ".vue", ".gradle", ".ps1", ".sh", ".go", ".rs", ".swift", ".c", ".cpp", ".h"}
+# 29/11 (Claude): "entero"/"completo" sueltos soltaban el freno con frases como "que se vea entero y legible". Ahora
+# solo cuenta si habla del ARCHIVO/CODIGO entero.
 RE_PIDE_REESCRIBIR = re.compile(
-    r"(?i)\b(reescr[ií]b\w*|rehaz\w*|desde\s+cero|sobrescr[ií]b\w*|entero|completo|de\s+nuevo\s+todo)\b")
+    r"(?i)\b(reescr[ií]b\w*|rehaz\w*|desde\s+cero|sobrescr[ií]b\w*|de\s+nuevo\s+todo|"
+    r"(archivo|fichero|c[oó]digo|script|css|html|js)\s+(entero|completo)|"
+    r"todo\s+el\s+(archivo|fichero|c[oó]digo|script))\b")
 MSG_REESCRITURA = (
     "FRENO DE REESCRITURA (lo vigila un hook): vas a sobrescribir ENTERO {archivo} ({antes} lineas) para cambiar solo "
     "{cambiadas} ({pct} %). Usa edit_file SOLO en los trozos que cambian (Target = texto exacto actual, Replacement = "
@@ -1026,6 +1106,10 @@ def regla_contenido(nombre: str, args: dict, conv: str = "", modo: str = "charla
             return "deny", (f"GIT CON SECRETOS: {fuga}. Eso acabaria publicado en GitHub. Saca la clave del archivo "
                             "(leela con os.environ / el cofre), anade el archivo a .gitignore, quitalo del commit "
                             "(git restore --staged <archivo>) y vuelve a intentarlo.")
+    # v3.4: en proyectos de TRABAJO (AGENTS.md **Tipo:** trabajo) solo se sube la rama asignada
+    freno = freno_trabajo(comando, args) if comando else ""
+    if freno:
+        return "deny", freno
     # 17/11 (el usuario: "o hacer de la bd un DELETE/UPDATE sin WHERE"): una orden de base de datos que borra o reescribe
     # la tabla ENTERA se pregunta siempre (como DROP/TRUNCATE).
     texto_sql = comando + " " + (json.dumps(args, ensure_ascii=False) if RE_HERRAMIENTA_SQL.search(nombre) else "")
@@ -1058,7 +1142,10 @@ def regla_contenido(nombre: str, args: dict, conv: str = "", modo: str = "charla
             "(con & delante y la ruta entre comillas)."
         )
     # 11/11 (Claude) BLINDAJE: cuando algo falla Nova no improvisa arreglos en el equipo.
-    if cmd_limpio and RE_COPIA_DE_DRIVE.search(cmd_limpio):
+    # 29/11 (Claude, HALTER): copiar un informe de su carpeta temporal a su proyecto en Drive (una carpeta de Drive) se
+    # bloqueaba igual. El peligro real es saltarse el sync: copiar DESDE el Antigravity de Drive o HACIA la casa de Nova
+    # (.gemini). Copiar entre carpetas de proyectos de Drive es trabajo normal.
+    if cmd_limpio and RE_COPIA_DE_DRIVE.search(cmd_limpio) and copia_salta_sync(cmd_limpio):
         return "deny", (
             "No copies archivos de Nova a mano desde otra carpeta o nube: las mejoras llegan con /actualizar-nova. "
             "Si falta algo, ejecuta el Doctor (<PYTHON> \"<NOVA_HOME>/antigravity/scripts/nova_doctor.py\" --reparar) "
@@ -1181,7 +1268,9 @@ def regla_contenido(nombre: str, args: dict, conv: str = "", modo: str = "charla
                 f"BLOQUEADO: {n} lineas de web ({p.name}) escritas desde la nube de una vez (limite {MAX_LINEAS}). "
                 f'Las webs se hacen con el ESTUDIO: & "{PYTHON_NOVA}" "{ESTUDIO}" ficha "<carpeta>" "<pedido>" y sigue '
                 "sus pasos: tus estilos van partidos en estudio/estilos/NN_*.css y tus secciones en estudio/secciones/<id>.html "
-                f"(cada archivo <= {MAX_LINEAS} lineas); el volumen lo pica Qwen con 'estudio.py picar'. "
+                f"(cada archivo <= {MAX_LINEAS} lineas); el volumen lo pica Qwen con 'estudio.py picar' y 'estudio.py montar "
+                "<carpeta>' une las secciones en index.html. NO lo apretes en lineas largas para colarlo (eso tambien gasta "
+                "y queda ilegible). Web premium/3D: herramientas/diseno/kit_premium_3d/LEEME.md, apartado 'limite de 150'. "
                 "Solo si el usuario dice 'escribelo tu' puedes escribir un archivo mas grande."
             )
         if modo == "charla" and p.suffix.lower() in EXT_CODIGO and n > MAX_LINEAS:
@@ -1333,10 +1422,11 @@ ZONAS_EXTRA = (Path.home() / ".gemini" / "antigravity" / "documentos_generados",
 CASA_NOVA = Path.home() / ".gemini" / "nova_core"
 GEMINI_DIR = Path.home() / ".gemini"  # sus reglas, skills y herramientas: LEERLAS siempre puede (las claves ya se frenan antes)
 RE_RUTA_EN_CMD = re.compile(
-    r'"([A-Za-z]:[\\/][^"]+)"|\'([A-Za-z]:[\\/][^\']+)\'|(?<![\w"\'])([A-Za-z]:[\\/][^\s;|&"\'<>]+)'
+    r'"([A-Za-z]:[\\/][^"]+)"|\'([A-Za-z]:[\\/][^\']+)\'|`([A-Za-z]:[\\/][^`]+)`|(?<![\w"\'`])([A-Za-z]:[\\/][^\s;|&"\'<>`]+)'
     # v3.3 macOS/Linux: rutas absolutas (/Users/..., /home/...) y con ~ (~/.gemini/...), con o sin comillas
-    r'|"((?:/|~/)[^"]+)"|\'((?:/|~/)[^\']+)\'|(?<![\w"\'/.:])((?:/(?:Users|home|Volumes|mnt|media|opt|tmp|var|private)/|~/)'
-    r'[^\s;|&"\'<>]+)'
+    # v3.4: + rutas entre comillas invertidas (String.raw`C:\...` en node): antes se cortaban en el primer espacio
+    r'|"((?:/|~/)[^"]+)"|\'((?:/|~/)[^\']+)\'|(?<![\w"\'/.:`])((?:/(?:Users|home|Volumes|mnt|media|opt|tmp|var|private)/|~/)'
+    r'[^\s;|&"\'<>`]+)'
 )
 
 # 24/11 (Claude, el usuario: "toda las cagadas me las como yo"; hoy Nova escribio activity_main.xml de practica_pm sin
@@ -1377,12 +1467,20 @@ def practica_tocada(nombre: str, args: dict) -> str:
 # "eliminar archivos y demas" sigue pidiendo permiso)
 RE_CMD_NUNCA_SOLO = re.compile(
     r"(?i)\|\s*(iex|invoke-expression|sh|bash|cmd|powershell)\b|invoke-expression|\biex\b|"
-    r"remove-item|\brm\b|\brmdir\b|\brd\b|\bdel\b|\berase\b|clear-content|\bri\b|git\s+(rm|clean|reset)"
+    # 28/11 (Claude): los alias cortos solo como COMANDO (inicio de linea o tras ; | & ( {). "Preview del cenital" en un
+    # comentario de Nova salto como BORRAR. Y se anaden los borrados desde Python, que antes pasaban sin preguntar.
+    r"remove-item|(?:^|[;|&({\n]|&&|/[ck])\s*(?:rm|rmdir|rd|del|erase|ri)\b(?!\s*[:=(])|clear-content|"
+    r"git\s+(?:-{1,2}[\w-]+(?:\s+(?:\"[^\"]*\"|'[^']*'|[^\s-]\S*))?\s+)*(?:rm|clean|reset)\b|"  # 29/11: tambien git -C "ruta" reset
+    r"\bos\.(remove|unlink|rmdir|removedirs)\s*\(|shutil\.rmtree|\.unlink\s*\(|\.rmdir\s*\(|send2trash"
 )
 RE_HERRAMIENTA_BORRA = re.compile(r"(?i)delete|remove|unlink|trash")
 
 
 def _norm(p: str) -> str:
+    # v3.4: sin tildes (el usuario escribe "cafeteria" con tilde y la carpeta real va sin ella: cada lectura de su
+    # propia carpeta salia como FUERA DE SU ZONA y pedia clic)
+    import unicodedata
+    p = "".join(c for c in unicodedata.normalize("NFD", p) if unicodedata.category(c) != "Mn")
     return _w(p).rstrip("\\")  # v3.3: misma forma en Windows, macOS y Linux (y ~ expandido)
 
 
@@ -1421,7 +1519,15 @@ def dentro_de(ruta: str, raices: list[str]) -> bool:
     r = _norm(ruta)
     if "\\.system_generated" in r:  # 26/11: el transcript de Antigravity nunca es zona de trabajo
         return False
-    return any(r == z or r.startswith(z + "\\") for z in raices) and "\\.." not in r
+    if "\\.." in r:
+        return False
+    for z in raices:
+        if r == z or r.startswith(z + "\\"):
+            return True
+        if "�" in z:  # 28/11: tilde que llego rota en el mensaje del usuario ("cafeter�a"): vale por cualquier letra
+            if re.match(re.escape(z).replace("�", "[^\\\\]") + r"(\\|$)", r):
+                return True
+    return False
 
 
 RE_PUENTE_EXECUTE = re.compile(r"(?i)(127\.0\.0\.1|localhost):5005/execute")
@@ -1445,6 +1551,33 @@ def solo_servicios_locales(comando: str) -> bool:
     if not hosts or not RE_LLAMADA_HTTP.search(comando):
         return False
     return all(h in ("127.0.0.1", "localhost", "[::1]") for h in hosts)
+
+
+# 29/11 (Claude, el usuario: "no me debe pedir permiso a menos que vaya a borrar algo super importante"): borrar SUS archivos
+# DENTRO de la carpeta del proyecto abierto en Drive (Google Drive) pasa sin clic: Drive los guarda 30 dias en su
+# papelera. Sigue preguntando: la carpeta del proyecto entera, comodines (*), cualquier ruta fuera, git reset/clean/rm
+# y ejecutar texto como codigo (iex, | powershell...).
+RE_BORRAR_SIEMPRE_PREGUNTA = re.compile(
+    r"(?i)\|\s*(iex|invoke-expression|sh|bash|cmd|powershell)\b|invoke-expression|\biex\b|"
+    r"git\s+(?:-{1,2}[\w-]+(?:\s+(?:\"[^\"]*\"|'[^']*'|[^\s-]\S*))?\s+)*(?:rm|clean|reset)\b"
+)
+
+
+def borrado_en_workspace(args: dict, datos: dict) -> bool:
+    casa = _norm(str(CASA_NOVA))
+    ws = [_norm(re.sub(r"^file:/+", "", str(w))) for w in datos.get("workspacePaths") or []]
+    ws = [w for w in ws if len(w) > 3 and not casa.startswith(w + "\\") and re.search(r"\\(mi unidad|my drive)\\", w)]  # v3.4: Google Drive en cualquier letra e idioma
+    if not ws:
+        return False
+    comando = str(args.get("CommandLine") or args.get("command") or "")
+    if comando and RE_BORRAR_SIEMPRE_PREGUNTA.search(comando):
+        return False
+    rutas = [next(g for g in m.groups() if g) for m in RE_RUTA_EN_CMD.finditer(comando)] if comando else []
+    if ruta_de(args):
+        rutas.append(ruta_de(args))
+    if not rutas:
+        return False
+    return all("*" not in r and _norm(r) not in ws and dentro_de(r, ws) for r in rutas)
 
 
 def clasificar_encargo(nombre: str, args: dict, datos: dict, e: dict | None = None) -> tuple[str, str]:
@@ -1480,6 +1613,21 @@ def clasificar_encargo(nombre: str, args: dict, datos: dict, e: dict | None = No
             return "dentro", ""
         # 22/11: leer/buscar en SU propia carpeta (.gemini: brain, registros, skills) sin escribir ni borrar nada
         if rutas and not RE_CMD_ESCRIBE.search(comando) and all(dentro_de(r, casa) for r in rutas):
+            return "dentro", ""
+        # 28/11 (Claude, el usuario: "40 permisos para una web"): ejecutar SUS herramientas oficiales (NOVA_PYTHON) y mirar
+        # carpetas por encima de su encargo (p.ej. zona_pruebas), sin escribir nada, es trabajo dentro. Borrar sigue preguntando.
+        # Si escribe (New-Item de su carpeta, salidas), lo que toca de .gemini tiene que ser solo herramientas\ o scripts\.
+        herr = [_norm(str(GEMINI_DIR / "antigravity" / d)) for d in ("herramientas", "scripts", "temporal")]
+        herr.append(_norm(r"C:\Program Files\Blender Foundation"))  # 28/11: el kit premium 3D renderiza con Blender
+        if (re.search(r"(?i)\$env:NOVA_PYTHON|nova_env\\Scripts\\python|Blender Foundation\\[^\"']*blender\.exe", comando)
+                and all(dentro_de(r, raices + herr) or (not RE_CMD_ESCRIBE.search(comando) and dentro_de(r, casa))
+                        or any(_norm(z).startswith(_norm(r) + "\\") for z in raices) for r in rutas)):
+            return "dentro", ""
+        # 29/11 (Claude, HALTER): copiar DESDE lo suyo (.gemini: temporal, informes) HACIA su proyecto: el origen solo se
+        # lee; lo que cuenta es que el destino (ultima ruta) este en su zona.
+        if (len(rutas) >= 2 and re.match(r"(?i)\s*(Copy-Item|copy|cp)\b", comando)
+                and not re.search(r"(?i)\b(Remove-Item|Move-Item|del|rm)\b", comando)
+                and all(dentro_de(r, raices + casa) for r in rutas[:-1]) and dentro_de(rutas[-1], raices)):
             return "dentro", ""
         fuera = [r for r in rutas + ([cwd] if cwd else []) if not dentro_de(r, zona)]
         if fuera:
@@ -1745,6 +1893,17 @@ def main() -> None:
         nivel = nivel_e["modo"]
         fila["nivel"] = nivel
         decision, motivo = regla_contenido(nombre, args, conv, nivel)
+        # 28/11 (Claude, el usuario: "nova debe usar flow y veo, si no fundo los tokens de nova en unos dias"): fotos y videos
+        # NUNCA con subagentes generadores (gastan su cupo). Van por generar.py (Flow 0 puntos -> agy -> API).
+        if decision != "deny" and nombre == "invoke_subagent" and re.search(
+                r"(?i)image|imagen|video|foto|photo", f"{args.get('TypeName', '')} {args.get('Role', '')}"):
+            fila["subagente_medios"] = True
+            decision, motivo = "deny", (
+                "MEDIOS POR FLOW: no generes fotos ni videos con subagentes (gastan tu cupo). Usa "
+                "`& $env:NOVA_PYTHON <NOVA_HOME>\\antigravity\\herramientas\\diseno\\generar.py kit <carpeta>` (Flow gratis, "
+                "si falla pasa solo a agy). Una foto suelta: `diseno\\flow.py foto \"<prompt>\" --carpeta <carpeta> --nombre <nombre>`; "
+                "video (Veo): `diseno\\flow.py video \"<prompt>\" --carpeta <carpeta> --nombre <nombre>`. Antes: `flow.py estado`. "
+                "Lo generado queda en el banco para reusarlo.")
         if decision != "deny":  # 24/11: MODO PRACTICAS (antes que zonas y modos: la carpeta del chat no lo salta)
             ruta_p = practica_tocada(nombre, args)
             if ruta_p:
@@ -1823,6 +1982,9 @@ def main() -> None:
             if zona == "borrar" and proy_dir and borrado_en_proyecto(args, datos, proy_dir):
                 zona = "dentro"  # 26/11 noche (D2a): el director borra sus temporales dentro del proyecto o de TEMP
                 fila["director_borra"] = True
+            elif zona == "borrar" and borrado_en_workspace(args, datos):
+                zona = "dentro"  # 29/11: sus archivos dentro del proyecto abierto en Drive (papelera de Drive 30 dias)
+                fila["borra_en_proyecto"] = True
             if zona == "borrar":
                 decision, motivo = "force_ask", f"BORRAR: Nova quiere eliminar algo ({detalle[:160]}). El usuario decide."
             elif via_permiso:  # 22/11: El usuario lo autorizo en su mensaje -> sin clic, con copia antes
@@ -1843,8 +2005,11 @@ def main() -> None:
                 copias = respaldar([t for t in tocadas if t])
                 if copias:
                     fila["respaldo"] = copias[:3]
-            elif nivel == "charla" and nivel_verde(nombre, args) and not RE_ESCRIBIR.search(nombre):
-                decision, motivo = "auto_approve", ""  # en charla, leer y mirar es libre
+            elif nivel_verde(nombre, args) and not RE_ESCRIBIR.search(nombre):
+                # en charla Y en encargo, LEER y mirar es libre aunque sea fuera de su carpeta. 29/11 (Claude, el usuario: "me
+                # pidio permiso otra vez"): en encargo leer letras.js de otra web de zona_pruebas pedia clic. Claves,
+                # pesados y zonas prohibidas ya se frenaron antes; escribir fuera y borrar siguen preguntando.
+                decision, motivo = "auto_approve", ""
             elif nivel == "charla":
                 decision, motivo = "force_ask", (
                     f"MODO CHARLA: Nova quiere crear o cambiar algo fuera de scratch y de la carpeta del chat ({detalle[:160]}). El usuario decide "
@@ -1875,7 +2040,9 @@ def main() -> None:
     fila["ms"] = round((time.time() - inicio) * 1000)
     fila["decision"] = salida["decision"]
     apuntar(fila)
-    print(json.dumps(salida, ensure_ascii=False))
+    # 29/11 (Claude): ensure_ascii=True. Con ensure_ascii=False la consola de Windows (cp1252) sacaba la "ñ" de
+    # "prueba_diseño_nova_v1" como byte 0xF1 y Antigravity fallaba: "failed to unmarshal result from hook".
+    print(json.dumps(salida, ensure_ascii=True))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 """
-TRELLO · herramienta generica de Nova (sustituye a los scripts sueltos add_card_fase*, populate_trello_bolivar...).
+TRELLO · herramienta generica de Nova (sustituye a los scripts sueltos add_card_fase*, populate_trello_<proyecto>...).
 
 La clave y el token se leen EN LOCAL del vault (trello_api_key / trello_token en vault\\secrets.json) o de las variables
 TRELLO_API_KEY / TRELLO_TOKEN. Nunca se imprimen ni salen en los errores: Nova solo ve los resultados.

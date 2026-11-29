@@ -1,0 +1,510 @@
+{
+ "_leeme": "Las 6 'sensaciones' que la entrevista ofrece a un usuario que no sabe de diseno (pregunta 2). Cada una trae lo que un disenador elegiria: estilos de la biblioteca, parejas de fuentes LIBRES (Google Fonts), 3 paletas 60-30-10, estilo de foto, efectos firma posibles y lo que hay que evitar. adn.py elige dentro de esto SIN repetir lo de las ultimas webs (memoria). Paletas: bg 60 %, surface/ink 30 %, accent 10 % (solo lo que se pulsa).",
+ "sensaciones": {
+  "calido": {
+   "nombre": "Calido y artesano",
+   "para_usuario": "Cercano, hecho a mano, huele a producto de verdad (panaderia, cafe, heladeria, taller, tienda de barrio).",
+   "afines": [
+    "cafeteria",
+    "panaderia",
+    "heladeria",
+    "restaurante",
+    "bar",
+    "taller",
+    "floristeria",
+    "tienda",
+    "pasteleria",
+    "carniceria",
+    "fruteria"
+   ],
+   "estilos_biblioteca": [
+    "tostador",
+    "galeria",
+    "obra-calida",
+    "cercana",
+    "naturaleza",
+    "historia"
+   ],
+   "fuentes": [
+    {
+     "display": "Young Serif",
+     "texto": "Figtree"
+    },
+    {
+     "display": "Gloock",
+     "texto": "Karla"
+    },
+    {
+     "display": "Bricolage Grotesque",
+     "texto": "Figtree"
+    },
+    {
+     "display": "Literata",
+     "texto": "Hanken Grotesk"
+    }
+   ],
+   "paletas": [
+    {
+     "id": "miel-y-cacao",
+     "bg": "#F4EEE3",
+     "surface": "#E9DFCC",
+     "ink": "#2A1E16",
+     "muted": "#5E4E40",
+     "accent": "#B4461F",
+     "accentInk": "#FFFFFF"
+    },
+    {
+     "id": "pistacho",
+     "bg": "#F2F1E8",
+     "surface": "#E2E4D0",
+     "ink": "#1F2418",
+     "muted": "#4D5440",
+     "accent": "#5A7A2B",
+     "accentInk": "#FFFFFF"
+    },
+    {
+     "id": "ciruela",
+     "bg": "#F6EFEA",
+     "surface": "#EADCD3",
+     "ink": "#2B1620",
+     "muted": "#5C4450",
+     "accent": "#7E2D4F",
+     "accentInk": "#FFFFFF"
+    }
+   ],
+   "estilo_foto": [
+    "luz natural de manana lateral",
+    "cenital sobre mesa de madera o azulejo",
+    "manos trabajando el producto"
+   ],
+   "efectos_firma": [
+    "mesa_giratoria",
+    "zoom_producto",
+    "vuela_al_carrito",
+    "dia_noche"
+   ],
+   "evitar": "crema + terracota sin firma, iconos de trigo/taza, fotos de stock con sonrisas"
+  },
+  "elegante": {
+   "nombre": "Elegante y editorial",
+   "para_usuario": "Como una revista: calma, fotos grandes, letra fina (restaurante de autor, hotel, estetica, joyeria, arquitectura, abogado premium).",
+   "afines": [
+    "hotel",
+    "casa rural",
+    "restaurante",
+    "estetica",
+    "spa",
+    "joyeria",
+    "arquitectura",
+    "inmobiliaria",
+    "abogado",
+    "bodega",
+    "moda"
+   ],
+   "estilos_biblioteca": [
+    "lujo-editorial",
+    "editorial",
+    "galeria",
+    "retiro",
+    "estudio-arq",
+    "clasica"
+   ],
+   "fuentes": [
+    {
+     "display": "Bodoni Moda",
+     "texto": "Hanken Grotesk"
+    },
+    {
+     "display": "Cormorant",
+     "texto": "Libre Franklin"
+    },
+    {
+     "display": "Newsreader",
+     "texto": "Manrope"
+    },
+    {
+     "display": "Italiana",
+     "texto": "Albert Sans"
+    }
+   ],
+   "paletas": [
+    {
+     "id": "piedra",
+     "bg": "#F3F1EC",
+     "surface": "#E6E2D9",
+     "ink": "#1B1A17",
+     "muted": "#55524B",
+     "accent": "#1B1A17",
+     "accentInk": "#F3F1EC"
+    },
+    {
+     "id": "noche-oro",
+     "bg": "#101011",
+     "surface": "#1B1B1D",
+     "ink": "#ECE7DD",
+     "muted": "#A29C90",
+     "accent": "#C9A45C",
+     "accentInk": "#101011"
+    },
+    {
+     "id": "salvia",
+     "bg": "#EEF0EA",
+     "surface": "#DDE2D8",
+     "ink": "#1A201C",
+     "muted": "#4D564F",
+     "accent": "#2F4A3A",
+     "accentInk": "#FFFFFF"
+    }
+   ],
+   "estilo_foto": [
+    "luz baja calida tipo atardecer",
+    "planos abiertos con mucho aire",
+    "detalle de textura en primer plano"
+   ],
+   "efectos_firma": [
+    "foto_en_mascara",
+    "galeria_horizontal",
+    "texto_que_se_enciende",
+    "dia_noche"
+   ],
+   "evitar": "dorado brillante con negro puro, Playfair Display, script cursivas de boda"
+  },
+  "energico": {
+   "nombre": "Energico y potente",
+   "para_usuario": "Movimiento, fuerza, letra grande (gimnasio, deporte, crossfit, eventos, discoteca, academia de baile).",
+   "afines": [
+    "gimnasio",
+    "crossfit",
+    "boxeo",
+    "deporte",
+    "club",
+    "eventos",
+    "discoteca",
+    "baile",
+    "padel",
+    "escalada"
+   ],
+   "estilos_biblioteca": [
+    "fuerza",
+    "deportivo",
+    "club",
+    "industrial",
+    "fiesta",
+    "streetwear"
+   ],
+   "fuentes": [
+    {
+     "display": "Anton",
+     "texto": "Archivo"
+    },
+    {
+     "display": "Big Shoulders Display",
+     "texto": "Barlow"
+    },
+    {
+     "display": "Archivo Black",
+     "texto": "Inter Tight"
+    },
+    {
+     "display": "Oswald",
+     "texto": "Rethink Sans"
+    }
+   ],
+   "paletas": [
+    {
+     "id": "asfalto-naranja",
+     "bg": "#121212",
+     "surface": "#1E1E1E",
+     "ink": "#F2F0EB",
+     "muted": "#A8A49C",
+     "accent": "#FF6A1A",
+     "accentInk": "#121212"
+    },
+    {
+     "id": "tiza-rojo",
+     "bg": "#F1EFEA",
+     "surface": "#E2DED6",
+     "ink": "#141414",
+     "muted": "#4F4C46",
+     "accent": "#D7261E",
+     "accentInk": "#FFFFFF"
+    },
+    {
+     "id": "klein",
+     "bg": "#0E1A44",
+     "surface": "#14245A",
+     "ink": "#F4F1EA",
+     "muted": "#B4B9CC",
+     "accent": "#FFB000",
+     "accentInk": "#0E1A44"
+    }
+   ],
+   "estilo_foto": [
+    "accion congelada con flash duro",
+    "blanco y negro con grano",
+    "contraluz en sala con polvo en el aire"
+   ],
+   "efectos_firma": [
+    "video_de_fondo",
+    "zoom_producto",
+    "galeria_horizontal",
+    "contador_real"
+   ],
+   "evitar": "neones lima/cian, Bebas Neue en todo, fotos de modelos sonriendo con mancuernas de stock"
+  },
+  "tranquilo": {
+   "nombre": "Tranquilo y limpio",
+   "para_usuario": "Mucho aire, calma, confianza (clinica, fisioterapia, psicologia, yoga, asesoria, dentista).",
+   "afines": [
+    "clinica",
+    "fisioterapia",
+    "psicologia",
+    "yoga",
+    "pilates",
+    "dentista",
+    "asesoria",
+    "nutricion",
+    "veterinario",
+    "optica",
+    "academia"
+   ],
+   "estilos_biblioteca": [
+    "minimal",
+    "clinica-moderna",
+    "retiro",
+    "institucional",
+    "naturaleza"
+   ],
+   "fuentes": [
+    {
+     "display": "Instrument Serif",
+     "texto": "Instrument Sans"
+    },
+    {
+     "display": "Fraunces",
+     "texto": "Albert Sans"
+    },
+    {
+     "display": "Schibsted Grotesk",
+     "texto": "Schibsted Grotesk"
+    },
+    {
+     "display": "Gowun Batang",
+     "texto": "Hanken Grotesk"
+    }
+   ],
+   "paletas": [
+    {
+     "id": "agua",
+     "bg": "#F4F6F5",
+     "surface": "#E4EBE8",
+     "ink": "#16211E",
+     "muted": "#4A5A55",
+     "accent": "#1F6F63",
+     "accentInk": "#FFFFFF"
+    },
+    {
+     "id": "arena-azul",
+     "bg": "#F6F3EE",
+     "surface": "#EAE4DA",
+     "ink": "#1A1F2B",
+     "muted": "#4E5463",
+     "accent": "#2D4F7C",
+     "accentInk": "#FFFFFF"
+    },
+    {
+     "id": "lino",
+     "bg": "#F7F5F0",
+     "surface": "#ECE8DF",
+     "ink": "#22201C",
+     "muted": "#57534A",
+     "accent": "#8A5A3B",
+     "accentInk": "#FFFFFF"
+    }
+   ],
+   "estilo_foto": [
+    "luz difusa de ventana",
+    "personas reales trabajando sin posar",
+    "espacios limpios con plantas"
+   ],
+   "efectos_firma": [
+    "texto_que_se_enciende",
+    "foto_en_mascara",
+    "tarjetas_apiladas"
+   ],
+   "evitar": "azul hospital #0077CC, iconos de corazon/estetoscopio, fotos de stock de bata blanca"
+  },
+  "tecnico": {
+   "nombre": "Tecnico y oscuro",
+   "para_usuario": "Precision, producto, tecnologia (software, informatica, taller de motos, gaming, estudio de sonido).",
+   "afines": [
+    "software",
+    "informatica",
+    "saas",
+    "app",
+    "gaming",
+    "taller",
+    "motor",
+    "mecanico",
+    "moto",
+    "coche",
+    "neumatico",
+    "chapa",
+    "electronica",
+    "estudio",
+    "startup",
+    "consultora"
+   ],
+   "estilos_biblioteca": [
+    "oscuro-tech",
+    "producto-tech",
+    "industrial",
+    "vanguardia",
+    "bento"
+   ],
+   "fuentes": [
+    {
+     "display": "Unbounded",
+     "texto": "IBM Plex Sans",
+     "detalle": "JetBrains Mono"
+    },
+    {
+     "display": "Familjen Grotesk",
+     "texto": "Red Hat Text",
+     "detalle": "Red Hat Mono"
+    },
+    {
+     "display": "Chakra Petch",
+     "texto": "IBM Plex Sans",
+     "detalle": "IBM Plex Mono"
+    },
+    {
+     "display": "Space Mono",
+     "texto": "Rethink Sans"
+    }
+   ],
+   "paletas": [
+    {
+     "id": "grafito-ambar",
+     "bg": "#0C0D0E",
+     "surface": "#16181A",
+     "ink": "#E8E6E1",
+     "muted": "#9A9892",
+     "accent": "#F2A93B",
+     "accentInk": "#0C0D0E"
+    },
+    {
+     "id": "papel-tecnico",
+     "bg": "#F1F1EE",
+     "surface": "#E3E3DE",
+     "ink": "#111213",
+     "muted": "#4F5153",
+     "accent": "#E4472C",
+     "accentInk": "#FFFFFF"
+    },
+    {
+     "id": "aceite",
+     "bg": "#0F1412",
+     "surface": "#18201C",
+     "ink": "#E3EAE5",
+     "muted": "#94A39A",
+     "accent": "#7FD1AE",
+     "accentInk": "#0F1412"
+    }
+   ],
+   "estilo_foto": [
+    "taller o nave moderna impecable: suelo de resina gris claro, iluminacion LED blanca uniforme, personal con uniforme negro o blanco, orden total estilo fabrica premium o concesionario",
+    "producto o pieza aislada con luz de estudio dura sobre fondo limpio",
+    "macro de piezas y texturas metalicas limpias"
+   ],
+   "efectos_firma": [
+    "secuencia_scroll",
+    "zoom_producto",
+    "galeria_horizontal"
+   ],
+   "evitar": "azul SaaS, degradado violeta, glass, cuadriculas de neon, robots, talleres sucios o desordenados, manchas de grasa, monos viejos (el usuario 28/11: 'trajes blancos o negros y talleres limpios')"
+  },
+  "divertido": {
+   "nombre": "Divertido y atrevido",
+   "para_usuario": "Colores que chocan, letra gorda, personalidad (heladeria, tienda joven, kids, bar de copas, marca de ropa).",
+   "afines": [
+    "heladeria",
+    "tienda",
+    "moda",
+    "kids",
+    "juguetes",
+    "bar",
+    "food truck",
+    "tatuajes",
+    "estudio creativo",
+    "musica"
+   ],
+   "estilos_biblioteca": [
+    "streetwear",
+    "vanguardia",
+    "carnaval",
+    "fiesta",
+    "escuela-creativa"
+   ],
+   "fuentes": [
+    {
+     "display": "Bowlby One",
+     "texto": "Outfit"
+    },
+    {
+     "display": "Rubik Mono One",
+     "texto": "Rethink Sans"
+    },
+    {
+     "display": "Lilita One",
+     "texto": "Figtree"
+    },
+    {
+     "display": "Darumadrop One",
+     "texto": "Karla"
+    }
+   ],
+   "paletas": [
+    {
+     "id": "fresa-menta",
+     "bg": "#FFF4EC",
+     "surface": "#FFE2D3",
+     "ink": "#2A1018",
+     "muted": "#5E3A44",
+     "accent": "#E8336B",
+     "accentInk": "#FFFFFF"
+    },
+    {
+     "id": "limon-tinta",
+     "bg": "#FFF8D9",
+     "surface": "#FBEAA2",
+     "ink": "#16140C",
+     "muted": "#4E4A33",
+     "accent": "#1438C8",
+     "accentInk": "#FFFFFF"
+    },
+    {
+     "id": "neobrutal",
+     "bg": "#F5F0E6",
+     "surface": "#FFFFFF",
+     "ink": "#0B0B0B",
+     "muted": "#3D3D3D",
+     "accent": "#FF5A1F",
+     "accentInk": "#0B0B0B"
+    }
+   ],
+   "estilo_foto": [
+    "color saturado con sombra dura de mediodia",
+    "producto flotando sobre fondo de color plano",
+    "flash directo estilo revista"
+   ],
+   "efectos_firma": [
+    "vuela_al_carrito",
+    "pegatinas_arrastrables",
+    "galeria_horizontal",
+    "boton_magnetico"
+   ],
+   "evitar": "Comic Sans, 8 colores a la vez, emojis como iconos"
+  }
+ }
+}

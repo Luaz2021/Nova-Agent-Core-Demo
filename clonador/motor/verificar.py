@@ -188,7 +188,7 @@ def plano_de(carpeta, n):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opc = {k: int(v) for k, v in re.findall(r"--(umbral|lista|solo|intentos)=(\d+)", " ".join(sys.argv))}
-    max_intentos = opc.get("intentos", 3)
+    max_intentos = opc.get("intentos", 0)  # 29/11 (el usuario): sin reparaciones de Qwen por defecto (las hace Claude); --intentos=N para encenderlas
     umbral, umbral_lista, solo = opc.get("umbral", 90), opc.get("lista", 90), opc.get("solo", 0)
     carpeta = Path(args[0]) if args else Path(((BASE.parent / "workspace") / "ultimo_analisis.txt").read_text(encoding="utf-8").strip())
     datos = json.loads((carpeta / "datos.json").read_text(encoding="utf-8"))

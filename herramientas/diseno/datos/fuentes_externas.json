@@ -1,0 +1,25 @@
+{
+ "_leeme": "Lista blanca de webs externas para REFERENCIAS (referencias.py captura; Nova las mira con el navegador). Se usan para COMPOSICION, DENSIDAD y RITMO: nunca se copian textos, logos ni fotos. Nova es open source: lo que entra al repo tiene que ser nuestro o con licencia compatible.",
+ "referencias": [
+  {"id": "landbook", "url": "https://land-book.com", "para": "landings reales por sector", "buscar": "https://land-book.com/?search={q}"},
+  {"id": "lapa", "url": "https://www.lapa.ninja", "para": "landings por categoria", "buscar": "https://www.lapa.ninja/search/?q={q}"},
+  {"id": "onepagelove", "url": "https://onepagelove.com", "para": "webs de una pagina (negocios pequenos)", "buscar": "https://onepagelove.com/?s={q}"},
+  {"id": "godly", "url": "https://godly.website", "para": "webs con movimiento de nivel", "buscar": "https://godly.website/?search={q}"},
+  {"id": "awwwards", "url": "https://www.awwwards.com/websites/", "para": "inspiracion nivel premio (no copiar)", "buscar": "https://www.awwwards.com/websites/?text={q}"},
+  {"id": "siteinspire", "url": "https://www.siteinspire.com", "para": "webs sobrias por tipo", "buscar": "https://www.siteinspire.com/websites?search={q}"},
+  {"id": "mobbin", "url": "https://mobbin.com", "para": "apps y flujos reales (MCP de Mobbin ya conectado en Antigravity)", "buscar": ""},
+  {"id": "refero", "url": "https://refero.design", "para": "flujos y paneles reales (dashboards, tablas, ajustes)", "buscar": "https://refero.design/search?q={q}"},
+  {"id": "fontsinuse", "url": "https://fontsinuse.com", "para": "ver como usan las fuentes marcas reales", "buscar": "https://fontsinuse.com/search?terms={q}"}
+ ],
+ "recursos_libres": [
+  {"id": "google_fonts", "url": "https://fonts.google.com", "licencia": "OFL / Apache", "uso": "fuentes de las webs (las de sensaciones.json)"},
+  {"id": "fontshare", "url": "https://www.fontshare.com", "licencia": "ITF Free Font License (gratis para uso comercial, revisar cada familia)", "uso": "fuentes alternativas"},
+  {"id": "lucide", "url": "https://lucide.dev", "licencia": "ISC", "uso": "UN set de iconos de linea"},
+  {"id": "realtimecolors", "url": "https://www.realtimecolors.com", "licencia": "herramienta", "uso": "probar una paleta sobre una web de ejemplo"},
+  {"id": "openverse", "url": "https://openverse.org", "licencia": "CC (ver cada foto, credito)", "uso": "fotos libres (ya en medios.py)"},
+  {"id": "wikimedia_commons", "url": "https://commons.wikimedia.org", "licencia": "CC (ver cada archivo, credito)", "uso": "fotos y videos libres"},
+  {"id": "pexels", "url": "https://www.pexels.com", "licencia": "Pexels License (gratis, sin credito obligatorio)", "uso": "videos de portada (necesita PEXELS_API_KEY en el cofre)"},
+  {"id": "codrops", "url": "https://tympanus.net/codrops", "licencia": "ver cada demo (muchas MIT)", "uso": "ideas de efectos con codigo"},
+  {"id": "design_md", "url": "https://github.com/VoltAgent/awesome-design-md", "licencia": "MIT", "uso": "sistemas de marca (ya en index-brand-growth): su sistema, no su logo"}
+ ]
+}

@@ -1,0 +1,19 @@
+# Copiar a .github/workflows/ci.yml si el proyecto es Java + Maven en GitHub.
+# Compila y pasa los tests (incluido el test de arquitectura de Spring Modulith) en cada push y pull request.
+name: CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Compilar y pasar tests
+        run: mvn -B verify

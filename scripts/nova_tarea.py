@@ -33,6 +33,7 @@ NOVA_HOME = Path.home() / ".gemini"
 INDICES = NOVA_HOME / "config" / "skills"
 ALMACEN = NOVA_HOME / "antigravity" / "almacen" / "skills"
 PIPELINE = Path(__file__).resolve().parent / "nova_pipeline_local.py"
+AG_DISENO = NOVA_HOME / "antigravity" / "herramientas" / "diseno"  # 28/11 cerebro de diseno (detector, ADN, web.py)
 
 PRESUPUESTO_SKILLS = 6000  # caracteres (~1.700 tokens): el contexto de Qwen es de 24k y la web necesita sitio
 PRESUPUESTO_DIRECCION = 6500
@@ -198,7 +199,7 @@ def construir_contrato(args) -> tuple[dict, list[str]]:
     instrucciones = "\n\n".join(
         p
         for p in (
-            f"PEDIDO DE ALEXANDER:\n{args.pedido}",
+            f"PEDIDO DEL USUARIO:\n{args.pedido}",
             f"DIRECCION DE ARTE SORTEADA (MANDA: adoptala tal cual, no la mezcles con el diseno que harias "
             f"por defecto; lo desconocido es la idea):\n{direccion_sorteada}" if direccion_sorteada else "",
             (f"NOTAS DE NOVA (solo si no chocan con la direccion sorteada):\n{args.direccion}" if direccion_sorteada
@@ -244,7 +245,7 @@ def modo_biblioteca(args, carpeta: Path) -> int:
     ruta_datos = Path(args.datos).resolve() if args.datos else carpeta / "datos.json"
     if not ruta_datos.exists():
         print(f"[NOVA TAREA] Falta {ruta_datos}. Copia {BIBLIOTECA / 'plantilla_datos.json'} y rellenala "
-              "con los datos REALES que del usuario (lo que no sepas, dejalo vacio: saldra [PENDIENTE]).")
+              "con los datos REALES que dé el usuario (lo que no sepas, dejalo vacio: saldra [PENDIENTE]).")
         return 2
     datos = json.loads(ruta_datos.read_text(encoding="utf-8"))
     recetas = montar.cargar_recetas()
@@ -257,7 +258,13 @@ def modo_biblioteca(args, carpeta: Path) -> int:
         args.categoria, args.receta = cat, args.receta or rec
     print(f"[NOVA TAREA] Categoria: {args.categoria} · receta: {args.receta or '(segun el tipo)'}")
     direccion = {}
-    if not args.sin_sorteo:
+    adn_dir = carpeta / "diseno" / "direccion_biblioteca.json"  # 28/11 cerebro de diseno: si hay ADN, manda el ADN
+    if adn_dir.exists():
+        direccion = json.loads(adn_dir.read_text(encoding="utf-8"))
+        adn = json.loads((carpeta / "diseno" / "adn.json").read_text(encoding="utf-8")) if (carpeta / "diseno" / "adn.json").exists() else {}
+        args.esqueleto = args.esqueleto or adn.get("estilo_biblioteca", "")
+        print(f"[NOVA TAREA] Direccion de arte: ADN de diseno ({adn.get('sensacion_nombre', '?')}) de {adn_dir}")
+    elif not args.sin_sorteo:
         _, resumen = sortear_direccion(args.pedido or json.dumps(datos.get("negocio", {}), ensure_ascii=False),
                                        args.sector or recetas[args.categoria].get("sector") or "other", carpeta)
         print(f"[NOVA TAREA] Direccion de arte: {resumen}")
@@ -284,6 +291,8 @@ def modo_biblioteca(args, carpeta: Path) -> int:
     ruta = carpeta / "contrato_diseno.json"
     ruta.write_text(json.dumps(contrato, ensure_ascii=False, indent=2), encoding="utf-8")
     r = subprocess.run([sys.executable, "-u", str(PIPELINE), "--contrato", str(ruta), "--intentos", str(args.intentos)], cwd=carpeta)
+    if (AG_DISENO / "detector_ia.py").exists():  # 28/11: juez de "cara de IA" (aqui informa; web.py y el estudio lo exigen)
+        subprocess.run([sys.executable, "-u", str(AG_DISENO / "detector_ia.py"), str(archivo), "--perfil", "web"], cwd=carpeta)
     print("[NOVA TAREA] " + ("OK: lee reporte_final_ok.json de la carpeta de la tarea y ENSENA al usuario los textos de Qwen y los datos [PENDIENTE]."
                              if r.returncode == 0 else "FRENO: lee nova_pendiente.txt y avisa al usuario. NO lo arregles desde la nube sin su permiso."))
     return r.returncode

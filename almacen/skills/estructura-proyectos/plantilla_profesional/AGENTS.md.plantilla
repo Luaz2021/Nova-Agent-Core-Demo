@@ -1,0 +1,54 @@
+# {{NOMBRE_PROYECTO}} · reglas para agentes de IA
+
+**Tipo:** {{cliente | trabajo}}
+**Rama asignada:** `{{solo en trabajo: la rama que da la empresa, p. ej. feature/login}}`
+Para: **{{cliente o empresa}}**. Responsable (DRI): **{{tu nombre}}**. Entrega final: **{{FECHA_ENTREGA}}**.
+Ficha de Nova: `<NOVA_HOME>\antigravity\proyectos\{{nombre}}\README.md`
+Idioma de trabajo: español de España (código e identificadores en inglés salvo que el cliente pida otra cosa).
+
+## Qué es
+{{UNA_O_DOS_FRASES: qué hace, para quién}}
+
+## Stack
+- Backend: {{p. ej. Java 21 + Spring Boot + Spring Modulith}}
+- Frontend: {{p. ej. React + Vite, Feature-Sliced Design}}
+- Base de datos: {{...}}
+- Despliegue: {{dónde: ver docs/despliegue/DESPLIEGUE.md}}
+
+## Comandos (los que de verdad funcionan; actualizar si cambian)
+- Arrancar en local: `{{...}}`
+- Tests: `{{...}}`
+- Test de arquitectura / lint: `{{...}}`
+- Build de producción: `{{...}}`
+
+## Antes de tocar nada
+1. Lee `docs/MAPA.md` (qué hace cada zona) y la spec de la tarea en `docs/specs/`.
+2. Mira `docs/incidentes/README.md`: las reglas que salieron de fallos anteriores están ahí y **son obligatorias**.
+
+## Reglas
+- **Spec antes que código**: tarea nueva o grande -> `docs/specs/NNNN-titulo.md` primero; no se programa sin ella.
+- **Decisión de arquitectura** (librería, base de datos, hosting, patrón) -> ADR en `docs/adr/`. No se cambia una
+  decisión registrada sin ADR nuevo que la sustituya.
+- **Módulos con frontera**: cada zona expone solo su API; nada de entrar a los `internal` de otra zona.
+- **Tests**: todo cambio con su test; se ejecutan DE VERDAD antes de decir "funciona" (pegar la salida).
+- **Seguridad**: nada de secretos en el código ni en git (`.env` fuera; `.env.example` sí). Validar toda entrada.
+  Consultas SQL parametrizadas. Revisar dependencias nuevas antes de añadirlas.
+- **Commits pequeños** y con mensaje que diga qué y por qué. Nada a `main` sin tests verdes.
+- **Zona nueva o cambiada** -> actualizar `docs/MAPA.md` en el mismo commit.
+- **Algo se rompe** -> ficha en `docs/incidentes/` (plantilla `0000-plantilla.md`), diciendo **quién lo metió**
+  (el usuario / Nova / Claude / externo) sin maquillarlo, y la regla nueva que lo evita (añadirla también aquí abajo).
+
+## Solo en TRABAJO (repo de la empresa)
+- Este archivo, `CLAUDE.md` y `GEMINI.md` NO se suben: van en `.git/info/exclude` (no en su `.gitignore`).
+  Los docs del usuario (MAPA, specs, ENTREGAS, incidentes) viven en la ficha de Nova, no en el repo.
+- Nova programa en una rama LOCAL `nova/<tarea>` que nunca se sube; el usuario revisa el diff y los tests y lo pasa a la
+  rama asignada. Nunca push a main/master/develop ni a otra rama (el hook lo frena).
+- Antes de subir: sus tests y su linter en local. Integrar con la principal como diga la empresa (rebase o merge).
+- Sin `--force` salvo que la empresa trabaje así. Cada entrega por pull request a su rama de integración.
+- Solo se tocan archivos de la spec asignada.
+
+## Qué NO tocar
+- {{rutas o ficheros generados, credenciales, configuración del cliente...}}
+
+## Reglas que salieron de incidentes
+<!-- Se añaden aquí al cerrar cada incidente: "- (INC-0003) No usar X porque Y." -->
