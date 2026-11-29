@@ -199,7 +199,7 @@ def construir_contrato(args) -> tuple[dict, list[str]]:
     instrucciones = "\n\n".join(
         p
         for p in (
-            f"PEDIDO DE ALEXANDER:\n{args.pedido}",
+            f"PEDIDO DEL USUARIO:\n{args.pedido}",
             f"DIRECCION DE ARTE SORTEADA (MANDA: adoptala tal cual, no la mezcles con el diseno que harias "
             f"por defecto; lo desconocido es la idea):\n{direccion_sorteada}" if direccion_sorteada else "",
             (f"NOTAS DE NOVA (solo si no chocan con la direccion sorteada):\n{args.direccion}" if direccion_sorteada
@@ -245,7 +245,7 @@ def modo_biblioteca(args, carpeta: Path) -> int:
     ruta_datos = Path(args.datos).resolve() if args.datos else carpeta / "datos.json"
     if not ruta_datos.exists():
         print(f"[NOVA TAREA] Falta {ruta_datos}. Copia {BIBLIOTECA / 'plantilla_datos.json'} y rellenala "
-              "con los datos REALES que del usuario (lo que no sepas, dejalo vacio: saldra [PENDIENTE]).")
+              "con los datos REALES que dé el usuario (lo que no sepas, dejalo vacio: saldra [PENDIENTE]).")
         return 2
     datos = json.loads(ruta_datos.read_text(encoding="utf-8"))
     recetas = montar.cargar_recetas()

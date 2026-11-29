@@ -196,7 +196,7 @@ def parse_and_sync_transcript(conv_id, transcript_path):
                         content = tachar_claves(content)  # la clave real solo en .env, nunca en logs/puente
                         user_msg_count += 1
                         last_user_goal = content[:200]
-                        dialogues.append(f"[{created}] ALEXANDER: {content}")
+                        dialogues.append(f"[{created}] USUARIO: {content}")
 
                 elif step_type == "PLANNER_RESPONSE":
                     if "orchestrator" in str(obj.get("model", "")):
@@ -301,7 +301,7 @@ def parse_and_sync_transcript(conv_id, transcript_path):
                 f.write(f"- ARCHIVOS_TOCADOS (escritos): [{files_str}]\n")
                 leidos = ", ".join(sorted(read_files)[:15]) if read_files else "N/A"
                 f.write(f"- ARCHIVOS_LEIDOS (no modificados): [{leidos}]\n")
-                f.write(f"- ULTIMA_ORDEN_ALEXANDER: {last_user_goal}\n")
+                f.write(f"- ULTIMA_ORDEN_USUARIO: {last_user_goal}\n")
                 f.write(f"- ULTIMO_PASO_NOVA: {last_nova_action}\n")
                 f.write(f"- RUTA_LOG_HISTORICO: {log_file}\n")
                 f.write(

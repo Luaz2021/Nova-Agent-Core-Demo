@@ -1,4 +1,4 @@
-"""NOVA HORARIO - widget de escritorio con el horario de clase de Luaz (12/11/2026, Claude).
+"""NOVA HORARIO - widget de escritorio con el horario de clase del usuario (12/11/2026, Claude).
 
 - Muestra la semana real (lunes a viernes con sus fechas), sabe si es Semana A o B y marca hoy y la clase en curso.
 - Clic en cualquier cuadro -> escribir una nota para ESE dia (recuperacion, tutoria, entrega...). Vacio = borrar.

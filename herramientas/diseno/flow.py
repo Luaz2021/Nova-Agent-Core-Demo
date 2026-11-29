@@ -1,5 +1,5 @@
 r"""
-NOVA · GOOGLE FLOW POR EL BRAVE DE LUAZ (28/11/2026, Claude).
+NOVA · GOOGLE FLOW POR EL BRAVE DEL USUARIO (28/11/2026, Claude).
 Fotos (Nano Banana 2.1, 0 puntos) y videos (Veo 3.1 / Gemini Omni, gastan creditos) con la suscripcion Google AI Pro de
 El usuario, usando SU Brave a traves de la extension "Nova Agent para Brave" (scripts\brave_extension + nova_brave_bridge_v3.py,
 puerto 5005). Decision del usuario: su propio navegador (ve todo lo que hace), en una VENTANA APARTE que no le quita el foco.

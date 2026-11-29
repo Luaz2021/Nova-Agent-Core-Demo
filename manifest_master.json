@@ -1,7 +1,7 @@
 {
     "Version": "3.4",
     "Engine": "NovaManifestGuardian v3",
-    "GeneratedAt": "2026-11-29 20:24:56",
+    "GeneratedAt": "2026-11-29 20:47:37",
     "TotalComponents": 1277,
     "Components": [
         {
@@ -10,8 +10,8 @@
             "Type": "Rule",
             "RelativePath": "GEMINI.md",
             "TargetRelative": "config/GEMINI.md",
-            "SizeBytes": 23034,
-            "SHA256": "813F9D0DC71CC742E43495EC5326E7FB9E6F752B5074F29F53D285DE3E008E61"
+            "SizeBytes": 23032,
+            "SHA256": "8017CFCDAF80CFA5272BD05622A22C0C47B63050434A6008917944390349BE47"
         },
         {
             "Id": "config_ayuda_md",
@@ -37,8 +37,8 @@
             "Type": "File",
             "RelativePath": "scripts/brave_extension/background.js",
             "TargetRelative": "antigravity/scripts/brave_extension/background.js",
-            "SizeBytes": 29190,
-            "SHA256": "18BEA73749ED8D50BC27504817A4F9F354F56B5774E852C9ABBF79BDDBC0E3B2"
+            "SizeBytes": 29194,
+            "SHA256": "B1F313CE7B413DF90AAC8280F07340933183E43AFB522933CC1BA082D047183D"
         },
         {
             "Id": "file_scripts_brave_extension_content_js",
@@ -118,8 +118,8 @@
             "Type": "Script",
             "RelativePath": "scripts/nova_buffer_guardian.py",
             "TargetRelative": "antigravity/scripts/nova_buffer_guardian.py",
-            "SizeBytes": 25085,
-            "SHA256": "1C2A9614D6C3E2CFD37B8A5A5C071B9ED3325CF120C3DB93CC5CF8C0237695FB"
+            "SizeBytes": 25081,
+            "SHA256": "5B2006DFAB255B4093E410D32B8EF07CD4BD4D33025F8ECFC4A9B3732EFB284E"
         },
         {
             "Id": "script_scripts_nova_buffer_guardian_sh",
@@ -307,8 +307,8 @@
             "Type": "Script",
             "RelativePath": "scripts/nova_tarea.py",
             "TargetRelative": "antigravity/scripts/nova_tarea.py",
-            "SizeBytes": 26973,
-            "SHA256": "9E83762DBCBA990AC442F00ED2C0808EEBCF76C2E944BE19D9503FFFDE039BEA"
+            "SizeBytes": 26975,
+            "SHA256": "86B6D21EB46A899F716F719A43AF0D3CA07D36109E45ED8FAFD3DA6D7F17DA47"
         },
         {
             "Id": "script_scripts_nova_turn_telemetry_py",
@@ -604,8 +604,8 @@
             "Type": "File",
             "RelativePath": "nova_core/nova_hook.py",
             "TargetRelative": "nova_core/nova_hook.py",
-            "SizeBytes": 106674,
-            "SHA256": "E98A3C5CD6E69F7F42B6A298DBEA3B16690EDC0EA126BD47BD2FAB9D4D7D6778"
+            "SizeBytes": 108038,
+            "SHA256": "C5AF43BD1AD497AA4669CD51ED13A472A335A177DC61F516A7CFE1C7B01DBFB8"
         },
         {
             "Id": "file_nova_core_nova_hook_turno_py",
@@ -2587,8 +2587,8 @@
             "Type": "File",
             "RelativePath": "herramientas/diseno/flow.py",
             "TargetRelative": "antigravity/herramientas/diseno/flow.py",
-            "SizeBytes": 13282,
-            "SHA256": "5F68A4E10DC22357D3BA4C427DF195F63742836AFCE96B0A5EB39F4E7BA301F3"
+            "SizeBytes": 13286,
+            "SHA256": "114A8CD44CC50DB59E16AFDC4BA87FBFCDDE6775D5D52F6FBA7E5C86CF5A1D98"
         },
         {
             "Id": "file_herramientas_diseno_generar_py",
@@ -2740,8 +2740,8 @@
             "Type": "File",
             "RelativePath": "herramientas/horario/nova_horario.py",
             "TargetRelative": "antigravity/herramientas/horario/nova_horario.py",
-            "SizeBytes": 14461,
-            "SHA256": "8AB795E52D230549EFBC22024B518E78CE459FA653E2F2DAACF262CA88C1F3B4"
+            "SizeBytes": 14465,
+            "SHA256": "1F2BA3078E63C29C082BAB51FD9EF16FA850BCAFC4D6266D395D4AECFB20D947"
         },
         {
             "Id": "file_herramientas_leeme_md",
@@ -2749,8 +2749,8 @@
             "Type": "File",
             "RelativePath": "herramientas/LEEME.md",
             "TargetRelative": "antigravity/herramientas/LEEME.md",
-            "SizeBytes": 13668,
-            "SHA256": "86C864E76FEF0AC506014F5C1024829EA52396749BF7E61408F2E40599D0CA3C"
+            "SizeBytes": 13669,
+            "SHA256": "A720D47A6759B8A4C692FDBA8B5E9CFB262C032BE30EF0C21E4CEF6579266EE5"
         },
         {
             "Id": "file_herramientas_nube_gmail_api_client_py",
@@ -2776,8 +2776,8 @@
             "Type": "File",
             "RelativePath": "herramientas/nube/nova_external_shield.py",
             "TargetRelative": "antigravity/herramientas/nube/nova_external_shield.py",
-            "SizeBytes": 7152,
-            "SHA256": "886DF049528CD7A459034403926FC4C66E3B865824A3B59868F8CACD285FAFAD"
+            "SizeBytes": 8006,
+            "SHA256": "8B46A54A607F172D1A025272F96051E5EDCC52BB465EBA26C4F192B99AF59633"
         },
         {
             "Id": "file_herramientas_nube_youtube_api_client_py",
@@ -2839,8 +2839,8 @@
             "Type": "File",
             "RelativePath": "herramientas/radar_web.py",
             "TargetRelative": "antigravity/herramientas/radar_web.py",
-            "SizeBytes": 19540,
-            "SHA256": "D573764F9533972294ABE1E0CD765153B05269966FAFE3A5DC497A0D6F0106E1"
+            "SizeBytes": 19543,
+            "SHA256": "16F5F221C2649576773C0C887495DF2AEE8564581E125415E5E895BE4A580047"
         },
         {
             "Id": "file_herramientas_revision_visual_revisar_py",
@@ -2884,8 +2884,8 @@
             "Type": "File",
             "RelativePath": "herramientas/trello/trello.py",
             "TargetRelative": "antigravity/herramientas/trello/trello.py",
-            "SizeBytes": 8138,
-            "SHA256": "C84CEEBFDC1FC95B44BF125B9F17BC4BCB2426BD6046C551FAC6E69C3EA59928"
+            "SizeBytes": 8141,
+            "SHA256": "B127E605DC59B8A4B4D7C729E0AA4476176A1F526E528049FD23D307FC2DEA0D"
         },
         {
             "Id": "file_herramientas_video_auditar_hoja_vl_py",
@@ -3847,8 +3847,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/carga.py",
             "TargetRelative": "antigravity/almacen/biblioteca_web/carga.py",
-            "SizeBytes": 3298,
-            "SHA256": "430CBBD705602A18F47E76181397A81E4180398F76A4F828A5699F9FBF4ECD33"
+            "SizeBytes": 3302,
+            "SHA256": "FA50AE959B3648556667557807EB8C254B77C70CD2220ED39B49199A64875C8C"
         },
         {
             "Id": "file_almacen_biblioteca_web_categorias__meta_json",
@@ -4189,8 +4189,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/efectos.py",
             "TargetRelative": "antigravity/almacen/biblioteca_web/efectos.py",
-            "SizeBytes": 20858,
-            "SHA256": "EB67CD569026ECC1A4080C262ACD76A7B804ACB6492DAEBF266E0956481BCD02"
+            "SizeBytes": 20860,
+            "SHA256": "05E460DD909B53B66E3B76691F0305C51792FB0B8EE9B40E0DAF96B3B5655830"
         },
         {
             "Id": "file_almacen_biblioteca_web_efectos3d_py",
@@ -4198,8 +4198,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/efectos3d.py",
             "TargetRelative": "antigravity/almacen/biblioteca_web/efectos3d.py",
-            "SizeBytes": 10803,
-            "SHA256": "ABF3B2DC47E7063EB8931D57BEB2141B7548546E3E5220395A4AB7F1FF355B9C"
+            "SizeBytes": 10811,
+            "SHA256": "C60FB266B8F98EFC708933736761D639FDB89166FCF3F179AB5743B3EA813DD6"
         },
         {
             "Id": "file_almacen_biblioteca_web_general_estilos__meta_json",
@@ -4675,8 +4675,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/identidad.py",
             "TargetRelative": "antigravity/almacen/biblioteca_web/identidad.py",
-            "SizeBytes": 12871,
-            "SHA256": "C9B98E15385FB314B3A7F6FFD9B853A892399C84F3E8921519A0B546B4EC6DAE"
+            "SizeBytes": 12875,
+            "SHA256": "5204D71C44A83FA268F86A9D7095F119665187812BF13C39EC045BB01ACDCDC1"
         },
         {
             "Id": "file_almacen_biblioteca_web_leeme_md",
@@ -4702,8 +4702,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/montar.py",
             "TargetRelative": "antigravity/almacen/biblioteca_web/montar.py",
-            "SizeBytes": 29590,
-            "SHA256": "4C01637A3BC581D0C0EEBCFE27DD8BCD65D628409F06F49AF3BC9A264A14147F"
+            "SizeBytes": 29595,
+            "SHA256": "557A9902C230261DAA6A74E160D49CAEA2EC3A2DC6686C0723131586EB2FB117"
         },
         {
             "Id": "file_almacen_biblioteca_web_plantilla_datos_json",
@@ -4711,8 +4711,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/plantilla_datos.json",
             "TargetRelative": "antigravity/almacen/biblioteca_web/plantilla_datos.json",
-            "SizeBytes": 2270,
-            "SHA256": "EE56744D6F9F4D628145E6CC38D94B27DFF5BEA5702F320C59F139B06BAC703D"
+            "SizeBytes": 2273,
+            "SHA256": "E97FB398975BFD757C95CB24C59AAB512C470FEAD800C31949E776E994E731F0"
         },
         {
             "Id": "file_almacen_biblioteca_web_plantilla_datos_hosteleria_json",
@@ -4720,8 +4720,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/plantilla_datos_hosteleria.json",
             "TargetRelative": "antigravity/almacen/biblioteca_web/plantilla_datos_hosteleria.json",
-            "SizeBytes": 1840,
-            "SHA256": "79FA2A8AC2F5AE51BC0675AE89B4C2188A2B6F99257EE861C230F8554437F8CF"
+            "SizeBytes": 1843,
+            "SHA256": "BD0D04496633C06C6F16A6D890EEE9FF0BBC0B6984311A2BF8D7C6A4115C65F5"
         },
         {
             "Id": "file_almacen_biblioteca_web_sistema_css",
@@ -4738,8 +4738,8 @@
             "Type": "File",
             "RelativePath": "almacen/biblioteca_web/textos.py",
             "TargetRelative": "antigravity/almacen/biblioteca_web/textos.py",
-            "SizeBytes": 6752,
-            "SHA256": "CECAFEFEB27389BDD98D309788F7E2BFBC1918B5BBE363D8B9AEABC5A0054455"
+            "SizeBytes": 6753,
+            "SHA256": "5F1480D4B19338EBBB9264C566FA6B92FCC5889606C5FF1770AF98822D9EABC0"
         },
         {
             "Id": "file_almacen_skills_agent_introspection_debugging_skill_md",
@@ -11445,9 +11445,9 @@
             "Type": "Skill",
             "RelativePath": "skills/index-brand-growth",
             "TargetRelative": "config/skills/index-brand-growth",
-            "SizeBytes": 3757,
-            "SHA256": "613647024F1D9783718B685734EF0F76C3F53ACB5BC1CD73E59269D82D90D7AC",
-            "SkillSHA256": "613647024F1D9783718B685734EF0F76C3F53ACB5BC1CD73E59269D82D90D7AC"
+            "SizeBytes": 3764,
+            "SHA256": "B47913D115DB7D464F1AE71977968744FC113E934A689872AA261A736E447D41",
+            "SkillSHA256": "B47913D115DB7D464F1AE71977968744FC113E934A689872AA261A736E447D41"
         },
         {
             "Id": "skill_index_java",
