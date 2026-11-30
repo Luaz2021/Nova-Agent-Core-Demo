@@ -41,9 +41,13 @@ if (-not $novaPython) {
     }
 }
 
+# v3.4.2: la version sale del manifest (antes iba escrita a mano y se quedaba vieja)
+$versionNova = try { (Get-Content (Join-Path $PSScriptRoot "..\..\manifest_master.json") -Raw -Encoding UTF8 | ConvertFrom-Json).Version } catch { "" }
+if (-not $versionNova) { $versionNova = "?" }
+
 Clear-Host
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "   BIENVENIDO AL INSTALADOR OFICIAL DE NOVA AGENT v3.4    " -ForegroundColor Cyan
+Write-Host "   BIENVENIDO AL INSTALADOR OFICIAL DE NOVA AGENT v$versionNova" -ForegroundColor Cyan
 Write-Host "   Arquitecta de Software & Copiloto Tecnico Senior       " -ForegroundColor Gray
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host ""
@@ -277,6 +281,7 @@ if (Test-Path "$novaLocalScripts\nova_doctor.py") {
 # y luego no arrancaban ni el guardian de tokens, ni la voz, ni la aduana de claves)
 $estadoDoctor = "$geminiDir\antigravity\memory\doctor_estado.json"
 $novaLista = $false
+$doctorSinDatos = -not (Test-Path $estadoDoctor)  # v3.4.2: sin estado = SIN COMPROBAR, nunca "completada"
 if (Test-Path $estadoDoctor) {
     try {
         $ed = Get-Content $estadoDoctor -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -373,11 +378,19 @@ $welcomeFilePath = "$geminiDir\antigravity\primer_mensaje.txt"
 Set-Content -Path $welcomeFilePath -Value $promptCorto -Encoding UTF8
 try { Set-Clipboard -Value $promptCorto } catch {}
 
+# v3.4.2: el cartel dice la VERDAD. Antes salia "COMPLETADA" en verde aunque el Doctor hubiera encontrado fallos.
+if ($novaLista) {
+    $colorFin = "Green"; $textoFin = "INSTALACION COMPLETADA"
+} elseif ($doctorSinDatos) {
+    $colorFin = "Yellow"; $textoFin = "INSTALACION SIN COMPROBAR (el Doctor no dejo su resultado)"
+} else {
+    $colorFin = "Red"; $textoFin = "INSTALACION INCOMPLETA (mira los fallos de arriba)"
+}
 Write-Host ""
-Write-Host "==========================================================================" -ForegroundColor Green
-Write-Host "   NOVA AGENT v3.4 - INSTALACION COMPLETADA ($nombre)" -ForegroundColor Green
+Write-Host "==========================================================================" -ForegroundColor $colorFin
+Write-Host "   NOVA AGENT v$versionNova - $textoFin ($nombre)" -ForegroundColor $colorFin
 Write-Host "   Arquitectura creada por Saul Alexander Martinez Rivas (@Luaz2021)" -ForegroundColor Cyan
-Write-Host "==========================================================================" -ForegroundColor Green
+Write-Host "==========================================================================" -ForegroundColor $colorFin
 Write-Host "ATAJOS RAPIDOS EN EL CHAT (Coste 0 tokens de redaccion):" -ForegroundColor Yellow
 Write-Host "  - 'hola' / 'continuamos'        -> Retoma tu sesion exactamente donde la dejaste." -ForegroundColor White
 Write-Host "  - '/ayuda' o 'ayuda'            -> Muestra la guia completa desde AYUDA.md." -ForegroundColor White
@@ -395,7 +408,8 @@ Write-Host "====================================================================
 Write-Host "[!] ABRE Antigravity: al abrirlo arrancan solos el guardian de tokens, el puente de adjuntos, la aduana de" -ForegroundColor Cyan
 Write-Host "    claves y la voz (tardan ~15 s). NUNCA pegues claves de API en el chat si la aduana no esta activa." -ForegroundColor Cyan
 if (-not $novaLista) {
-    Write-Host "[!] OJO: el Doctor encontro fallos (arriba). Sin el Python de Nova completo, esos servicios NO arrancan." -ForegroundColor Red
+    Write-Host "[!] OJO: sin el Python de Nova completo esos servicios NO arrancan. Reparalo con:" -ForegroundColor Red
+    Write-Host "     & `"$novaPython`" `"$novaLocalScripts\nova_reparar.py`"" -ForegroundColor Yellow
 }
 Write-Host "[!] Tu primer mensaje corto YA ESTA COPIADO al portapapeles (Ctrl + V):" -ForegroundColor Cyan
 Write-Host "    $promptCorto" -ForegroundColor White
