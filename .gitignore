@@ -22,3 +22,6 @@ almacen/biblioteca_web/memoria_disenos.json
 .ruff_cache/
 .pytest_cache/
 .mypy_cache/
+
+# cache de PowerShell que aparece al probar con otro USERPROFILE
+Microsoft/
