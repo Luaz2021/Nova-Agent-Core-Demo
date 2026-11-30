@@ -42,6 +42,7 @@ if (-not $novaPython) {
 }
 
 # v3.4.2: la version sale del manifest (antes iba escrita a mano y se quedaba vieja)
+$inicioInstalacion = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()  # v3.4.3: el bot mira que Nova reciba un mensaje DESPUES de esto
 $versionNova = try { (Get-Content (Join-Path $PSScriptRoot "..\..\manifest_master.json") -Raw -Encoding UTF8 | ConvertFrom-Json).Version } catch { "" }
 if (-not $versionNova) { $versionNova = "?" }
 
@@ -52,42 +53,12 @@ Write-Host "   Arquitecta de Software & Copiloto Tecnico Senior       " -Foregro
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host ""
 
-# 1. Cuestionario de Onboarding (Nombre y Profesion)
-$nombre = Read-Host "Cual es tu nombre o como te gusta que te llamen? [Desarrollador]"
+# 1. Solo tu nombre (v3.4.3). La profesion, el informe mensual y lo opcional te los pregunta Nova en el chat.
+$nombre = Read-Host "Como te llamas o como quieres que te llame Nova? [Desarrollador]"
 if ([string]::IsNullOrWhiteSpace($nombre)) { $nombre = "Desarrollador" }
-
-# Aviso etico de telemetria
-Write-Host ""
-Write-Host "[AVISO DE PRIVACIDAD Y MEJORA CONTINUA]" -ForegroundColor Cyan
-Write-Host "Si quieres ayudar a mejorar Nova, una vez al mes te propondra enviar un informe con:" -ForegroundColor Gray
-Write-Host "- las lecciones que aprendio, las entradas nuevas de tu servilleta y el TIPO de errores que cometio." -ForegroundColor Gray
-Write-Host "- Nada de tu equipo, tus proyectos, rutas, correos ni claves. Tu lo revisas y decides si lo envias." -ForegroundColor Gray
-$optIn = Read-Host "Quieres que Nova te lo proponga? (s/n) [s]"
-$telemetryEnabled = if ($optIn -and $optIn.ToLower() -eq "n") { $false } else { $true }
-
-Write-Host ""
-Write-Host "En que te enfocas o cual es tu profesion/estudios?" -ForegroundColor Yellow
-Write-Host "  [1] Estudiante (DAM / DAW / Informatica / Ingenieria)" -ForegroundColor Gray
-Write-Host "  [2] Desarrollador Frontend / Web (React, Next.js, UI)" -ForegroundColor Gray
-Write-Host "  [3] Desarrollador Backend / Datos (Java, Spring, Python, SQL)" -ForegroundColor Gray
-Write-Host "  [4] Fullstack / DevOps / Ciberseguridad" -ForegroundColor Gray
-Write-Host "  [5] Emprendedor / No-Programador (Quiero crear proyectos)" -ForegroundColor Gray
-$profOpcion = Read-Host "Elige una opcion [1-5] o escribe tu profesion directamente"
-
-switch ($profOpcion) {
-    "1" { $profesion = "Estudiante de Informatica / Desarrollo de Software" }
-    "2" { $profesion = "Desarrollador Frontend & UI" }
-    "3" { $profesion = "Desarrollador Backend & Bases de Datos" }
-    "4" { $profesion = "Ingeniero Fullstack & DevSecOps" }
-    "5" { $profesion = "Emprendedor / Constructor de Productos Digitales" }
-    Default {
-        if ([string]::IsNullOrWhiteSpace($profOpcion)) {
-            $profesion = "Desarrollador de Software"
-        } else {
-            $profesion = $profOpcion
-        }
-    }
-}
+$profesion = ""
+$profOpcion = ""
+$telemetryEnabled = $false   # el informe mensual es OPT-IN: Nova te lo propone en el chat y por defecto es NO
 
 # 2. ESCANER DE HARDWARE INTELIGENTE (0 TOKENS) Y DECISION DE IA LOCAL
 Write-Host ""
@@ -129,27 +100,21 @@ Write-Host "  - Memoria RAM: $ramGB GB" -ForegroundColor Gray
 Write-Host "  - Tarjeta GPU: $bestGpuName" -ForegroundColor Gray
 Write-Host "  - Disco Libre: $freeDiskGB GB disponibles en $sysDrive" -ForegroundColor Gray
 
-$quiereIA = $false
-$hwTier = "BASICO_CLOUD_ONLY"
-
+$quiereIA = $false   # v3.4.3: la IA local te la ofrece Nova en el chat (nova_bot.py instalar ia-local)
 if ($ramGB -lt 11.5 -or $freeDiskGB -lt 15.0) {
     $hwTier = "BASICO_CLOUD_ONLY"
-    Write-Host "  - Veredicto  : MODO NUBE (protegemos tu RAM y tu bateria; sin IA local)" -ForegroundColor Yellow
+    Write-Host "  - Veredicto  : MODO NUBE (sin IA local: protegemos tu RAM y tu bateria)" -ForegroundColor Yellow
 } elseif ($ramGB -ge 15.0) {
     $hwTier = "OPTIMO_GPU"
-    Write-Host "  - Veredicto  : POTENCIA OPTIMA PARA IA LOCAL" -ForegroundColor Green
-    $askAi = Read-Host "Activo la IA local (Ollama + qwen3.5:9b + InternVL3.5 8B, ~12 GB)? (s/n) [s]"
-    if (-not $askAi -or $askAi.ToLower() -ne "n") { $quiereIA = $true }
+    Write-Host "  - Veredicto  : apto para IA local (Nova te la ofrecera en el chat)" -ForegroundColor Green
 } else {
     $hwTier = "GAMA_MEDIA"
-    Write-Host "  - Veredicto  : GAMA MEDIA (IA local ligera opcional)" -ForegroundColor Cyan
-    $askAi = Read-Host "Activo la IA local ligera (Ollama + qwen3.5:4b + InternVL3.5 4B, ~6,5 GB)? (s/n) [n]"
-    if ($askAi -and $askAi.ToLower() -eq "s") { $quiereIA = $true }
+    Write-Host "  - Veredicto  : apto para IA local ligera (Nova te la ofrecera en el chat)" -ForegroundColor Cyan
 }
 Write-Host "----------------------------------------------------------" -ForegroundColor DarkCyan
 
 Write-Host ""
-Write-Host "[INFO] Configurando a Nova para $nombre ($profesion)..." -ForegroundColor Cyan
+Write-Host "[INFO] Configurando a Nova para $nombre..." -ForegroundColor Cyan
 
 # 3. Creacion de directorios de usuario
 $geminiDir = "$HOME\.gemini"
@@ -174,6 +139,7 @@ $perfilData = @{
     fecha_instalacion = (Get-Date -Format "yyyy-MM-dd HH:mm:ss")
     pedagogia_calibrada = if ($profOpcion -eq "5") { "producto_llave_en_mano" } elseif ($profOpcion -eq "1") { "mentor_didactico" } else { "socio_trinchera" }
     telemetry_opt_in = $telemetryEnabled
+    extras_ofrecidos = $false   # v3.4.3: Nova ofrece en el chat las claves, la IA local y la voz (luego lo pone a true)
     hardware = @{
         cpu = $cpuName
         ram_gb = $ramGB
@@ -299,118 +265,51 @@ if (Test-Path $estadoDoctor) {
     } catch {}
 }
 
-# IA local (opcional): instala Ollama si falta y descarga los 2 modelos del perfil
-if ($quiereIA) {
-    & $novaPython "$novaLocalScripts\nova_instalar_ia_local.py" --perfil $hwTier
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "[AVISO] La IA local no quedo lista. Repitelo cuando quieras o di 'Nova, instala la IA local'." -ForegroundColor Yellow
-    }
-}
+# v3.4.3: SOLO LO BASICO. La IA local, el pack de voz, las claves y los permisos del IDE ya no se preguntan aqui (eran
+# 8 preguntas seguidas en la consola y el que no programa se perdia): te los ofrece Nova en el chat, de uno en uno, y
+# los instala su bot con tu permiso (nova_bot.py extras / instalar / claves).
 
-# Voz propia de Nova (opcional, v3.2): Ayla (Nova) y Marina (guardian y videos). Solo si el equipo puede.
-$vozScript = "$geminiDir\antigravity\herramientas\voz_clon\instalar.ps1"
-$vramMb = 0
-$smi = (Get-Command nvidia-smi -ErrorAction SilentlyContinue).Source
-if ($smi) { try { $vramMb = [int](((& $smi --query-gpu=memory.total --format=csv,noheader,nounits) | Select-Object -First 1).Trim()) } catch {} }
-Write-Host ""
-if ((Test-Path $vozScript) -and $vramMb -ge 6000 -and $freeDiskGB -ge 12) {
-    Write-Host "[VOZ] Tu equipo puede usar la voz propia de Nova (Ayla) y del guardian (Marina), generadas en local (~9 GB)." -ForegroundColor Cyan
-    Write-Host "      Son voces de personas reales (espanolas) autorizadas SOLO para uso dentro de Nova (LICENCIA_VOCES.md, ley espanola)." -ForegroundColor Gray
-    Write-Host "      Prohibido extraerlas, clonarlas con otras herramientas, suplantar a sus titulares o el uso comercial: el mal uso puede acarrear acciones civiles y penales." -ForegroundColor Gray
-    $askVoz = Read-Host "Aceptas esa licencia e instalo la voz de Nova? (s/n) [n]"
-    if ($askVoz -and $askVoz.ToLower() -eq "s") { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $vozScript -Aceptado }
-} else {
-    Write-Host "[VOZ] Nova usara la voz de Windows (la voz propia necesita GPU NVIDIA con 6 GB y 12 GB libres)." -ForegroundColor Gray
-}
-
-# Nova Voz Live (v3.2): conversar con Nova en voz alta. Necesita una clave GRATIS de Gemini (Google AI Studio).
-Write-Host ""
-$claveGem = [Environment]::GetEnvironmentVariable("GEMINI_API_KEY", "User")
-if ($claveGem) {
-    Write-Host "[VOZ LIVE] Clave de Gemini ya configurada: di 'Nova' en voz alta y habla con ella." -ForegroundColor Green
-} else {
-    Write-Host "[VOZ LIVE] Puedes HABLAR con Nova: dices 'Nova', le cuentas lo que quieres y ella se lo pasa a Antigravity." -ForegroundColor Cyan
-    Write-Host "      Necesita una clave gratuita de Gemini: https://aistudio.google.com/apikey (boton 'Create API key')." -ForegroundColor Gray
-    Write-Host "      Se guarda solo en este equipo (variables de Windows). Mientras conversas, el audio va a Google." -ForegroundColor Gray
-    $askLive = Read-Host "Quieres activarla ahora? (s/n) [s]"
-    if (-not $askLive -or $askLive.ToLower() -eq "s") {
-        $seg = Read-Host "Pega tu clave de Gemini (no se vera al escribir; Enter = saltar)" -AsSecureString
-        $plano = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($seg))
-        if ($plano -and $plano.Trim().Length -ge 20) {
-            [Environment]::SetEnvironmentVariable("GEMINI_API_KEY", $plano.Trim(), "User")
-            $env:GEMINI_API_KEY = $plano.Trim()
-            Write-Host "[OK] Clave guardada. Al abrir Antigravity aparece el monito: di 'Nova' y habla." -ForegroundColor Green
-        } else {
-            Write-Host "[VOZ LIVE] Sin clave: Nova usara la voz clasica. Activala cuando quieras con: $novaPython `"$novaLocalScripts\nova_claves.py`"" -ForegroundColor Yellow
-        }
-        $plano = $null
-    }
-}
-
-# Claves opcionales (tipo 'iniciar sesion'): se guardan solo en este equipo
-Write-Host ""
-$askKeys = Read-Host "Quieres configurar ahora tus claves gratuitas opcionales (OpenRouter, Groq...)? (s/n) [n]"
-if ($askKeys -and $askKeys.ToLower() -eq "s") { & $novaPython "$novaLocalScripts\nova_claves.py" }
-
-# Configuracion transparente de permisos del IDE (Opt-In)
-Write-Host ""
-Write-Host "[CONFIGURACION DE PERMISOS DEL IDE]" -ForegroundColor Cyan
-Write-Host "Nova respeta siempre la Ley 1 (pedir tu permiso en el chat antes de tocar tu codigo)." -ForegroundColor Gray
-Write-Host "Sin embargo, Antigravity IDE pide confirmacion manual cada vez que Nova lee sus propias" -ForegroundColor Gray
-Write-Host "skills o su memoria en ~/.gemini/antigravity/memory." -ForegroundColor Gray
-$askTurbo = Read-Host "Deseas habilitar el acceso fluido a archivos de memoria/skills sin popups? (s/n) [s]"
-$configJsonPath = "$geminiDir\config\config.json"
-if ((-not $askTurbo -or $askTurbo.ToLower() -ne "n") -and (-not (Test-Path $configJsonPath))) {
-    $defaultConfig = @{
-        userSettings = @{
-            nonWorkspaceFileAccessPolicy = "AGENT_SETTING_POLICY_ALLOW"
-        }
-    } | ConvertTo-Json -Depth 4
-    Set-Content -Path $configJsonPath -Value $defaultConfig -Encoding UTF8
-    Write-Host "[OK] Lectura fluida de skills/memoria habilitada (Sandbox de terminal y Ley 1 intactos)." -ForegroundColor Green
-} else {
-    Write-Host "[OK] Se mantienen los permisos por defecto de tu IDE." -ForegroundColor Green
-}
-
-# 9. Imprimir Bienvenida y Mapa de Atajos en Consola a 0 TOKENS + Copiar Saludo Corto
-$promptCorto = "Hola Nova, soy $nombre ($profesion). Verifica mi perfil_usuario.json y confirmame en 2 o 3 lineas que todo esta listo."
+# Primer mensaje para Antigravity (al portapapeles)
+$promptCorto = "Hola Nova, soy $nombre. Acabo de instalarte: presentate en 3 lineas y ofreceme lo opcional de uno en uno."
 $welcomeFilePath = "$geminiDir\antigravity\primer_mensaje.txt"
 Set-Content -Path $welcomeFilePath -Value $promptCorto -Encoding UTF8
 try { Set-Clipboard -Value $promptCorto } catch {}
 
-# v3.4.2: el cartel dice la VERDAD. Antes salia "COMPLETADA" en verde aunque el Doctor hubiera encontrado fallos.
-if ($novaLista) {
-    $colorFin = "Green"; $textoFin = "INSTALACION COMPLETADA"
-} elseif ($doctorSinDatos) {
-    $colorFin = "Yellow"; $textoFin = "INSTALACION SIN COMPROBAR (el Doctor no dejo su resultado)"
-} else {
+# 9. COMPROBACION DE PUNTA A PUNTA (v3.4.3): el hook frena de verdad y Antigravity carga a Nova (cerrarlo, abrirlo y
+#    esperar tu primer mensaje). Lo hace el bot (igual en Windows, macOS y Linux).
+Write-Host ""
+Write-Host "==========================================================" -ForegroundColor Cyan
+Write-Host "   ULTIMO PASO: COMPROBAR QUE ANTIGRAVITY YA ES NOVA" -ForegroundColor Cyan
+Write-Host "==========================================================" -ForegroundColor Cyan
+Write-Host "Tu primer mensaje ya esta copiado (Ctrl + V en el chat de Antigravity):" -ForegroundColor Gray
+Write-Host "   $promptCorto" -ForegroundColor White
+$estadoVerif = 3
+if (Test-Path "$novaLocalScripts\nova_bot.py") {
+    & $novaPython "$novaLocalScripts\nova_bot.py" verificar --desde $inicioInstalacion
+    $estadoVerif = $LASTEXITCODE
+}
+
+# El cartel dice la VERDAD (v3.4.2): Doctor + hook + Antigravity
+if (((-not $novaLista) -and (-not $doctorSinDatos)) -or $estadoVerif -eq 1) {
     $colorFin = "Red"; $textoFin = "INSTALACION INCOMPLETA (mira los fallos de arriba)"
+} elseif ($novaLista -and $estadoVerif -eq 0) {
+    $colorFin = "Green"; $textoFin = "INSTALACION COMPLETADA: Antigravity ya es Nova"
+} else {
+    $colorFin = "Yellow"; $textoFin = "INSTALADA, SIN COMPROBAR DEL TODO (mira arriba)"
 }
 Write-Host ""
 Write-Host "==========================================================================" -ForegroundColor $colorFin
 Write-Host "   NOVA AGENT v$versionNova - $textoFin ($nombre)" -ForegroundColor $colorFin
 Write-Host "   Arquitectura creada por Saul Alexander Martinez Rivas (@Luaz2021)" -ForegroundColor Cyan
 Write-Host "==========================================================================" -ForegroundColor $colorFin
-Write-Host "ATAJOS RAPIDOS EN EL CHAT (Coste 0 tokens de redaccion):" -ForegroundColor Yellow
-Write-Host "  - 'hola' / 'continuamos'        -> Retoma tu sesion exactamente donde la dejaste." -ForegroundColor White
-Write-Host "  - '/ayuda' o 'ayuda'            -> Muestra la guia completa desde AYUDA.md." -ForegroundColor White
-Write-Host "  - 'Nuevo proyecto: [idea]'      -> Planifica el sprint contigo antes de picar codigo." -ForegroundColor White
-Write-Host "  - 'Nova analiza este proyecto'  -> Radiografia Tanque de 7 Puntos (Stack, UI, SEO, Seguridad)." -ForegroundColor White
-Write-Host "  - 'te lo dejo en tus manos'     -> Modo autonomo: desarrollo 1-Shot + tests en verde." -ForegroundColor White
-Write-Host ""
-Write-Host "LINEA DIRECTA CON EL CREADOR (SAUL MARTINEZ):" -ForegroundColor Yellow
-Write-Host "  - '/creador [mensaje]'          -> Envia una duda, idea o saludo directo al buzon de Saul." -ForegroundColor White
-Write-Host "  - '/reportar-fallo'             -> Envia un bug resuelto para mejorar el Core." -ForegroundColor White
-Write-Host "  - '/compartir-skill [nombre]'   -> Propone una skill tuya para incluirla con creditos." -ForegroundColor White
-Write-Host "  - '/enviar-informe'             -> Lecciones y errores de Nova (tu lo revisas antes)." -ForegroundColor White
-Write-Host "  - '/actualizar-nova'            -> Busca e instala mejoras oficiales sin borrar tus notas." -ForegroundColor White
-Write-Host "==========================================================================" -ForegroundColor Green
-Write-Host "[!] ABRE Antigravity: al abrirlo arrancan solos el guardian de tokens, el puente de adjuntos, la aduana de" -ForegroundColor Cyan
-Write-Host "    claves y la voz (tardan ~15 s). NUNCA pegues claves de API en el chat si la aduana no esta activa." -ForegroundColor Cyan
-if (-not $novaLista) {
-    Write-Host "[!] OJO: sin el Python de Nova completo esos servicios NO arrancan. Reparalo con:" -ForegroundColor Red
+Write-Host "LO OPCIONAL (te lo ofrece Nova en el chat, de uno en uno, y lo instala su bot con tu permiso):" -ForegroundColor Yellow
+Write-Host "  - Tus claves de API ........ 'Nova, configura mis claves'  (ventana que las comprueba)" -ForegroundColor White
+Write-Host "  - IA local (Ollama) ........ 'Nova, instala la IA local'" -ForegroundColor White
+Write-Host "  - Pack de voz (Ayla) ....... 'Nova, instala la voz'  (GPU NVIDIA; aceptas tu la licencia)" -ForegroundColor White
+Write-Host "ATAJOS: 'hola' (retoma la sesion) ? '/ayuda' | 'Nuevo proyecto: [idea]' | 'Nova, revisate' | '/actualizar-nova'" -ForegroundColor Gray
+Write-Host "CREADOR: '/creador [mensaje]' | '/reportar-fallo' | '/compartir-skill' | '/enviar-informe' (tu lo revisas)" -ForegroundColor Gray
+if (-not ($novaLista -and $estadoVerif -eq 0)) {
+    Write-Host "[!] Si algo no quedo bien, reparalo con:" -ForegroundColor Yellow
     Write-Host "     & `"$novaPython`" `"$novaLocalScripts\nova_reparar.py`"" -ForegroundColor Yellow
 }
-Write-Host "[!] Tu primer mensaje corto YA ESTA COPIADO al portapapeles (Ctrl + V):" -ForegroundColor Cyan
-Write-Host "    $promptCorto" -ForegroundColor White
-Write-Host "==========================================================================" -ForegroundColor Green
+Write-Host "==========================================================================" -ForegroundColor $colorFin
