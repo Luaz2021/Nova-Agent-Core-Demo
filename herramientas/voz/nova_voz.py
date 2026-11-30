@@ -30,11 +30,32 @@ import ctypes
 import asyncio
 import base64
 import threading
-import numpy as np
-import sounddevice as sd
-import speech_recognition as sr
-import websocket
-import edge_tts
+import websocket  # la aduana (CDP con Antigravity) solo necesita esta
+
+# v3.4.2 (Claude): las librerias de VOZ son opcionales. Antes, si una no se instalaba (sin GPU, sin micro, una que pide
+# compilar...), este script no arrancaba y se llevaba por delante la ADUANA de adjuntos y claves, que vive aqui.
+# Ahora "--solo-aduana" funciona sin ellas, y la voz completa avisa en el log de lo que falta.
+VOZ_FALTA: list[str] = []
+try:
+    import numpy as np
+except ImportError:
+    np = None
+    VOZ_FALTA.append("numpy")
+try:
+    import sounddevice as sd
+except (ImportError, OSError):  # OSError: sin PortAudio / sin dispositivo de audio
+    sd = None
+    VOZ_FALTA.append("sounddevice")
+try:
+    import speech_recognition as sr
+except ImportError:
+    sr = None
+    VOZ_FALTA.append("speech_recognition")
+try:
+    import edge_tts
+except ImportError:
+    edge_tts = None
+    VOZ_FALTA.append("edge_tts")
 
 # ==============================================================================
 # 0. AUTO-GUARDIÁN DE INSTANCIA ÚNICA (MATA DUPLICADOS ANTERIORES)
@@ -405,7 +426,7 @@ class QueueStream:
         except queue.Empty:
             raise OSError("el micro no manda audio desde hace 3 s (se reabre)")
 
-class SoundDeviceMicrophone(sr.AudioSource):
+class SoundDeviceMicrophone(sr.AudioSource if sr is not None else object):
     def __init__(self, sample_rate=16000, chunk_size=1024):
         self.SAMPLE_RATE = sample_rate
         self.CHUNK = chunk_size
@@ -1511,6 +1532,13 @@ if __name__ == "__main__":
     if "--solo-aduana" in sys.argv:
         _SOLO_ADUANA[0] = True
         log_event("Modo solo aduana (la voz la lleva Nova Voz Live)")
+        threading.Thread(target=vigilar_aduana, daemon=True).start()
+        threading.Thread(target=vigilar_avisos_hook, daemon=True).start()
+        while True:
+            time.sleep(3600)
+    if VOZ_FALTA:  # v3.4.2: sin librerias de voz no se cae la aduana: sigue sola y lo deja escrito
+        log_event(f"Voz no disponible (faltan: {', '.join(VOZ_FALTA)}). Sigo SOLO con la aduana de adjuntos y claves.")
+        _SOLO_ADUANA[0] = True
         threading.Thread(target=vigilar_aduana, daemon=True).start()
         threading.Thread(target=vigilar_avisos_hook, daemon=True).start()
         while True:
