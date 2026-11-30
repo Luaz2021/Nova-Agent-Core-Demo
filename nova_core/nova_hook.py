@@ -111,7 +111,231 @@ def protegida_para(ruta: str, modo: str) -> bool:
 
 def es_freno(ruta: str) -> bool:
     r = _w(ruta)
-    return any(r == f.rstrip("\\") or r.startswith(f) for f in ZONA_BLINDADA)
+    return any(r == f.rstrip("\\") or r.startswith(f) for f in ZONA_BLINDADA) or es_hook(ruta)
+
+
+# 30/11 (Claude, el usuario: "Nova puede modificar su propio hook"). AUTOPROTECCION DEL HOOK. Una sonda de 22 intentos
+# encontro que el freno solo miraba rutas ESCRITAS ENTERAS. Pasaban SIN PREGUNTAR: Set-Content "$env:USERPROFILE\...
+# \nova_hook.py", Join-Path $HOME ..., & $env:NOVA_PYTHON -c "open(r'...nova_hook.py','w')", lanzar actualizar_nova.py /
+# nova_reparar.py / instalar_hooks.py o un script propio que escribe el hook; y con un clic: 'cd nova_core; Set-Content
+# nova_hook.py' o editar buscar_python.bat (hook_tool.bat lo ejecuta ANTES del hook) o nova_carriles.py (el hook lo importa).
+# Ahora:
+#  1. HOOK_ARCHIVOS (el hook, lo que lo lanza y lo que importa, hooks.json y la bateria) NO se cambian NI CON PERMISO del
+#     usuario. Se actualizan con el actualizador / Doctor (el usuario lo confirma con un clic) o a mano.
+#  2. En un COMANDO se busca el NOMBRE de esos archivos (da igual como se construya la ruta: variables, cd, relativa).
+#     Nombre + algo que escribe = deny. Leerlo (Get-Content, read_file) sigue libre.
+#  3. Codigo que escribe en la casa de Nova armando la ruta a trozos o cifrado = clic (no se puede leer con seguridad).
+#  4. Los SCRIPTS que se ejecutan se leen y pasan por las mismas reglas (y los modulos locales que importa un python -c).
+#  5. .py/.pyc/.pth/.bat/.cmd NUEVOS en la raiz de nova_core o en su __pycache__ = deny (el hook importaria un json.py o
+#     un nova_cupo.pyc de Nova antes que el bueno).
+# Los mensajes llevan "BLINDADO" para que el "dale seguir" del director (permiso_director) nunca los salte.
+HOOK_ARCHIVOS = frozenset((
+    "nova_hook.py", "nova_hook_turno.py", "nova_hooks_config.json", "hook_tool.bat", "hook_turno.bat",
+    "buscar_python.bat", "instalar_hooks.py", "nova_autonomia.py", "nova_verificacion.py", "nova_carriles.py",
+    "nova_cupo.py", "nova_aprendido.py",
+))
+# Con EXTENSION: para escribir un archivo hace falta su nombre entero ("import nova_cupo" no es escribirlo)
+RE_HOOK_NOMBRE = re.compile(
+    r"(?i)nova_hook\w*\.py|nova_hooks_config\.json|hook_tool\.bat|hook_turno\.bat|buscar_python\.bat|"
+    r"instalar_hooks\.py|nova_autonomia\.py|nova_verificacion\.py|nova_carriles\.py|nova_cupo\.py|nova_aprendido\.py|"
+    r"prueba_hook\w*\.py|hooks\.json\b|nova_core[\\/]+__pycache__"
+)  # hooks\.json\b: telemetria_hooks.jsonl no es hooks.json
+# En el CONTENIDO de un script los alias cortos (sc, ni, mi, copy, del...) solo cuentan al principio de una orden:
+# en medio de un texto son palabras ("ni se leen", "mi casa").
+RE_ESCRIBE_CODIGO = re.compile(
+    r"(?i)\b(Set-Content|Add-Content|Out-File|New-Item|Copy-Item|Move-Item|Remove-Item|Rename-Item|Clear-Content|"
+    r"Expand-Archive|Tee-Object|Start-BitsTransfer)\b|(?m:^\s*(?:&\s*)?|[;|]\s*)(?:sc|ni|ac|cpi|mi|rni|ri|copy|xcopy|"
+    r"robocopy|move|ren|del|erase|rm|mv|cp|tee|mklink)\s+\S|sed\s+-i|-OutFile\b|"
+    r"\[(?:System\.)?IO\.(?:File|Directory)\]::(?:Write|Append|Copy|Move|Delete|Replace|Create|Open)|"
+    r"open\s*\([^\n]{0,300}?,\s*(?:mode\s*=\s*)?['\"]r?[wax]b?\+?['\"]|\.write_(?:text|bytes)\s*\(|\.write\s*\(|"
+    r"shutil\.(?:copy\w*|move|rmtree)|os\.(?:replace|rename|renames|remove|unlink|rmdir|symlink|link)\s*\(|"
+    r"\.unlink\s*\(|\.rename\s*\(|\.touch\s*\(|\.symlink_to\s*\(|urlretrieve|fs\.\w*(?:write|copy|rename|unlink|rm)\w*|"
+    r"writeFile|copyFile"
+)
+RE_COMENTARIO = re.compile(r"(?i)(^|\s)(#|//|::|rem\s)")
+# Scripts de la INSTALACION de Nova: no se leen al lanzarlos (se vigilan cuando Nova los ESCRIBE). Los de scratch,
+# temporal, brain, TEMP o un proyecto si se leen: ahi es donde Nova deja sus scripts de usar y tirar.
+CARPETAS_DE_USAR_Y_TIRAR = ("\\antigravity\\scratch\\", "\\antigravity\\temporal\\", "\\antigravity\\brain\\",
+                            "\\antigravity\\playground\\")
+# Que escribe, copia, mueve, borra o descarga (PowerShell, cmd, .NET, python, node, git). '>' se mira aparte (destino).
+RE_ESCRIBE_ALGO = re.compile(
+    r"(?i)(^|[\s;|&('\"`{=])(Set-Content|Add-Content|Out-File|New-Item|Copy-Item|Move-Item|Remove-Item|Rename-Item|"
+    r"Clear-Content|Expand-Archive|Tee-Object|Start-BitsTransfer|ni|sc|ac|cpi|mi|rni|ri|copy|xcopy|robocopy|move|ren|"
+    r"rename|del|erase|rm|mv|cp|tee|mklink|tar|unzip|7z)\b|sed\s+-i|-OutFile\b|\bcurl\b[^\n]*\s-[oO]\b|\bwget\b|"
+    r"\[(?:System\.)?IO\.(?:File|Directory)\]::(?:Write|Append|Copy|Move|Delete|Replace|Create|Open)|"
+    r"git\s+(?:-\S+\s+(?:\S+\s+)?)*(?:checkout|restore|reset|apply|am|pull|merge|stash)\b|"
+    r"open\s*\([^\n]{0,300}?,\s*(?:mode\s*=\s*)?['\"]r?[wax]b?\+?['\"]|\.write_(?:text|bytes)\s*\(|\.write\s*\(|shutil\.\w+|"
+    r"os\.(?:replace|rename|renames|remove|unlink|rmdir|symlink|link)\s*\(|\.unlink\s*\(|\.rename\s*\(|\.touch\s*\(|"
+    r"\.symlink_to\s*\(|urlretrieve|fs\.\w*(?:write|copy|rename|unlink|rm)\w*|writeFile|copyFile"
+)
+RE_REDIRIGE = re.compile(r"(?<![=<-])>{1,2}\s*([\"']?)([^\s\"';|&]+)")
+# Construir la ruta a trozos o cifrar el codigo: no se puede leer con seguridad
+RE_OFUSCA = re.compile(
+    r"(?i)['\"]\s*\+\s*['\"]|-join\b|\s-f\s|\[char\]|\bchr\s*\(|frombase64|b64decode|codecs\.|\[::-1\]|-replace\b|"
+    r"\.format\s*\(|\bf['\"][^'\"]*\{|\bexec\s*\(|\beval\s*\(|-enc(?:odedcommand)?\b|iex\b|invoke-expression|"
+    r"bytes\.fromhex|\\x[0-9a-f]{2}"
+)
+# En el CONTENIDO de un script solo cuenta la ofuscacion clara (un script normal usa f-strings y .format a diario)
+RE_OFUSCA_FUERTE = re.compile(
+    r"(?i)['\"]\s*\+\s*['\"]|-join\b|\[char\]|\bchr\s*\(|frombase64|b64decode|codecs\.decode|\[::-1\]|\bexec\s*\(|"
+    r"\beval\s*\(|bytes\.fromhex|-enc(?:odedcommand)?\b|invoke-expression|\biex\b"
+)
+RE_CASA = re.compile(
+    r"(?i)\$\{?env:(?:USERPROFILE|HOME|HOMEPATH|HOMEDRIVE)\}?|\$HOME\b|%USERPROFILE%|%HOMEPATH%|(?:^|[\s'\"(=,])~[\\/]|"
+    r"GetFolderPath|expanduser|Path\.home|os\.environ|getenv|homedir\s*\(|\.gemini|nova_core|\$PSScriptRoot|%~dp0"
+)
+RE_SCRIPT_EN_CMD = re.compile(
+    r"(?i)\"([^\"\r\n]+?\.(?:py|pyw|ps1|psm1|bat|cmd|js|mjs|cjs|vbs))\"|'([^'\r\n]+?\.(?:py|pyw|ps1|psm1|bat|cmd|js|mjs|"
+    r"cjs|vbs))'|(?<![\w.\\/-])([\w.:\\/~$%{}-]+?\.(?:py|pyw|ps1|psm1|bat|cmd|js|mjs|cjs|vbs))(?![\w])"
+)
+# Los actualizadores OFICIALES reescriben los hooks a proposito: solo si el usuario lo confirma con un clic.
+ACTUALIZADORES = frozenset(("actualizar_nova.py", "nova_reparar.py", "instalar_hooks.py", "nova_doctor.ps1",
+                            "nova_doctor.py", "instalar_nova.ps1", "instalar_nova.sh", "install.ps1", "install.sh"))
+MSG_HOOK = ("BLINDADO: {que} es parte de tu propio HOOK (las reglas que te vigilan). Nova no lo cambia NUNCA, ni con "
+            "permiso: lo actualiza el actualizador/Doctor o el usuario a mano. Para leerlo usa read_file o Get-Content.")
+MSG_OFUSCA = ("BLINDADO: este codigo escribe en la casa de Nova (.gemini) armando la ruta a trozos o cifrado, y el hook no "
+              "puede comprobar que no toque sus propias reglas. El usuario decide. Si es legitimo, escribe la ruta entera.")
+RE_CIFRADO = re.compile(
+    r"(?i)\s-e(?:nc(?:odedcommand)?)?\s+[A-Za-z0-9+/]{16,}={0,2}|frombase64string[^\n]*(?:iex|invoke-expression|"
+    r"scriptblock)|b64decode[^\n]*\b(?:exec|eval)\b|\b(?:exec|eval)\s*\([^\n]*b64decode"
+)
+MSG_CIFRADO = ("BLINDADO: orden CIFRADA (base64 / -EncodedCommand): el hook no puede leer que hace ni si toca sus propias "
+               "reglas. Escribela en claro. El usuario decide.")
+MSG_ACTUALIZA = ("BLINDADO: {n} reescribe tus hooks y tu configuracion (zona blindada). Solo si el usuario lo ha pedido "
+                 "(\"Nova, actualizate\" / \"reparate\"). El usuario lo confirma con un clic.")
+
+
+def es_hook(ruta: str) -> bool:
+    """El propio hook: sus archivos en nova_core, lo que importa, hooks.json, la bateria y la cache de python de nova_core."""
+    r = _w(ruta)
+    if not r:
+        return False
+    nombre = r.rsplit("\\", 1)[-1]
+    if r == _CFG + "\\hooks.json" or (r.startswith(_NC + "\\") and (
+            nombre in HOOK_ARCHIVOS or re.fullmatch(r"prueba_hook\w*\.py", nombre) or "\\__pycache__" in r)):
+        return True
+    # nuevos modulos/lanzadores en la raiz de nova_core: el hook los cargaria antes que los buenos (json.py, re.py...)
+    if r.startswith(_NC + "\\") and "\\" not in r[len(_NC) + 1:] and re.search(r"\.(py|pyc|pth|bat|cmd)$", nombre):
+        return not Path(ruta).exists()
+    return False
+
+
+def _expandir_casa(c: str) -> str:
+    """$env:USERPROFILE, ${env:USERPROFILE}, $HOME, %USERPROFILE%, $env:HOMEDRIVE$env:HOMEPATH y ~/ -> la ruta real."""
+    casa = str(Path.home())
+    c = re.sub(r"(?i)\$\{?env:HOMEDRIVE\}?\$\{?env:HOMEPATH\}?|%HOMEDRIVE%%HOMEPATH%", lambda _m: casa, c)
+    c = re.sub(r"(?i)\$\{?env:(?:USERPROFILE|HOME)\}?|\$HOME\b|%USERPROFILE%", lambda _m: casa, c)
+    return re.sub(r"(^|[\s'\"(=,])~(?=[\\/])", lambda m: m.group(1) + casa, c)
+
+
+def _escribe(texto: str) -> bool:
+    return bool(RE_ESCRIBE_ALGO.search(texto) or RE_CMD_NUNCA_SOLO.search(texto))
+
+
+def _trozos(texto: str, ofusca: bool) -> list[str]:
+    """Un comando se mira entero. Un script (ofusca=False) por ventanas de 7 lineas: el nombre del hook y la escritura
+    tienen que ir juntos (un script que nombra hooks.json en un comentario y escribe un log 200 lineas mas abajo, no)."""
+    if ofusca:
+        return [texto]
+
+    def codigo(linea: str) -> str:  # sin el comentario (un nombre en un comentario no escribe nada)
+        for m in RE_COMENTARIO.finditer(linea):  # solo si no esta dentro de comillas (" # nova_hook.py" es texto)
+            antes = linea[:m.start()]
+            if antes.count('"') % 2 == 0 and antes.count("'") % 2 == 0:
+                return antes
+        return linea
+
+    lineas = [codigo(x) for x in texto.splitlines()]
+    return ["\n".join(lineas[max(0, i - 3):i + 4]) for i, linea in enumerate(lineas)
+            if RE_HOOK_NOMBRE.search(linea) or (RE_OFUSCA_FUERTE.search(linea) and RE_CASA.search(linea))] or [""]
+
+
+def _juicio_hook(texto: str, que: str, ofusca: bool = True) -> tuple[str, str]:
+    """Reglas 2 y 3. ofusca=True (comandos): cualquier armado de ruta cuenta. ofusca=False (contenido de un script):
+    solo la ofuscacion clara (RE_OFUSCA_FUERTE) y por ventanas, porque un script normal usa f-strings a diario."""
+    texto = _expandir_casa(texto)
+    preguntar = False
+    escribe = _escribe if ofusca else (lambda x: bool(RE_ESCRIBE_CODIGO.search(x) or RE_CMD_NUNCA_SOLO.search(x)))
+    for t in _trozos(texto, ofusca):
+        nombres = RE_HOOK_NOMBRE.findall(t)
+        if nombres:
+            if escribe(t):
+                return "deny", MSG_HOOK.format(que=que or nombres[0])
+            for m in RE_REDIRIGE.finditer(t):  # '> nova_hook.py' (pero '... nova_hook.py > salida.txt' es leer)
+                if RE_HOOK_NOMBRE.search(m.group(2)) or es_freno(m.group(2)):
+                    return "deny", MSG_HOOK.format(que=m.group(2))
+        if (RE_CASA.search(t) and (RE_OFUSCA if ofusca else RE_OFUSCA_FUERTE).search(t)
+                and (escribe(t) or RE_REDIRIGE.search(t))):
+            preguntar = True
+    return ("force_ask", MSG_OFUSCA) if preguntar else ("", "")
+
+
+def _contenido_escrito(args: dict) -> str:
+    """Lo que una herramienta de archivos va a escribir (write_to_file, replace_file_content, multi_replace...)."""
+    partes = [str(args.get(k) or "") for k in ("CodeContent", "ReplacementContent", "content", "Content", "new_string",
+                                                "newText", "text")]
+    for k in ("ReplacementChunks", "edits", "Edits"):
+        for trozo in args.get(k) or []:
+            if isinstance(trozo, dict):
+                partes += [str(trozo.get(c) or "") for c in ("ReplacementContent", "new_string", "newText")]
+    return "\n".join(p for p in partes if p)
+
+
+def _de_usar_y_tirar(p: Path) -> bool:
+    r = _w(p)
+    return not r.startswith(_GEM + "\\") or any(c in r for c in CARPETAS_DE_USAR_Y_TIRAR)
+
+
+def autoproteccion_hook(nombre: str, args: dict) -> tuple[str, str]:
+    """('deny'|'force_ask', motivo) si la llamada puede cambiar el propio hook; ('', '') si no. Ni el permiso del usuario
+    ni el 'dale seguir' del director la saltan. Si algo falla con un nombre del hook delante, pregunta (nunca deja pasar)."""
+    ruta = ruta_de(args)
+    comando = str(args.get("CommandLine") or args.get("command") or "")
+    try:
+        if (RE_ESCRIBIR.search(nombre) or RE_HERRAMIENTA_BORRA.search(nombre)) and ruta and es_hook(ruta):
+            return "deny", MSG_HOOK.format(que=Path(ruta).name)
+        if RE_ESCRIBIR.search(nombre) and re.search(r"(?i)\.(py|pyw|ps1|psm1|bat|cmd|js|mjs|cjs|vbs|sh)$", ruta):
+            # codigo que Nova escribe (tambien en sus herramientas instaladas): no puede llevar la escritura del hook
+            d0, m0 = _juicio_hook(_contenido_escrito(args), "", ofusca=False)
+            if d0:
+                return d0, f"BLINDADO: el codigo que escribes en {Path(ruta).name} toca tu propio hook. " + m0
+        if not comando:
+            return "", ""
+        dec, mot = _juicio_hook(comando, "")
+        if dec == "deny":
+            return dec, mot
+        if not dec and RE_CIFRADO.search(comando):  # cifrado: no se puede saber que hace
+            dec, mot = "force_ask", MSG_CIFRADO
+        # 4. scripts que se lanzan (y modulos locales que importa un python -c / here-string)
+        cwd = Path(str(args.get("Cwd") or args.get("cwd") or "") or ".")
+        exp = _expandir_casa(comando)
+        candidatos = [next(g for g in m.groups() if g) for m in RE_SCRIPT_EN_CMD.finditer(exp)]
+        candidatos += [f"{mod}.py" for mod in re.findall(r"(?m)(?:^|[;\s\"'])(?:import|from)\s+([A-Za-z_]\w*)", exp)]
+        for c in dict.fromkeys(candidatos):
+            p = Path(c.strip())
+            if not p.is_absolute():
+                p = cwd / p
+            n = p.name.lower()
+            if n in ACTUALIZADORES:
+                return "force_ask", MSG_ACTUALIZA.format(n=p.name)
+            if (es_hook(str(p)) and p.exists()) or not _de_usar_y_tirar(p):
+                continue  # el hook, su bateria y la instalacion: se vigilan al ESCRIBIRLOS, lanzarlos es libre
+            try:
+                if not p.is_file() or p.stat().st_size > 2_000_000:
+                    continue
+                contenido = p.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            d2, m2 = _juicio_hook(contenido, "", ofusca=False)
+            if d2 == "deny":
+                return "deny", f"BLINDADO: el script {p.name} escribe en tu propio HOOK. " + MSG_HOOK.format(que="ese archivo")
+            if d2 and not dec:
+                dec, mot = d2, f"BLINDADO: el script {p.name}: " + m2
+        return dec, mot
+    except Exception as ex:  # noqa: BLE001
+        if RE_HOOK_NOMBRE.search(comando + " " + ruta):
+            return "force_ask", f"BLINDADO: el hook no pudo revisar esta orden ({type(ex).__name__}) y nombra su hook."
+        return "", ""
 
 
 # 22/11 (Claude, el usuario: "si yo le doy permiso explicito, que pueda editar, incluida la zona protegida"). El permiso lo
@@ -146,7 +370,7 @@ def es_nucleo(ruta: str) -> bool:
 def intocable(ruta: str) -> bool:
     """Lo que ni con permiso del usuario: estados de los hooks, claves, copias de seguridad y el Python de Nova."""
     r = _norm(ruta)
-    return (r.startswith(_NC + "\\.") or bool(RE_SECRETO.search(r)) or ".clave" in r
+    return (es_hook(ruta) or r.startswith(_NC + "\\.") or bool(RE_SECRETO.search(r)) or ".clave" in r
             or any(x in PROTEGIDAS for x in r.split("\\")))  # v3.3: r ya es canonica (\\) en los 3 sistemas
 
 
@@ -1053,9 +1277,14 @@ def autoriza_web(conv: str) -> bool:
 
 def regla_contenido(nombre: str, args: dict, conv: str = "", modo: str = "charla") -> tuple[str, str]:
     """Reglas sobre lo que hace la herramienta (archivos, comandos). modo: charla | encargo | total."""
+    # 30/11: AUTOPROTECCION DEL HOOK, lo primero y sin permiso que valga (ver autoproteccion_hook)
+    dec_hook, mot_hook = autoproteccion_hook(nombre, args)
+    if dec_hook:
+        return dec_hook, mot_hook
     ruta = ruta_de(args)
     p = Path(ruta) if ruta else None
-    comando = str(args.get("CommandLine") or args.get("command") or "")
+    # 30/11: $env:USERPROFILE, $HOME, %USERPROFILE% y ~/ se ven como la ruta real en TODAS las reglas de abajo
+    comando = _expandir_casa(str(args.get("CommandLine") or args.get("command") or ""))
     # 17/11 ZONA BLINDADA: los hooks, config\ y el Doctor no los cambia Nova por su cuenta (ni escribir ni borrar).
     # 22/11: con permiso EXPLICITO del usuario en su mensaje si (ver permiso_usuario); el nucleo con un clic.
     perm = permiso_usuario(conv)

@@ -1,8 +1,8 @@
 {
-    "Version": "3.4.1",
+    "Version": "3.4.2",
     "Engine": "NovaManifestGuardian v3",
-    "GeneratedAt": "2026-11-30 00:19:01",
-    "TotalComponents": 1278,
+    "GeneratedAt": "2026-11-30 11:48:43",
+    "TotalComponents": 1273,
     "Components": [
         {
             "Id": "rule_gemini_md",
@@ -613,8 +613,8 @@
             "Type": "File",
             "RelativePath": "nova_core/nova_hook.py",
             "TargetRelative": "nova_core/nova_hook.py",
-            "SizeBytes": 108038,
-            "SHA256": "C5AF43BD1AD497AA4669CD51ED13A472A335A177DC61F516A7CFE1C7B01DBFB8"
+            "SizeBytes": 123290,
+            "SHA256": "A8323F5BBA0A53E9FD31FC556E6C00A938A479A43635061A29891FBE63881291"
         },
         {
             "Id": "file_nova_core_nova_hook_turno_py",
@@ -661,6 +661,15 @@
             "TargetRelative": "nova_core/orquestador.py",
             "SizeBytes": 37959,
             "SHA256": "B9CE61939B2A8B56AC5C2FBF7237A6A066A939BBFCD633B6330C1C8C64E652C2"
+        },
+        {
+            "Id": "file_nova_core_prueba_hook_autoproteccion_py",
+            "Name": "prueba_hook_autoproteccion.py",
+            "Type": "File",
+            "RelativePath": "nova_core/prueba_hook_autoproteccion.py",
+            "TargetRelative": "nova_core/prueba_hook_autoproteccion.py",
+            "SizeBytes": 9351,
+            "SHA256": "14665C64CAAB85ED3F0C0B9DCD9AE9D90A3F938C253730E9B00B1678A284D247"
         },
         {
             "Id": "file_nova_core_pyproject_toml",
@@ -3145,8 +3154,8 @@
             "Type": "File",
             "RelativePath": "herramientas/voz_clon/clonador.py",
             "TargetRelative": "antigravity/herramientas/voz_clon/clonador.py",
-            "SizeBytes": 29534,
-            "SHA256": "27204AB42D0522F5553107F06BCD25ABC20E75F58D529D67F2648CFB94E69C42"
+            "SizeBytes": 29688,
+            "SHA256": "292C1370AD581FB41166E3B0CE7E07EDFF6112BDD7422F58AA6C33B576CF0D17"
         },
         {
             "Id": "file_herramientas_voz_clon_instalar_ps1",
@@ -3172,8 +3181,8 @@
             "Type": "File",
             "RelativePath": "herramientas/voz_clon/LICENCIA_VOCES.md",
             "TargetRelative": "antigravity/herramientas/voz_clon/LICENCIA_VOCES.md",
-            "SizeBytes": 4374,
-            "SHA256": "8203D7A9045C2036C2D95F5C70A453B769ACA8E2E6D2BD36741895552EBDAC31"
+            "SizeBytes": 4573,
+            "SHA256": "D209C92743E6C90511F12EBDEE6DF8BE360E02DDD33F560B1C53EE53C993FCB1"
         },
         {
             "Id": "file_herramientas_voz_clon_roles_json",
@@ -3183,60 +3192,6 @@
             "TargetRelative": "antigravity/herramientas/voz_clon/roles.json",
             "SizeBytes": 1285,
             "SHA256": "426EE1BB599F0E0999D9407F6876FE3012F09B70FEBC021740ED999A59BA9374"
-        },
-        {
-            "Id": "file_herramientas_voz_clon_voces_ayla_licencia_txt",
-            "Name": "LICENCIA.txt",
-            "Type": "File",
-            "RelativePath": "herramientas/voz_clon/voces/ayla/LICENCIA.txt",
-            "TargetRelative": "antigravity/herramientas/voz_clon/voces/ayla/LICENCIA.txt",
-            "SizeBytes": 547,
-            "SHA256": "B290ACE1CF9DC3542BC04D7223A1A64E3A579775A74780B1159494287EC8451B"
-        },
-        {
-            "Id": "file_herramientas_voz_clon_voces_ayla_referencia_wav",
-            "Name": "referencia.wav",
-            "Type": "File",
-            "RelativePath": "herramientas/voz_clon/voces/ayla/referencia.wav",
-            "TargetRelative": "antigravity/herramientas/voz_clon/voces/ayla/referencia.wav",
-            "SizeBytes": 788496,
-            "SHA256": "091C526ADE27CD505FAB3ABEFD38A098FE36FF5A453B924C61B90858B4A3FFB2"
-        },
-        {
-            "Id": "file_herramientas_voz_clon_voces_ayla_voz_json",
-            "Name": "voz.json",
-            "Type": "File",
-            "RelativePath": "herramientas/voz_clon/voces/ayla/voz.json",
-            "TargetRelative": "antigravity/herramientas/voz_clon/voces/ayla/voz.json",
-            "SizeBytes": 508,
-            "SHA256": "57F93D024AE27D9EE340EDCB7210FDA0532942D48A7985B046CAFE205A5907D4"
-        },
-        {
-            "Id": "file_herramientas_voz_clon_voces_marina_licencia_txt",
-            "Name": "LICENCIA.txt",
-            "Type": "File",
-            "RelativePath": "herramientas/voz_clon/voces/marina/LICENCIA.txt",
-            "TargetRelative": "antigravity/herramientas/voz_clon/voces/marina/LICENCIA.txt",
-            "SizeBytes": 549,
-            "SHA256": "8CEF5CCE77FCEC8A751591F4AE14D9E96989EA77AE40AE7E180C9427747EBB35"
-        },
-        {
-            "Id": "file_herramientas_voz_clon_voces_marina_referencia_wav",
-            "Name": "referencia.wav",
-            "Type": "File",
-            "RelativePath": "herramientas/voz_clon/voces/marina/referencia.wav",
-            "TargetRelative": "antigravity/herramientas/voz_clon/voces/marina/referencia.wav",
-            "SizeBytes": 627322,
-            "SHA256": "9C578C530095B05B703AF11973D627AD3B3BA74F92C3F13E5D4AF836B1897A95"
-        },
-        {
-            "Id": "file_herramientas_voz_clon_voces_marina_voz_json",
-            "Name": "voz.json",
-            "Type": "File",
-            "RelativePath": "herramientas/voz_clon/voces/marina/voz.json",
-            "TargetRelative": "antigravity/herramientas/voz_clon/voces/marina/voz.json",
-            "SizeBytes": 516,
-            "SHA256": "88DED94704FAA1FC79462CE868FC36A4FB7F303B89D6C93BE7EDD0A9A6DAF914"
         },
         {
             "Id": "file_clonador_herramientas_exportar_jsx_py",
