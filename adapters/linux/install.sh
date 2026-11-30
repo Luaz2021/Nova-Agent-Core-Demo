@@ -263,7 +263,7 @@ echo ""
 printf "Quieres configurar ahora tus claves gratuitas opcionales (OpenRouter, Groq...)? (s/n) [n]: "
 read -r askKeys || askKeys=""
 if [ "$askKeys" = "s" ] || [ "$askKeys" = "S" ]; then
-    "$PY" "$GEMINI_DIR/scripts/nova_claves.py" < /dev/tty || true
+    "$PY" "$GEMINI_DIR/scripts/nova_claves.py" < /dev/tty || true   # v3.4.3: ventana con comprobacion (sin pantalla, consola)
 fi
 
 echo ""

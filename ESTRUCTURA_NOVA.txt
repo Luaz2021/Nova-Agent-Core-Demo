@@ -118,6 +118,14 @@ v3.4.3 (30/11/2026) · LA ADUANA YA NO DEPENDE DE LA VOZ
   - session_guard.ps1: la aduana arranca SIEMPRE (con voz apagada o Voz Live, en --solo-aduana).
   - nova_doctor.ps1 y nova_reparar.py: faltan solo librerias de voz (sounddevice, speech_recognition, edge_tts, vosk,
     pystray) = AVISO "voz del sistema", no FALLA; la huella se guarda para no reintentar en cada arranque.
+  - CLAVES (PR ventana-claves): scripts/nova_claves.py = VENTANA (tkinter, Windows/macOS/Linux; sin pantalla, consola)
+    con los 9 servicios que usan las herramientas (Gemini, Groq, YouTube, Pexels, Trello clave+token, Gamma,
+    OpenRouter, Mistral). Antes de guardar: formato (y "esto parece de Groq, no de Gemini"), PRUEBA real con una
+    consulta que no gasta (clave rechazada = no se guarda; sin internet = pregunta) y CONFIRMACION del usuario.
+    Al cerrar imprime solo que cambio (nunca el valor). Nitida con escalado de Windows (DPI).
+  - scripts/nova_bot.py (nuevo): el bot interno. "claves [--servicio X]" abre la ventana al usuario; no acepta valores
+    por argumentos ni stdin. GEMINI.md y el mensaje MSG_CLAVE del hook mandan a Nova a pedirselo al bot.
+    Probado con el hook: Nova puede llamar al bot; escribir secrets.env o pasarle una clave al bot = deny.
   PENDIENTE: lotes de librerias por funcion (documentos, navegador...) y que la voz la instale el bot a peticion.
 
 v3.4.2 (30/11/2026) · AUTOPROTECCION DEL HOOK, VOCES FUERA DEL REPO Y README NUEVO
