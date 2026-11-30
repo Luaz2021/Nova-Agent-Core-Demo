@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Luaz2021/Nova-Agent-Core-Demo/releases/latest"><img src="https://img.shields.io/badge/versión-3.4.3-7c3aed?style=for-the-badge&logo=github&logoColor=white" alt="Versión 3.4.3"></a>
+  <a href="https://github.com/Luaz2021/Nova-Agent-Core-Demo/releases/latest"><img src="https://img.shields.io/badge/versión-3.4.4-7c3aed?style=for-the-badge&logo=github&logoColor=white" alt="Versión 3.4.4"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-0ea5e9?style=for-the-badge" alt="Licencia MIT"></a>
   <a href="#-qué-funciona-en-cada-sistema"><img src="https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-22c55e?style=for-the-badge&logo=windowsterminal&logoColor=white" alt="Windows, macOS y Linux"></a>
   <a href="https://antigravity.google"><img src="https://img.shields.io/badge/Google%20Antigravity-f97316?style=for-the-badge&logo=google&logoColor=white" alt="Google Antigravity"></a>
@@ -127,7 +127,10 @@ También puedes bajar el ZIP de la [última versión](https://github.com/Luaz202
 curl -fsSL https://raw.githubusercontent.com/Luaz2021/Nova-Agent-Core-Demo/main/instalar_nova.sh | bash
 ```
 
-El instalador te pregunta tu nombre y tu perfil, analiza tu equipo, monta el Python de Nova, registra los hooks y **al final te dice la verdad**: ✅ completada, ⚠️ sin comprobar o ❌ incompleta (con la orden para repararla).
+El instalador **solo te pregunta tu nombre**: monta lo básico (reglas, hooks, skills, memoria y el Python de Nova) y, en el último paso, **comprueba de punta a punta que Antigravity ya es Nova**: que sus reglas frenan de verdad y que recibe tu primer mensaje. Al final te dice la verdad: ✅ completada, ⚠️ sin comprobar o ❌ incompleta (con la orden para repararla).
+
+> [!TIP]
+> **Lo opcional te lo ofrece Nova en el chat**, de uno en uno: tus claves, la IA local y el pack de voz. Si dices que sí, lo instala su bot con tu confirmación.
 
 > [!IMPORTANT]
 > Después de instalar, **abre Antigravity desde su acceso directo**: así arrancan solos el guardián de tokens, el puente de adjuntos y la aduana de claves. **Nunca pegues claves de API en el chat**: usa la ventana de claves.
@@ -504,7 +507,8 @@ El **pack de voz local** añade dos voces de personas reales, **Ayla** (la voz d
 
 | Versión | Lo principal |
 | :---: | :--- |
-| 🆕 **3.4.3** | Ventana de claves con comprobación y bot interno; la aduana ya no depende de la voz |
+| 🆕 **3.4.4** | Instalador nuevo: solo pregunta tu nombre, comprueba de punta a punta que Antigravity es Nova y lo opcional te lo ofrece Nova en el chat |
+| **3.4.3** | Ventana de claves con comprobación y bot interno; la aduana ya no depende de la voz |
 | **3.4.2** | Nova ya no puede reescribir su propio hook; voces fuera del repositorio; instalador que funciona sin git |
 | 3.4.1 | Instalación a prueba de Windows limpios: Doctor que se repara solo y *"Nova, repárate"* |
 | 3.4 | Cerebro de diseño, clonador sin IA local, proyectos profesionales y freno de rama |
