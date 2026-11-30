@@ -593,9 +593,9 @@ RE_CLAVE_API = re.compile(
 )
 MSG_CLAVE = (
     "Las CLAVES DE API no se escriben en codigo, comandos ni documentos: viven SOLO en el cofre "
-    "(<NOVA_HOME>/config/secrets.env), que rellena el usuario con nova_claves.py. En el codigo leela en local: "
-    'os.environ.get("NOMBRE_API_KEY") o el cofre. Si falta una clave, '
-    "pidele al usuario que la anada (nova_claves.py); no la pegues tu."
+    "(<NOVA_HOME>/config/secrets.env), que rellena el usuario en su ventana de claves. En el codigo leela en local: "
+    'os.environ.get("NOMBRE_API_KEY") o el cofre. Si falta o hay que cambiar una clave, pideselo a tu bot: '
+    "<PYTHON> antigravity/scripts/nova_bot.py claves --servicio NOMBRE (abre la ventana al usuario); no la pegues tu."
 )
 
 
