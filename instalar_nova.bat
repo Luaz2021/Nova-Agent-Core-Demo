@@ -10,27 +10,26 @@ echo.
 
 REM 1. Antigravity: Nova NO lo instala (v3.2). Solo mira si esta y, si no, da el enlace oficial.
 REM    (Antes intentaba winget y un .exe con version fija: fallaba en muchos equipos y caducaba con cada version.)
+REM    v3.4.2: ya NO cuenta la carpeta .gemini\antigravity (la crea la propia Nova y otras herramientas de Google:
+REM    daba "detectado" sin Antigravity) ni la CLI agy (se instala aparte). Solo el programa instalado de verdad:
+REM    el .exe en sus carpetas habituales o su entrada en "Aplicaciones instaladas" de Windows.
+REM    Sin Antigravity se PARA: Nova vive dentro de Antigravity. Si lo tienes y no lo detecta: set NOVA_ANTIGRAVITY_OK=1
 set "ANTIGRAVITY_FOUND=0"
-if exist "%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe" set "ANTIGRAVITY_FOUND=1"
-if exist "%LOCALAPPDATA%\Programs\Antigravity IDE\Antigravity IDE.exe" set "ANTIGRAVITY_FOUND=1"
-if exist "%USERPROFILE%\.gemini\antigravity" set "ANTIGRAVITY_FOUND=1"
-where agy >nul 2>&1
+powershell -NoProfile -Command "$exes = @((Join-Path $env:LOCALAPPDATA 'Programs\Antigravity\Antigravity.exe'), (Join-Path $env:LOCALAPPDATA 'Programs\Antigravity IDE\Antigravity IDE.exe'), (Join-Path $env:ProgramFiles 'Antigravity\Antigravity.exe')); if ($exes | Where-Object { Test-Path $_ }) { exit 0 }; $claves = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'; if (Get-ItemProperty $claves -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like '*Antigravity*' }) { exit 0 }; exit 1"
 if !errorlevel! equ 0 set "ANTIGRAVITY_FOUND=1"
+if "%NOVA_ANTIGRAVITY_OK%"=="1" set "ANTIGRAVITY_FOUND=1"
 
 if "!ANTIGRAVITY_FOUND!"=="1" (
     echo [OK] Google Antigravity detectado en el equipo.
 ) else (
-    echo [AVISO] No encuentro Google Antigravity en este equipo. Nova funciona DENTRO de Antigravity.
-    echo         1. Descargalo e instalalo desde la pagina oficial:  https://antigravity.google/
-    echo         2. Abrelo una vez, inicia sesion y cierralo.
-    echo         3. Vuelve a ejecutar este instalador.
+    echo [ALTO] No encuentro Google Antigravity en este equipo, y Nova funciona DENTRO de Antigravity.
+    echo        1. Descargalo e instalalo desde la pagina oficial:  https://antigravity.google/
+    echo        2. Abrelo una vez, inicia sesion y cierralo.
+    echo        3. Vuelve a ejecutar este instalador.
+    echo        Si YA lo tienes instalado y no lo detecto, ejecuta antes:  set NOVA_ANTIGRAVITY_OK=1
     echo.
-    set /p SEGUIR="Instalo Nova igualmente ahora (quedara lista para cuando tengas Antigravity)? (s/n) [s]: "
-    if /i "!SEGUIR!"=="n" (
-        echo Hasta luego. Cuando tengas Antigravity, vuelve a ejecutar este instalador.
-        pause
-        exit /b 0
-    )
+    pause
+    exit /b 1
 )
 
 :DESCARGAR_CORE
@@ -48,7 +47,9 @@ if !errorlevel! equ 0 (
     git clone --depth 1 -b !NOVA_RAMA! https://github.com/Luaz2021/Nova-Agent-Core-Demo.git "!NOVA_NUEVO!" >nul 2>&1
 ) else (
     echo [INFO] No hay git: descargo el ZIP oficial de GitHub...
-    powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $zip = Join-Path $env:TEMP 'nova_core.zip'; $tmp = Join-Path $env:TEMP 'nova_core_zip'; if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }; Invoke-WebRequest -Uri 'https://github.com/Luaz2021/Nova-Agent-Core-Demo/archive/refs/heads/' + $env:NOVA_RAMA + '.zip' -OutFile $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; Move-Item (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName $env:NOVA_NUEVO"
+    REM v3.4.2: la URL va ENTRE PARENTESIS. Sin ellos PowerShell no acepta el '+' ("ningun parametro de posicion
+    REM acepta el argumento '+'") y en un Windows sin git NO se podia instalar Nova (decia "revisa tu conexion").
+    powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; $zip = Join-Path $env:TEMP 'nova_core.zip'; $tmp = Join-Path $env:TEMP 'nova_core_zip'; if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }; $url = 'https://github.com/Luaz2021/Nova-Agent-Core-Demo/archive/refs/heads/' + $env:NOVA_RAMA + '.zip'; Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing; Expand-Archive -Path $zip -DestinationPath $tmp -Force; Move-Item (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName $env:NOVA_NUEVO; Remove-Item $zip -Force"
 )
 if not exist "!NOVA_NUEVO!\adapters\windows\install.ps1" (
     echo [ERROR] No se pudo descargar Nova ^(revisa tu conexion a internet o que GitHub este accesible^).

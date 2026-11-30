@@ -123,6 +123,15 @@ v3.4.2 (30/11/2026) · AUTOPROTECCION DEL HOOK, VOCES FUERA DEL REPO Y README NU
     (el actualizador no borra).
   - README reescrito: modelos actuales (Hydrogen x1, Carbon/Neon x4, Claude Sonnet x4 / Opus x10; sin Flash, Argon ni
     GPT), cupo por familias (una bolsa Gemini y otra Claude), seccion de seguridad, catalogo resumido en los 9 indices.
+  - INSTALADORES (PR arreglo-instalador):
+    * instalar_nova.bat: la descarga del ZIP sin git estaba ROTA ('+' sin parentesis en -Uri): en un Windows sin git
+      no se podia instalar. Ahora la URL va en una variable; probado bajando el ZIP real.
+    * Deteccion de Antigravity (bat y sh): ya no cuentan ~/.gemini/antigravity (la crea Nova: falso positivo) ni la
+      CLI agy. Windows: .exe en sus carpetas o "Aplicaciones instaladas" (registro). macOS: Antigravity.app en
+      /Applications o ~/Applications. Linux: comando antigravity, /opt, /usr/share, flatpak o .desktop. Sin
+      Antigravity se PARA (antes dejaba seguir). Escape: NOVA_ANTIGRAVITY_OK=1.
+    * Carteles finales (Windows, macOS, Linux): COMPLETADA solo si el Doctor da OK; si no, INCOMPLETA (rojo) o SIN
+      COMPROBAR, con la orden de nova_reparar.py. La version sale de manifest_master.json (decia v3.4 y v3.1).
   PENDIENTE (plan de proteccion, fase 2): versiones firmadas con minisign y actualizador que comprueba la firma.
 
 v3.4.1 (30/11/2026) · ARREGLO DE INSTALACION EN EQUIPOS LIMPIOS (Windows)

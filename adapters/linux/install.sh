@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # ==============================================================================
-# INSTALADOR INTERACTIVO DE NOVA AGENT v3.1 - LINUX Y MACOS (SH)
+# INSTALADOR INTERACTIVO DE NOVA AGENT - LINUX Y MACOS (SH) (la version sale de manifest_master.json)
 # Zero-Tokens | Escaner de Hardware | IA local opcional (Ollama) | Reglas automaticas (hooks)
 # Creado por Saul Alexander Martinez Rivas (@Luaz2021)
 # (adapters/linux/install.sh y adapters/macos/install.sh son el mismo script)
@@ -38,7 +38,9 @@ fi
 
 clear 2>/dev/null || true
 echo "=========================================================="
-echo "   BIENVENIDO AL INSTALADOR OFICIAL DE NOVA AGENT v3.1    "
+# v3.4.2: version del manifest (antes iba a mano y decia v3.1)
+VERSION_NOVA="$(sed -n 's/.*"Version": *"\([^"]*\)".*/\1/p' "$(dirname "$0")/../../manifest_master.json" 2>/dev/null | head -n 1)"
+echo "   BIENVENIDO AL INSTALADOR OFICIAL DE NOVA AGENT v${VERSION_NOVA:-?}"
 echo "   Arquitecta de Software & Copiloto Tecnico Senior ($SO) "
 echo "=========================================================="
 echo ""
@@ -223,7 +225,9 @@ fi
 "$PY" "$GEMINI_HOME/nova_core/instalar_hooks.py" || echo "[AVISO] No se pudieron registrar los hooks (Nova funciona igual)."
 
 # v3.2: Nova Doctor (revisa y repara: carpetas, enlaces viejos, librerias, hooks, navegador)
-"$PY" "$GEMINI_DIR/scripts/nova_doctor.py" --reparar || true
+# v3.4.2: se GUARDA el resultado (antes '|| true' lo tiraba y el cartel decia COMPLETADA igualmente)
+DOCTOR_OK=0
+if "$PY" "$GEMINI_DIR/scripts/nova_doctor.py" --reparar; then DOCTOR_OK=1; fi
 
 # ---------------------------------------------------------------- 3. IA local (opcional)
 if [ "$quiereIA" = "true" ]; then
@@ -283,8 +287,10 @@ elif command -v xsel >/dev/null 2>&1; then xsel --clipboard --input < "$PROMPT_F
 fi
 
 echo ""
+# v3.4.2: el cartel dice la VERDAD segun el Doctor
+if [ "$DOCTOR_OK" = "1" ]; then FIN="INSTALACION COMPLETADA"; else FIN="INSTALACION INCOMPLETA (mira los fallos del Doctor arriba)"; fi
 echo "=========================================================================="
-echo "   NOVA AGENT v3.1 - INSTALACION COMPLETADA ($nombre)"
+echo "   NOVA AGENT v${VERSION_NOVA:-?} - $FIN ($nombre)"
 echo "   Arquitectura creada por Saul Alexander Martinez Rivas (@Luaz2021)"
 echo "=========================================================================="
 echo "ATAJOS RAPIDOS EN EL CHAT:"
@@ -300,6 +306,7 @@ echo "  - '/creador [mensaje]'          -> Envia una duda, idea o saludo."
 echo "  - '/reportar-fallo'             -> Envia un fallo resuelto para mejorar el Core."
 echo "  - '/enviar-informe'             -> Lecciones y errores de Nova (tu lo revisas antes)."
 echo "=========================================================================="
+if [ "$DOCTOR_OK" != "1" ]; then echo "[!] OJO: algo no quedo bien. Reparalo con:  \"$PY\" \"$GEMINI_DIR/scripts/nova_reparar.py\""; fi
 echo "Pega este primer mensaje al abrir Antigravity (ya esta en tu portapapeles si se pudo):"
 cat "$PROMPT_FILE"
 echo "=========================================================================="

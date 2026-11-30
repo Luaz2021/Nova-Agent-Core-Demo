@@ -11,25 +11,42 @@ echo "   Copiloto Tecnico Senior & Arquitectura de Software     "
 echo "=========================================================="
 echo ""
 
+# v3.4.2: solo cuenta el PROGRAMA instalado. Ya no vale ~/.gemini/antigravity (la crea la propia Nova y otras
+# herramientas de Google: daba "detectado" sin Antigravity) ni la CLI agy (se instala aparte).
+# Sin Antigravity se PARA. Si lo tienes y no lo detecta:  NOVA_ANTIGRAVITY_OK=1 sh instalar_nova.sh
 ANTIGRAVITY_FOUND=0
-if command -v agy >/dev/null 2>&1 || [ -d "$HOME/.gemini/antigravity" ] || [ -d "/Applications/Antigravity.app" ]; then
-    ANTIGRAVITY_FOUND=1
-fi
+case "$(uname -s)" in
+    Darwin*)
+        for app in "/Applications/Antigravity.app" "$HOME/Applications/Antigravity.app" \
+                   "/Applications/Antigravity IDE.app" "$HOME/Applications/Antigravity IDE.app"; do
+            [ -d "$app" ] && ANTIGRAVITY_FOUND=1
+        done
+        ;;
+    *)
+        command -v antigravity >/dev/null 2>&1 && ANTIGRAVITY_FOUND=1
+        for p in /opt/Antigravity /opt/antigravity /usr/share/antigravity /usr/lib/antigravity \
+                 "$HOME/.local/share/antigravity" /var/lib/flatpak/app/com.google.Antigravity \
+                 "$HOME/.local/share/flatpak/app/com.google.Antigravity"; do
+            [ -e "$p" ] && ANTIGRAVITY_FOUND=1
+        done
+        for d in /usr/share/applications "$HOME/.local/share/applications"; do
+            ls "$d"/*ntigravity*.desktop >/dev/null 2>&1 && ANTIGRAVITY_FOUND=1
+        done
+        ;;
+esac
+[ "${NOVA_ANTIGRAVITY_OK:-0}" = "1" ] && ANTIGRAVITY_FOUND=1
 
 if [ "$ANTIGRAVITY_FOUND" -eq 1 ]; then
     echo "[OK] Google Antigravity detectado en el sistema."
 else
     # v3.2: Nova NO instala Antigravity: solo da el enlace oficial
-    echo "[AVISO] No encuentro Google Antigravity en este equipo. Nova funciona DENTRO de Antigravity."
-    echo "        1. Descargalo e instalalo desde la pagina oficial:  https://antigravity.google/"
-    echo "        2. Abrelo una vez, inicia sesion y cierralo."
-    echo "        3. Vuelve a ejecutar este instalador."
-    printf "Instalo Nova igualmente ahora (quedara lista para cuando tengas Antigravity)? (s/n) [s]: "
-    read -r resp < /dev/tty || resp="s"
-    if [ "$resp" = "n" ] || [ "$resp" = "N" ]; then
-        echo "Hasta luego. Cuando tengas Antigravity, vuelve a ejecutar este instalador."
-        exit 0
-    fi
+    echo "[ALTO] No encuentro Google Antigravity en este equipo, y Nova funciona DENTRO de Antigravity."
+    echo "       1. Descargalo e instalalo desde la pagina oficial:  https://antigravity.google/"
+    echo "       2. Abrelo una vez, inicia sesion y cierralo."
+    echo "       3. Vuelve a ejecutar este instalador."
+    echo "       Si YA lo tienes instalado y no lo detecto, pon NOVA_ANTIGRAVITY_OK=1 delante:"
+    echo "         curl -fsSL https://raw.githubusercontent.com/Luaz2021/Nova-Agent-Core-Demo/main/instalar_nova.sh | NOVA_ANTIGRAVITY_OK=1 bash"
+    exit 1
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd || echo "")"
