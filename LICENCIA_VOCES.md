@@ -2,6 +2,8 @@
 
 **Las voces «Ayla» y «Marina» NO están cubiertas por la licencia MIT de este repositorio.** Se rigen únicamente por esta licencia.
 
+> **Desde la v3.4.2 los archivos de las Voces ya no están en este repositorio público.** Se descargan aparte, solo después de aceptar esta licencia. Sin ellos, Nova habla con la voz del sistema.
+
 ## 1. Qué protege esta licencia
 
 Los archivos de voz de Nova y todo lo que se genere con ellos:

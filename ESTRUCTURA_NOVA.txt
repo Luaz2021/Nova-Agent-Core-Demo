@@ -1,5 +1,5 @@
 ==========================================================================================
- NOVA AGENT · ESTRUCTURA DEL REPOSITORIO PUBLICO (version 3.4.1, 30/11/2026)
+ NOVA AGENT · ESTRUCTURA DEL REPOSITORIO PUBLICO (version 3.4.2, 30/11/2026)
  Creado por Saul Alexander Martinez Rivas (@Luaz2021). Licencia MIT (las voces Ayla y Marina NO: LICENCIA_VOCES.md).
  PARA QUIEN HAGA EL PROXIMO PARCHE (persona o IA): lee esto ENTERO antes de tocar nada y, al terminar, ACTUALIZA
  este archivo (estructura, compatibilidad y el registro de cambios del final). Es el mapa del repo.
@@ -108,6 +108,23 @@ clonador/motor/ojos_hydrogen.py (v3.4): Hydrogen (CLI agy) mira capturas; Intern
 ------------------------------------------------------------------------------------------
 6. REGISTRO DE CAMBIOS (lo mas nuevo arriba)
 ------------------------------------------------------------------------------------------
+v3.4.2 (30/11/2026) · AUTOPROTECCION DEL HOOK, VOCES FUERA DEL REPO Y README NUEVO
+  FALLO: Nova podia reescribir su propio hook sin preguntar ($env:USERPROFILE/$HOME en la ruta, python -c open(..,'w'),
+    scripts propios, actualizadores) o con un clic (cd + ruta relativa, buscar_python.bat, modulos que importa el hook).
+  - nova_core/nova_hook.py: autoproteccion_hook() ANTES de todo y sin permiso que valga. Archivos del hook intocables
+    (HOOK_ARCHIVOS + prueba_hook*.py + hooks.json + __pycache__ y .py nuevos en la raiz de nova_core); en comandos se
+    expande la casa y se busca el NOMBRE; scripts de usar y tirar se leen antes de lanzarlos; el codigo que Nova
+    escribe en sus herramientas se revisa al escribirlo; cifrado y rutas a trozos en .gemini = clic; actualizadores
+    oficiales = clic. Mensajes con "BLINDADO" (permiso_director no los salta).
+  - nova_core/prueba_hook_autoproteccion.py: bateria nueva, 48/48 en casa falsa. 198 scripts del repo instalados segun
+    el manifest: solo se frenan los archivos del hook y los actualizadores (sin falsos positivos).
+  - Voces Ayla y Marina (herramientas/voz_clon/voces/) FUERA del repo publico (grabaciones de personas reales). Se
+    descargan aparte tras aceptar LICENCIA_VOCES.md; sin ellas, voz del sistema. Los equipos ya instalados las conservan
+    (el actualizador no borra).
+  - README reescrito: modelos actuales (Hydrogen x1, Carbon/Neon x4, Claude Sonnet x4 / Opus x10; sin Flash, Argon ni
+    GPT), cupo por familias (una bolsa Gemini y otra Claude), seccion de seguridad, catalogo resumido en los 9 indices.
+  PENDIENTE (plan de proteccion, fase 2): versiones firmadas con minisign y actualizador que comprueba la firma.
+
 v3.4.1 (30/11/2026) · ARREGLO DE INSTALACION EN EQUIPOS LIMPIOS (Windows)
   FALLO: lxml 6.2.1 (lo pide python-pptx) no trae paquete compilado para Python 3.14 en Windows: sin Visual Studio, uv
     fallaba y NO instalaba NINGUNA libreria -> sin guardian de tokens, puente, aduana de claves ni voz.

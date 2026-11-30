@@ -39,7 +39,9 @@ BASE = Path(os.environ.get("NOVA_VOZ_CLON") or Path.home() / "nova_voz_clon")
 PY_ENV = BASE / "env_fq" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")  # entorno de faster-qwen3-tts
 VOCES = BASE / "voces"
 AQUI = Path(__file__).resolve().parent
-VOCES_PACK = AQUI / "voces"  # v3.2: las oficiales llegan con Nova (y con cada parche)
+# v3.4.2: las voces oficiales (Ayla y Marina) ya NO viajan en el repo publico: son grabaciones de personas reales y
+# se descargan aparte, tras aceptar LICENCIA_VOCES.md. Si no estan, Nova usa la voz del sistema.
+VOCES_PACK = AQUI / "voces"
 LICENCIA_OK = BASE / "licencia_voces_aceptada.json"  # lo escribe el instalador tras escribir ACEPTO
 OFICIALES = {"ayla", "marina"}
 SALIDAS = BASE / "salidas"
