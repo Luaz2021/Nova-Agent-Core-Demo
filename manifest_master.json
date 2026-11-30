@@ -1,7 +1,7 @@
 {
-    "Version": "3.4.3",
+    "Version": "3.4.4",
     "Engine": "NovaManifestGuardian v3",
-    "GeneratedAt": "2026-11-30 13:03:46",
+    "GeneratedAt": "2026-11-30 13:30:48",
     "TotalComponents": 1274,
     "Components": [
         {
@@ -10,8 +10,8 @@
             "Type": "Rule",
             "RelativePath": "GEMINI.md",
             "TargetRelative": "config/GEMINI.md",
-            "SizeBytes": 23193,
-            "SHA256": "03C8748448B0EA263E3834F40B43CA38E6F1868D79223B100BB3C7E3F64E46B1"
+            "SizeBytes": 23549,
+            "SHA256": "A43A6160750FEB0090203A899CA8B962C43553C2592F1634A35D34C5EC109193"
         },
         {
             "Id": "config_ayuda_md",
@@ -109,8 +109,8 @@
             "Type": "Script",
             "RelativePath": "scripts/nova_bot.py",
             "TargetRelative": "antigravity/scripts/nova_bot.py",
-            "SizeBytes": 2552,
-            "SHA256": "8F2E3D926B49FA2124F1B31F1F09B777A4A2360FDA507CC54713CCB2CCB9886F"
+            "SizeBytes": 12529,
+            "SHA256": "9AA974D3CF378FC3B2E81995EF908369560612EFB930F379FF8BFBD46744BB66"
         },
         {
             "Id": "script_scripts_nova_brave_bridge_v3_py",
@@ -631,8 +631,8 @@
             "Type": "File",
             "RelativePath": "nova_core/nova_hook_turno.py",
             "TargetRelative": "nova_core/nova_hook_turno.py",
-            "SizeBytes": 82840,
-            "SHA256": "6F78E228520939D68FE984507AFB7B65D2A446EC460EFCC1B155EB379072F423"
+            "SizeBytes": 83469,
+            "SHA256": "EEE0E8CA5DA1D933EF125EA126FB95731D278A446994DD59986D4DE87768F849"
         },
         {
             "Id": "file_nova_core_nova_hooks_config_json",

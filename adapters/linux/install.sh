@@ -36,6 +36,7 @@ if [ -z "$PY" ]; then
     exit 1
 fi
 
+INICIO_INSTALACION="$(date +%s)"   # v3.4.3: el bot mira que Nova reciba un mensaje DESPUES de esto
 clear 2>/dev/null || true
 echo "=========================================================="
 # v3.4.2: version del manifest (antes iba a mano y decia v3.1)
@@ -45,38 +46,13 @@ echo "   Arquitecta de Software & Copiloto Tecnico Senior ($SO) "
 echo "=========================================================="
 echo ""
 
-printf "Cual es tu nombre o como te gusta que te llamen? [Desarrollador]: "
+# v3.4.3: solo tu nombre. La profesion, el informe mensual y lo opcional te los pregunta Nova en el chat.
+printf "Como te llamas o como quieres que te llame Nova? [Desarrollador]: "
 read -r nombre || nombre=""
 if [ -z "$nombre" ]; then nombre="Desarrollador"; fi
-
-echo ""
-echo "[PRIVACIDAD Y MEJORA CONTINUA]"
-echo "Si quieres ayudar a mejorar Nova, una vez al mes te propondra enviar un informe con:"
-echo "- las lecciones que aprendio, las entradas nuevas de tu servilleta y el TIPO de errores que cometio."
-echo "- Nada de tu equipo, tus proyectos, rutas, correos ni claves. Tu lo revisas y decides si lo envias."
-printf "Quieres que Nova te lo proponga? (s/n) [s]: "
-read -r optIn || optIn=""
-telemetryEnabled="true"
-if [ "$optIn" = "n" ] || [ "$optIn" = "N" ]; then telemetryEnabled="false"; fi
-
-echo ""
-echo "En que te enfocas o cual es tu profesion/estudios?"
-echo "  [1] Estudiante (DAM / DAW / Informatica / Ingenieria)"
-echo "  [2] Desarrollador Frontend / Web (React, Next.js, UI)"
-echo "  [3] Desarrollador Backend / Datos (Java, Spring, Python, SQL)"
-echo "  [4] Fullstack / DevOps / Ciberseguridad"
-echo "  [5] Emprendedor / No-Programador (Quiero crear proyectos)"
-printf "Elige una opcion [1-5]: "
-read -r profOpcion || profOpcion=""
-
-case "$profOpcion" in
-    1) profesion="Estudiante de Informatica / Desarrollo de Software"; pedagogia="mentor_didactico" ;;
-    2) profesion="Desarrollador Frontend & UI"; pedagogia="socio_trinchera" ;;
-    3) profesion="Desarrollador Backend & Bases de Datos"; pedagogia="socio_trinchera" ;;
-    4) profesion="Ingeniero Fullstack & DevSecOps"; pedagogia="socio_trinchera" ;;
-    5) profesion="Emprendedor / Constructor de Productos Digitales"; pedagogia="producto_llave_en_mano" ;;
-    *) profesion="Desarrollador de Software"; pedagogia="auto_detect" ;;
-esac
+telemetryEnabled="false"   # el informe mensual es OPT-IN: Nova te lo propone en el chat y por defecto es NO
+profesion=""
+pedagogia="auto_detect"
 
 # ---------------------------------------------------------------- 1. Escaner de hardware (0 tokens)
 echo ""
@@ -106,22 +82,16 @@ echo "  - Memoria RAM: ${ramGB} GB"
 echo "  - Tarjeta GPU: $gpuName"
 echo "  - Disco Libre: ${freeDiskGB} GB"
 
-quiereIA="false"
+quiereIA="false"   # v3.4.3: la IA local te la ofrece Nova en el chat (nova_bot.py instalar ia-local)
 if [ "$ramGB" -lt 12 ] || [ "$freeDiskGB" -lt 15 ]; then
     hwTier="BASICO_CLOUD_ONLY"
-    echo "  - Veredicto  : MODO NUBE (protegemos tu RAM y tu bateria; sin IA local)"
+    echo "  - Veredicto  : MODO NUBE (sin IA local: protegemos tu RAM y tu bateria)"
 elif [ "$ramGB" -ge 16 ]; then
     hwTier="OPTIMO_GPU"
-    echo "  - Veredicto  : POTENCIA OPTIMA PARA IA LOCAL"
-    printf "Activo la IA local (Ollama + qwen3.5:9b + InternVL3.5 8B, ~12 GB)? (s/n) [s]: "
-    read -r askAi || askAi=""
-    if [ "$askAi" != "n" ] && [ "$askAi" != "N" ]; then quiereIA="true"; fi
+    echo "  - Veredicto  : apto para IA local (Nova te la ofrecera en el chat)"
 else
     hwTier="GAMA_MEDIA"
-    echo "  - Veredicto  : GAMA MEDIA (IA local ligera opcional)"
-    printf "Activo la IA local ligera (Ollama + qwen3.5:4b + InternVL3.5 4B, ~6,5 GB)? (s/n) [n]: "
-    read -r askAi || askAi=""
-    if [ "$askAi" = "s" ] || [ "$askAi" = "S" ]; then quiereIA="true"; fi
+    echo "  - Veredicto  : apto para IA local ligera (Nova te la ofrecera en el chat)"
 fi
 echo "----------------------------------------------------------"
 
@@ -151,6 +121,7 @@ perfil.update({
     "nombre": e["NOVA_NOMBRE"], "profesion": e["NOVA_PROFESION"], "sistema_operativo": e["NOVA_SO"],
     "fecha_instalacion": time.strftime("%Y-%m-%d %H:%M:%S"), "pedagogia_calibrada": e["NOVA_PEDAGOGIA"],
     "telemetry_opt_in": e["NOVA_TELEMETRIA"] == "true",
+    "extras_ofrecidos": False,  # v3.4.3: Nova ofrece en el chat claves, IA local y voz (luego True)
     "hardware": {"cpu": e["NOVA_CPU"], "ram_gb": int(e["NOVA_RAM"] or 0), "gpu": e["NOVA_GPU"],
                  "free_disk_gb": int(e["NOVA_DISCO"] or 0), "tier": e["NOVA_TIER"]},
 })
@@ -229,56 +200,12 @@ fi
 DOCTOR_OK=0
 if "$PY" "$GEMINI_DIR/scripts/nova_doctor.py" --reparar; then DOCTOR_OK=1; fi
 
-# ---------------------------------------------------------------- 3. IA local (opcional)
-if [ "$quiereIA" = "true" ]; then
-    "$PY" "$GEMINI_DIR/scripts/nova_instalar_ia_local.py" --perfil "$hwTier" < /dev/tty || \
-        echo "[AVISO] La IA local no quedo lista. Repitelo cuando quieras: \"$PY\" \"$GEMINI_DIR/scripts/nova_instalar_ia_local.py\""
-fi
-
-# ---------------------------------------------------------------- 3b. Voz propia de Nova (opcional)
-VOZ_SH="$GEMINI_DIR/herramientas/voz_clon/instalar.sh"
-puedeVoz=""
-if [ "$SO" = "macOS" ] && [ "$(uname -m)" = "arm64" ] && [ "$ramGB" -ge 8 ]; then
-    puedeVoz="chip Apple, ~2 GB, experimental"
-elif command -v nvidia-smi >/dev/null 2>&1; then
-    vramVoz="$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -n 1 | tr -d ' ')"
-    [ -n "$vramVoz" ] && [ "$vramVoz" -ge 6000 ] && [ "$freeDiskGB" -ge 12 ] && puedeVoz="GPU NVIDIA, ~9 GB"
-fi
-echo ""
-if [ -n "$puedeVoz" ] && [ -f "$VOZ_SH" ]; then
-    echo "[VOZ] Tu equipo puede usar la voz propia de Nova (Ayla) y del guardian (Marina), generadas en local ($puedeVoz)."
-    echo "      Son voces de personas reales (espanolas) autorizadas SOLO para uso dentro de Nova (LICENCIA_VOCES.md, ley espanola)."
-    echo "      Prohibido extraerlas, clonarlas con otras herramientas, suplantar a sus titulares o el uso comercial: el mal uso puede acarrear acciones civiles y penales."
-    printf "Aceptas esa licencia e instalo la voz de Nova? (s/n) [n]: "
-    read -r askVoz || askVoz=""
-    if [ "$askVoz" = "s" ] || [ "$askVoz" = "S" ]; then
-        sh "$VOZ_SH" --aceptado < /dev/tty || echo "[AVISO] La voz no quedo lista: Nova usara la voz del sistema."
-    fi
-else
-    echo "[VOZ] Nova usara la voz del sistema (la voz propia necesita un Mac con chip Apple o una GPU NVIDIA)."
-fi
-
-# ---------------------------------------------------------------- 4. Claves opcionales (tipo "iniciar sesion")
-echo ""
-printf "Quieres configurar ahora tus claves gratuitas opcionales (OpenRouter, Groq...)? (s/n) [n]: "
-read -r askKeys || askKeys=""
-if [ "$askKeys" = "s" ] || [ "$askKeys" = "S" ]; then
-    "$PY" "$GEMINI_DIR/scripts/nova_claves.py" < /dev/tty || true   # v3.4.3: ventana con comprobacion (sin pantalla, consola)
-fi
-
-echo ""
-echo "[CONFIGURACION DE PERMISOS DEL IDE]"
-echo "Nova respeta siempre la Ley 1 (pedir tu permiso en el chat antes de tocar tu codigo)."
-printf "Habilito la lectura fluida de ~/.gemini/antigravity/memory y skills sin popups? (s/n) [s]: "
-read -r askTurbo || askTurbo=""
-if [ "$askTurbo" != "n" ] && [ "$askTurbo" != "N" ] && [ ! -f "$CONFIG_DIR/config.json" ]; then
-    printf '{\n  "userSettings": {\n    "nonWorkspaceFileAccessPolicy": "AGENT_SETTING_POLICY_ALLOW"\n  }\n}\n' > "$CONFIG_DIR/config.json"
-    echo "[OK] Lectura fluida de skills/memoria habilitada (Ley 1 intacta)."
-fi
+# ---------------------------------------------------------------- 3. Lo opcional, ahora lo ofrece Nova
+# v3.4.3: SOLO LO BASICO. La IA local, el pack de voz, las claves y los permisos del IDE ya no se preguntan aqui:
+# te los ofrece Nova en el chat, de uno en uno, y los instala su bot con tu permiso (nova_bot.py).
 
 PROMPT_FILE="$GEMINI_DIR/primer_mensaje.txt"
-printf 'Hola Nova, soy %s (%s). Verifica mi perfil_usuario.json y confirmame en 2 o 3 lineas que todo esta listo.\n' "$nombre" "$profesion" > "$PROMPT_FILE"
-
+printf 'Hola Nova, soy %s. Acabo de instalarte: presentate en 3 lineas y ofreceme lo opcional de uno en uno.\n' "$nombre" > "$PROMPT_FILE"
 # Portapapeles: macOS (pbcopy), Linux Wayland (wl-copy) o X11 (xclip / xsel)
 if command -v pbcopy >/dev/null 2>&1; then pbcopy < "$PROMPT_FILE" 2>/dev/null || true
 elif command -v wl-copy >/dev/null 2>&1; then wl-copy < "$PROMPT_FILE" 2>/dev/null || true
@@ -286,27 +213,35 @@ elif command -v xclip >/dev/null 2>&1; then xclip -selection clipboard < "$PROMP
 elif command -v xsel >/dev/null 2>&1; then xsel --clipboard --input < "$PROMPT_FILE" 2>/dev/null || true
 fi
 
+# ---------------------------------------------------------------- 4. Comprobacion de punta a punta (v3.4.3)
+# El hook frena de verdad y Antigravity carga a Nova (cerrarlo, abrirlo y esperar tu primer mensaje). Lo hace el bot.
 echo ""
-# v3.4.2: el cartel dice la VERDAD segun el Doctor
-if [ "$DOCTOR_OK" = "1" ]; then FIN="INSTALACION COMPLETADA"; else FIN="INSTALACION INCOMPLETA (mira los fallos del Doctor arriba)"; fi
+echo "=========================================================="
+echo "   ULTIMO PASO: COMPROBAR QUE ANTIGRAVITY YA ES NOVA"
+echo "=========================================================="
+echo "Tu primer mensaje (pegalo en el chat de Antigravity; ya esta copiado si se pudo):"
+cat "$PROMPT_FILE"
+VERIF=3
+if [ -f "$GEMINI_DIR/scripts/nova_bot.py" ]; then
+    if "$PY" "$GEMINI_DIR/scripts/nova_bot.py" verificar --desde "$INICIO_INSTALACION"; then VERIF=0; else VERIF=$?; fi
+fi
+
+# El cartel dice la VERDAD (v3.4.2): Doctor + hook + Antigravity
+if [ "$DOCTOR_OK" != "1" ] || [ "$VERIF" = "1" ]; then FIN="INSTALACION INCOMPLETA (mira los fallos de arriba)"
+elif [ "$VERIF" = "0" ]; then FIN="INSTALACION COMPLETADA: Antigravity ya es Nova"
+else FIN="INSTALADA, SIN COMPROBAR DEL TODO (mira arriba)"; fi
+echo ""
 echo "=========================================================================="
 echo "   NOVA AGENT v${VERSION_NOVA:-?} - $FIN ($nombre)"
 echo "   Arquitectura creada por Saul Alexander Martinez Rivas (@Luaz2021)"
 echo "=========================================================================="
-echo "ATAJOS RAPIDOS EN EL CHAT:"
-echo "  - 'hola' / 'continuamos'        -> Retoma tu sesion donde la dejaste."
-echo "  - '/ayuda' o 'ayuda'            -> Guia completa (AYUDA.md)."
-echo "  - 'Nuevo proyecto: [idea]'      -> Planifica el sprint contigo antes de picar codigo."
-echo "  - 'Nova, hazme una web para...' -> Web minimalista desde la biblioteca (0 tokens de nube)."
-echo "  - 'Nova, instala la IA local'   -> Ollama + modelos locales cuando quieras."
-echo "  - 'Nova, busca actualizaciones' -> Parches oficiales sin tocar tus notas."
-echo ""
-echo "LINEA DIRECTA CON EL CREADOR (SAUL MARTINEZ):"
-echo "  - '/creador [mensaje]'          -> Envia una duda, idea o saludo."
-echo "  - '/reportar-fallo'             -> Envia un fallo resuelto para mejorar el Core."
-echo "  - '/enviar-informe'             -> Lecciones y errores de Nova (tu lo revisas antes)."
-echo "=========================================================================="
-if [ "$DOCTOR_OK" != "1" ]; then echo "[!] OJO: algo no quedo bien. Reparalo con:  \"$PY\" \"$GEMINI_DIR/scripts/nova_reparar.py\""; fi
-echo "Pega este primer mensaje al abrir Antigravity (ya esta en tu portapapeles si se pudo):"
-cat "$PROMPT_FILE"
+echo "LO OPCIONAL (te lo ofrece Nova en el chat, de uno en uno, y lo instala su bot con tu permiso):"
+echo "  - Tus claves de API ........ 'Nova, configura mis claves'  (ventana que las comprueba)"
+echo "  - IA local (Ollama) ........ 'Nova, instala la IA local'"
+echo "  - Pack de voz (Ayla) ....... 'Nova, instala la voz'  (chip Apple o GPU NVIDIA; aceptas tu la licencia)"
+echo "ATAJOS: 'hola' (retoma la sesion) | '/ayuda' | 'Nuevo proyecto: [idea]' | 'Nova, revisate' | '/actualizar-nova'"
+echo "CREADOR: '/creador [mensaje]' | '/reportar-fallo' | '/enviar-informe' (tu lo revisas)"
+if [ "$DOCTOR_OK" != "1" ] || [ "$VERIF" != "0" ]; then
+    echo "[!] Si algo no quedo bien, reparalo con:  \"$PY\" \"$GEMINI_DIR/scripts/nova_reparar.py\""
+fi
 echo "=========================================================================="

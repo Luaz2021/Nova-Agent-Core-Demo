@@ -1123,8 +1123,23 @@ def aviso_agents(datos: dict) -> str:
     return ""
 
 
+LATIDO = Path.home() / ".gemini" / "antigravity" / "memory" / "registros" / "latido_nova.json"
+
+
+def latido(datos: dict) -> None:
+    """v3.4.3: marca de "Nova ha recibido un mensaje en Antigravity". La mira el instalador (nova_bot.py verificar)
+    para comprobar de punta a punta que Antigravity carga a Nova. Sin el texto del mensaje: solo la hora."""
+    try:
+        LATIDO.parent.mkdir(parents=True, exist_ok=True)
+        LATIDO.write_text(json.dumps({"hora": time.time(), "conv": str(datos.get("conversationId", ""))[:8]}),
+                          encoding="utf-8")
+    except OSError:
+        pass
+
+
 def pre(datos: dict) -> dict:
     pedido = str(datos.get("lastUserInput") or "")
+    latido(datos)
     apuntar_autorizacion(datos)
     pasos = []
     aviso_v = consentimiento_voces(pedido)
