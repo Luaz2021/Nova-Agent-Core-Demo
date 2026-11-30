@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-label="Nova Agent: tu ingeniera de software dentro de Google Antigravity">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e0b3d"/>
+      <stop offset="0.45" stop-color="#3b0f7a"/>
+      <stop offset="1" stop-color="#0b3b6e"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.78" cy="0.42" r="0.45">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#7c3aed" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nucleo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#e9d5ff"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titulo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c4b5fd"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="400" fill="url(#cielo)"/>
+  <rect width="1280" height="400" fill="url(#halo)"/>
+
+  <!-- estrellas que parpadean -->
+  <g fill="#ffffff">
+    <circle cx="90" cy="60" r="1.6"><animate attributeName="opacity" values="0.2;1;0.2" dur="3.2s" repeatCount="indefinite"/></circle>
+    <circle cx="210" cy="330" r="1.2"><animate attributeName="opacity" values="1;0.3;1" dur="4.1s" repeatCount="indefinite"/></circle>
+    <circle cx="430" cy="40" r="1.4"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.7s" repeatCount="indefinite"/></circle>
+    <circle cx="610" cy="360" r="1.8"><animate attributeName="opacity" values="1;0.2;1" dur="3.6s" repeatCount="indefinite"/></circle>
+    <circle cx="700" cy="70" r="1.1"><animate attributeName="opacity" values="0.4;1;0.4" dur="5s" repeatCount="indefinite"/></circle>
+    <circle cx="1180" cy="50" r="1.7"><animate attributeName="opacity" values="1;0.3;1" dur="2.9s" repeatCount="indefinite"/></circle>
+    <circle cx="1230" cy="300" r="1.3"><animate attributeName="opacity" values="0.3;1;0.3" dur="3.9s" repeatCount="indefinite"/></circle>
+    <circle cx="860" cy="370" r="1.2"><animate attributeName="opacity" values="1;0.4;1" dur="4.4s" repeatCount="indefinite"/></circle>
+    <circle cx="330" cy="200" r="0.9" opacity="0.6"/>
+    <circle cx="540" cy="250" r="0.8" opacity="0.5"/>
+    <circle cx="1100" cy="210" r="0.9" opacity="0.6"/>
+    <circle cx="40" cy="250" r="0.8" opacity="0.5"/>
+  </g>
+
+  <!-- la estrella Nova con sus orbitas -->
+  <g transform="translate(1000 170)">
+    <ellipse rx="170" ry="58" fill="none" stroke="#c4b5fd" stroke-opacity="0.35" stroke-width="1.5" transform="rotate(-18)"/>
+    <ellipse rx="120" ry="40" fill="none" stroke="#67e8f9" stroke-opacity="0.35" stroke-width="1.2" transform="rotate(24)"/>
+    <g transform="rotate(-18)">
+      <circle r="5" fill="#67e8f9">
+        <animateMotion dur="9s" repeatCount="indefinite" path="M170,0 A170,58 0 1,1 -170,0 A170,58 0 1,1 170,0"/>
+      </circle>
+    </g>
+    <g transform="rotate(24)">
+      <circle r="4" fill="#f0abfc">
+        <animateMotion dur="6s" repeatCount="indefinite" path="M-120,0 A120,40 0 1,1 120,0 A120,40 0 1,1 -120,0"/>
+      </circle>
+    </g>
+    <circle r="62" fill="url(#nucleo)">
+      <animate attributeName="r" values="58;66;58" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <path d="M0,-44 L9,-9 L44,0 L9,9 L0,44 L-9,9 L-44,0 L-9,-9 Z" fill="#ffffff"/>
+  </g>
+
+  <!-- texto -->
+  <text x="80" y="170" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="84" font-weight="800" fill="url(#titulo)" letter-spacing="-1">Nova Agent</text>
+  <text x="84" y="222" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="27" fill="#e9d5ff">Tu ingeniera de software dentro de Google Antigravity</text>
+
+  <g font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="600">
+    <rect x="84" y="262" rx="17" width="262" height="34" fill="#ffffff" fill-opacity="0.12" stroke="#c4b5fd" stroke-opacity="0.5"/>
+    <text x="215" y="285" text-anchor="middle" fill="#ffffff">🛡️ Reglas que no se saltan</text>
+    <rect x="360" y="262" rx="17" width="184" height="34" fill="#ffffff" fill-opacity="0.12" stroke="#c4b5fd" stroke-opacity="0.5"/>
+    <text x="452" y="285" text-anchor="middle" fill="#ffffff">🧠 Memoria local</text>
+    <rect x="558" y="262" rx="17" width="146" height="34" fill="#ffffff" fill-opacity="0.12" stroke="#c4b5fd" stroke-opacity="0.5"/>
+    <text x="631" y="285" text-anchor="middle" fill="#ffffff">⚡ 171 skills</text>
+  </g>
+</svg>
