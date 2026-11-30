@@ -1,7 +1,7 @@
 {
-    "Version": "3.4.2",
+    "Version": "3.4.3",
     "Engine": "NovaManifestGuardian v3",
-    "GeneratedAt": "2026-11-30 12:39:21",
+    "GeneratedAt": "2026-11-30 12:47:01",
     "TotalComponents": 1273,
     "Components": [
         {
@@ -181,8 +181,8 @@
             "Type": "Script",
             "RelativePath": "scripts/nova_doctor.ps1",
             "TargetRelative": "antigravity/scripts/nova_doctor.ps1",
-            "SizeBytes": 27280,
-            "SHA256": "B055EA83982A0480BB9120CAF27D1BF817D8DCA529142577F9022C571E8E386E"
+            "SizeBytes": 28607,
+            "SHA256": "12C32DB7E9A3A77BDF58E4E2E23F4638733C6E081025BC37A3A22A908BEFFC60"
         },
         {
             "Id": "script_scripts_nova_doctor_py",
@@ -271,8 +271,8 @@
             "Type": "Script",
             "RelativePath": "scripts/nova_reparar.py",
             "TargetRelative": "antigravity/scripts/nova_reparar.py",
-            "SizeBytes": 13248,
-            "SHA256": "8F61B67AC73E0536EF56891B731DD323D8F4929FD9F3AD7FE4B7DC1CEB5204DC"
+            "SizeBytes": 13708,
+            "SHA256": "F8AB02F0276224B0D84D41B74B70724FD68DDBB86C154D9537806CFCA917EB70"
         },
         {
             "Id": "script_scripts_nova_revisor_py",
@@ -406,8 +406,8 @@
             "Type": "Script",
             "RelativePath": "scripts/session_guard.ps1",
             "TargetRelative": "antigravity/scripts/session_guard.ps1",
-            "SizeBytes": 10288,
-            "SHA256": "849B05BCF566ACC7BBC2ADC834E59B5E8862A5A07A64CB5B276CB0FBAF17FD4B"
+            "SizeBytes": 10639,
+            "SHA256": "2A7CB64203C14E58D07CD96A56995DFF5D63BAEA14B7DF81F26ED3388510F213"
         },
         {
             "Id": "script_scripts_start_awake_sentinel_vbs",
@@ -3028,8 +3028,8 @@
             "Type": "File",
             "RelativePath": "herramientas/voz/nova_voz.py",
             "TargetRelative": "antigravity/herramientas/voz/nova_voz.py",
-            "SizeBytes": 68275,
-            "SHA256": "C2EAE4F9A3D3EF70D18504AAF94109DD8B33680A8F1D787E6D069581E9849844"
+            "SizeBytes": 69541,
+            "SHA256": "90FF03A85790BA2265BEB7C04128DD1164B52E69D017D10451B22C7F0BC26E18"
         },
         {
             "Id": "file_herramientas_voz_nova_voz_live_bat",

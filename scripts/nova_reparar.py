@@ -43,6 +43,7 @@ RONDAS = 3
 PRUEBA = bool(os.environ.get("NOVA_DOCTOR_SIN_PS"))  # pruebas en casa falsa: no toca servicios ni el Inicio de Windows
 MODULOS = ["sounddevice", "numpy", "speech_recognition", "websocket", "edge_tts", "vosk", "PIL", "pystray", "pymupdf",
            "docx", "openpyxl", "pptx", "playwright", "aiohttp", "psutil", "imageio_ffmpeg", "watchdog"]
+MODULOS_VOZ = {"sounddevice", "speech_recognition", "edge_tts", "vosk", "pystray"}  # opcionales (igual que el Doctor)
 SIN_VENTANA = 0x08000000 if WIN else 0
 res: list[dict] = []
 
@@ -131,10 +132,15 @@ def paso_python() -> bool:
     else:  # la ultima linea lista las que fallan; vacia = ninguna
         ultima = out.strip().splitlines()[-1] if out.strip() else ""
         faltan = [m for m in ultima.split(",") if m]
-    if faltan:
-        nota("python", "FALLA", f"librerias que no se importan: {', '.join(faltan)}")
+    # v3.4.2: sin las librerias SOLO de voz Nova funciona (voz del sistema; aduana, guardianes y hooks intactos): AVISO
+    voz = [m for m in faltan if m in MODULOS_VOZ]
+    base = [m for m in faltan if m not in MODULOS_VOZ]
+    if base:
+        nota("python", "FALLA", f"librerias que no se importan: {', '.join(base)}")
         return False
-    nota("python", "OK", f"Python de Nova con sus {len(MODULOS)} librerias")
+    nota("python", "OK", "Python de Nova con sus librerias imprescindibles")
+    if voz:
+        nota("voz", "AVISO", f"sin librerias de voz ({', '.join(voz)}): Nova habla con la voz del sistema")
     return True
 
 

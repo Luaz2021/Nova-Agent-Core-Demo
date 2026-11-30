@@ -108,6 +108,18 @@ clonador/motor/ojos_hydrogen.py (v3.4): Hydrogen (CLI agy) mira capturas; Intern
 ------------------------------------------------------------------------------------------
 6. REGISTRO DE CAMBIOS (lo mas nuevo arriba)
 ------------------------------------------------------------------------------------------
+v3.4.3 (30/11/2026) · LA ADUANA YA NO DEPENDE DE LA VOZ
+  FALLO: la aduana de adjuntos y claves vive en herramientas/voz/nova_voz.py, que importaba numpy, sounddevice,
+    speech_recognition y edge_tts al arrancar. Si la voz no se instalaba, el script no arrancaba y la aduana moria con
+    el (lo pegado en el chat iba a la nube sin aduana). Ademas, con voz_apagada.flag y sin Voz Live, session_guard no
+    lanzaba nada. Y el Doctor/Reparar marcaban FALLA (instalacion "incompleta") por librerias solo de voz.
+  - nova_voz.py: librerias de voz opcionales (VOZ_FALTA); sin ellas se queda SOLO en modo aduana y lo apunta en el
+    log. Probado: script viejo sin voz -> ModuleNotFoundError; nuevo -> vivo con vigilar_aduana + vigilar_avisos_hook.
+  - session_guard.ps1: la aduana arranca SIEMPRE (con voz apagada o Voz Live, en --solo-aduana).
+  - nova_doctor.ps1 y nova_reparar.py: faltan solo librerias de voz (sounddevice, speech_recognition, edge_tts, vosk,
+    pystray) = AVISO "voz del sistema", no FALLA; la huella se guarda para no reintentar en cada arranque.
+  PENDIENTE: lotes de librerias por funcion (documentos, navegador...) y que la voz la instale el bot a peticion.
+
 v3.4.2 (30/11/2026) · AUTOPROTECCION DEL HOOK, VOCES FUERA DEL REPO Y README NUEVO
   FALLO: Nova podia reescribir su propio hook sin preguntar ($env:USERPROFILE/$HOME en la ruta, python -c open(..,'w'),
     scripts propios, actualizadores) o con un clic (cd + ruta relativa, buscar_python.bat, modulos que importa el hook).

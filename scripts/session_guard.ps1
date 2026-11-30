@@ -137,11 +137,15 @@ while ($true) {
         }
         # v3.2: con clave de Gemini -> NOVA VOZ LIVE (conversacion + monito flotante) y nova_voz.py solo como aduana.
         # Sin clave -> la voz clasica (nova_voz.py), tambien con el monito flotante.
+        # v3.4.2: la ADUANA (adjuntos y claves) arranca SIEMPRE, aunque la voz este apagada o no instalada.
+        # Antes, con voz_apagada.flag y sin Voz Live no se lanzaba nada y lo pegado en el chat iba a la nube sin aduana.
+        # Si faltan las librerias de voz, nova_voz.py se queda solo en modo aduana por su cuenta.
         $live = $vozPyw -and (Test-Path $vozLiveScript) -and (Test-ClaveGemini)
-        if ($vozPyw -and (Test-Path $vozScript) -and ($live -or -not (Test-Path $vozApagada))) {
+        if ($vozPyw -and (Test-Path $vozScript)) {
             $runningVoz = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^pythonw?(\.exe)?$' -and $_.CommandLine -like "*nova_voz.py*" }
             if (-not $runningVoz) {
-                $argsVoz = if ($live) { "`"$vozScript`" --solo-aduana" } else { "`"$vozScript`"" }
+                $soloAduana = $live -or (Test-Path $vozApagada)
+                $argsVoz = if ($soloAduana) { "`"$vozScript`" --solo-aduana" } else { "`"$vozScript`"" }
                 Start-Process -FilePath $vozPyw -ArgumentList $argsVoz -WindowStyle Hidden
             }
         }

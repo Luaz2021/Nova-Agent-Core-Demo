@@ -146,12 +146,24 @@ if (-not $uv) {
 $huellaQuiere = ""
 if (Test-Path -LiteralPath $Req) { $huellaQuiere = (Get-FileHash -LiteralPath $Req -Algorithm SHA256).Hash + "|" + $PyVer }
 $huellaTiene = if (Test-Path -LiteralPath $Huella) { (Get-Content -LiteralPath $Huella -Raw).Trim() } else { "" }
+# v3.4.2: las librerias SOLO de voz no son imprescindibles. Si faltan, Nova usa la voz del sistema y la aduana, los
+# guardianes y los hooks siguen funcionando: es un AVISO, no un FALLO (antes marcaba la instalacion como incompleta y
+# reintentaba instalarlas en cada arranque).
+$ModulosVoz = @("sounddevice", "speech_recognition", "edge_tts", "vosk", "pystray")
+$PaquetesVoz = '^(sounddevice|SpeechRecognition|edge-tts|vosk|pystray|google-genai)\b'
+function Nota-VozSinLibrerias([string[]]$lista) {
+    if ($lista.Count -gt 0) {
+        Nota "voz" "AVISO" "sin librerias de voz ($($lista -join ', ')): Nova habla con la voz del sistema. La aduana, los guardianes y los hooks funcionan."
+    }
+}
 $faltan = Prueba-Modulos $EnvPy
-$envSano = (Test-Path -LiteralPath $EnvPy) -and ($faltan.Count -eq 0) -and ($huellaTiene -eq $huellaQuiere)
+$faltanBase = @($faltan | Where-Object { $_ -and ($ModulosVoz -notcontains $_) })
+$envSano = (Test-Path -LiteralPath $EnvPy) -and ($faltanBase.Count -eq 0) -and ($huellaTiene -eq $huellaQuiere)
 
 if ($envSano) {
     $ver = (& $EnvPy -c "import platform; print(platform.python_version())" 2>$null)
-    Nota "python" "OK" "Python de Nova $ver con sus $($Modulos.Count) librerias"
+    Nota "python" "OK" "Python de Nova $ver con sus librerias imprescindibles"
+    Nota-VozSinLibrerias @($faltan | Where-Object { $ModulosVoz -contains $_ })
 } elseif (-not $uv) {
     Nota "python" "FALLA" "falta uv para montar el Python de Nova"
 } elseif (-not (Test-Path -LiteralPath $Req)) {
@@ -173,10 +185,14 @@ if ($envSano) {
     }
     $rotas = @(Instala-Librerias $uv $EnvPy $Req ([ref]$detalle))
     $faltan = Prueba-Modulos $EnvPy
-    if ((Test-Path -LiteralPath $EnvPy) -and $faltan.Count -eq 0 -and $rotas.Count -eq 0) {
-        Set-Content -LiteralPath $Huella -Value $huellaQuiere -Encoding ASCII
+    $faltanBase = @($faltan | Where-Object { $_ -and ($ModulosVoz -notcontains $_) })
+    $rotasBase = @($rotas | Where-Object { $_ -and ($_ -notmatch $PaquetesVoz) })
+    if ((Test-Path -LiteralPath $EnvPy) -and $faltanBase.Count -eq 0 -and $rotasBase.Count -eq 0) {
+        Set-Content -LiteralPath $Huella -Value $huellaQuiere -Encoding ASCII  # con solo la voz pendiente no se reintenta en cada arranque
         $ver = (& $EnvPy -c "import platform; print(platform.python_version())" 2>$null)
-        Nota "python" "ARREGLADO" "Python de Nova $ver montado/actualizado con sus librerias"
+        Nota "python" "ARREGLADO" "Python de Nova $ver montado/actualizado con sus librerias imprescindibles"
+        Nota-VozSinLibrerias (@($faltan | Where-Object { $ModulosVoz -contains $_ }) + @($rotas | Where-Object { $_ -match $PaquetesVoz }) | Select-Object -Unique)
+        if ($rotas.Count -gt 0) { Log $detalle }
     } else {
         $motivo = if ($detalle -match "Visual Studio|Microsoft Visual C\+\+") { " (piden compilar con Visual Studio: avisa al creador de Nova)" }
                   elseif ($detalle -match "(?i)network|connect|timed out|dns") { " (sin internet o red cortada: repite con conexion)" } else { "" }
