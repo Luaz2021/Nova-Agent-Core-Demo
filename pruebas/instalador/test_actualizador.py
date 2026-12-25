@@ -26,7 +26,9 @@ CAMBIOS_V2 = {
 }
 
 
-class Actualizador(Caso):
+class Mini(Caso):
+    """Una Nova de juguete ya instalada, y como publicar la siguiente version."""
+
     def setUp(self):
         super().setUp()
         self.repo = self.tmp / "repo"
@@ -69,6 +71,8 @@ class Actualizador(Caso):
     def copia(self):
         return sorted((self.gemini / "antigravity/backups").glob("backup_previo_*"))[-1]
 
+
+class Actualizador(Mini):
     # ---------------------------------------------------------------- instalar
     def test_instalacion_limpia(self):
         self.assertEqual(self.texto("config/GEMINI.md"), "reglas 1\n")
@@ -94,7 +98,7 @@ class Actualizador(Caso):
         antes = self.foto()
         ensayo = self.act("--ensayo", repo=self.repo)
         self.assertIn("antigravity/scripts/util.py", ensayo)
-        self.assertEqual(self.foto(), antes, "el ensayo no puede escribir")
+        self.igual(antes, "el ensayo no puede escribir")
         self.assertIn("NOVEDAD", self.act("--check", repo=self.repo))
         salida = self.act(repo=self.repo)
 
@@ -176,7 +180,7 @@ class Actualizador(Caso):
         (self.repo / "nova_core/a.py").write_text("a = 'otra cosa'\n", encoding="utf-8")
         antes = self.foto()
         self.assertIn("huella", self.act(repo=self.repo, codigo=2))
-        self.assertEqual(self.foto(), antes)
+        self.igual(antes)
 
     def test_descarga_incompleta_no_cambia_nada_y_se_reanuda(self):
         self.publicar(CAMBIOS_V2, "2.0")
@@ -184,7 +188,7 @@ class Actualizador(Caso):
         a.unlink()
         antes = self.foto()
         self.act(repo=self.repo, codigo=2)
-        self.assertEqual(self.foto(), antes)
+        self.igual(antes)
         self.assertTrue((self.gemini / "antigravity/memory/actualizacion_a_medias.json").exists())
         a.write_text("a = 2\n", encoding="utf-8", newline="\n")
         self.act(repo=self.repo)
@@ -200,7 +204,7 @@ class Actualizador(Caso):
                 self.act(repo=self.repo, codigo=9, NOVA_PRUEBAS_CORTE=str(n))
                 self.assertNotEqual(self.foto(), antes)  # de verdad se quedo a medias
                 self.act("--volver", repo=self.repo)
-                self.assertEqual(self.foto(), antes)
+                self.igual(antes)
         self.act(repo=self.repo, codigo=9, NOVA_PRUEBAS_CORTE="4")
         self.assertIn("RECUPERAR", self.act(repo=self.repo))  # la siguiente ejecucion lo arregla sola
         self.assertEqual(self.texto("antigravity/scripts/util.py"), "u = 2\n")
@@ -219,7 +223,7 @@ class Actualizador(Caso):
         antes = self.foto()
         with open(self.gemini / "nova_core/a.py", "rb"):
             self.assertIn("sigue como estaba", self.act(repo=self.repo, codigo=2))
-        self.assertEqual(self.foto(), antes)
+        self.igual(antes)
         self.act(repo=self.repo)
 
     def test_dos_a_la_vez(self):
@@ -246,7 +250,7 @@ class Actualizador(Caso):
         primera = sorted((self.gemini / "antigravity/backups").glob("backup_previo_*"))[1]  # [0] es la de instalar
         self.poner("antigravity/scripts/util.py", "u = 'despues'\n")
         self.act("--volver", primera.name, repo=self.repo)
-        self.assertEqual(self.foto(), antes)
+        self.igual(antes)
         self.assertEqual(len(list((self.gemini / "antigravity/backups").rglob("editado_despues/antigravity/scripts/util.py"))), 1)
         # el hook no puede volver a actualizar solo, pero si el usuario lo pide, se actualiza
         self.assertIn("PAUSADA", self.act("--check", repo=self.repo))
@@ -281,7 +285,7 @@ class Actualizador(Caso):
             f.write_text(json.dumps(viejo), encoding="utf-8")
             self.assertIn("mas antigua", self.act(repo=self.repo, codigo=1))
             self.assertIn("mas antigua", self.act("--check", repo=self.repo, codigo=1))
-        self.assertEqual(self.foto(), antes)
+        self.igual(antes)
 
     def test_formato_futuro(self):
         m = json.loads((self.repo / "manifest_master.json").read_text(encoding="utf-8"))

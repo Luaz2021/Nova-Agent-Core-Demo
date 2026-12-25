@@ -22,6 +22,12 @@ Uso:
   python actualizar_nova.py --copias            ver las copias a las que se puede volver
   python actualizar_nova.py --volver [copia]    volver a como estaba antes de la ultima actualizacion (o de esa copia)
   python actualizar_nova.py --instalar CARPETA  lo usan los instaladores: instala desde una carpeta ya descargada
+  python actualizar_nova.py --mapa              rehacer el mapa de lo que hay instalado (mapa_local.json)
+
+Mapa local (~/.gemini/antigravity/mapa_local.json): que hay instalado en ESTE equipo, que es de Nova y que es tuyo. Con el se
+decide que se actualiza. No se sube ni se envia. Si falta o esta roto, se rehace antes de seguir.
+Modo actualizacion (~/.gemini/antigravity/estado/actualizando.json): marca de 15 minutos como mucho que solo abre este programa,
+para que los hooks no estorben mientras se cambian los archivos.
 
 El salto desde versiones viejas: el actualizador de la 3.x solo entiende "Components", y ahi el manifiesto nuevo pone
 unicamente este archivo y un puente. El viejo se renueva a si mismo, se relanza y es ESTA version la que hace el resto.
@@ -60,12 +66,19 @@ TRABAJO = ANTIGRAVITY / ".nova_actualizacion"
 DESCARGAS = TRABAJO / "descargas"
 REL_MANIFEST = f"antigravity/{MANIFEST_NAME}"
 REL_ACTUALIZADOR = "antigravity/scripts/actualizar_nova.py"
+REL_MAPA = "antigravity/mapa_local.json"
+MAPA = GEMINI / REL_MAPA
+MARCA = ANTIGRAVITY / "estado" / "actualizando.json"
+ESQUEMA_MAPA = 1
+MINUTOS_MARCA = 15
+HOOK = GEMINI / "nova_core" / "nova_hook.py"
 PRUEBAS = bool(os.environ.get("NOVA_PRUEBAS"))  # casa falsa: ni Doctor completo, ni Inicio de Windows, ni servicios
 
 RAICES = ("config/", "antigravity/", "nova_core/")  # el manifiesto no puede escribir en otro sitio
 # Datos y ajustes del usuario: el actualizador no los escribe NUNCA, diga lo que diga el manifiesto
 INTOCABLES = {"config/secrets.env", "config/hooks.json", "config/config.json", "config/mcp_config.json",
-              "config/nova_sync.json", "antigravity/memory/perfil_usuario.json", "antigravity/memory/tasks.md",
+              "config/nova_sync.json", REL_MAPA, "antigravity/estado/actualizando.json",
+              "antigravity/memory/perfil_usuario.json", "antigravity/memory/tasks.md",
               "antigravity/memory/napkin.md", "antigravity/memory/learnings.md"}
 # El sincronizador no se quita de quien ya lo tenga, aunque una version deje de traerlo
 NO_RETIRAR = re.compile(r"^antigravity/(memory/|scripts/nova_sync[^/]*\.py$|backups/|manifest_master\.json$)")
@@ -118,24 +131,27 @@ def crear_carpeta(p: Path) -> None:
     os.makedirs(larga(p), exist_ok=True)
 
 
-def escribir(destino: Path, datos: bytes, ejecutable: bool = False, asegurar: bool = True) -> None:
-    """De una vez (temporal + cambio de nombre): nunca queda un archivo a medias. Conserva los permisos que tuviera."""
+def preparar_archivo(destino: Path, datos: bytes, ejecutable: bool = False, asegurar: bool = True) -> None:
+    """Deja el contenido nuevo al lado (.nova_tmp), con los permisos que tuviera el archivo."""
     crear_carpeta(destino.parent)
-    ruta, tmp = larga(destino), larga(destino.with_name(destino.name + ".nova_tmp"))
-    try:
-        modo = stat.S_IMODE(os.stat(ruta).st_mode)
-    except OSError:
-        modo = None
+    tmp = larga(destino.with_name(destino.name + ".nova_tmp"))
     with open(tmp, "wb") as f:
         f.write(datos)
         if asegurar:  # en el disco de verdad, por si se va la luz
             f.flush()
             os.fsync(f.fileno())
+    if not WIN:
+        try:
+            modo = stat.S_IMODE(os.stat(destino).st_mode)
+        except OSError:
+            modo = stat.S_IMODE(os.stat(tmp).st_mode)
+        os.chmod(tmp, modo | (0o111 if ejecutable else 0))
+
+
+def colocar_archivo(destino: Path) -> None:
+    """Lo preparado pasa a ser el archivo, de una vez: nunca queda a medias."""
+    ruta, tmp = larga(destino), larga(destino.with_name(destino.name + ".nova_tmp"))
     try:
-        if not WIN:
-            if modo is None:
-                modo = stat.S_IMODE(os.stat(tmp).st_mode)
-            os.chmod(tmp, modo | (0o111 if ejecutable else 0))
         for intento in range(6):  # antivirus o un programa que lo tiene abierto un instante
             try:
                 os.replace(tmp, ruta)
@@ -143,12 +159,17 @@ def escribir(destino: Path, datos: bytes, ejecutable: bool = False, asegurar: bo
             except PermissionError:
                 if intento == 5:
                     raise
-                if WIN and modo is not None and not modo & stat.S_IWRITE:
-                    os.chmod(ruta, modo | stat.S_IWRITE)
+                if WIN and os.path.exists(ruta) and not os.stat(ruta).st_mode & stat.S_IWRITE:
+                    os.chmod(ruta, stat.S_IWRITE)
                 time.sleep(0.2 * (intento + 1))
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
+
+
+def escribir(destino: Path, datos: bytes, ejecutable: bool = False, asegurar: bool = True) -> None:
+    preparar_archivo(destino, datos, ejecutable, asegurar)
+    colocar_archivo(destino)
 
 
 def escribir_json(p: Path, datos: dict) -> None:
@@ -279,9 +300,153 @@ def manifiesto_base() -> dict:
     return {}
 
 
+# ------------------------------------------------------------------ mapa local
+def leer_mapa(base_m: dict) -> dict | None:
+    """El mapa, si se puede fiar uno de el: bien formado y de la misma version que consta instalada. Si no, None."""
+    m = leer_json(MAPA)
+    lista = m.get("archivos")
+    if m.get("esquema") != ESQUEMA_MAPA or not isinstance(lista, list) or not lista or not base_m.get("Instalado") or \
+            m.get("version_nova") != base_m.get("Version"):
+        return None  # sin "Instalado" = despues ha pasado por aqui un instalador 3.x: el mapa ya no vale
+    for a in lista:
+        if not isinstance(a, dict) or a.get("origen") not in ("nova", "usuario") or not isinstance(a.get("ruta"), str) or \
+                a.get("estado") not in ("intacto", "retocado", "retirado") or \
+                (a["origen"] == "nova" and not re.fullmatch(r"[0-9A-F]{64}", str(a.get("huella")))):
+            return None
+    return m
+
+
+def base_del_mapa(mapa: dict) -> dict[str, dict]:
+    return {a["ruta"]: {"Destino": a["ruta"], "SHA256": a["huella"]} for a in mapa["archivos"]
+            if a["origen"] == "nova" and a["estado"] != "retirado" and ruta_valida(a["ruta"])}
+
+
+def cosas_del_usuario(de_nova: set[str], ajenos: list[str]) -> list[str]:
+    """Lo que el usuario ha puesto en las carpetas de Nova. Solo rutas: ni contenido, ni memoria, ni proyectos."""
+    carpetas_nova = {m.group(1) for d in de_nova if (m := RE_PROPIO.match(d))}
+    suyo = set(ajenos)
+    for raiz in ("config/skills", "config/agents", "antigravity/skills", "antigravity/almacen/skills", "antigravity/scripts"):
+        try:
+            hijos = list(os.scandir(GEMINI / raiz))
+        except OSError:
+            continue
+        for h in hijos:
+            rel = f"{raiz}/{h.name}"
+            if h.name in ("__pycache__", "desktop.ini", ".DS_Store") or rel in de_nova or rel in carpetas_nova or \
+                    any(d.startswith(rel + "/") for d in de_nova):
+                continue
+            suyo.add(rel + "/" if h.is_dir() else rel)
+    return sorted(suyo)
+
+
+def hacer_mapa() -> dict:
+    """Se hace siempre entero, mirando el disco: asi no puede acumular errores."""
+    base_m = manifiesto_base()
+    base = archivos_de(base_m)
+    lista = []
+    for ruta, a in sorted(base.items()):
+        # un archivo que falta tambien es un cambio del usuario: cuenta como retocado
+        intacto = huella_archivo(GEMINI / ruta) == a["SHA256"]
+        lista.append({"ruta": ruta, "huella": a["SHA256"], "origen": "nova", "estado": "intacto" if intacto else "retocado"})
+    for ruta in cosas_del_usuario(set(base), (base_m.get("Instalado") or {}).get("Ajenos") or []):
+        lista.append({"ruta": ruta, "huella": None, "origen": "usuario", "estado": "intacto"})
+    historial, retirados = [], {}
+    for c in sorted(BACKUPS.glob("backup_previo_*")):
+        r = leer_json(c / "registro.json")
+        if not r:
+            continue
+        historial.append({"de": r.get("de", ""), "version": r.get("a", ""), "fecha": r.get("fecha", ""),
+                          "copia": f"antigravity/backups/{c.name}", "estado": r.get("estado", "")})
+        if r.get("estado") == "completa":
+            retirados.update({o["destino"]: o["antes"] for o in r.get("ops") or [] if not o["despues"] and o["antes"]})
+    lista += [{"ruta": d, "huella": h, "origen": "nova", "estado": "retirado"} for d, h in sorted(retirados.items())
+              if d not in base and not (GEMINI / d).exists()]
+    version = base_m.get("Version", "")
+    perfil = leer_json(MEMORIA / "perfil_usuario.json")
+    ia = perfil.get("ia_local")
+    piezas = {
+        "nucleo": HOOK.exists(),
+        "hooks": b"nova_hook.py" in (leer(GEMINI / "config" / "hooks.json") or b""),
+        "skills": any(d.startswith("config/skills/") for d in base),
+        "almacen": any(d.startswith("antigravity/almacen/") for d in base),
+        "herramientas": any(d.startswith("antigravity/herramientas/") for d in base),
+        "clonador": any(d.startswith("antigravity/clonador/") for d in base),
+        "sincronizador": (GEMINI / "config" / "nova_sync.json").exists(),
+        "ia_local": bool(isinstance(ia, dict) and ia.get("instalada")),
+        "voz": (Path.home() / "nova_voz_clon" / "env_fq").is_dir(),
+    }
+    return {"esquema": ESQUEMA_MAPA, "version_nova": version,
+            "sistema": {"win32": "Windows", "darwin": "macOS"}.get(sys.platform, "Linux"), "actualizado": ahora(),
+            "piezas": [{"nombre": n, "version": version, "activa": bool(v)} for n, v in piezas.items()],
+            "archivos": lista, "historial": historial}
+
+
+def guardar_mapa() -> dict:
+    m = hacer_mapa()
+    if m["archivos"]:
+        cabeza = {k: v for k, v in m.items() if k != "archivos"}
+        lineas = ",\n".join("  " + json.dumps(a, ensure_ascii=False) for a in m["archivos"])
+        texto = json.dumps(cabeza, indent=1, ensure_ascii=False)[:-2] + ',\n "archivos": [\n' + lineas + "\n ]\n}\n"
+        escribir(MAPA, texto.encode("utf-8"))
+    return m
+
+
+# ------------------------------------------------------------------ modo actualizacion
+@contextmanager
+def modo_actualizacion(version: str):
+    """La marca que hace que los hooks dejen paso. La abre solo este proceso, teniendo el candado, y no se renueva: si el
+    proceso muere, el hook deja de darla por buena; y a los 15 minutos caduca en cualquier caso."""
+    t = int(time.time())
+    escribir_json(MARCA, {"esquema": 1, "proceso": os.getpid(), "programa": REL_ACTUALIZADOR, "version": version,
+                          "abierta": t, "caduca": t + MINUTOS_MARCA * 60})
+    try:
+        yield
+    finally:
+        cerrar_marca()
+
+
+def cerrar_marca() -> None:
+    try:
+        MARCA.unlink(missing_ok=True)
+    except OSError:
+        pass  # caduca sola, y sin este proceso vivo no vale
+
+
+def fallo_del_hook() -> str:
+    """Prueba el hook recien puesto, con los frenos ya activos (sin la marca). '' = bien."""
+    if not HOOK.exists():
+        return ""
+    entorno = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    entorno.pop("NOVA_AGENTE_EXTERNO", None)  # con ella el hook no frena y la prueba no valdria
+
+    def preguntar(nombre: str, args: dict) -> str:
+        pedido = json.dumps({"toolCall": {"name": nombre, "args": args}, "transcriptPath": "",
+                             "conversationId": "actualizador-prueba", "workspacePaths": []}).encode()
+        r = subprocess.run([sys.executable, str(HOOK)], input=pedido, capture_output=True, timeout=60, env=entorno, check=False)
+        return str(json.loads(r.stdout.decode("utf-8", "replace") or "{}").get("decision"))
+
+    try:
+        normal = preguntar("read_file", {"Path": str(GEMINI / "config" / "GEMINI.md")})
+        peligro = preguntar("write_to_file", {"TargetFile": str(HOOK), "CodeContent": "x"})
+        turno = HOOK.with_name("nova_hook_turno.py")
+        if turno.exists():  # solo se carga: ejecutarlo lanzaria las tareas del dia
+            r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import nova_hook_turno",
+                                str(HOOK.parent)], capture_output=True, timeout=60, env=entorno, check=False)
+            if r.returncode:
+                return "el hook de cada turno no carga"
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError) as e:
+        return f"el hook no contesta bien ({type(e).__name__})"
+    if normal == "deny":
+        return "el hook frena hasta leer un archivo"
+    return "" if peligro == "deny" else f"el hook no frena una orden peligrosa (contesta '{peligro}')"
+
+
 # ------------------------------------------------------------------ que hay que hacer
 def hacer_plan(remoto: dict, base_m: dict, forzar: bool, instalar: bool) -> dict:
     nuevos, base = archivos_de(remoto), archivos_de(base_m)
+    mapa = leer_mapa(base_m)
+    if mapa:
+        base = {d: {**base.get(d, {}), **a} for d, a in base_del_mapa(mapa).items()}
     retirados = {d: h for d, h in (remoto.get("Retirados") or {}).items() if ruta_valida(d)}
     plan = {"nuevo": [], "actualizar": [], "retocado": [], "respetado": [], "ajeno": [], "retirar": [], "abandonado": [],
             "permiso": []}
@@ -444,7 +609,8 @@ def aplicar(plan: dict, remoto: dict, base_m: dict) -> Path:
     if not WIN:
         os.chmod(carpeta, 0o700)  # lleva copia de la memoria: solo para ti
     respaldo_memoria(carpeta)
-    if base_m and leer_json(LOCAL_MANIFEST) != base_m:  # tras el salto desde la 3.x: que la copia lleve el que era de verdad
+    local = leer_json(LOCAL_MANIFEST)
+    if base_m and not local.get("Instalado") and local != base_m:  # tras el salto desde la 3.x: la copia, con el de verdad
         escribir_json(LOCAL_MANIFEST, base_m)
     ops = []
     for dst in [*escribe, *plan["retirar"], REL_MANIFEST]:
@@ -467,26 +633,20 @@ def aplicar(plan: dict, remoto: dict, base_m: dict) -> Path:
     escribir_json(carpeta / "registro.json", registro)
     marcar_a_medias(["actualizacion cortada"])
     try:
-        corte = int(os.environ.get("NOVA_PRUEBAS_CORTE", "0")) if PRUEBAS else 0  # simula un apagon tras N archivos
-        for i, (dst, a) in enumerate(escribe.items(), 1):
-            datos = leer(DESCARGAS / a["SHA256"][:32])
-            if datos is None or huella(datos) != a["SHA256"]:
-                raise OSError(f"la descarga de {dst} se ha perdido")
-            escribir(GEMINI / dst, datos, bool(a.get("Ejecutable")))
-            if i == corte:
-                os._exit(9)
-        for dst in plan["retirar"]:  # su copia ya esta guardada
-            os.unlink(larga(GEMINI / dst))
-        for dst, a in escribe.items():
-            if huella_archivo(GEMINI / dst) != a["SHA256"]:
-                raise OSError(f"{dst} no quedo bien escrito")
-        escribir(LOCAL_MANIFEST, datos_local)
-    except (OSError, KeyboardInterrupt) as e:
+        with modo_actualizacion(str(remoto.get("Version", ""))):
+            colocar_todo(escribe, plan["retirar"], datos_local)
+        # Con la marca ya cerrada: el hook nuevo tiene que frenar de verdad
+        motivo = fallo_del_hook()
+        if motivo:
+            raise Parada(motivo)
+    except (OSError, KeyboardInterrupt, Parada) as e:
         print("[AVISO] Algo ha fallado a mitad: vuelvo a dejarlo todo como estaba...")
         errores = deshacer(carpeta)
         if errores:
             raise Parada(f"{e}. Y no pude deshacer {len(errores)} archivos (se repetira en la proxima ejecucion): "
                          + ", ".join(errores[:5]), reintentar=True) from None
+        if isinstance(e, Parada):  # repetirlo solo daria lo mismo
+            (MEMORIA / "actualizacion_a_medias.json").unlink(missing_ok=True)
         raise Parada(f"{str(e) or 'cancelado'}. Todo sigue como estaba", reintentar=isinstance(e, OSError)) from None
     registro["estado"] = "completa"
     escribir_json(carpeta / "registro.json", registro)
@@ -497,13 +657,59 @@ def aplicar(plan: dict, remoto: dict, base_m: dict) -> Path:
     return carpeta
 
 
+def colocar_todo(escribe: dict[str, dict], retirar: list[str], datos_local: bytes) -> None:
+    corte = int(os.environ.get("NOVA_PRUEBAS_CORTE", "0")) if PRUEBAS else 0  # simula un apagon tras N archivos
+    hechos = 0
+
+    def contenido(dst: str, a: dict) -> bytes:
+        datos = leer(DESCARGAS / a["SHA256"][:32])
+        if datos is None or huella(datos) != a["SHA256"]:
+            raise OSError(f"la descarga de {dst} se ha perdido")
+        return datos
+
+    def contar() -> None:
+        nonlocal hechos
+        hechos += 1
+        if hechos == corte:
+            os._exit(9)
+
+    # Los hooks, los ultimos y seguidos: Antigravity los ejecuta en cada orden y no puede pillar mitad viejos, mitad nuevos
+    hooks = {d: a for d, a in escribe.items() if d.startswith("nova_core/")}
+    for dst, a in escribe.items():
+        if dst not in hooks:
+            escribir(GEMINI / dst, contenido(dst, a), bool(a.get("Ejecutable")))
+            contar()
+    for dst in retirar:  # su copia ya esta guardada
+        os.unlink(larga(GEMINI / dst))
+    for dst, a in hooks.items():
+        preparar_archivo(GEMINI / dst, contenido(dst, a), bool(a.get("Ejecutable")))
+    for dst in hooks:
+        colocar_archivo(GEMINI / dst)
+        contar()
+    for dst, a in escribe.items():
+        if huella_archivo(GEMINI / dst) != a["SHA256"]:
+            raise OSError(f"{dst} no quedo bien escrito")
+    escribir(LOCAL_MANIFEST, datos_local)
+
+
 def deshacer(carpeta: Path) -> list[str]:
     """Deja cada archivo como estaba antes. Vale a mitad de camino y se puede repetir. Lo que hayas editado DESPUES de la
     actualizacion se guarda en editado_despues/. Devuelve lo que no se pudo."""
     registro, errores = leer_json(carpeta / "registro.json"), []
+    with modo_actualizacion(str(registro.get("de", ""))):
+        _deshacer(carpeta, registro, errores)
+    if not errores:
+        registro["estado"] = "revertida"
+        escribir_json(carpeta / "registro.json", registro)
+        guardar_mapa()
+    return errores
+
+
+def _deshacer(carpeta: Path, registro: dict, errores: list[str]) -> None:
     for op in reversed(registro.get("ops") or []):
         dst, ruta = op["destino"], GEMINI / op["destino"]
         try:
+            ruta.with_name(ruta.name + ".nova_tmp").unlink(missing_ok=True)
             copia = leer(carpeta / dst) if op["antes"] else None
             if op["antes"] and (copia is None or huella(copia) != op["antes"]):
                 errores.append(f"{dst} (su copia no esta o ha cambiado)")
@@ -525,10 +731,6 @@ def deshacer(carpeta: Path) -> list[str]:
             os.rmdir(larga(GEMINI / c))  # solo si ha quedado vacia
         except OSError:
             pass
-    if not errores:
-        registro["estado"] = "revertida"
-        escribir_json(carpeta / "registro.json", registro)
-    return errores
 
 
 def copias(estado: str) -> list[Path]:
@@ -538,6 +740,7 @@ def copias(estado: str) -> list[Path]:
 
 
 def recuperar_corte() -> None:
+    cerrar_marca()  # con el candado en la mano no hay otra actualizacion viva: si hay marca, es de una cortada
     for c in copias("en_curso"):
         print(f"[RECUPERAR] La actualizacion anterior se corto a medias: deshago lo que dejo ({c.name})...")
         errores = deshacer(c)
@@ -635,6 +838,8 @@ def actualizar(forzar: bool = False, carpeta: str | None = None) -> int:
 
 
 def _actualizar(origen: Origen, forzar: bool, instalar: bool) -> int:
+    if not leer_mapa(manifiesto_base()) and guardar_mapa()["archivos"]:
+        print("[MAPA] No habia mapa de esta Nova o no valia: rehecho mirando lo instalado.")
     remoto, base_m, plan = preparar(origen, forzar, instalar)
     version, antes = remoto.get("Version", "?"), base_m.get("Version", "")
     (MEMORIA / "actualizacion_pausada.json").unlink(missing_ok=True)  # la pide el usuario: se acabo la pausa
@@ -647,6 +852,7 @@ def _actualizar(origen: Origen, forzar: bool, instalar: bool) -> int:
                   "(con --force vuelven a la version oficial, con copia).")
         if not instalar:
             doctor()
+        guardar_mapa()
         return 0
     print(f"[ACTUALIZADOR] Nova v{version}" + (f" (tenias v{antes})" if antes else "") + f": {cuantos(plan)} cambios. "
           "Descargo y compruebo todo antes de tocar nada...", flush=True)
@@ -663,6 +869,7 @@ def _actualizar(origen: Origen, forzar: bool, instalar: bool) -> int:
         lanzar(GEMINI / "nova_core" / "instalar_hooks.py")
         reparar_arranque_windows()
         doctor()
+    guardar_mapa()
     print(f"[OK] Nova v{version} lista: {contar_plan(plan, 'backups/' + copia.name)}")
     print("[SEGURIDAD] Tu memoria, tu perfil, tus claves y tus proyectos no se han tocado.")
     if not instalar:
@@ -690,6 +897,8 @@ def check_updates() -> int:
         escribir_json(MEMORIA / "actualizacion_disponible.json", {"fecha": ahora(), "hay": False, "version": "", "archivos": 0})
         print(f"[AVISO] {str(e)[:1].upper()}{str(e)[1:]}.")
         return 1
+    if manifiesto_base().get("Instalado") and not leer_mapa(base_m):
+        guardar_mapa()  # faltaba o estaba roto
     version, n = remoto.get("Version", "?"), cuantos(plan)
     pausada = leer_json(MEMORIA / "actualizacion_pausada.json").get("version") == version
     escribir_json(MEMORIA / "actualizacion_disponible.json",
@@ -700,6 +909,23 @@ def check_updates() -> int:
         print(f"[PAUSADA] Volviste atras desde la v{version}: no se ofrece sola. Para ponerla: python actualizar_nova.py")
     else:
         print(f"[NOVEDAD] Hay parches disponibles: v{version} ({n} archivos). Tu version: v{base_m.get('Version', '?')}.")
+    return 0
+
+
+def rehacer_mapa() -> int:
+    try:
+        with candado():
+            m = guardar_mapa()
+    except Parada as e:
+        print(f"[ALTO] {e}")
+        return 1
+    if not m["archivos"]:
+        print("[MAPA] No encuentro una Nova instalada en este equipo.")
+        return 1
+    n = {k: sum(1 for a in m["archivos"] if a["origen"] == "nova" and a["estado"] == k) for k in ("intacto", "retocado")}
+    tuyos = [a["ruta"] for a in m["archivos"] if a["origen"] == "usuario"]
+    print(f"[MAPA] Nova v{m['version_nova']}: {n['intacto']} archivos como venian, {n['retocado']} retocados por ti y "
+          f"{len(tuyos)} tuyos. Activo: {', '.join(p['nombre'] for p in m['piezas'] if p['activa'])}")
     return 0
 
 
@@ -743,6 +969,7 @@ def volver(nombre: str | None = None) -> int:
         print(f"[ALTO] {e}")
         return 1
     lanzar(GEMINI / "nova_core" / "instalar_hooks.py")
+    guardar_mapa()
     print("[OK] Nova ha vuelto a la version anterior. Cierra y abre Antigravity.")
     return 0
 
@@ -761,6 +988,8 @@ def main(args: list[str]) -> int:
     forzar = "--force" in args
     if "--copias" in args:
         return ver_copias()
+    if "--mapa" in args:
+        return rehacer_mapa()
     if "--volver" in args:
         return volver(valor("--volver"))
     carpeta = None

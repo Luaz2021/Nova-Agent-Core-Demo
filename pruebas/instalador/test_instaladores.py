@@ -47,6 +47,8 @@ class Instaladores(Caso):
         self.assertIn("nova_hook.py", self.texto("config/hooks.json"))
         for rel in ("config/GEMINI.md", "antigravity/memory/tasks.md", "antigravity/scripts/nova_claves.py"):
             self.assertTrue((self.gemini / rel).is_file(), rel)
+        piezas = {p["nombre"]: p["activa"] for p in json.loads(self.texto("antigravity/mapa_local.json"))["piezas"]}
+        self.assertTrue(piezas["hooks"] and piezas["nucleo"])
         fuera = {p.name for p in self.casa.iterdir()} - {".gemini", "AppData"}
         self.assertEqual(fuera, set())
         self.assertFalse(list(self.casa.rglob("Nova_SessionGuard.vbs")))

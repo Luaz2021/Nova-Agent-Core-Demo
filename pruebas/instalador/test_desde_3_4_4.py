@@ -71,6 +71,12 @@ class Desde344(Caso):
         self.assertIn("AL_DIA", self.act("--check", repo=self.nuevo))
         instalado = json.loads(self.texto("antigravity/manifest_master.json"))
         self.assertEqual(instalado["Version"], "99.0")
+        mapa = json.loads(self.texto("antigravity/mapa_local.json"))  # la 3.4.4 no tenia
+        self.assertEqual(mapa["version_nova"], "99.0")
+        origen = {a["ruta"]: a["origen"] for a in mapa["archivos"]}
+        self.assertEqual((origen["antigravity/scripts/propio.py"], origen["config/skills/mi-skill/"], origen["config/GEMINI.md"]),
+                         ("usuario", "usuario", "nova"))
+        self.assertFalse((self.gemini / "antigravity/estado/actualizando.json").exists())
         hooks = self.texto("config/hooks.json")
         self.assertIn("nova_hook.py", hooks)
 

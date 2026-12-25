@@ -62,6 +62,7 @@ SOLO_REPO = {
 }
 EXCLUIR_PARTES = {"__pycache__", "medios_cache", "node_modules", ".DS_Store", ".ruff_cache", ".pytest_cache", ".mypy_cache"}
 EXCLUIR_NOMBRES = {"perfil_usuario.json", "memoria_disenos.json", "desktop.ini", "Thumbs.db"}
+RE_TEST = re.compile(r"^(nova_core|scripts)/(.*/)?(test_[^/]*|conftest)\.py$")  # al usuario no le sirven
 RE_PRIVADO = re.compile(r"(^|/)(secrets?[^/]*\.(json|env)|[^/]*\.(env|clave|pem|key))$", re.I)
 # El usuario los va cambiando: si los ha tocado, se queda siempre con los suyos
 CONSERVAR = {
@@ -136,7 +137,7 @@ def listar() -> list[tuple[str, bool]]:
         if cabeza not in DESTINOS:
             problemas.append(f"{cabeza}: no se sabe donde se instala (ponlo en DESTINOS o en SOLO_REPO)")
             continue
-        if set(partes) & EXCLUIR_PARTES or partes[-1] in EXCLUIR_NOMBRES or \
+        if RE_TEST.match(rel) or set(partes) & EXCLUIR_PARTES or partes[-1] in EXCLUIR_NOMBRES or \
                 (partes[-1].startswith(".") and partes[-1].endswith(".json")):
             continue
         if RE_PRIVADO.search(rel):

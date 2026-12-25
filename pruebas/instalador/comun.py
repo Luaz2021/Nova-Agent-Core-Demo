@@ -101,10 +101,15 @@ class Caso(unittest.TestCase):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(texto, encoding="utf-8", newline="\n")
 
+    def igual(self, antes: dict[str, bytes], motivo: str = "") -> None:
+        ahora = self.foto()
+        self.assertEqual(sorted(k for k in {*antes, *ahora} if antes.get(k) != ahora.get(k)), [], motivo)
+
     def foto(self) -> dict[str, bytes]:
         """Todo lo que hay en ~/.gemini, menos lo que el propio actualizador lleva como cuaderno."""
         def cuenta(rel: str) -> bool:
             return not rel.startswith(("antigravity/backups/", "antigravity/.nova_actualizacion/",
-                                       "antigravity/memory/actualizacion_", "config/hooks.json"))
+                                       "antigravity/memory/actualizacion_", "antigravity/mapa_local.json",
+                                       "antigravity/estado/", "config/hooks.json"))
         return {rel: p.read_bytes() for p in self.gemini.rglob("*") if p.is_file()
                 and cuenta(rel := p.relative_to(self.gemini).as_posix())}

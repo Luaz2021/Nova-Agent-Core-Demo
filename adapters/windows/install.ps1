@@ -196,6 +196,9 @@ $welcomeFilePath = "$geminiDir\antigravity\primer_mensaje.txt"
 Set-Content -Path $welcomeFilePath -Value $promptCorto -Encoding UTF8
 if (-not $pruebas) { try { Set-Clipboard -Value $promptCorto } catch {} }
 
+# Mapa de lo instalado, ya con los hooks registrados (se queda en este equipo)
+& $novaPython "$novaLocalScripts\actualizar_nova.py" --mapa
+
 # 9. COMPROBACION DE PUNTA A PUNTA (v3.4.3): el hook frena de verdad y Antigravity carga a Nova (cerrarlo, abrirlo y
 #    esperar tu primer mensaje). Lo hace el bot (igual en Windows, macOS y Linux).
 Write-Host ""

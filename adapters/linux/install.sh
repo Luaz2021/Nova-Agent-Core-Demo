@@ -168,6 +168,9 @@ elif command -v xclip >/dev/null 2>&1; then xclip -selection clipboard < "$PROMP
 elif command -v xsel >/dev/null 2>&1; then xsel --clipboard --input < "$PROMPT_FILE" 2>/dev/null || true
 fi
 
+# Mapa de lo instalado, ya con los hooks registrados (se queda en este equipo)
+"$PY" "$GEMINI_DIR/scripts/actualizar_nova.py" --mapa || true
+
 # ---------------------------------------------------------------- 4. Comprobacion de punta a punta (v3.4.3)
 # El hook frena de verdad y Antigravity carga a Nova (cerrarlo, abrirlo y esperar tu primer mensaje). Lo hace el bot.
 echo ""
