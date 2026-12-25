@@ -1,4 +1,5 @@
 Nova
+el usuario
 Qwen
 Gemini
 Antigravity
@@ -86,3 +87,14 @@ commits
 skill
 skills
 cloud
+APIs
+staging
+Staging
+passkey
+debug
+path
+traversal
+fuzzing
+Fuzzing
+pentest
+retest

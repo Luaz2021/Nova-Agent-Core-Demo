@@ -1,0 +1,73 @@
+{
+  "nombre": "Aviso legal, privacidad y cookies",
+  "descripcion": "Textos legales de una web: aviso legal (art. 10 LSSI), política de privacidad (art. 13 RGPD) y cookies (art. 22.2 LSSI). Modelo orientativo: que lo revise un profesional antes de usarlo.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": false,
+  "formatos": [
+    "docx",
+    "md"
+  ],
+  "exige_dado": true,
+  "legal": true,
+  "obligatorio": [
+    "dominio",
+    "titular.nombre",
+    "titular.documento",
+    "titular.direccion",
+    "titular.correo",
+    "titular.telefono",
+    "actividad",
+    "tratamientos",
+    "destinatarios",
+    "fecha"
+  ],
+  "ejemplo": {
+    "tipo": "aviso_legal",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. dominio: www.trigaldorado.example; actividad: información de la panadería y pedidos para recoger en tienda; precios: incluyen IVA; no hay gastos de envío; nombre: Panadería Trigal Dorado S.L.; documento: B82746157; direccion: calle Mayor 31, 28801 Alcalá de Henares; correo: hola@trigaldorado.example; telefono: 600 555 014; registro: Registro Mercantil de Madrid, tomo 40127, folio 88, hoja M-712345; finalidad: Gestionar los pedidos; datos: nombre, teléfono y pedido; base: ejecución de un contrato; plazo: 6 años; finalidad: Responder consultas; datos: nombre y correo; base: interés legítimo; interes: contestar a quien nos escribe; plazo: 1 año; Proveedor de alojamiento web, en la Unión Europea; datos_obligatorios: Sin nombre y teléfono no podemos preparar el pedido; nombre: sesion; proveedor: Propia; finalidad: Mantener el pedido abierto; duracion: Al cerrar el navegador; panel_cookies: el enlace Cookies del pie de página; fecha: 21 de diciembre de 2026.",
+    "dominio": "www.trigaldorado.example",
+    "actividad": "información de la panadería y pedidos para recoger en tienda",
+    "precios": "incluyen IVA; no hay gastos de envío",
+    "titular": {
+      "nombre": "Panadería Trigal Dorado S.L.",
+      "documento": "B82746157",
+      "direccion": "calle Mayor 31, 28801 Alcalá de Henares",
+      "correo": "hola@trigaldorado.example",
+      "telefono": "600 555 014",
+      "registro": "Registro Mercantil de Madrid, tomo 40127, folio 88, hoja M-712345"
+    },
+    "tratamientos": [
+      {
+        "finalidad": "Gestionar los pedidos",
+        "datos": "nombre, teléfono y pedido",
+        "base": "ejecución de un contrato",
+        "plazo": "6 años"
+      },
+      {
+        "finalidad": "Responder consultas",
+        "datos": "nombre y correo",
+        "base": "interés legítimo",
+        "interes": "contestar a quien nos escribe",
+        "plazo": "1 año"
+      }
+    ],
+    "destinatarios": [
+      "Proveedor de alojamiento web, en la Unión Europea"
+    ],
+    "transferencias": false,
+    "decisiones_automatizadas": false,
+    "datos_obligatorios": "Sin nombre y teléfono no podemos preparar el pedido",
+    "cookies": [
+      {
+        "nombre": "sesion",
+        "proveedor": "Propia",
+        "finalidad": "Mantener el pedido abierto",
+        "duracion": "Al cerrar el navegador",
+        "tipo": "Técnica"
+      }
+    ],
+    "panel_cookies": "el enlace Cookies del pie de página",
+    "fecha": "21 de diciembre de 2026"
+  }
+}

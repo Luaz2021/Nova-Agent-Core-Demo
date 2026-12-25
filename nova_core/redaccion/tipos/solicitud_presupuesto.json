@@ -3,9 +3,11 @@
   "descripcion": "Carta formal para pedir presupuesto a un proveedor (y el mismo texto para correo). Sin IA.",
   "clase": "datos",
   "formatos": ["pdf", "docx", "txt"],
+  "exige_dado": true,
   "obligatorio": ["emisor.nombre", "proveedor.nombre", "necesidades"],
   "ejemplo": {
     "tipo": "solicitud_presupuesto",
+    "dado": "Aquí van las palabras del usuario tal cual (o una lista con ellas y las rutas de sus archivos).",
     "fecha": "10 de noviembre de 2026",
     "lugar": "Iquitos",
     "emisor": {"nombre": "Tu empresa o tu nombre", "documento": "...", "direccion": "...", "contacto": "correo / teléfono",

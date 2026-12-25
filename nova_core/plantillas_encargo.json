@@ -1,0 +1,173 @@
+{
+  "_nota": "Plantillas del traductor de encargos (nova_traductor.py). Editables sin tocar codigo. Marcas {NOMBRE} se sustituyen: {DATOS}, {PREGUNTA}, {AVISOS}, {MENSAJE} y las de 'rutas'. 'lineas' de cada bloque se unen con salto de linea. Solo se citan rutas que existen (comprobadas el 06/12/2026); excepto ARQUITECTURA, REVISOR y ESTANDAR (seccion tecnica), que se crean el 13/12/2026 en la misma tarea que este cambio.",
+  "rutas": {
+    "METODO": "<NOVA_HOME>\\antigravity\\herramientas\\diseno\\METODO_DISENADOR.md",
+    "SKILL": "<NOVA_HOME>\\antigravity\\almacen\\skills\\nova-diseno-estudio\\SKILL.md",
+    "WEB_PY": "<NOVA_HOME>\\antigravity\\herramientas\\diseno\\web.py",
+    "GUIA_FLOW": "<NOVA_HOME>\\antigravity\\herramientas\\diseno\\GUIA_FLOW.md",
+    "GUSTO": "<NOVA_HOME>\\antigravity\\almacen\\diseno\\gusto_usuario.md",
+    "FIRMAS": "<NOVA_HOME>\\antigravity\\almacen\\diseno\\registro_firmas.json",
+    "REVISAR": "<NOVA_HOME>\\antigravity\\herramientas\\revision_visual\\revisar.py",
+    "QA_CLIENTE": "<NOVA_HOME>\\antigravity\\herramientas\\qa\\qa_cliente.py",
+    "GUIA_UX": "<NOVA_HOME>\\antigravity\\herramientas\\diseno\\GUIA_UX_UI_QA.md",
+    "REVISAR_INTERFAZ": "<NOVA_HOME>\\antigravity\\herramientas\\diseno\\revisar_interfaz.py",
+    "PANEL_BASE": "<NOVA_HOME>\\antigravity\\herramientas\\diseno\\datos\\paneles\\panel_base.html",
+    "GUIA_PANELES": "<NOVA_HOME>\\antigravity\\herramientas\\diseno\\GUIA_PANELES.md",
+    "RECETAS_FLET": "<NOVA_HOME>\\antigravity\\herramientas\\diseno\\RECETAS_FLET_PANELES.md",
+    "ARQUITECTURA": "<NOVA_HOME>\\antigravity\\herramientas\\construccion\\arquitectura.py",
+    "REVISOR": "<NOVA_HOME>\\antigravity\\herramientas\\construccion\\revisor_construccion.py",
+    "ESTANDAR": "<NOVA_HOME>\\antigravity\\herramientas\\construccion\\ESTANDAR_CONSTRUCCION.md"
+  },
+  "niveles_web": ["normal", "chill", "top", "premium"],
+  "nivel_apps": "top",
+  "marco": {
+    "cabecera": [
+      "Modo encargo: {TITULO}",
+      "",
+      "el usuario te pasa este trabajo ya traducido a encargo completo. Hazlo SOLA, sin pedir permiso paso a paso, y no rellenes a tu manera lo que no esta escrito aqui: si falta un dato, mira el bloque PREGUNTA.",
+      "",
+      "DATOS DEL ENCARGO",
+      "{DATOS}"
+    ],
+    "pregunta": [
+      "",
+      "PREGUNTA (UNA sola vez, al principio, antes de tocar nada; todo en un unico mensaje corto y sin inventar nada):",
+      "{PREGUNTA}",
+      "Con su respuesta sigues sola hasta el final, sin volver a preguntar lo mismo."
+    ],
+    "avisos": [
+      "",
+      "AVISOS DEL TRADUCTOR",
+      "{AVISOS}"
+    ],
+    "pie": [
+      "",
+      "PEDIDO ORIGINAL DEL USUARIO (literal; manda lo que diga aqui si choca con la plantilla):",
+      "{MENSAJE}"
+    ]
+  },
+  "plantillas": {
+    "web": {
+      "titulo": "web de diseno (estudio de diseno, nivel {NIVEL})",
+      "lineas": [
+        "",
+        "COMO TRABAJAR",
+        "1. Lee ENTERO {METODO} y la skill {SKILL} antes de empezar. Sin leerlos no se empieza.",
+        "2. Arranca el estudio con: & $env:NOVA_PYTHON \"{WEB_PY}\" diseno \"<carpeta>\" \"<pedido>\" y sigue el estudio PASO A PASO, sin saltarte ninguno. El nivel va en idea.md.",
+        "3. Carpeta NUEVA para cada version: no pises versiones anteriores. Si existe marca\\identidad.json del cliente, copialo a la carpeta nueva y respetalo (una paleta que lo contradiga necesita razon escrita).",
+        "4. No hay material del cliente: imagenes y videos los generas tu en Google Flow, con la luz y la paleta del concepto en el prompt (guia: {GUIA_FLOW}). Una peticion cada vez, a ritmo humano. Veo Quality solo preguntando antes. Si Google avisa de algo, paras y avisas.",
+        "5. Nada de moldes ni piezas de la biblioteca como punto de partida. La biblioteca solo sirve de inspiracion DESPUES de tener la idea (la tomas y la transformas, nunca la copias).",
+        "6. Saca 3 conceptos muy distintos entre si, cada uno con su lamina. ELIGE tu, con criterios escritos (gusto del usuario en {GUSTO}, registro de firmas en {FIRMAS} y el nivel). El usuario valora al final, no te lo preguntes por el camino.",
+        "7. Nada de modelos locales (ni InternVL ni Ollama) en proyectos reales: revisa con {REVISAR} usando --sin-vista.",
+        "8. Puedes usar tus subagentes y descargar lo que necesites.",
+        "9. Sigue sola hasta la critica con 0 fallos (capturas a 390, 800 y 1440 px, mirandolas de verdad).",
+        "10. Al final, da la ruta y un resumen corto (que idea elegiste, por que, y que queda abierto). Sin parrafadas."
+      ]
+    },
+    "movil": {
+      "titulo": "app movil (nivel top fijo, foco en que sea FUNCIONAL)",
+      "lineas": [
+        "",
+        "COMO TRABAJAR",
+        "1. Lee ENTERO {METODO} y la skill {SKILL}: misma mente de disenador que en una web. Brief, idea de una frase ligada al oficio del cliente, nada de plantillas.",
+        "2. Nivel TOP, fijo (decision del usuario 06/12): en apps solo mente de disenador, buenos colores y que funcione. Nada de premium ni efectos por lucirse.",
+        "3. Color que SALE de la marca o de las imagenes, con el porque escrito. Si existe marca\\identidad.json, se respeta. Tipografia con caracter (no la de siempre) y sin las senales de IA prohibidas del metodo (degradado morado, tarjetas identicas, fade-up en todo, copy generico).",
+        "4. Piensa primero el FLUJO PRINCIPAL (que quiere hacer la persona en 30 segundos) y las pantallas clave. Disena tambien los estados vacio, error y carga de cada pantalla.",
+        "5. Transiciones y microinteracciones solo con intencion (que explican o confirman algo). Pulgar alcanza, zonas tactiles de 44 px o mas, contraste y tamanos de texto accesibles.",
+        "6. Si hace falta imagen o video, generalo en Google Flow ({GUIA_FLOW}) con la luz y la paleta del concepto, una peticion cada vez a ritmo humano.",
+        "7. Antes de decir 'hecho', sigue la seccion 0 de {GUIA_UX}: capturas de PANTALLAS REALES de la app (no maquetas) con {REVISAR_INTERFAZ}; si es Flet, tambien {QA_CLIENTE} cuando aplique. Mirando las capturas de verdad (390 px de ancho como minimo).",
+        "8. Nada de modelos locales (ni InternVL ni Ollama) en proyectos reales. Puedes usar tus subagentes.",
+        "9. Sigue sola hasta cero fallos y al final da la ruta y un resumen corto."
+      ]
+    },
+    "escritorio": {
+      "titulo": "programa de escritorio (nivel top fijo, foco en que sea FUNCIONAL)",
+      "lineas": [
+        "",
+        "COMO TRABAJAR",
+        "1. Lee ENTERO {GUIA_PANELES} (guia mandante para paneles: 15 reglas y checklist de 20 puntos) y, si usas Flet, {RECETAS_FLET} (comprueba antes la version de Flet del proyecto). Puedes consultar {METODO} y {GUSTO} como apoyo de diseno, pero aqui manda la guia de paneles.",
+        "2. Nivel TOP, fijo (decision del usuario 06/12): solo mente de disenador, buenos colores y que funcione. Nada de premium.",
+        "3. Color que SALE de la marca o de las imagenes, con el porque escrito; respeta marca\\identidad.json si existe. Tipografia con caracter y sin las senales de IA prohibidas del metodo.",
+        "4. Define primero el FLUJO PRINCIPAL y las pantallas clave. Estados vacio, error y carga disenados en cada pantalla. Atajos de teclado y foco visible.",
+        "5. Transiciones y microinteracciones con intencion, nunca de adorno. Accesibilidad: contraste, tamanos, uso solo con teclado.",
+        "6. Ventana: comprueba tamano minimo, redimensionado y lo que pasa con textos largos y datos vacios.",
+        "7. Antes de decir 'hecho', sigue la seccion 0 de {GUIA_UX}: capturas de PANTALLAS REALES de la app con {REVISAR_INTERFAZ} (para Flet, en modo web) y {QA_CLIENTE} si hay parte web. Mirando las capturas de verdad.",
+        "8. Si necesitas imagenes, generalas en Google Flow ({GUIA_FLOW}), una peticion cada vez. Nada de modelos locales en proyectos reales. Puedes usar tus subagentes.",
+        "9. Sigue sola hasta cero fallos y al final da la ruta y un resumen corto."
+      ]
+    },
+    "panel": {
+      "titulo": "panel / dashboard (nivel top fijo, foco en que sea FUNCIONAL)",
+      "lineas": [
+        "",
+        "COMO TRABAJAR",
+        "1. Lee ENTERO {GUIA_PANELES} (guia mandante para paneles: 15 reglas y checklist de 20 puntos) y, si usas Flet, {RECETAS_FLET} (comprueba antes la version de Flet del proyecto). Puedes consultar {METODO} y {GUSTO} como apoyo de diseno, pero aqui manda la guia de paneles.",
+        "2. Nivel TOP, fijo (decision del usuario 06/12): solo mente de disenador, buenos colores y que funcione. Nada de premium.",
+        "3. Punto de partida del HTML: {PANEL_BASE}. Es una base, no el resultado: la identidad (color, tipografia, forma) sale de la marca o del oficio del cliente, con el porque escrito. Respeta marca\\identidad.json si existe.",
+        "4. Define primero que decision toma la persona con este panel y que dato necesita ver primero. Jerarquia clara: lo importante grande, lo secundario callado. Sin tarjetas identicas de relleno.",
+        "5. Estados vacio, error y carga en cada bloque; filtros y tablas con orden y busqueda; graficos solo si responden a una pregunta real.",
+        "6. Microinteracciones con intencion (confirmar, explicar, no adornar). Accesibilidad: contraste, foco visible, teclado, tamanos legibles.",
+        "7. Antes de decir 'hecho', sigue la seccion 0 de {GUIA_UX} y la checklist de 20 puntos de {GUIA_PANELES}: capturas de pantallas reales con {REVISAR_INTERFAZ} (anchos 390, 768 y 1440 px) y {QA_CLIENTE} para recorrerlo como un usuario. Mirando las capturas de verdad.",
+        "8. Si necesitas imagenes, en Google Flow ({GUIA_FLOW}), una peticion cada vez. Nada de modelos locales en proyectos reales. Puedes usar tus subagentes.",
+        "9. Sigue sola hasta cero fallos y al final da la ruta y un resumen corto."
+      ]
+    },
+    "software": {
+      "titulo": "software / backend / servicio (nivel top fijo, foco en que FUNCIONE y sea SEGURO)",
+      "lineas": [
+        "",
+        "COMO TRABAJAR",
+        "1. Nivel TOP, fijo (decision del usuario 06/12): aqui manda que funcione, que sea seguro y que se pueda mantener. Nada de adornos.",
+        "2. Arquitectura ANTES de programar: que piezas hay, que datos guarda y donde, quien accede a que. Se escribe en ARQUITECTURA.md (ver SECCION TECNICA) y sin ese archivo no se programa.",
+        "3. Ninguna clave, token ni contrasena dentro del codigo ni en git: van en variables de entorno o en un archivo de configuracion fuera del repositorio, con un ejemplo sin valores reales.",
+        "4. Los permisos se comprueban en el SERVIDOR (o en la capa de datos), nunca solo en la pantalla. Valida toda entrada, usa consultas parametrizadas y no devuelvas mas datos de los necesarios.",
+        "5. Errores controlados: mensajes claros para quien usa y detalle en el registro (sin datos personales ni claves en los logs). Probado con datos vacios, repetidos y mal formados.",
+        "6. Tests que se EJECUTAN de verdad (casos normales, de error y de permisos). Antes de decir 'hecho', pega la salida real; si algo falla, dilo.",
+        "7. Si ademas tiene interfaz visible, esa parte sigue la mente de disenador de {METODO}; si no la tiene, no hay nada de diseno visual ni de Flow.",
+        "8. Documenta en un README corto como se instala, se configura y se arranca. Puedes usar tus subagentes. Nada de modelos locales en proyectos reales.",
+        "9. Sigue sola hasta cero fallos y al final da la ruta y un resumen corto (que hace, como se prueba, que queda abierto)."
+      ]
+    }
+  },
+  "seccion_tecnica": {
+    "lineas": [
+      "",
+      "{ENCABEZADO}",
+      "Lo que el mensaje ya dice (no se vuelve a preguntar):",
+      "{DETECTADO}",
+      "Pasos fijos:",
+      "1. Antes de programar: escribe ARQUITECTURA.md con & $env:NOVA_PYTHON \"{ARQUITECTURA}\" <carpeta> --respuestas ... (sin ARQUITECTURA.md no se programa).",
+      "2. Lee {ESTANDAR} y la skill nova-construccion.",
+      "3. Al hacer commit o al entregar: & $env:NOVA_PYTHON \"{REVISOR}\" <carpeta> y arregla lo que BLOQUEA; lo que AVISA va en la entrega.",
+      "4. Al arreglar un fallo, edita SOLO las lineas del fallo (edit_file), nunca reescribas el archivo entero.",
+      "5. Revision cruzada: si programa Nova revisa Claude y al reves; el usuario da el OK."
+    ]
+  },
+  "existente": {
+    "pregunta_carpeta": "¿Cual es la carpeta del proyecto donde ya esta empezado (la que ya existe, no creo ninguna)?",
+    "aviso": "Es una pieza NUEVA dentro de un proyecto que YA existe: no se empieza de cero ni se rehace lo que hay.",
+    "pasos": [
+      "6. Proyecto YA EMPEZADO: antes de tocar nada lee ARQUITECTURA.md del proyecto; si no existe, primero el diagnostico: & $env:NOVA_PYTHON \"{ARQUITECTURA}\" --existente \"<carpeta del proyecto>\" (describe lo que hay y recomienda; no obliga a reorganizar).",
+      "7. Construye la pieza nueva siguiendo la organizacion que YA tiene el proyecto (sus carpetas, capas, estilo y nombres): archivos NUEVOS para la pieza, y en los existentes solo las lineas imprescindibles para conectarla (edit_file).",
+      "8. No reorganices ni renombres lo que ya existe sin OK del usuario."
+    ],
+    "pasos_visual": [
+      "9. Identidad visual: la que YA tiene la app (colores, tipografia, componentes, tono). No inventes otra: en COMO TRABAJAR, los pasos de color, tipografia o identidad significan RESPETAR lo que hay, no crearlo de nuevo."
+    ]
+  },
+  "preguntas_tecnicas": {
+    "datos": "¿Que datos guarda y donde (archivo, SQLite, Postgres, Supabase, Firebase)?",
+    "usuarios": "¿Hay usuarios y roles (quien ve y quien cambia que)?",
+    "pagos": "¿Hay pagos (cobros, tarjeta, Stripe...)?",
+    "personales": "¿Guarda datos personales (cuales y durante cuanto tiempo)?",
+    "mantenimiento": "¿Quien lo mantiene despues?",
+    "despliegue": "¿Donde se despliega (VPS, Docker, nube, local, Windows...)?"
+  },
+  "preguntas": {
+    "nivel": "¿Que nivel quieres para esta web: normal, chill, top o premium?",
+    "nivel_pro": "'pro' no es un nivel de Nova: ¿cual de estos cuatro quieres: normal, chill, top o premium?",
+    "nivel_ambiguo": "Has nombrado varios niveles ({NIVELES}): ¿con cual me quedo?",
+    "cliente": "¿Para que cliente o negocio es (nombre real, o 'practica' si no es para nadie)?",
+    "carpeta": "¿En que carpeta la dejo? (carpeta nueva para esta version; no piso las anteriores)."
+  }
+}

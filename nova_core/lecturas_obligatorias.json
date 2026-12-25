@@ -1,0 +1,334 @@
+{
+  "_nota": "Guias obligatorias por tema (rutas relativas a NOVA_HOME = ~/.gemini). Lo lee nova_core\\nova_lecturas.py desde los hooks.",
+  "extensiones_trabajo": [
+    ".html",
+    ".htm",
+    ".css",
+    ".scss",
+    ".js",
+    ".ts",
+    ".jsx",
+    ".tsx",
+    ".py",
+    ".mlt",
+    ".json",
+    ".php"
+  ],
+  "temas": {
+    "web_diseno": {
+      "carriles": [
+        "web"
+      ],
+      "extensiones": [".html", ".htm", ".css", ".scss", ".js", ".jsx", ".ts", ".tsx"],
+      "palabras": [
+        "\\bweb\\b",
+        "\\blanding\\b",
+        "p[aá]gina\\s+web",
+        "dise[nñ]o\\s+(web|visual|de\\s+p[aá]gina)",
+        "estudio\\s+de\\s+dise[nñ]o",
+        "estudio_diseno\\.py",
+        "\\bweb\\.py\\b",
+        "\\bredise[nñ]",
+        "\\bfrontend\\b"
+      ],
+      "rutas": [
+        "estudio_diseno\\.py$",
+        "herramientas[\\\\/]diseno[\\\\/]web\\.py$",
+        "[\\\\/]estudio[\\\\/](secciones|estilos)[\\\\/]"
+      ],
+      "scripts": [
+        "estudio_diseno\\.py\\b",
+        "herramientas[\\\\/]diseno[\\\\/]web\\.py\\b",
+        "\\bweb\\.py\\s+diseno\\b",
+        "\\bestudio\\.py\\b"
+      ],
+      "guias": [
+        "antigravity\\herramientas\\diseno\\METODO_DISENADOR.md",
+        "antigravity\\herramientas\\diseno\\GUIA_VER_REFERENCIAS.md",
+        "antigravity\\almacen\\diseno\\gusto_usuario.md"
+      ]
+    },
+    "video_edicion": {
+      "carriles": [
+        "video"
+      ],
+      "palabras": [
+        "(edit|mont|cort|recort|une|unir|junta|ensambl)\\w*\\s+(\\w+\\s+){0,2}v[ií]deo",
+        "\\bmontaje\\b",
+        "\\breels?\\b",
+        "subt[ií]tulos?",
+        "\\bffmpeg\\b",
+        "\\bkdenlive\\b",
+        "edici[oó]n\\s+de\\s+v[ií]deo",
+        "nivel\\d+_[\\w-]+\\.py"
+      ],
+      "rutas": [
+        "\\.mlt$",
+        "herramientas[\\\\/]video[\\\\/]edicion[\\\\/]",
+        "nivel\\d+_[\\w-]+\\.py$"
+      ],
+      "scripts": [
+        "nivel\\d+_[\\w-]+\\.py\\b",
+        "herramientas[\\\\/]video[\\\\/]edicion[\\\\/][\\w-]+\\.py\\b",
+        "\\bffmpeg(?:\\.exe)?\\b",
+        "\\bkdenlive(?:\\.exe)?\\b"
+      ],
+      "guias": [
+        "antigravity\\herramientas\\carriles\\carril_edicion.md",
+        "antigravity\\herramientas\\video\\edicion\\LEEME.md"
+      ]
+    },
+    "video_youtube": {
+      "carriles": [],
+      "palabras": [
+        "youtube\\.com/(watch|shorts|live)",
+        "youtu\\.be/",
+        "tiktok\\.com/",
+        "instagram\\.com/(reel|reels|p|tv)/",
+        "destilar\\.py",
+        "\\b(m[ií]ra|miramelo|m[ií]rate|m[ií]rame|resume|resumeme|transcribe|transcribeme|analiza)\\w*\\s+(\\w+\\s+){0,2}(este|ese|el|un)\\s+(\\w+\\s+)?(v[ií]deo|tutorial|reel)",
+        "\\b(?:m[ií]ra\\w*|ve|ver|v[eé]te|[eé]cha\\w*|rev[ií]sa\\w*|analiza\\w*|resum\\w*|transcrib\\w*)\\b[^.?!\\n]{0,60}\\bv[ií]deos?\\b[^.?!\\n]{0,60}\\byoutube\\b",
+        "\\b(?:m[ií]ra\\w*|ve|ver|v[eé]te|[eé]cha\\w*|rev[ií]sa\\w*|analiza\\w*|resum\\w*|transcrib\\w*)\\b[^.?!\\n]{0,60}\\byoutube\\b[^.?!\\n]{0,40}\\bv[ií]deos?\\b"
+      ],
+      "rutas": [
+        "destilador_video[\\\\/]destilar\\.py$"
+      ],
+      "scripts": [
+        "destilar\\.py\\b"
+      ],
+      "guias": [
+        "antigravity\\herramientas\\carriles\\carril_video.md"
+      ]
+    },
+    "flow": {
+      "carriles": [],
+      "palabras": [
+        "\\bflow\\b",
+        "\\bveo\\b",
+        "google\\s+flow",
+        "genera(r|me)?\\s+(una?\\s+)?(imagen|im[aá]genes|foto|fotos|v[ií]deo|v[ií]deos)",
+        "flow_descargas\\.py",
+        "lista_planos\\.md"
+      ],
+      "rutas": [
+        "flow_descargas\\.py$",
+        "herramientas[\\\\/]diseno[\\\\/]flow[\\w-]*\\.py$"
+      ],
+      "scripts": [
+        "flow_descargas\\.py\\b",
+        "herramientas[\\\\/]diseno[\\\\/]flow[\\w-]*\\.py\\b"
+      ],
+      "guias": [
+        "antigravity\\herramientas\\diseno\\GUIA_FLOW.md"
+      ]
+    },
+    "construccion": {
+      "_nota": "13/12 (Claude con OK del usuario): encargos de software/app/panel con SECCION TECNICA del traductor. Guia unica: el estandar de construccion.",
+      "carriles": [],
+      "extensiones": [".py", ".js", ".ts", ".jsx", ".tsx", ".php", ".html"],
+      "palabras": [
+        "SECCION TECNICA \\(construccion segura\\)"
+      ],
+      "rutas": [],
+      "scripts": [
+        "arquitectura\\.py\\b",
+        "revisor_construccion\\.py\\b"
+      ],
+      "guias": [
+        "antigravity\\herramientas\\construccion\\ESTANDAR_CONSTRUCCION.md",
+        "antigravity\\herramientas\\construccion\\ESTANDAR_ENDURECIMIENTO.md"
+      ]
+    },
+    "paneles": {
+      "_nota": "13/12 (decision del usuario): guia mandante para paneles/dashboards; se pueden leer tambien guias de diseno, pero manda GUIA_PANELES.md.",
+      "carriles": [
+        "paneles"
+      ],
+      "extensiones": [".html", ".htm", ".css", ".scss", ".js", ".jsx", ".ts", ".tsx", ".py"],
+      "palabras": [
+        "\\bpanel(es)?\\b(?!\\s+solar)",
+        "\\bdashboards?\\b",
+        "\\bbackoffice\\b",
+        "\\bback-office\\b",
+        "\\bcrm\\b",
+        "cuadro\\s+de\\s+mando",
+        "panel_base\\.html",
+        "GUIA_PANELES\\.md"
+      ],
+      "rutas": [
+        "herramientas[\\\\/]diseno[\\\\/]datos[\\\\/]paneles[\\\\/]"
+      ],
+      "scripts": [],
+      "guias": [
+        "antigravity\\herramientas\\diseno\\GUIA_PANELES.md"
+      ]
+    },
+    "produccion": {
+      "_nota": "16/12 (Claude, kit de produccion, decision del usuario): desplegar, publicar, release, tienda de apps, caidas, incidentes, backups/restauracion, servidores y hosting. Guia unica: PRODUCCION.md. Palabras afinadas: 'producto', 'produccion de video', 'tienda online', 'servidor local' o 'copia' a secas NO cuentan.",
+      "carriles": [],
+      "palabras": [
+        "\\bdespleg(?:ar|ad[oa]s?|ue|uemos|amos|arl[oa]s?)\\b|\\bdespli[eé]g(?:a|an|al[oa]s?|uel[oa]s?)\\b|\\bdespliegues?\\b|\\bdeploy(?:s|ed|ing|ar)?\\b",
+        "\\bpublic(?:ar|arl[oa]s?|ad[oa]s?|amos|a|alo|ala)\\s+(?:\\w+\\s+){0,3}(?:web|landing|app|aplicaci[oó]n|apk|aab|versi[oó]n|release|tienda|play|store|servidor|producci[oó]n|api|backend|cambios|actualizaci[oó]n|instalador)\\b",
+        "\\b(?:en|a|para)\\s+producci[oó]n\\b|\\b(?:entorno|servidor|base\\s+de\\s+datos|bd|datos|paso|despliegue|rama)\\s+de\\s+producci[oó]n\\b|\\bproduction\\b",
+        "\\breleases?\\b",
+        "\\b(?:play\\s+store|app\\s+store|google\\s+play|play\\s+console|testflight|fastlane)\\b|\\btienda\\s+de\\s+(?:apps|aplicaciones)\\b|\\b(?:a|en)\\s+la\\s+tienda\\s+de\\s+(?:google|apple)\\b",
+        "\\bca[ií]da\\s+(?:del?|de\\s+la)\\s+(?:servidor|web|p[aá]gina|api|app|aplicaci[oó]n|servicio|base\\s+de\\s+datos|bd|sistema|hosting|backend|tienda\\s+online)\\b|\\b(?:servidor|web|p[aá]gina|api|app|aplicaci[oó]n|servicio|base\\s+de\\s+datos|bd|sistema|hosting|backend|tienda\\s+online)\\s+(?:\\w+\\s+){0,2}(?:ca[ií]d[oa]|se\\s+ha\\s+ca[ií]do|est[aá]\\s+ca[ií]d[oa])\\b|\\bse\\s+(?:ha\\s+)?ca[ií]do\\s+(?:el|la)\\s+(?:servidor|web|p[aá]gina|api|app|aplicaci[oó]n|servicio|base\\s+de\\s+datos|bd|sistema|hosting|backend|tienda\\s+online)\\b|\\b(?:est[aá]|se\\s+ha\\s+ido)\\s+down\\b",
+        "\\bincidentes?\\b|\\bpost-?mortem\\b|\\bbrecha\\s+de\\s+(?:seguridad|datos)\\b|\\bnos\\s+han\\s+hackead\\w*|\\bhackead[oa]\\b",
+        "\\bbackups?\\b|\\bcopias?\\s+de\\s+seguridad\\b|\\bvolcados?\\b|\\bmysqldump\\b|\\bpg_dump\\b|\\bpg_restore\\b",
+        "\\brestaur(?:ar|a|e|aci[oó]n|ado|ada)\\s+(?:\\w+\\s+){0,3}(?:backup|copia|volcado|dump|bd|base\\s+de\\s+datos)\\b",
+        "\\bhosting\\b|\\bplesk\\b|\\bcpanel\\b|\\bvps\\b|\\bservidor\\s+(?:de\\s+producci[oó]n|remoto|del\\s+cliente|compartido|dedicado|web)\\b|\\bs[uú]b(?:ir|e|el[oa]s?|irl[oa]s?|imos)\\s+(?:\\w+\\s+){0,2}al\\s+servidor\\b|\\bcertificado\\s+(?:ssl|tls)\\b",
+        "\\bnova_produccion\\.py\\b"
+      ],
+      "rutas": [
+        "[\\\\/]produccion\\.json$"
+      ],
+      "scripts": [
+        "nova_produccion\\.py\\b"
+      ],
+      "guias": [
+        "antigravity\\herramientas\\produccion\\PRODUCCION.md"
+      ]
+    },
+    "laravel_php": {
+      "_nota": "17/12/2026: proyectos Laravel/PHP. La skill laravel-php lleva versiones, seguridad y despliegue en Plesk compartido.",
+      "carriles": [
+        "backend"
+      ],
+      "extensiones": [".js", ".css", ".scss", ".html", ".ts"],
+      "stack": ["artisan", "composer.json"],
+      "palabras": [
+        "\\blaravel\\b",
+        "\\bphp\\b",
+        "\\bcomposer\\b",
+        "\\bblade\\b",
+        "\\bartisan\\b",
+        "\\beloquent\\b",
+        "\\bplesk\\b",
+        "\\bmariadb\\b",
+        "\\blivewire\\b",
+        "\\bpest\\b"
+      ],
+      "rutas": [
+        "\\.php$",
+        "\\.blade\\.php$",
+        "[\\\\/]composer\\.(json|lock)$"
+      ],
+      "scripts": [
+        "\\bphp(?:\\.exe)?\\s+artisan\\b",
+        "\\bcomposer(?:\\.phar)?\\s+(install|update|require|audit)\\b"
+      ],
+      "guias": [
+        "antigravity\\almacen\\skills\\laravel-php\\SKILL.md"
+      ]
+    },
+    "mantenimiento_clientes": {
+      "_nota": "20/12/2026 (T-101): ciclo de vida de un proyecto de CLIENTE en produccion (go-live, Plesk, informe mensual, SLA, mantenimiento). El config no distingue '**Tipo:** cliente': se activa por palabras, por nova_ciclo_prod.py y por mantenimiento.json/vigilancia.json.",
+      "carriles": [],
+      "palabras": [
+        "\\bgo-?live\\b",
+        "\\binforme\\s+mensual\\b",
+        "\\bsla\\b",
+        "\\bplesk\\b",
+        "\\bmantenimiento\\s+(?:de|del|a)\\s+(?:cliente|clientes|la\\s+web|web|sitio|proyecto)\\b",
+        "\\bmantenimiento\\s+mensual\\b",
+        "\\bnova_ciclo_prod\\.py\\b"
+      ],
+      "rutas": [
+        "[\\\\/](?:mantenimiento|vigilancia)\\.json$"
+      ],
+      "scripts": [
+        "nova_ciclo_prod\\.py\\b"
+      ],
+      "guias": [
+        "antigravity\\almacen\\skills\\mantenimiento-clientes\\SKILL.md"
+      ]
+    },
+    "seguridad_multilenguaje": {
+      "_nota": "20/12/2026 (T-98): proyectos que no son solo Python/PHP. Se activa por el stack en el mensaje o al editar sus manifiestos (package.json, go.mod, Cargo.toml, pom.xml, build.gradle, *.csproj, AndroidManifest.xml, app.json de Expo, tauri.conf.json).",
+      "carriles": [],
+      "palabras": [
+        "\\belectron\\b",
+        "\\btauri\\b",
+        "\\b(?:npx\\s+expo|expo\\s+(?:go|router|start|eas)|eas\\s+build)\\b",
+        "\\breact\\s+native\\b",
+        "\\bflet\\b",
+        "\\bgolang\\b",
+        "\\bcargo\\s+(?:build|run|add|test|audit|deny|new)\\b",
+        "\\bgradle\\b",
+        "\\bmaven\\b",
+        "\\bkotlin\\b",
+        "\\bandroid\\b",
+        "\\bdotnet\\b",
+        "\\bpyinstaller\\b",
+        "\\borquestador_seguridad\\b"
+      ],
+      "rutas": [
+        "[\\\\/]package\\.json$",
+        "[\\\\/]go\\.mod$",
+        "[\\\\/]Cargo\\.toml$",
+        "[\\\\/]pom\\.xml$",
+        "[\\\\/]build\\.gradle(?:\\.kts)?$",
+        "\\.csproj$",
+        "[\\\\/]AndroidManifest\\.xml$",
+        "[\\\\/]app\\.json$",
+        "[\\\\/]tauri\\.conf\\.json$"
+      ],
+      "scripts": [
+        "orquestador_seguridad\\.py\\b",
+        "\\bgovulncheck\\b",
+        "\\bcargo\\s+audit\\b"
+      ],
+      "guias": [
+        "antigravity\\almacen\\skills\\seguridad-multilenguaje\\SKILL.md"
+      ]
+    },
+    "proveedores_cloud": {
+      "_nota": "20/12/2026: guia de proveedores cloud (limites, pentest propio, avisos, trampas). Regla del usuario: un proveedor que no este en la guia no se toca. Se activa por nombre de proveedor o por palabras de despliegue/pentest/VPS/hosting, o al editar los archivos de config de cada proveedor. Ojo: 'render' solo cuenta acotado (render.com, render.yaml, onrender, en render) para no saltar con el verbo de diseno.",
+      "carriles": [],
+      "palabras": [
+        "\\brender(?:\\.com|\\.yaml)\\b|onrender|\\ben\\s+render\\b|\\brender\\s+(?:web\\s+service|postgres|blueprint)\\b",
+        "\\bsupabase\\b",
+        "\\bvercel\\b",
+        "\\bnetlify\\b",
+        "\\bcloudflare\\b",
+        "\\bwrangler\\b",
+        "\\baws\\b|\\bamazon\\s+web\\s+services\\b",
+        "\\bamplify\\b",
+        "\\bazure\\b",
+        "\\bgoogle\\s+cloud\\b|\\bgcp\\b",
+        "\\bfirebase\\b",
+        "\\bheroku\\b",
+        "\\brailway\\b",
+        "\\bfly\\.io\\b",
+        "\\bhetzner\\b",
+        "\\bdigital\\s?ocean\\b",
+        "\\bovh(?:cloud)?\\b",
+        "\\bcontabo\\b",
+        "\\bhostinger\\b",
+        "\\bionos\\b",
+        "\\blinode\\b",
+        "\\bvultr\\b",
+        "\\bplesk\\b",
+        "\\bpen\\s?test(?:s|ing)?\\b",
+        "\\bdespliegu(?:e|es|a|ar|ando)\\b",
+        "\\bdeploy(?:s|ment|ments|ing|ar)?\\b",
+        "\\bvps\\b",
+        "\\bhosting\\b",
+        "\\bproveedores?\\s+cloud\\b",
+        "\\bproveedores\\.py\\b"
+      ],
+      "rutas": [
+        "[\\\\/](?:render\\.ya?ml|vercel\\.json|netlify\\.toml|wrangler\\.(?:toml|jsonc?)|fly\\.toml|firebase\\.json|railway\\.(?:json|toml)|amplify\\.yml|app\\.yaml|azure-pipelines\\.yml|staticwebapp\\.config\\.json|serverless\\.yml|Procfile)$",
+        "[\\\\/]supabase[\\\\/]"
+      ],
+      "scripts": [
+        "proveedores\\.py\\b",
+        "\\b(?:wrangler|flyctl|vercel|netlify|firebase|heroku|railway|supabase)\\s+(?:deploy|login|link|push|up)\\b",
+        "\\bgit\\s+push\\s+heroku\\b"
+      ],
+      "guias": [
+        "antigravity\\almacen\\skills\\proveedores-cloud\\SKILL.md"
+      ]
+    }
+  }
+}

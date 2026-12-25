@@ -7,6 +7,7 @@
   "numerar_secciones": true,
   "palabras_por_seccion": 250,
   "formatos": ["docx", "pdf"],
+  "exige_dado": true,
   "rol": "Eres ingeniero y consultor que redacta propuestas y memorias tecnicas para clientes.",
   "tono": "profesional, directo y concreto",
   "secciones": [

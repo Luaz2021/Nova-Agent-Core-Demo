@@ -42,10 +42,16 @@ def _persona(
 
 def calcular(guion: dict) -> dict:
     """Importe de cada partida, subtotal, descuento, impuesto y total (Decimal, redondeo comercial)."""
-    partidas = []
+    partidas, pendiente = [], False
     for n, p in enumerate(guion.get("partidas", []), start=1):
+        # 22/12: precio o cantidad quitados por no constar en lo dado: sale [PENDIENTE] y no se calcula el total
+        if p.get("precio") is None or p.get("cantidad", 1) is None:
+            pendiente = True
+            partidas.append({**p, "n": n, "cantidad": None if p.get("cantidad", 1) is None else Decimal(str(p.get("cantidad", 1))),
+                             "precio": None if p.get("precio") is None else dinero(p["precio"]), "importe": None})
+            continue
+        precio = dinero(p["precio"])
         cantidad = Decimal(str(p.get("cantidad", 1)))
-        precio = dinero(p.get("precio", 0))
         partidas.append(
             {
                 **p,
@@ -55,16 +61,20 @@ def calcular(guion: dict) -> dict:
                 "importe": dinero(cantidad * precio),
             }
         )
-    subtotal = dinero(sum((p["importe"] for p in partidas), Decimal(0)))
+    subtotal = dinero(sum((p["importe"] for p in partidas if p["importe"] is not None), Decimal(0)))
     desc = guion.get("descuento") or {}
     descuento = (
         dinero(subtotal * Decimal(str(desc.get("porcentaje", 0))) / 100)
         if desc.get("porcentaje")
-        else dinero(desc.get("importe", 0))
+        else dinero(desc.get("importe") or 0)
     )
     base = subtotal - descuento
     imp = guion.get("impuesto") or {}
-    porcentaje = Decimal(str(imp.get("porcentaje", 0)))
+    if desc and desc.get("porcentaje") is None and desc.get("importe") is None:
+        pendiente = True
+    if imp and imp.get("porcentaje") is None:
+        pendiente = True
+    porcentaje = Decimal(str(imp.get("porcentaje") or 0))
     impuesto = dinero(base * porcentaje / 100)
     return {
         "partidas": partidas,
@@ -73,7 +83,8 @@ def calcular(guion: dict) -> dict:
         "base": base,
         "porcentaje": porcentaje,
         "impuesto": impuesto,
-        "total": dinero(base + impuesto),
+        "total": None if pendiente else dinero(base + impuesto),
+        "pendiente": pendiente,
     }
 
 
@@ -81,14 +92,20 @@ def comprobar_totales(guion: dict, c: dict) -> list[str]:
     """Si el guion trae un total escrito a mano, avisa si no cuadra con el calculado."""
     avisos = []
     esperado = guion.get("total_esperado")
-    if esperado is not None and dinero(esperado) != c["total"]:
+    if esperado is not None and c["total"] is not None and dinero(esperado) != c["total"]:
         avisos.append(
             f"El total esperado ({esperado}) no cuadra con el calculado ({c['total']}). Revisa las partidas."
         )
     return avisos
 
 
-def _cant(valor: Decimal) -> str:
+def _num(valor, estilo: str) -> str:
+    return "[PENDIENTE]" if valor is None else formato_numero(valor, estilo)
+
+
+def _cant(valor: Decimal | None) -> str:
+    if valor is None:
+        return "[PENDIENTE]"
     return (
         str(int(valor))
         if valor == valor.to_integral_value()
@@ -155,8 +172,8 @@ def presupuesto_docx(guion: dict, ruta: Path) -> list[str]:
                 str(pa["n"]),
                 desc,
                 _cant(pa["cantidad"]),
-                formato_numero(pa["precio"], num),
-                formato_numero(pa["importe"], num),
+                _num(pa["precio"], num),
+                _num(pa["importe"], num),
             ]
         )
     word.hueco(doc)
@@ -175,7 +192,11 @@ def presupuesto_docx(guion: dict, ruta: Path) -> list[str]:
                 f"{moneda} {formato_numero(c['impuesto'], num)}",
             ]
         )
-    totales.append(["**TOTAL**", f"**{moneda} {formato_numero(c['total'], num)}**"])
+    if c["pendiente"]:
+        faltan.append("total (falta un precio, una cantidad o un porcentaje)")
+        totales = [["**TOTAL**", "[PENDIENTE: faltan datos]"]]
+    else:
+        totales.append(["**TOTAL**", f"**{moneda} {formato_numero(c['total'], num)}**"])
     word.hueco(doc)
     t = word.tabla(doc, totales, anchos_cm=[4, 3.5], derecha={0, 1}, cabecera=False)
     t.alignment = WD_TABLE_ALIGNMENT.RIGHT
@@ -241,9 +262,9 @@ def presupuesto_xlsx(guion: dict, ruta: Path) -> None:
         f = fila0 + i
         ws.cell(f, 1, pa["n"])
         ws.cell(f, 2, pa.get("descripcion", ""))
-        ws.cell(f, 3, float(pa["cantidad"]))
-        ws.cell(f, 4, float(pa["precio"])).number_format = formato
-        ws.cell(f, 5, f"=ROUND(C{f}*D{f},2)").number_format = formato
+        ws.cell(f, 3, "[PENDIENTE]" if pa["cantidad"] is None else float(pa["cantidad"]))
+        ws.cell(f, 4, "[PENDIENTE]" if pa["precio"] is None else float(pa["precio"])).number_format = formato
+        ws.cell(f, 5, "[PENDIENTE]" if pa["importe"] is None else f"=ROUND(C{f}*D{f},2)").number_format = formato
         for col in range(1, 6):
             ws.cell(f, col).border = borde
     ultima = fila0 + len(c["partidas"])
@@ -260,7 +281,7 @@ def presupuesto_xlsx(guion: dict, ruta: Path) -> None:
     elif desc.get("importe"):
         filas_tot.append(("Descuento", f"=-{desc['importe']}"))
     imp = guion.get("impuesto") or {}
-    if imp:
+    if imp and imp.get("porcentaje") is not None:
         filas_tot.append(
             (
                 f"{imp.get('nombre', 'Impuesto')} ({imp.get('porcentaje', 0)} %)",
@@ -273,7 +294,7 @@ def presupuesto_xlsx(guion: dict, ruta: Path) -> None:
     ft = f + len(filas_tot)
     ws.cell(ft, 4, "TOTAL").font = Font(bold=True)
     ws.cell(ft, 4).alignment = Alignment(horizontal="right")
-    ws.cell(ft, 5, f"=SUM(E{f}:E{ft - 1})").number_format = formato
+    ws.cell(ft, 5, "[PENDIENTE]" if c["pendiente"] else f"=SUM(E{f}:E{ft - 1})").number_format = formato
     ws.cell(ft, 5).font = Font(bold=True)
     for col, ancho in zip("ABCDE", (5, 60, 8, 16, 16), strict=True):
         ws.column_dimensions[col].width = ancho
@@ -294,14 +315,14 @@ def presupuesto_md(guion: dict) -> str:
         "|---|---|---|---|---|",
     ]
     lineas += [
-        f"| {p['n']} | {p.get('descripcion', '')} | {_cant(p['cantidad'])} | {formato_numero(p['precio'], num)} | "
-        f"{formato_numero(p['importe'], num)} |"
+        f"| {p['n']} | {p.get('descripcion', '')} | {_cant(p['cantidad'])} | {_num(p['precio'], num)} | "
+        f"{_num(p['importe'], num)} |"
         for p in c["partidas"]
     ]
     lineas += [
         "",
         f"Subtotal {moneda} {formato_numero(c['subtotal'], num)} · Impuesto {moneda} "
-        f"{formato_numero(c['impuesto'], num)} · **Total {moneda} {formato_numero(c['total'], num)}**",
+        f"{formato_numero(c['impuesto'], num)} · **Total {moneda} {_num(c['total'], num)}**",
     ]
     return "\n".join(lineas)
 

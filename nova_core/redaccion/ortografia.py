@@ -7,24 +7,43 @@ Palabras que Word no conoce pero estan bien (Nova, Qwen, GitHub...): redaccion/d
 numeros se ignoran solas.
 """
 
+import contextlib
 import json
+import os
 import re
+import signal
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
+LIMITE_S = 240
 DICCIONARIO = Path(__file__).resolve().parent / "diccionario.txt"
 
+# 23/12: parrafo a parrafo. Pedir los errores de todo el documento le cuesta a Word unos 2 s POR PALABRA (617 = 20 minutos).
+# El numero de proceso del Word que se abre se apunta para poder cerrarlo si se pasa de tiempo.
 _PS = r"""
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false  # si no, las tildes llegan rotas
+$antes = @(Get-Process WINWORD -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
 $w = New-Object -ComObject Word.Application
 $w.Visible = $false
+$mio = @(Get-Process WINWORD -ErrorAction SilentlyContinue | Where-Object { $antes -notcontains $_.Id })
+if ($mio.Count -eq 1) { [IO.File]::WriteAllText('__PID__', [string]$mio[0].Id) }
 try {
   $d = $w.Documents.Open('__DOCX__', $false, $true)
   $d.Content.LanguageID = __LANG_ID__
   $d.Content.NoProofing = $false
-  $orto = @($d.SpellingErrors | ForEach-Object { $_.Text })
-  $gram = @($d.GrammaticalErrors | Select-Object -First 25 | ForEach-Object { $_.Text })
+  $orto = @(); $gram = @()
+  $hay_orto = $d.SpellingErrors.Count -gt 0
+  $hay_gram = $d.GrammaticalErrors.Count -gt 0
+  if ($hay_orto -or $hay_gram) {
+    foreach ($p in $d.Paragraphs) {
+      if ($hay_orto) { foreach ($e in $p.Range.SpellingErrors) { $orto += $e.Text } }
+      if ($hay_gram -and $gram.Count -lt 25) { foreach ($e in $p.Range.GrammaticalErrors) { $gram += $e.Text } }
+    }
+  }
+  $gram = @($gram | Select-Object -First 25)
   $d.Close($false)
   @{ ortografia = $orto; gramatica = $gram } | ConvertTo-Json -Compress
 } finally { $w.Quit() }
@@ -63,7 +82,7 @@ def _separar_por_idioma(texto: str) -> tuple[str, str]:
             en_abstract = True
             continue
         if en_abstract and re.match(
-            r"(?i)^(?:#{1,6}\s+|(?:\d+\.\s*)?(?:introducci[oó]n|objetivos|marco\s+te[oó]rico|metodolog[ií]a|desarrollo|conclusiones|referencias|anexos)\b)",
+            r"(?i)^(?:#{1,6}\s+|\d+(?:\.\d+)+\.?\s+\w|(?:\d+\.\s*)?(?:introducci[oó]n|objetivos|marco\s+te[oó]rico|metodolog[ií]a|desarrollo|conclusiones|referencias|anexos)\b)",
             limpia,
         ):
             en_abstract = False
@@ -84,10 +103,18 @@ def _limpiar_para_word(texto: str) -> str:
     return re.sub(r"(?m)^([DAFO]):\s", "", texto)
 
 
+def _cerrar_word(ruta_pid: Path) -> None:
+    """Cierra SOLO el Word que abrio esta revision (nunca uno del usuario): si no, se queda oculto gastando RAM."""
+    with contextlib.suppress(OSError, ValueError):
+        os.kill(int(ruta_pid.read_text(encoding="ascii")), signal.SIGTERM)
+        time.sleep(1)  # que suelte el .docx temporal
+
+
 def _revisar_bloque_word(texto: str, lang_id: int) -> dict:
     import docx
 
-    with tempfile.TemporaryDirectory() as tmp:
+    # ignore_cleanup_errors: si Word aun tiene cogido el .docx, no se tumba la exportacion entera
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         ruta = Path(tmp) / "revision.docx"
         doc = docx.Document()
         for parrafo in texto.split("\n"):
@@ -96,15 +123,19 @@ def _revisar_bloque_word(texto: str, lang_id: int) -> dict:
         doc.save(str(ruta))
         ps = _PS.replace("__DOCX__", str(ruta).replace("'", "''")).replace(
             "__LANG_ID__", str(lang_id)
-        )
-        r = subprocess.run(
-            ["powershell", "-NoProfile", "-Command", ps],
-            capture_output=True,
-            text=True,
-            timeout=240,
-            encoding="utf-8",
-            errors="replace",
-        )
+        ).replace("__PID__", str(ruta.with_name("word.pid")).replace("'", "''"))
+        try:
+            r = subprocess.run(
+                ["powershell", "-NoProfile", "-Command", ps],
+                capture_output=True,
+                text=True,
+                timeout=LIMITE_S,
+                encoding="utf-8",
+                errors="replace",
+            )
+        except subprocess.TimeoutExpired:
+            _cerrar_word(ruta.with_name("word.pid"))
+            raise
         return json.loads(r.stdout.strip() or "{}")
 
 

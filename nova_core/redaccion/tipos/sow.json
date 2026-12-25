@@ -1,0 +1,99 @@
+{
+  "nombre": "Alcance del trabajo (SOW)",
+  "descripcion": "Anexo del contrato: objetivos, alcance, entregables con criterio de aceptación, hitos y pagos, supuestos y riesgos. Modelo orientativo: que lo revise un profesional antes de usarlo.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": true,
+  "formatos": [
+    "pdf",
+    "docx"
+  ],
+  "exige_dado": true,
+  "legal": true,
+  "obligatorio": [
+    "contrato_ref",
+    "antecedentes",
+    "objetivos",
+    "alcance.incluye",
+    "alcance.no_incluye",
+    "entregables",
+    "hitos",
+    "responsables",
+    "supuestos",
+    "riesgos"
+  ],
+  "ejemplo": {
+    "tipo": "sow",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. nombre: Marta Quiroga Sanz; documento: 41728305A; direccion: calle del Olmo 14, 28012 Madrid; contacto: marta@estudioquiroga.example; nombre: Panadería Trigal Dorado S.L.; documento: B82746157; direccion: calle Mayor 31, 28801 Alcalá de Henares; firmante: Lucía Ferrer Mora; contrato_ref: C-2026-009; antecedentes: La panadería recoge los pedidos por teléfono y pierde algunos en hora punta.; Recibir la mitad de los pedidos por la web en 6 meses; Web de pedidos; Panel para la tienda; Pago en línea; nombre: Web de pedidos; criterio: Se completa un pedido desde el móvil; fecha: 18 de diciembre de 2026; nombre: Firma; fecha: 3 de noviembre de 2026; pago: 40 %; nombre: Aceptación; fecha: 21 de diciembre de 2026; pago: 60 %; rol: Prestador; nombre: Marta Quiroga Sanz; tarea: Desarrollo; rol: Cliente; nombre: Lucía Ferrer Mora; tarea: Contenidos y aprobaciones; El cliente entrega fotos y precios antes de empezar; riesgo: Las fotos llegan tarde; impacto: Se retrasa la entrega; medida: Usar fotos provisionales; lugar: Madrid; fecha: 3 de noviembre de 2026.",
+    "prestador": {
+      "nombre": "Marta Quiroga Sanz",
+      "documento": "41728305A",
+      "direccion": "calle del Olmo 14, 28012 Madrid",
+      "contacto": "marta@estudioquiroga.example"
+    },
+    "cliente": {
+      "nombre": "Panadería Trigal Dorado S.L.",
+      "documento": "B82746157",
+      "direccion": "calle Mayor 31, 28801 Alcalá de Henares",
+      "firmante": "Lucía Ferrer Mora"
+    },
+    "contrato_ref": "C-2026-009",
+    "antecedentes": "La panadería recoge los pedidos por teléfono y pierde algunos en hora punta.",
+    "objetivos": [
+      "Recibir la mitad de los pedidos por la web en 6 meses"
+    ],
+    "alcance": {
+      "incluye": [
+        "Web de pedidos",
+        "Panel para la tienda"
+      ],
+      "no_incluye": [
+        "Pago en línea"
+      ]
+    },
+    "entregables": [
+      {
+        "nombre": "Web de pedidos",
+        "criterio": "Se completa un pedido desde el móvil",
+        "fecha": "18 de diciembre de 2026"
+      }
+    ],
+    "hitos": [
+      {
+        "nombre": "Firma",
+        "fecha": "3 de noviembre de 2026",
+        "pago": "40 %"
+      },
+      {
+        "nombre": "Aceptación",
+        "fecha": "21 de diciembre de 2026",
+        "pago": "60 %"
+      }
+    ],
+    "responsables": [
+      {
+        "rol": "Prestador",
+        "nombre": "Marta Quiroga Sanz",
+        "tarea": "Desarrollo"
+      },
+      {
+        "rol": "Cliente",
+        "nombre": "Lucía Ferrer Mora",
+        "tarea": "Contenidos y aprobaciones"
+      }
+    ],
+    "supuestos": [
+      "El cliente entrega fotos y precios antes de empezar"
+    ],
+    "riesgos": [
+      {
+        "riesgo": "Las fotos llegan tarde",
+        "impacto": "Se retrasa la entrega",
+        "medida": "Usar fotos provisionales"
+      }
+    ],
+    "lugar": "Madrid",
+    "fecha": "3 de noviembre de 2026"
+  }
+}

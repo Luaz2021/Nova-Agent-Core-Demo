@@ -1,0 +1,84 @@
+{
+  "nombre": "Contrato de mantenimiento con niveles de servicio (SLA)",
+  "descripcion": "Mantenimiento o soporte: qué incluye, tiempos de respuesta y de resolución, horario, cuota y final. Modelo orientativo: que lo revise un profesional antes de usarlo.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": true,
+  "formatos": [
+    "pdf",
+    "docx"
+  ],
+  "exige_dado": true,
+  "legal": true,
+  "obligatorio": [
+    "prestador.nombre",
+    "cliente.nombre",
+    "sistema",
+    "incluye",
+    "no_incluye",
+    "niveles",
+    "horario",
+    "canales",
+    "cuota",
+    "pago",
+    "inicio",
+    "duracion",
+    "preaviso_dias"
+  ],
+  "ejemplo": {
+    "tipo": "sla",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. nombre: Marta Quiroga Sanz; documento: 41728305A; direccion: calle del Olmo 14, 28012 Madrid; contacto: marta@estudioquiroga.example; nombre: Panadería Trigal Dorado S.L.; documento: B82746157; direccion: calle Mayor 31, 28801 Alcalá de Henares; firmante: Lucía Ferrer Mora; sistema: la web de pedidos; Actualizaciones de seguridad cada mes; Corrección de errores; Copias diarias; Funciones nuevas; Fallos del proveedor de alojamiento; prioridad: Alta; ejemplo: No se pueden hacer pedidos; respuesta: 2 horas; resolucion: 8 horas; prioridad: Normal; ejemplo: Una foto no carga; respuesta: 1 día laborable; resolucion: 5 días laborables; horario: de lunes a viernes, de 9:00 a 18:00, hora de Madrid; soporte@estudioquiroga.example; copias: Marta hace una copia diaria y prueba la restauración cada 3 meses; cuota: 95 € al mes; impuestos: IVA no incluido; pago: transferencia a 15 días; revision_precio: cada enero, por acuerdo escrito; inicio: 1 de enero de 2027; duracion: 12 meses; preaviso_dias: 30; lugar: Madrid; fecha: 21 de diciembre de 2026.",
+    "prestador": {
+      "nombre": "Marta Quiroga Sanz",
+      "documento": "41728305A",
+      "direccion": "calle del Olmo 14, 28012 Madrid",
+      "contacto": "marta@estudioquiroga.example"
+    },
+    "cliente": {
+      "nombre": "Panadería Trigal Dorado S.L.",
+      "documento": "B82746157",
+      "direccion": "calle Mayor 31, 28801 Alcalá de Henares",
+      "firmante": "Lucía Ferrer Mora"
+    },
+    "sistema": "la web de pedidos",
+    "incluye": [
+      "Actualizaciones de seguridad cada mes",
+      "Corrección de errores",
+      "Copias diarias"
+    ],
+    "no_incluye": [
+      "Funciones nuevas",
+      "Fallos del proveedor de alojamiento"
+    ],
+    "niveles": [
+      {
+        "prioridad": "Alta",
+        "ejemplo": "No se pueden hacer pedidos",
+        "respuesta": "2 horas",
+        "resolucion": "8 horas"
+      },
+      {
+        "prioridad": "Normal",
+        "ejemplo": "Una foto no carga",
+        "respuesta": "1 día laborable",
+        "resolucion": "5 días laborables"
+      }
+    ],
+    "horario": "de lunes a viernes, de 9:00 a 18:00, hora de Madrid",
+    "canales": [
+      "soporte@estudioquiroga.example"
+    ],
+    "copias": "Marta hace una copia diaria y prueba la restauración cada 3 meses",
+    "cuota": "95 € al mes",
+    "impuestos": "IVA no incluido",
+    "pago": "transferencia a 15 días",
+    "revision_precio": "cada enero, por acuerdo escrito",
+    "credito": false,
+    "inicio": "1 de enero de 2027",
+    "duracion": "12 meses",
+    "preaviso_dias": 30,
+    "lugar": "Madrid",
+    "fecha": "21 de diciembre de 2026"
+  }
+}

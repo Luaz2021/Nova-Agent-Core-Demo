@@ -33,3 +33,9 @@ psutil==7.2.2
 imageio-ffmpeg==0.7.0
 watchdog==7.1.0
 ruff==0.17.3
+# 22/12 (OK del usuario): comprobador de tipos del QA nivel 1 (qa\tipos.py, solo informa)
+ty==1.5.0
+pip-audit==2.10.1
+
+# 19/12 (el usuario, prueba de escalera): tests de proyectos y del redactor
+pytest

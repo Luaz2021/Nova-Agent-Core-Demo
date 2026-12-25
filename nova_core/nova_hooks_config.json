@@ -1,4 +1,60 @@
 {
   "_nota": "registro = solo apunta en memory/registros/telemetria_hooks.jsonl (no bloquea). bloqueo = aplica las reglas de nova_hook.py. Lo cambia el usuario, nunca Nova.",
-  "modo": "bloqueo"
+  "modo": "bloqueo",
+  "traductor": true,
+  "_nota_traductor": "true = el hook de turno traduce pedidos informales de diseno a encargo completo (nova_traductor.py). false = apagado.",
+  "intenciones": true,
+  "_nota_intenciones": "true = el hook de turno inyecta UNA linea [INTENCION] con la herramienta correcta (nova_intenciones.py + intenciones.json). false = apagado.",
+  "atascos": true,
+  "_nota_atascos": "true = freno de atasco (nova_atascos.py + atascos.json): avisa [ATASCO] y deniega entregables mientras haya bloqueo o paso \"primero\" sin cumplir. false = apagado.",
+  "qa_puerta_n2": "tamano",
+  "_nota_qa_puerta_n2": "antes de git push / gh pr create a una rama compartida (main, master, develop, release/*...; lista opcional en qa_ramas_compartidas) de un proyecto real, pregunta si alguna parte del qa.json tocada no tiene sello de QA nivel 2 OK. \"tamano\" (o ausente) = solo en proyectos con tamano M o L en su qa.json (S o sin decidir: libre); true = en todo proyecto real; false = APAGADA del todo (interruptor de emergencia).",
+  "qa_n3_cierre": true,
+  "_nota_qa_n3_cierre": "true = en proyectos M/L, al decir hecho/listo sin QA nivel 3 de hoy el hook de Stop le RECUERDA una vez por mensaje del usuario (nivel3.py y --auto). false = apagado.",
+  "produccion_puerta": true,
+  "_nota_produccion_puerta": "Nova no puede DECIR desplegado/publicado/en produccion (hook de Stop) ni HACER git push a una rama de produccion de un proyecto real ni un despliegue (vercel --prod, firebase deploy, fastlane, docker push, kubectl apply, rsync a usuario@host:, gh release create...; hook PreToolUse, force_ask) sin el checklist de produccion de su tipo en OK (nova_produccion.py checklist; cada item OK o NO PROBADO: motivo). El trabajo normal (commits, ramas nova/*, feature/*, develop, staging, pruebas locales) no se frena. false = APAGADA del todo.",
+  "produccion_ramas": [
+    "main",
+    "master",
+    "produccion",
+    "production",
+    "prod",
+    "live"
+  ],
+  "produccion_horas": 24,
+  "proyectos_reales": [],
+  "_nota_proyectos_reales": "rutas absolutas de repos git que cuentan como proyecto real (modo encargo automatico dentro). Tambien cuenta un repo con AGENTS.md **Tipo:** cliente|trabajo.",
+  "propios_reales": true,
+  "zona_proyecto_pedido": true,
+  "proyecto_nuevo_pregunta": true,
+  "alcance_tarea": true,
+  "lecturas_por_archivo": true,
+  "lecturas_solo_lanzar": true,
+  "lecturas_marca_proyecto": true,
+  "lecturas_subagentes_libres": true,
+  "atascos_subagente": true,
+  "cuadrilla": {
+    "activo": true,
+    "modelo": true,
+    "encargo": true,
+    "informe": true,
+    "derivar": "aviso",
+    "max_archivos": 2,
+    "max_lineas": 40,
+    "max_informe": 2000,
+    "gratis": false
+  },
+  "modo_arreglo": {
+    "activo": true
+  },
+  "_nota_modo_arreglo": "MODO ARREGLO. En un archivo EXISTENTE de CODIGO (no md/json/yml) de >= MIN_LINEAS_FRENO lineas, reescribirlo entero se DENIEGA y una edicion que cambie mas de LIMITE_CAMBIO de sus lineas tambien. El umbral y el minimo vienen de orquestador.py (LIMITE_CAMBIO=0.35, MIN_LINEAS_FRENO=20) para que haya UNA sola cifra; override opcional: archivo_pequeno_lineas y edicion_max_pct (null por defecto). No aplica a archivos nuevos, pequenos, creados por Nova en la misma conversacion, agente externo ni si el usuario dice 'reescribe el archivo entero'. activo=false lo apaga.",
+  "_nota_gratis": "cuadrilla.gratis = los encargos de lector, revisor, arquitecto y frontend van primero a modelos gratis de OpenRouter (scripts/scrapers/free_ai_router.py), nunca en proyectos de cliente. Apagado de fabrica: el codigo sale del equipo hacia un proveedor externo. Para usarlo pon tu propia clave OPENROUTER_API_KEY y cambia esto a true.",
+  "mis_cuentas_git": [],
+  "_nota_mis_cuentas_git": "tus usuarios u organizaciones de GitHub en minusculas, p. ej. [\"tu-usuario\"]. Con ellas Nova distingue tus repositorios de los de otros. Vacio = no lo adivina y te pregunta.",
+  "carpetas_proyectos": [
+    "mis_proyectos"
+  ],
+  "_nota_carpetas_proyectos": "nombres de carpeta cuyas hijas directas son proyectos (p. ej. D:/mis_proyectos/tienda). propios_reales = un repo de mis_cuentas_git cuenta solo como proyecto real; zona_proyecto_pedido / proyecto_nuevo_pregunta = carpetas de ahi que pides en la conversacion; alcance_tarea = 'solo X' frena fuera de lo declarado; lecturas_* = freno de guias por archivo, solo al lanzar, marca por proyecto y subagentes; atascos_subagente = la denegacion del sandbox no se pierde en subagentes. false apaga cada pieza.",
+  "agente_externo": false,
+  "_nota_agente_externo": "true = si otra IA usa la CLI agy con la variable NOVA_AGENTE_EXTERNO=1, los frenos de Nova no se aplican a esa llamada (la autoproteccion del hook y el alcance de pentest, si). Apagado de fabrica."
 }

@@ -38,6 +38,7 @@ import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 LIMITE_CAMBIO = 0.35  # fraccion maxima de lineas que puede tocar una edicion
@@ -266,12 +267,18 @@ def _herramienta(nombre: str, *conocidas: Path) -> str | None:
 
 
 _LOCAL = Path(os.environ.get("LOCALAPPDATA", ""))
+# Solo se miran si no estan en el PATH (instalaciones habituales de cada sistema)
 RUTAS_PHP = (
-    _LOCAL
-    / "Microsoft/WinGet/Packages/PHP.PHP.8.5_Microsoft.Winget.Source_8wekyb3d8bbwe/php.exe",
-    Path(r"C:\laragon\bin\php\php-8.3.33-Win32-vs16-x64\php.exe"),
+    *(sorted(_LOCAL.glob("Microsoft/WinGet/Packages/PHP.PHP.*/php.exe")) if os.name == "nt" else ()),
+    *(sorted(Path("C:/laragon/bin/php").glob("php-*/php.exe")) if os.name == "nt" else ()),
+    Path("/opt/homebrew/bin/php"), Path("/usr/local/bin/php"),
 )
-RUTAS_DART = (Path(r"C:\src\flutter\bin\cache\dart-sdk\bin\dart.exe"),)
+RUTAS_DART = (
+    Path("C:/src/flutter/bin/cache/dart-sdk/bin/dart.exe"),
+    Path.home() / "flutter/bin/cache/dart-sdk/bin" / ("dart.exe" if os.name == "nt" else "dart"),
+    Path.home() / "development/flutter/bin/cache/dart-sdk/bin" / ("dart.exe" if os.name == "nt" else "dart"),
+    Path("/opt/homebrew/bin/dart"),
+)
 
 
 def _ruff() -> list[str] | None:
@@ -368,6 +375,8 @@ def _revisar_python(ruta: Path, autofix: bool = True) -> tuple[list[str], list[d
             "linea": a["location"]["row"],
             "codigo": a.get("code") or "sintaxis",
             "mensaje": a["message"],
+            # 22/12: ruff nuevo da code "invalid-syntax" (el viejo, None): no compila, es error y no aviso
+            **({"severidad": "error"} if a.get("code") in (None, "invalid-syntax") else {}),
         }
         for a in json.loads(r.stdout or "[]")
     ]
@@ -661,7 +670,8 @@ MARCA_PROTEGIDO = ".nova_protegido"
 def es_protegido(ruta: Path) -> bool:
     ruta = ruta.resolve()
     return bool(set(ruta.parts) & PROTEGIDAS) or any(
-        (c / MARCA_PROTEGIDO).exists() for c in ruta.parents
+        # 02/12 (Claude, T-69): también la propia ruta, por si es la carpeta raíz del proyecto
+        (c / MARCA_PROTEGIDO).exists() for c in (ruta, *ruta.parents)
     )
 
 
@@ -833,9 +843,17 @@ def _guardar_ultimo_lint(res: dict) -> None:
             lineas.append("")
 
     contenido = "\n".join(lineas)
+    # 08/12 (T-89): registros por equipo en Drive (nova_rutas.registros_dir); plan B: la carpeta local de siempre
+    try:
+        sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+        import nova_rutas as _nova_rutas_reg
+
+        _reg_dir = _nova_rutas_reg.registros_dir(crear=True)
+    except Exception:
+        _reg_dir = Path.home() / ".gemini" / "antigravity" / "memory" / "registros"
     for destino in (
         Path(__file__).resolve().parent / "ultimo_lint.md",
-        Path.home() / ".gemini" / "antigravity" / "memory" / "registros" / "ultimo_lint.md",
+        _reg_dir / "ultimo_lint.md",
     ):
         if destino.parent.exists():
             _escribir(destino, contenido)
@@ -907,7 +925,7 @@ RE_HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 
 def _git(args: list[str], cwd: Path) -> str:
-    return _ejecutar(["git", *args], cwd).stdout
+    return _ejecutar(["git", "-c", "core.quotepath=off", *args], cwd).stdout  # off: rutas con acentos sin comillas
 
 
 def _lineas_cambiadas(raiz: Path, archivo: str) -> set[int]:
@@ -943,9 +961,9 @@ def _revisar_preparado(raiz: Path, archivo: str) -> tuple[list[str], list[dict]]
 
 
 def _es_doc_o_ignorado(rel: str) -> bool:
-    """v3.3: en el commit tambien valen IGNORAR_DIRS, y los EJEMPLOS de documentacion de las skills
-    (skills/<x>/examples|templates) no son codigo del proyecto (fragmentos que no compilan sueltos o usan globales
-    de un CDN). Todo lo demas se sigue revisando igual."""
+    """26/11 (Claude, con permiso del usuario): en el commit tambien valen IGNORAR_DIRS, y los EJEMPLOS de
+    documentacion de las skills (skills/<x>/examples|templates) no son codigo del proyecto (fragmentos que no
+    compilan sueltos o usan globales de un CDN). Todo lo demas se sigue revisando igual."""
     partes = Path(rel).parts
     if set(partes) & IGNORAR_DIRS:
         return True
@@ -963,11 +981,19 @@ def revisar_commit() -> int:
         print("[OK] Sin archivos de codigo en el commit.")
         return 0
     errores, avisos, antiguos = [], [], 0
-    for archivo in preparados:
+
+    def mirar(archivo: str) -> tuple[set[int], list[dict]]:
         cambiadas = _lineas_cambiadas(raiz, archivo)
-        if not cambiadas:
-            continue
-        _, encontrados = _revisar_preparado(raiz, archivo)
+        return cambiadas, _revisar_preparado(raiz, archivo)[1] if cambiadas else []
+
+    # 25/12 (Claude): de uno en uno, 172 archivos tardaban 10 min. Los que se revisan en su copia temporal
+    # no se pisan y van en paralelo; java, dart y c# siguen en fila porque usan la carpeta del proyecto.
+    en_copia = EXT_PYTHON | EXT_BIOME | EXT_PHP
+    sueltos = [f for f in preparados if Path(f).suffix.lower() in en_copia]
+    with ThreadPoolExecutor(max_workers=6) as grupo:
+        resultados = dict(zip(sueltos, grupo.map(mirar, sueltos), strict=True))
+    for archivo in preparados:
+        cambiadas, encontrados = resultados[archivo] if archivo in resultados else mirar(archivo)
         ext = Path(archivo).suffix.lower()
         for a in encontrados:
             if a["linea"] not in cambiadas:

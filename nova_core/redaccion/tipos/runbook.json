@@ -1,0 +1,93 @@
+{
+  "nombre": "Runbook de despliegue y operación",
+  "descripcion": "Para que otra persona despliegue, compruebe, vuelva atrás y restaure. Sin secretos: si aparece uno, se tapa.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": true,
+  "formatos": [
+    "md",
+    "docx"
+  ],
+  "exige_dado": true,
+  "obligatorio": [
+    "sistema",
+    "contactos",
+    "variables",
+    "despliegue",
+    "comprobacion",
+    "vuelta_atras",
+    "restauracion",
+    "restauracion_probada",
+    "alertas"
+  ],
+  "ejemplo": {
+    "tipo": "runbook",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. titulo: Runbook de la web de pedidos; fecha: 21 de diciembre de 2026; sistema: Web de pedidos en Docker, en un servidor propio.; rol: Guardia; nombre: Marta Quiroga Sanz; contacto: marta@estudioquiroga.example; nombre: DATABASE_URL; uso: Conexión a la base de datos; donde: Cofre del equipo; paso: Descargar la versión nueva; comando: docker compose pull; paso: Arrancarla; comando: docker compose up -d; paso: La salud responde bien; comando: curl -f https://www.trigaldorado.example/salud; paso: Poner la etiqueta anterior en el archivo de despliegue y arrancar; comando: docker compose up -d; paso: Parar la web; paso: Restaurar la última copia en una base vacía; paso: Arrancar y comprobar; restauracion_probada: 10 de diciembre de 2026; senal: La web no responde; umbral: 3 fallos seguidos; accion: Mirar los registros y, si es por la versión, volver atrás; sintoma: No salen correos; causa: Cuota del proveedor agotada; solucion: Esperar o ampliar la cuota.",
+    "titulo": "Runbook de la web de pedidos",
+    "fecha": "21 de diciembre de 2026",
+    "sistema": "Web de pedidos en Docker, en un servidor propio.",
+    "contactos": [
+      {
+        "rol": "Guardia",
+        "nombre": "Marta Quiroga Sanz",
+        "contacto": "marta@estudioquiroga.example"
+      }
+    ],
+    "variables": [
+      {
+        "nombre": "DATABASE_URL",
+        "uso": "Conexión a la base de datos",
+        "donde": "Cofre del equipo"
+      }
+    ],
+    "despliegue": [
+      {
+        "paso": "Descargar la versión nueva",
+        "comando": "docker compose pull"
+      },
+      {
+        "paso": "Arrancarla",
+        "comando": "docker compose up -d"
+      }
+    ],
+    "comprobacion": [
+      {
+        "paso": "La salud responde bien",
+        "comando": "curl -f https://www.trigaldorado.example/salud"
+      }
+    ],
+    "vuelta_atras": [
+      {
+        "paso": "Poner la etiqueta anterior en el archivo de despliegue y arrancar",
+        "comando": "docker compose up -d"
+      }
+    ],
+    "restauracion": [
+      {
+        "paso": "Parar la web"
+      },
+      {
+        "paso": "Restaurar la última copia en una base vacía"
+      },
+      {
+        "paso": "Arrancar y comprobar"
+      }
+    ],
+    "restauracion_probada": "10 de diciembre de 2026",
+    "alertas": [
+      {
+        "senal": "La web no responde",
+        "umbral": "3 fallos seguidos",
+        "accion": "Mirar los registros y, si es por la versión, volver atrás"
+      }
+    ],
+    "problemas": [
+      {
+        "sintoma": "No salen correos",
+        "causa": "Cuota del proveedor agotada",
+        "solucion": "Esperar o ampliar la cuota"
+      }
+    ]
+  }
+}
