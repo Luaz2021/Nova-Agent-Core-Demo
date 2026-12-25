@@ -236,7 +236,7 @@ PIDE_MCP = {  # 09/11 tarde: playwright va FIJO encendido (carga bajo demanda, n
                            r"explica(me)?) (todo )?(el|mi|este|ese) (proyecto|c[oó]digo)|estructura del (proyecto|c[oó]digo)|"
                            r"arquitectura del (proyecto|c[oó]digo)|qui[eé]n (llama|usa) a|d[oó]nde se (usa|llama)|"
                            r"refactoriz\w*|codebase|radiograf[ií]a del (proyecto|c[oó]digo))\b"),
-    # 22/11 (Claude, el usuario usa Penpot para los mockups de AutoCheck): @penpot/mcp (herramientas\penpot_mcp)
+    # 22/11 (Claude, el usuario usa Penpot para los mockups): @penpot/mcp (herramientas\penpot_mcp)
     "penpot": re.compile(r"(?i)\bpen\s?pot\b"),
 }
 # 22/11: al encender penpot, lo que tiene que hacer el usuario en el navegador (Nova no puede tocar Brave Shields)

@@ -25,6 +25,7 @@ HOOKS = Path.home() / ".gemini" / "config" / "hooks.json"
 
 
 def _corta(p: str) -> str | None:
+    """Ruta corta 8.3 (solo Windows: la llama ruta_para_comando con os.name == "nt")."""
     try:
         import ctypes
 

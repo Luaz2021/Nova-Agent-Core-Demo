@@ -460,7 +460,7 @@ def portada(doc, guion: dict, tipo_portada: str) -> None:
                 str(
                     guion.get("institucion")
                     or guion.get("centro")
-                    or "UNIVERSIDAD EUROPEA"
+                    or "[PENDIENTE: centro educativo]"
                 ).upper(),
                 13,
                 "C8102E",

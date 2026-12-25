@@ -31,12 +31,12 @@ def _cofre():
 def estado() -> int:
     g = _cofre()
     en_cofre = any(l.partition("=")[0].strip() == NOMBRE and l.partition("=")[2].strip() for l in g._leer())
-    import winreg
     en_windows = False
     try:
+        import winreg
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
             en_windows = bool(winreg.QueryValueEx(k, NOMBRE)[0])
-    except OSError:
+    except (ImportError, OSError):
         pass
     print(f"  {NOMBRE} en el cofre: {'si' if en_cofre else 'no'} | en Windows: {'si' if en_windows else 'no'}")
     return 0 if (en_cofre and en_windows) else 1

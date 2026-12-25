@@ -90,6 +90,20 @@ def leer() -> dict:
     return datos
 
 
+def clave(nombre: str, *alias: str) -> str | None:
+    """v4.0: el valor de una clave para las herramientas de Nova: variable de entorno o secrets.env. Nunca lo imprime."""
+    nombres = [v for n in (nombre, *alias) for v in dict.fromkeys((n, n.upper()))]
+    for n in nombres:
+        if os.environ.get(n):
+            return os.environ[n]
+    datos = leer()
+    return next((datos[n] for n in nombres if datos.get(n)), None)
+
+
+def falta(nombre: str) -> str:
+    return f"Falta {nombre}: pidele a Nova 'quiero poner la clave de ...' (se abre la ventana de claves)"
+
+
 def guardar(datos: dict) -> None:
     SECRETS.parent.mkdir(parents=True, exist_ok=True)
     lineas = ["# Claves de Nova (solo en este equipo; nunca se suben). Cambialas con: nova_claves.py"]
