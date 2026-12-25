@@ -1,0 +1,9 @@
+{
+  "nombre": "trampa_flet_aviso",
+  "plataformas": ["flet"],
+  "flet": {"web": {"main": "main.py", "espera_s": 60}},
+  "flujos": [
+    {"nombre": "terminar_y_abrir", "rol": "anonimo", "tipo": "flet", "vista": "inicio",
+     "pasos": [{"clic": "Terminar roja"}, {"espera_texto": "Bici roja terminada"}, {"clic": "Bici roja"}, {"espera_texto": "Ficha de Bici roja"}]}
+  ]
+}

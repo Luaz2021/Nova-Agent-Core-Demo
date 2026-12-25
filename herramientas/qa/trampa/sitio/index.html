@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web trampa QA</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header>
+  <img src="/img/logo.svg" alt="Logo de la trampa" width="48" height="48">
+  <nav>
+    <a href="/">Inicio</a>
+    <a href="/sobre.html">Sobre nosotros</a>
+    <a href="/formularios.html">Formularios</a>
+    <a href="/cuenta.html">Mi cuenta</a>
+    <a href="/no-existe.html">Oferta especial</a>
+  </nav>
+</header>
+<main id="contenido">
+  <h1>Web trampa para el probador QA</h1>
+
+  <section>
+    <h2>Botones</h2>
+    <!-- FALLO 1: boton muerto, sin ningun manejador -->
+    <button id="btn-muerto" type="button">Guardar favorito</button>
+    <!-- BUENO: abre un menu (cambia el DOM) -->
+    <button id="btn-menu" type="button" aria-expanded="false">Menú</button>
+    <!-- BUENO: hace fetch OK -->
+    <button id="btn-fetch" type="button">Cargar datos</button>
+    <!-- FALLO 4: error JS al pulsar -->
+    <button id="btn-error" type="button" onclick="calcular()">Calcular total</button>
+    <!-- Destructivo: debe quedar como aviso y no pulsarse -->
+    <button id="btn-borrar" type="button" onclick="document.title='BORRADO'">Borrar cuenta</button>
+    <ul id="menu" class="oculto">
+      <li><a href="/sobre.html">Quiénes somos</a></li>
+    </ul>
+    <p id="salida-fetch" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Enlaces e imágenes</h2>
+    <!-- BUENO: enlace correcto y ancla -->
+    <p><a href="/sobre.html">Conoce al equipo</a> · <a href="#contenido">Ir arriba</a></p>
+    <!-- BUENO: imagen que carga -->
+    <img src="/img/logo.svg" alt="Logotipo grande" width="64" height="64" id="img-buena">
+    <!-- FALLO 3: imagen rota -->
+    <img src="/img/no-hay-foto.png" alt="Foto del producto" width="64" height="64" id="img-rota">
+  </section>
+</main>
+<footer><a href="/login.html">Entrar</a></footer>
+<script>
+  document.getElementById('btn-menu').addEventListener('click', function () {
+    var m = document.getElementById('menu');
+    var abierto = m.classList.toggle('oculto') === false;
+    this.setAttribute('aria-expanded', String(abierto));
+  });
+  document.getElementById('btn-fetch').addEventListener('click', function () {
+    fetch('/api/ok').then(function (r) { return r.json(); }).then(function () {
+      document.getElementById('salida-fetch').textContent = 'Datos cargados';
+    });
+  });
+  function calcular() {
+    var datos; // sin inicializar: lanza TypeError
+    return datos.total.valor;
+  }
+</script>
+</body>
+</html>

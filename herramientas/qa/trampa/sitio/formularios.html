@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formularios de la trampa</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header><nav><a href="/">Inicio</a></nav></header>
+<main>
+  <h1>Formularios</h1>
+
+  <!-- FALLO 5: acepta vacio sin ningun mensaje de error -->
+  <section>
+    <h2>Suscripción</h2>
+    <form id="f-vacio">
+      <label for="s-email">Tu correo</label>
+      <input id="s-email" name="email" type="email" placeholder="tu@correo.com">
+      <button type="submit">Suscribirme</button>
+      <p id="s-msg" class="ok"></p>
+    </form>
+  </section>
+
+  <!-- BUENO: validacion correcta con mensajes de error visibles, sin doble envio, sin XSS -->
+  <section>
+    <h2>Contacto</h2>
+    <form id="f-ok" novalidate>
+      <label for="c-nombre">Nombre</label>
+      <input id="c-nombre" name="nombre" type="text" autocomplete="name">
+      <label for="c-email">Correo</label>
+      <input id="c-email" name="email" type="email" autocomplete="email">
+      <label for="c-msg">Mensaje</label>
+      <textarea id="c-msg" name="mensaje" rows="3"></textarea>
+      <p id="c-err" class="error" role="alert"></p>
+      <button type="submit" id="c-btn">Enviar mensaje</button>
+      <p id="c-ok" class="ok" role="status"></p>
+    </form>
+  </section>
+
+  <!-- FALLO 6: vulnerable a XSS (pinta con innerHTML) -->
+  <section>
+    <h2>Comentarios</h2>
+    <form id="f-xss" novalidate>
+      <label for="x-com">Tu comentario</label>
+      <input id="x-com" name="comentario" type="text">
+      <p id="x-err" class="error" role="alert"></p>
+      <button type="submit">Publicar comentario</button>
+    </form>
+    <div id="x-salida"></div>
+  </section>
+
+  <!-- FALLO 7: doble envio con doble clic (no deshabilita el boton) -->
+  <section>
+    <h2>Pedido</h2>
+    <form id="f-doble">
+      <label for="p-nombre">Nombre del pedido</label>
+      <input id="p-nombre" name="nombre" type="text" required>
+      <label for="p-cant">Cantidad</label>
+      <input id="p-cant" name="cantidad" type="number" min="1" max="99" required>
+      <button type="submit">Hacer pedido</button>
+      <p id="p-msg" class="ok" role="status"></p>
+    </form>
+  </section>
+
+  <!-- FALLO 9: el endpoint devuelve 500 -->
+  <section>
+    <h2>Incidencia</h2>
+    <form id="f-500">
+      <label for="i-titulo">Título de la incidencia</label>
+      <input id="i-titulo" name="titulo" type="text" required>
+      <button type="submit" id="i-btn">Reportar incidencia</button>
+      <p id="i-msg" role="status"></p>
+    </form>
+  </section>
+</main>
+<script>
+  // --- Suscripcion (acepta vacio) ---
+  document.getElementById('f-vacio').addEventListener('submit', function (e) {
+    e.preventDefault();
+    this.querySelector('button').disabled = true;
+    var email = document.getElementById('s-email').value;
+    fetch('/api/newsletter', {method: 'POST', body: JSON.stringify({email: email})}).then(function () {
+      document.getElementById('s-msg').textContent = '¡Gracias por suscribirte!';
+    });
+  });
+
+  // --- Contacto (bien hecho) ---
+  document.getElementById('f-ok').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = document.getElementById('c-err');
+    var nombre = document.getElementById('c-nombre').value.trim();
+    var email = document.getElementById('c-email').value.trim();
+    var msg = document.getElementById('c-msg').value.trim();
+    err.textContent = '';
+    if (!nombre) { err.textContent = 'El nombre es obligatorio.'; return; }
+    if (nombre.length > 100) { err.textContent = 'El nombre es demasiado largo (máximo 100 caracteres).'; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'El correo no es válido.'; return; }
+    if (!msg) { err.textContent = 'El mensaje es obligatorio.'; return; }
+    if (msg.length > 500) { err.textContent = 'El mensaje es demasiado largo (máximo 500 caracteres).'; return; }
+    document.getElementById('c-btn').disabled = true;
+    fetch('/api/contacto', {method: 'POST', body: JSON.stringify({nombre: nombre, email: email, msg: msg})}).then(function () {
+      document.getElementById('c-ok').textContent = 'Mensaje enviado. Gracias, ' + nombre;  // textContent: seguro
+    });
+  });
+
+  // --- Comentarios (XSS) ---
+  document.getElementById('f-xss').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = document.getElementById('x-com').value;
+    if (!v.trim()) { document.getElementById('x-err').textContent = 'Escribe un comentario.'; return; }
+    document.getElementById('x-err').textContent = '';
+    document.getElementById('x-salida').innerHTML = '<p>' + v + '</p>';  // VULNERABLE
+  });
+
+  // --- Pedido (doble envio) ---
+  document.getElementById('f-doble').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var datos = {n: document.getElementById('p-nombre').value, c: document.getElementById('p-cant').value};
+    fetch('/api/pedido', {method: 'POST', body: JSON.stringify(datos)}).then(function () {
+      document.getElementById('p-msg').textContent = 'Pedido recibido';
+    });
+  });
+
+  // --- Incidencia (500) ---
+  document.getElementById('f-500').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('i-btn').disabled = true;
+    var t = document.getElementById('i-titulo').value;
+    fetch('/api/falla', {method: 'POST', body: JSON.stringify({t: t})}).then(function (r) {
+      document.getElementById('i-msg').textContent = r.ok ? 'Recibido' : 'No se pudo enviar';
+    });
+  });
+</script>
+</body>
+</html>

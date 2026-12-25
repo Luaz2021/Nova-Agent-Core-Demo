@@ -1,0 +1,29 @@
+{
+  "nombre": "trampa_flet",
+  "plataformas": ["flet"],
+  "rutas_codigo": ["src"],
+  "entorno": {"TRAMPA_AUDITORIA": "{tmp}/auditoria.jsonl"},
+  "roles": {
+    "admin": {"sesion": {"uid": "qa-admin", "token": "token-falso", "email": "admin@qa.test", "rol": "admin"}},
+    "superadmin": {
+      "sesion": {"uid": "qa-super", "token": "token-falso", "email": "super@qa.test", "rol": "superadmin"},
+      "red": [{"metodo": "GET", "url_contiene": "/usuarios", "estado": 200, "json_archivo": "usuarios.json"}]
+    }
+  },
+  "flet": {
+    "vistas": [
+      {"nombre": "roto", "modulo": "pantallas.panel_roto", "funcion": "construir_panel", "args": ["page", "sesion"],
+       "roles": ["admin", "superadmin"], "archivos": ["src/pantallas/panel_roto.py"]},
+      {"nombre": "bueno", "modulo": "pantallas.panel_bueno", "funcion": "construir_panel", "args": ["page", "sesion"],
+       "roles": ["admin", "superadmin"], "archivos": ["src/pantallas/panel_bueno.py"]}
+    ],
+    "preparar": [{"copiar": "auditoria.jsonl", "a": "{tmp}/auditoria.jsonl"}],
+    "red_falsa": [
+      {"metodo": "GET", "url_contiene": "/denuncias", "estado": 200, "json_archivo": "denuncias.json"},
+      {"metodo": "GET", "url_contiene": "/usuarios", "estado": 200, "json_archivo": "usuarios.json"}
+    ],
+    "explorar_clics": 2,
+    "max_clics": 40,
+    "textos_error": ["No se pudieron"]
+  }
+}

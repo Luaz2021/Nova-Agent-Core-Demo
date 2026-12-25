@@ -1,0 +1,9 @@
+{
+  "nombre": "trampa_flet_web",
+  "plataformas": ["flet"],
+  "flet": {"web": {"main": "main.py", "espera_s": 60}},
+  "flujos": [
+    {"nombre": "saludar", "rol": "anonimo", "tipo": "flet", "vista": "inicio",
+     "pasos": [{"rellenar": "Nombre", "valor": "Ana"}, {"clic": "Saludar"}, {"espera_texto": "Hola Ana"}]}
+  ]
+}
