@@ -5,7 +5,7 @@ quien conecta con quien, que hace cada pieza, como esta montado, donde es fragil
 
   analizar <carpeta> [--nombre X] [--explicar] [--profundidad N] [--excluir carpeta1,carpeta2]
         Indexa (local, segundos) y escribe RADIOGRAFIA.md + datos.json en
-        antigravity\\documentos_generados\\radiografias\\<fecha>_<nombre>\\
+        <documentos>/radiografias/<fecha>_<nombre>/   (nova_rutas; por defecto antigravity/documentos_generados)
         Cada pieza lleva una FICHA (archivos, funciones, comentarios): Nova explica que hace a partir de ella.
         --explicar: (opcional, lento: 20-40 s por pieza) que lo haga Qwen local en vez de Nova.
   impacto <proyecto> <funcion> [--profundidad 3]   que se rompe si tocas esa funcion (quien la llama)
@@ -39,6 +39,13 @@ EXE = AQUI / "bin" / ("codebase-memory-mcp.exe" if os.name == "nt" else "codebas
 CACHE = AQUI / ".cache"
 NOVA = AQUI.parents[2]  # ...\.gemini
 SALIDA = NOVA / "antigravity" / "documentos_generados" / "radiografias"
+try:  # la carpeta de documentos que diga nova_rutas (NOVA_TRABAJO); plan B: la de arriba
+    sys.path.insert(0, str(AQUI.parents[1] / "scripts"))
+    import nova_rutas as _nova_rutas
+
+    SALIDA = _nova_rutas.documentos_dir(crear=False) / "radiografias"
+except Exception:
+    pass
 ESTADO_MAPA = CACHE / "mapa_visor.json"
 PUERTO = 9749
 SIN_VENTANA = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW solo existe en Windows
