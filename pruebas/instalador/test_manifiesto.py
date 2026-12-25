@@ -4,7 +4,7 @@ import subprocess
 import sys
 import unittest
 
-from comun import REPO, Caso, copia_de_trabajo, generar, git
+from comun import Caso, copia_de_trabajo, generar, git
 
 
 class Manifiesto(Caso):
@@ -29,6 +29,9 @@ class Manifiesto(Caso):
         for rel in ("GEMINI.md", "scripts/nova_bot.py", "scripts/nova_buffer_guardian.sh"):
             p = self.repo / rel
             p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        self.assertEqual(self.generador("--comprobar")[0], 0)
+        m = self.repo / "manifest_master.json"
+        m.write_text(json.dumps(self.m, indent=2), encoding="utf-8")  # otro formato, mismo contenido
         self.assertEqual(self.generador("--comprobar")[0], 0)
         self.assertEqual(self.generador("--version", "99.0")[0], 0)
         self.assertEqual((self.repo / "manifest_master.json").read_bytes(), antes)

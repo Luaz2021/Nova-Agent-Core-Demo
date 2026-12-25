@@ -235,7 +235,7 @@ def main() -> int:
     historial = leer_historial()
     if args.comprobar:
         m = generar(anterior.get("Version", ""), historial, anterior.get("GeneratedAt", ""))
-        if a_texto(m) == MANIFIESTO.read_text(encoding="utf-8"):
+        if m == anterior:  # por contenido: el formateador del pre-commit puede cambiar los espacios
             print(f"[OK] El manifiesto v{m['Version']} esta al dia.")
             return 0
         antes, despues = huellas_de(anterior), huellas_de(m)
@@ -246,7 +246,7 @@ def main() -> int:
     sumar_historial(historial, anterior)
     guardar(HISTORIAL, a_texto(dict(sorted(historial.items()))) if historial else "{}\n")
     m = generar(args.version, historial, time.strftime("%Y-%m-%d %H:%M:%S"))
-    if anterior and a_texto({**m, "GeneratedAt": anterior.get("GeneratedAt", "")}) == a_texto(anterior):
+    if {**m, "GeneratedAt": anterior.get("GeneratedAt")} == anterior:
         m = anterior  # nada ha cambiado: ni la fecha
     guardar(MANIFIESTO, a_texto(m))
     print(f"manifest_master.json v{args.version}: {m['TotalComponents']} archivos, "

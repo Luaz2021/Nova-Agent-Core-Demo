@@ -273,6 +273,16 @@ class Actualizador(Caso):
         self.assertLessEqual(cambian, {"antigravity/manifest_master.json"})
         self.assertEqual([p.name for p in self.casa.iterdir()], [".gemini"])
 
+    def test_no_vuelve_a_una_version_mas_vieja(self):
+        f = self.repo / "manifest_master.json"
+        m = json.loads(f.read_text(encoding="utf-8"))
+        antes = self.foto()
+        for viejo in ({**m, "Version": "0.9"}, {"Version": "3.4.4", "Components": m["Components"]}):
+            f.write_text(json.dumps(viejo), encoding="utf-8")
+            self.assertIn("mas antigua", self.act(repo=self.repo, codigo=1))
+            self.assertIn("mas antigua", self.act("--check", repo=self.repo, codigo=1))
+        self.assertEqual(self.foto(), antes)
+
     def test_formato_futuro(self):
         m = json.loads((self.repo / "manifest_master.json").read_text(encoding="utf-8"))
         (self.repo / "manifest_master.json").write_text(json.dumps({**m, "Formato": 99}), encoding="utf-8")

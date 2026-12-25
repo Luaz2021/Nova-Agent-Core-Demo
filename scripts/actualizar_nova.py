@@ -568,6 +568,17 @@ def reparar_arranque_windows() -> None:
         subprocess.Popen(["wscript.exe", str(vbs)], close_fds=True)
 
 
+def numeros(version: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in re.findall(r"\d+", str(version or "")))
+
+
+def comprobar_que_no_es_vieja(remoto: dict) -> None:
+    """Quien prueba una version aun sin publicar no debe volver a la publicada por pedir 'busca actualizaciones'."""
+    mia = numeros(manifiesto_base().get("Version", ""))
+    if not remoto.get("Archivos") or (mia and numeros(remoto.get("Version", "")) < mia):
+        raise Parada(f"la version publicada (v{remoto.get('Version', '?')}) es mas antigua que la tuya: no se cambia nada")
+
+
 def renovar_actualizador(origen: Origen, remoto: dict) -> bool:
     """Si hay actualizador nuevo, se pone el primero y hace el el resto: asi mandan siempre las reglas de la version nueva."""
     a = archivos_de(remoto).get(REL_ACTUALIZADOR)
@@ -593,6 +604,8 @@ def preparar(origen: Origen, forzar: bool, instalar: bool) -> tuple[dict, dict, 
                      "no se pudo conectar con GitHub para buscar actualizaciones (revisa tu conexion)")
     if int(remoto.get("Formato") or 0) > FORMATO:
         raise Parada("esta version de Nova necesita un actualizador mas nuevo: vuelve a ejecutar el instalador oficial")
+    if not instalar:
+        comprobar_que_no_es_vieja(remoto)
     if not archivos_de(remoto):
         raise Parada("el manifiesto recibido no trae ningun archivo valido")
     base_m = manifiesto_base()
@@ -607,13 +620,15 @@ def actualizar(forzar: bool = False, carpeta: str | None = None) -> int:
             recuperar_corte()
             doctor("--estructura", carpeta=origen.carpeta if instalar else None)  # enlaces viejos: si no, se escribiria a traves
             remoto = None if instalar else origen.manifiesto()
+            if remoto:
+                comprobar_que_no_es_vieja(remoto)
             if not remoto or not renovar_actualizador(origen, remoto):
                 return _actualizar(origen, forzar, instalar)
     except Parada as e:
         print(f"[ALTO] {e}")
         if e.reintentar and not instalar:  # el hook reintenta contra GitHub, no contra la carpeta del instalador
             marcar_a_medias([str(e).splitlines()[0]])
-        return 1 if "conectar" in str(e) or "en marcha" in str(e) else 2
+        return 1 if any(x in str(e) for x in ("conectar", "en marcha", "mas antigua")) else 2
     print("[INFO] Actualizador renovado: sigo con la version nueva...", flush=True)
     return subprocess.run([sys.executable, str(GEMINI / REL_ACTUALIZADOR), *sys.argv[1:]],
                           env={**os.environ, "NOVA_REEJECUTADO": "1"}, check=False).returncode
