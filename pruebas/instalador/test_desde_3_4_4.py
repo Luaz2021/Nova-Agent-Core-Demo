@@ -92,7 +92,11 @@ class Desde344(Caso):
         self.act("--volver", repo=self.nuevo)
         despues = self.foto()
         distintos = {k for k in {*antes, *despues} if antes.get(k) != despues.get(k)}
-        self.assertLessEqual(distintos, {ACT, "antigravity/manifest_master.json"})
+        telemetria = "antigravity/memory/registros/telemetria_hooks.jsonl"  # el hook apunta ahi la prueba que se le hace
+        self.assertLessEqual(distintos, {ACT, "antigravity/manifest_master.json", telemetria})
+        viejas, ahora = antes.get(telemetria, b""), despues.get(telemetria, b"")
+        self.assertTrue(ahora.startswith(viejas))
+        self.assertEqual({json.loads(x)["conv"] for x in ahora[len(viejas):].splitlines()} - {"actualiz"}, set())
         self.assertEqual(json.loads(self.texto("antigravity/manifest_master.json"))["Version"], "3.4.4")
 
     def test_salto_cortado_en_el_primer_paso(self):
