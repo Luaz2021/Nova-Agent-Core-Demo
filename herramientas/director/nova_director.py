@@ -3,31 +3,34 @@ r"""NOVA DIRECTOR · orquestador casero por fases (26/11/2026, Claude; idea y pr
 "El arquitecto no vive en la obra": los modelos caros entran con un PAQUETE pequeno, deciden y se van.
 Cada llamada es una conversacion NUEVA de la CLI de Antigravity (`agy -p`), sin el chat de nadie:
 
-  1. PLANOS      (Neon High)        idea + radiografia -> .director\arquitectura.md + .director\fases.json
+  1. PLANOS      (Neon Medium)      idea + radiografia -> .director\arquitectura.md + .director\fases.json
   2. OBRA        (Hydrogen High)    una conversacion por fase, solo con su ficha; en paralelo las que no dependen
                                     entre si ni tocan los mismos archivos. Tras cada fase, los CRITERIOS (comandos)
                                     los comprueba el director, no el modelo. Falla -> 2o intento en la misma
-                                    conversacion (cache) -> Neon High -> Carbon -> se para y avisa.
-  3. INSPECCION  (Neon Extra High)  escaneres (nova_seguridad.py) + diff de TODO el proyecto + criterios ->
-                                    hallazgos.json. Critico/alto -> Hydrogen arregla solo eso -> criterios ->
-                                    reinspeccion corta (Neon High, solo el diff del arreglo).
+                                    conversacion (cache) -> Neon High -> Carbon Medium -> se para y avisa.
+  3. INSPECCION  (Neon Medium)      escaneres (nova_seguridad.py) + diff de TODO el proyecto + criterios ->
+                                    hallazgos.json; Neon Extra High solo en las zonas criticas. Critico/alto -> Hydrogen
+                                    arregla solo eso -> criterios -> reinspeccion corta (Neon Medium, solo el diff del arreglo).
 
 Uso (desde cualquier sitio; el proyecto es la carpeta de trabajo de los modelos):
   <PYTHON> nova_director.py todo       <proyecto> --idea TAREA.md [--radiografia RADIOGRAFIA.md]
   <PYTHON> nova_director.py planos     <proyecto> --idea TAREA.md [--radiografia ...]
   <PYTHON> nova_director.py obra       <proyecto>
   <PYTHON> nova_director.py inspeccion <proyecto>
-  <PYTHON> nova_director.py estado     <proyecto>
+  <PYTHON> nova_director.py auditoria  <proyecto>   (0 tokens, antes de entregar; vale para cualquier proyecto con git)
+  <PYTHON> nova_director.py estado     <proyecto>   (progreso: %, fase, que falta; tambien en .director\PROGRESO.md)
   <PYTHON> nova_director.py modelos            (comprueba que los slugs de director.json existen en `agy models`)
 
 Todo queda en <proyecto>\.director\ (estado.json con el gasto por llamada, paquetes, informes, foto inicial).
-Ajustes en director.json (modelos, paralelo, intentos, presupuesto). Prueba sin gastar: DIRECTOR_AGY=<simulador>.
+Ajustes en director.json, que es lo que manda (modelos, paralelo, intentos, presupuesto).
+Prueba sin gastar: DIRECTOR_AGY=<simulador>.
 """
 
 from __future__ import annotations
 
 import argparse
 import difflib
+import hashlib
 import json
 import os
 import re
@@ -114,6 +117,22 @@ def _devtools_port_dirs() -> list:
     else:
         base = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
     return [base / "Antigravity", base / "antigravity"]
+
+
+def _python_txt() -> str:
+    """El Python de Nova escrito para la terminal de este sistema (PowerShell necesita `&` delante de las comillas)."""
+    return ("& " if WIN else "") + f'"{os.environ.get("NOVA_PYTHON") or sys.executable}"'
+
+
+def _shell(cmd: str) -> list:
+    """Una orden (criterio, arranque) en la terminal de cada sistema: PowerShell en Windows, bash en macOS/Linux."""
+    return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd] if WIN else ["bash", "-lc", cmd]
+
+
+# Lanzador de doble clic que deja la ultima fase
+ARRANCADOR = "levantar.bat" if WIN else "levantar.command" if MAC else "levantar.sh"
+SISTEMA = "PowerShell (Windows)" if WIN else f"bash ({'macOS' if MAC else 'Linux'})"
+
 _run_original = subprocess.run
 
 
@@ -132,7 +151,8 @@ IGNORAR = {".director", ".git", ".venv", "venv", "node_modules", "__pycache__", 
            ".mypy_cache", "dist", "build", ".idea", ".vscode"}
 EXT_TEXTO = {".py", ".js", ".ts", ".tsx", ".jsx", ".java", ".kt", ".xml", ".json", ".md", ".txt", ".html", ".css",
              ".sql", ".yml", ".yaml", ".toml", ".cfg", ".ini", ".properties", ".gradle", ".sh", ".ps1", ".env.example"}
-CANDADO = threading.Lock()
+EXT_CODIGO = {".py", ".js", ".ts", ".tsx", ".jsx", ".java", ".kt", ".html", ".css", ".sql", ".php", ".cs", ".go"}
+CANDADO = threading.RLock()  # 22/12: reentrante, para leer-cambiar-guardar el estado de una vez
 
 
 # ----------------------------------------------------------------------------------------------- utilidades
@@ -147,7 +167,17 @@ def log(proy: Path, texto: str) -> None:
         f.write(linea + "\n")
 
 
-ERRORES = Path.home() / ".gemini" / "antigravity" / "memory" / "registros" / "director_errores.jsonl"
+# Registros: los que diga nova_rutas.registros_dir; plan B: la carpeta local de siempre
+try:
+    sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+    import nova_rutas as _nova_rutas_reg
+
+    REG_DIR = _nova_rutas_reg.registros_dir(crear=True)
+except Exception:
+    REG_DIR = Path.home() / ".gemini" / "antigravity" / "memory" / "registros"
+if os.environ.get("DIRECTOR_REGISTROS"):  # pruebas: no ensuciar el registro que lee la revision semanal
+    REG_DIR = Path(os.environ["DIRECTOR_REGISTROS"])
+ERRORES = REG_DIR / "director_errores.jsonl"
 
 
 def registrar_error(proy: Path, tipo: str, **datos) -> None:
@@ -174,6 +204,64 @@ def leer_estado(proy: Path) -> dict:
 def guardar_estado(proy: Path, e: dict) -> None:
     with CANDADO:
         (proy / ".director" / "estado.json").write_text(json.dumps(e, ensure_ascii=False, indent=1), encoding="utf-8")
+        try:  # el progreso, legible sin preguntar a nadie
+            (proy / ".director" / "PROGRESO.md").write_text(
+                progreso(proy, e) + f"\n\n(actualizado {time.strftime('%d/%m %H:%M')})\n", encoding="utf-8")
+        except (OSError, KeyError, TypeError, ValueError):
+            pass
+
+
+def anotar(proy: Path, **cambios) -> None:
+    """Cambia claves del estado sin pisar lo que otra fase en paralelo acaba de guardar."""
+    with CANDADO:
+        e = leer_estado(proy)
+        e.update(cambios)
+        guardar_estado(proy, e)
+
+
+def anotar_fase(proy: Path, fid: str, **datos) -> None:
+    with CANDADO:
+        e = leer_estado(proy)
+        e["fases"].setdefault(fid, {}).update(datos)
+        guardar_estado(proy, e)
+
+
+# (22/12): % por tramos: planos 10, obra 65 (a partes iguales por fase), inspeccion 15, auditoria 10
+PASO_FINAL = {"obra_hecha": (75, "revisando el resultado"), "inspeccionada": (90, "pasando la auditoria final"),
+              "auditada": (100, "")}
+
+
+def progreso(proy: Path, e: dict | None = None, vivo: bool = True) -> str:
+    """Donde va, cuanto lleva, que falta y si te toca a ti. Todo sale de estado.json: 0 tokens y sin registros."""
+    e = e or leer_estado(proy)
+    etapa, fases = e.get("etapa", "nueva"), e.get("fases") or {}
+    hechas = [k for k, v in fases.items() if v.get("estado") == "hecha"]
+    pct = 10 + round(65 * len(hechas) / len(fases)) if fases else 0
+    if etapa in PASO_FINAL:
+        pct = PASO_FINAL[etapa][0]
+    nombre = lambda k: f"{k} {fases[k].get('titulo', '')}".strip()
+    curso = [k for k, v in fases.items() if v.get("estado") == "en curso"]
+    if etapa == "auditada":
+        ahora = f"terminado · {e.get('auditoria', '')}".rstrip(" ·")
+    elif etapa == "pausa":
+        ahora = f"EN PAUSA, te toca a ti: {e.get('pausa', 'mira PAUSA.md')}"
+    elif e.get("parado") or etapa == "obra_parada":
+        ahora = f"PARADO: {e.get('parado') or 'una fase no sale'}"
+    elif not vivo:
+        ahora = "PARADO: el director no esta en marcha (seguir: lanzar --continuar)"
+    elif etapa in PASO_FINAL:
+        ahora = PASO_FINAL[etapa][1]
+    elif curso:
+        ahora = "construyendo " + " y ".join(
+            f"{nombre(k)} (desde {fases[k].get('desde', '?')}, intento {fases[k].get('intento', 1)})" for k in curso)
+    else:
+        ahora = "empezando la obra" if fases else "pensando los planos"
+    falta = [nombre(k) for k in fases if k not in hechas and k not in curso]
+    if etapa != "auditada":
+        falta += (["revision"] if etapa != "inspeccionada" else []) + ["auditoria final"]
+    barra = "█" * (pct // 10) + "░" * (10 - pct // 10)
+    return "\n".join([f"{proy.name}: {pct} % {barra}" + (f" · {len(hechas)} de {len(fases)} fases" if fases else ""),
+                      f"Ahora: {ahora}"] + ([f"Falta: {', '.join(falta)}"] if falta else []))
 
 
 def familia(slug: str) -> str:
@@ -220,6 +308,17 @@ def comando_agy(c: dict) -> list[str]:
     return [agy]
 
 
+def solo_edita(c: dict) -> bool:
+    """22/12: con `--mode accept-edits` agy escribe archivos pero NO ejecuta comandos, y si lo intenta el turno se corta
+    ahi, a medias y sin respuesta. Se enciende con DIRECTOR_MODO=accept-edits o en 'args_extra'; el director avisa en
+    cada encargo y ejecuta el los comandos."""
+    return os.environ.get("DIRECTOR_MODO") == "accept-edits" or "accept-edits" in c.get("args_extra", [])
+
+
+SIN_COMANDOS = ("NO ejecutes NINGUN comando de terminal (aqui estan denegados y cortan tu turno a medias): escribe los "
+                "archivos y termina; los comandos los ejecuta el director al acabar tu. ")
+
+
 def llamar(proy: Path, rol: str, modelo_clave: str, paquete: Path, conversacion: str | None = None) -> dict:
     """Una llamada sin ventana. El prompt es corto: el paquete va en un archivo (la linea de comandos de Windows
     corta a ~32k caracteres). Devuelve {ok, respuesta, conversacion}."""
@@ -230,12 +329,15 @@ def llamar(proy: Path, rol: str, modelo_clave: str, paquete: Path, conversacion:
         raise SystemExit(f"[DIRECTOR] PRESUPUESTO agotado ({ponderado_total(e)} > {c['presupuesto_ponderado']}): "
                          "se para aqui. Sube 'presupuesto_ponderado' en director.json si el usuario lo aprueba.")
     prompt = (f"[NOVA DIRECTOR · {rol}] Lee ENTERO el paquete {paquete} y haz exactamente lo que pide. "
-              "No abras el chat de nadie ni archivos que el paquete no necesite. Trabaja en esta carpeta.")
+              "No abras el chat de nadie ni archivos que el paquete no necesite. Trabaja en esta carpeta."
+              + (" " + SIN_COMANDOS if solo_edita(c) else ""))
     # 26/11 (probado): sin ventana la CLI solo confia en System32 -> el terminal da "acceso denegado" en el proyecto.
     # La carpeta del proyecto se marca confiable SOLO para esta llamada (--settings no se guarda).
     ajustes = json.dumps({"trustedWorkspaces": [str(proy)]})
     cmd = (comando_agy(c) + ["-p", prompt, "--model", slug, "--output-format", "json", "--settings", ajustes]
            + list(c.get("args_extra", [])))
+    if solo_edita(c) and "accept-edits" not in cmd:
+        cmd += ["--mode", "accept-edits"]
     if conversacion:
         cmd += ["--conversation", conversacion]
     t0 = time.time()
@@ -266,10 +368,10 @@ def llamar(proy: Path, rol: str, modelo_clave: str, paquete: Path, conversacion:
             "estado": r.get("status"), "conversacion": r.get("conversation_id") or conversacion,
             "nuevos": nuevos, "cache": cache, "salida": sal, "acum": acum,
             "ponderado": int(real * cfg()["peso"].get(familia(slug), 1))}
-    with CANDADO:
+    with CANDADO:  # 22/12: guardar DENTRO del candado (dos fases en paralelo se pisaban el estado)
         e = leer_estado(proy)
         e["llamadas"].append(fila)
-    guardar_estado(proy, e)
+        guardar_estado(proy, e)
     ok = codigo == 0 and str(r.get("status") or "ok").lower() not in ("error", "failed", "denied")
     if not ok:
         log(proy, f"   {rol}: la CLI devolvio codigo {codigo} / {r.get('status')} {err[-300:]}")
@@ -298,6 +400,13 @@ def archivos_texto(raiz: Path) -> dict[str, Path]:
 def git_excluir(proy: Path) -> None:
     """26/11 noche (D6, ramas del trabajo): si el proyecto es un repo git, `.director/` va a .git/info/exclude (local,
     no toca el .gitignore del repo) para que nunca se suba. El director nunca hace commit/push (regla de la ficha)."""
+    # 22/12: un proyecto recien creado no tenia git y la suite de seguridad (REGLA CERO: solo codigo propio, con .git) no
+    # escaneaba NADA. Solo si nace vacio y no cuelga de otro repo; sin commits. En uno que ya existe no se toca.
+    if (not any((c / ".git").exists() for c in (proy, *proy.parents)) and shutil.which("git")
+            and not any(p.suffix.lower() in EXT_CODIGO for p in archivos_texto(proy).values())):
+        # 24/12: sin GIT_DIR y compania heredados: con ellos el init caia en el repo de otro (paso con el del arnes)
+        limpio = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+        subprocess.run(["git", "init", "-q", str(proy)], capture_output=True, env=limpio)
     ex = proy / ".git" / "info" / "exclude"
     if not (proy / ".git").is_dir():
         return
@@ -310,8 +419,16 @@ def git_excluir(proy: Path) -> None:
         pass
 
 
+def ruta_foto(proy: Path, cual: str) -> Path:
+    """22/12: las copias (foto_inicial, foto_prearreglo) van FUERA del proyecto: dentro, los escaneres las contaban como
+    codigo y repetian cada aviso. Las de proyectos anteriores se siguen usando donde estaban."""
+    vieja = proy / ".director" / cual
+    clave = hashlib.sha1(str(proy).lower().encode("utf-8")).hexdigest()[:8]
+    return vieja if vieja.exists() else NOVA / "temporal" / "director_fotos" / f"{proy.name}_{clave}" / cual
+
+
 def foto(proy: Path) -> None:
-    destino = proy / ".director" / "foto_inicial"
+    destino = ruta_foto(proy, "foto_inicial")
     if destino.exists():
         return
     for rel, p in archivos_texto(proy).items():
@@ -335,27 +452,45 @@ def diff(proy: Path, base: Path, limite: int) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ criterios
+def con_navegador(cmd: str) -> str:
+    """22/12: `--with pytest-playwright` a secas baja el Playwright mas nuevo, cuyo navegador no esta instalado: la fase falla
+    y ningun modelo puede arreglarlo. Se fija la version del entorno de Nova, que si lo tiene (no se instala nada)."""
+    if not re.search(r"--with[ =]['\"]?(pytest-)?playwright\b", cmd) or "playwright==" in cmd:
+        return cmd
+    try:
+        from importlib.metadata import version
+        return re.sub(r"(--with[ =]['\"]?(?:pytest-)?playwright\b)", f"--with playwright=={version('playwright')} \\1", cmd,
+                      count=1)
+    except Exception:
+        return cmd
+
+
 def comprobar(proy: Path, criterios: list[str]) -> tuple[bool, str]:
     """Los criterios los ejecuta el director (maquina = gratis). Devuelve (todo_ok, informe con los errores)."""
     informe, ok = [], True
-    for cmd in criterios:
+    for original in criterios:
+        # 22/12: `powershell -Command "Test-Path x"` escribe False pero sale con 0: el criterio daba SIEMPRE por bueno (el
+        # vale de diseno no paraba nunca). Un Test-Path / Select-String suelto se convierte en codigo de salida.
+        cmd = (f"if ({original}) {{ exit 0 }} else {{ exit 1 }}"
+               if WIN and re.match(r"\s*\(?\s*(Test-Path|Select-String)\b[^;{}]*$", original, re.I) else original)
+        cmd = con_navegador(cmd)
         try:
-            shell = (["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd] if WIN
-                     else ["bash", "-lc", cmd])  # v3.3: en macOS/Linux los criterios van en bash
-            p = subprocess.run(shell, cwd=proy,
+            p = subprocess.run(_shell(cmd), cwd=proy,
                                capture_output=True, text=True, encoding="utf-8", errors="replace",
                                timeout=cfg()["timeout_criterio_s"])
             bien, texto = p.returncode == 0, (p.stdout + p.stderr)
         except subprocess.TimeoutExpired:
             bien, texto = False, "TIMEOUT"
         ok &= bien
-        informe.append(f"$ {cmd}\n-> {'OK' if bien else 'FALLA'}\n" + ("" if bien else texto[-3000:]))
+        informe.append(f"$ {original}\n-> {'OK' if bien else 'FALLA'}\n" + ("" if bien else texto[-3000:]))
     return ok, "\n".join(informe)
 
 
 # ---------------------------------------------------------------------------------------------------- PLANOS
 FORMATO_FASES = """{
   "ruta": "sin_ui | con_ui | web_negocio | clon | legacy",
+  "tamano": "pequeno | mediano | grande",
+  "arranque": "comando que levanta la app en 127.0.0.1:{puerto} (con {puerto} literal); vacio si no se abre en el navegador",
   "fases": [
     {"id": "F1", "titulo": "...", "objetivo": "que debe quedar hecho (2-4 lineas)",
      "herramienta": "obra | pausa",
@@ -368,6 +503,19 @@ FORMATO_FASES = """{
   ]
 }"""
 CATALOGO = AQUI / "catalogo.md"
+
+
+def catalogo_texto() -> str:
+    """El catalogo con las rutas de este equipo y, en macOS/Linux, sus ordenes en bash (esta escrito para PowerShell)."""
+    t = CATALOGO.read_text(encoding="utf-8", errors="replace")
+    t = t.replace("`<PY>` = `<PYTHON>`", f"`<PY>` = `{_python_txt()}`")
+    t = t.replace("`$env:USERPROFILE\\.gemini\\antigravity\\herramientas`", f"`{NOVA / 'herramientas'}`")
+    if WIN:
+        return t
+    t = re.sub(r"`[^`\n]+`", lambda m: m.group().replace("\\", "/"), t).replace("Test-Path ", "test -f ")
+    return re.sub(r'`if \(\((<PY> .+?)\) -match "([^"]+)"\)[^`]*`', r"`\1 | grep -q '\2'`", t)
+
+
 SKILLS = Path.home() / ".gemini" / "config" / "skills"
 SKILL_AUDITORIA = NOVA / "almacen" / "skills" / "security-audit-cloudflare" / "SKILL.md"
 
@@ -393,14 +541,48 @@ class Pausa(Exception):
 
 def pausar(proy: Path, titulo: str, texto: str) -> None:
     (proy / ".director" / "PAUSA.md").write_text(
-        f"# EN PAUSA · {titulo}\n\n{texto}\n\nCuando este hecho: `<PYTHON> nova_director.py lanzar \"{proy}\" "
+        f"# EN PAUSA · {titulo}\n\n{texto}\n\nCuando este hecho: `{_python_txt()} \"{Path(__file__).resolve()}\" lanzar \"{proy}\" "
         "--continuar` (Nova) o `continuar` (a mano).\n", encoding="utf-8")
-    e = leer_estado(proy)
-    e["etapa"] = "pausa"
-    guardar_estado(proy, e)
+    anotar(proy, etapa="pausa", pausa=titulo)
     log(proy, f"PAUSA: {titulo}")
     registrar_error(proy, "pausa", titulo=titulo, detalle=texto[:600])
     raise Pausa(titulo)
+
+
+def supuestos_texto(proy: Path) -> str:
+    """Lo que el arquitecto decidio solo: va en el MISMO mensaje que las preguntas y en el resumen (el usuario no lo veia)."""
+    try:
+        sup = json.loads((proy / ".director" / "preguntas.json").read_text(encoding="utf-8")).get("supuestos") or []
+    except (OSError, ValueError, AttributeError):
+        return ""
+    return "\n\nLo demas lo he decidido yo (corrigeme si algo no encaja):\n" + "\n".join(f"- {x}" for x in sup) if sup else ""
+
+
+def existente_texto(proy: Path, codigo: dict[str, Path]) -> str:
+    """22/12: si la radiografia no salia, el paquete decia "Nuevo, no hay codigo" y el arquitecto preguntaba donde estaba."""
+    lista = [f"- `{rel}` ({p.stat().st_size // 1024 + 1} KB)" for rel, p in sorted(codigo.items())]
+    return (f"## Proyecto YA EXISTENTE: el codigo esta en `{proy}`\n\nRuta `legacy`. Aqui SI puedes leer los archivos que el "
+            "cambio toque (y solo esos). Conserva su estilo, sus tests y sus datos: fases pequenas, y si cambia la base de "
+            "datos, que actualice la que ya hay sin perder nada. No preguntes lo que se ve en el codigo.\n\n"
+            + "\n".join(lista[:120]) + (f"\n- ... y {len(lista) - 120} mas" if len(lista) > 120 else "") + "\n")
+
+
+def radiografiar(proy: Path) -> tuple[Path | None, str]:
+    """ (RADIOGRAFIA.md, motivo si no salio). El indice es local (0 tokens)."""
+    rx = NOVA / "herramientas" / "codebase_memory" / "radiografia.py"
+    if os.environ.get("DIRECTOR_SIN_ESCANERES") or not rx.exists():
+        return None, "desactivada o no instalada"
+    try:
+        for intento in (1, 2, 3):  # 22/12 (uso real): el indice aborta si la nube (Drive, OneDrive...) toca los archivos o no cierra a tiempo
+            p = subprocess.run([os.environ.get("NOVA_PYTHON") or sys.executable, str(rx), "analizar", str(proy)],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+            if "Listo en" in p.stdout or intento == 3:
+                break
+            time.sleep(6)
+    except (OSError, subprocess.TimeoutExpired) as ex:
+        return None, str(ex)[:200]
+    ruta = next((ln.split(" s: ", 1)[1].strip() for ln in p.stdout.splitlines() if ln.startswith("Listo en")), "")
+    return (Path(ruta), "") if ruta and Path(ruta).exists() else (None, " ".join((p.stdout + p.stderr).split())[-300:])
 
 
 def planos(proy: Path, idea: Path, radiografia: Path | None) -> None:
@@ -410,6 +592,11 @@ def planos(proy: Path, idea: Path, radiografia: Path | None) -> None:
     d = proy / ".director"
     d.mkdir(exist_ok=True)
     foto(proy)
+    codigo = {rel: p for rel, p in archivos_texto(proy).items() if p.suffix.lower() in EXT_CODIGO}
+    if not radiografia:  # si ya habia un proyecto de verdad, el arquitecto entra con su radiografia
+        if len(codigo) >= 8:
+            radiografia, motivo = radiografiar(proy)
+            log(proy, f"RADIOGRAFIA del proyecto existente: {radiografia or 'no salio: ' + motivo}")
     respuestas = d / "respuestas.md"
     (d / "fases.json").unlink(missing_ok=True)
     paquete = d / "paquete_planos.md"
@@ -428,7 +615,8 @@ def planos(proy: Path, idea: Path, radiografia: Path | None) -> None:
         "para que puedan ir en paralelo.\n"
         f"   b. `{d / 'fases.json'}` con EXACTAMENTE este formato:\n```json\n{FORMATO_FASES}\n```\n"
         "Reglas de las fases:\n"
-        "- Sigue las cajas de la RUTA del catalogo. Tamano: 1-2 archivos -> 1 fase; mediano 2-3; grande 3-5; nunca >6. "
+        "- Sigue las cajas de la RUTA del catalogo. Tamano segun la tabla del catalogo: PEQUENO -> 1-2 fases y sin "
+        "pausas; mediano 2-3; grande 3-5; nunca >6. "
         "Cada fase de tamano MEDIO que un modelo rapido (Hydrogen) pueda hacer sin alucinar.\n"
         "- `herramienta: pausa` para lo que necesita al usuario o una herramienta interactiva (estudio web, clonador): "
         "el director se para y Nova lo hace con `instrucciones_nova`; sus `criterios` comprueban que quedo hecho.\n"
@@ -437,14 +625,21 @@ def planos(proy: Path, idea: Path, radiografia: Path | None) -> None:
         "ponlas en `depende_de`.\n"
         "- `criterios`: comandos que comprueban SOLO lo de esa fase y lo anterior (py_compile, tests de ESA parte con "
         "-k o su archivo, compilar). NUNCA tests de fases futuras: fallarian por fuerza. La ultima fase pasa TODO.\n"
-        f"- Los `criterios` se ejecutan en {'PowerShell (Windows)' if WIN else 'bash (' + ('macOS' if MAC else 'Linux') + ')'}: "
-        "escribelos con esa sintaxis.\n"
+        f"- Los `criterios` y `arranque` se ejecutan en {SISTEMA}: escribelos con esa sintaxis.\n"
         "- Proyecto en una carpeta sincronizada (Google Drive, OneDrive, iCloud) y Python: "
         "`uv run --with-requirements requirements.txt <comando>` (nada de .venv dentro de esa carpeta).\n"
-        "- `critica: true` si toca autenticacion, claves, permisos, dinero o datos personales.\n"
+        "- `critica: true` si toca autenticacion, claves, permisos, cobros, o datos personales accesibles desde fuera del "
+        "equipo. Nombres y telefonos en una app local sin cuentas NO la hacen critica (la revision cara vale 3 veces mas).\n"
+        "- App con pantallas: rellena `arranque` y haz que guarde sus datos en la carpeta de la variable de entorno "
+        "APP_DATOS (por defecto `datos/` del proyecto), para poder probarla sin tocar los datos reales. La ultima fase deja "
+        f"`{ARRANCADOR}` (copia los datos a `datos/copias/` con la fecha y deja las 14 ultimas, arranca y abre el navegador con "
+        "doble clic), `.gitignore` (con `datos/`) y un README.md de 15 "
+        "lineas para quien la va a usar.\n"
+        "- Dependencias con version exacta (`==`).\n"
+        "- Ningun archivo de pantalla de mas de 150 lineas: reparte desde ya css/js en modulos y ponlos TODOS en `archivos`.\n"
         "- NO escribas codigo ni toques nada fuera de .director. No leas otros archivos salvo los de este paquete "
         "y, si existen, los tests del proyecto (sin modificarlos).\n\n"
-        f"## CATALOGO DE HERRAMIENTAS Y RUTAS\n\n{CATALOGO.read_text(encoding='utf-8', errors='replace')}\n\n"
+        f"## CATALOGO DE HERRAMIENTAS Y RUTAS\n\n{catalogo_texto()}\n\n"
         "## INDICES DE SKILLS DE NOVA (asigna a cada fase en `skills` los 0-2 que necesite: auth/permisos/claves -> "
         "seguridad; pantallas -> ui-frontend; BD/API -> backend-db; Android -> mobile; 3D/animacion -> motion-3d...)\n\n"
         f"{indices_skills()}\n\n"
@@ -452,7 +647,8 @@ def planos(proy: Path, idea: Path, radiografia: Path | None) -> None:
         + (f"## RESPUESTAS DEL USUARIO A TUS PREGUNTAS\n\n{respuestas.read_text(encoding='utf-8', errors='replace')}\n\n"
            if respuestas.exists() else "")
         + (f"## Radiografia del proyecto existente\n\n{radiografia.read_text(encoding='utf-8', errors='replace')}\n"
-           if radiografia else "## Proyecto\n\nNuevo (no hay codigo previo salvo los tests si los hay).\n"),
+           if radiografia else "")
+        + (existente_texto(proy, codigo) if codigo else "## Proyecto\n\nNuevo (no hay codigo previo).\n"),
         encoding="utf-8")
     log(proy, "ESPECIFICAR + PLANOS")
     r = llamar(proy, "PLANOS", "planos", paquete)
@@ -462,15 +658,16 @@ def planos(proy: Path, idea: Path, radiografia: Path | None) -> None:
         bloqueantes = []
     if bloqueantes and not (d / "fases.json").exists():
         pausar(proy, "preguntas para el usuario", "Antes de disenar falta saber:\n" + "\n".join(
-            f"{i}. {q}" for i, q in enumerate(bloqueantes, 1)) + f"\n\nNova: preguntaselas al usuario y escribe sus "
+            f"{i}. {q}" for i, q in enumerate(bloqueantes, 1)) + supuestos_texto(proy) + f"\n\nNova: preguntaselas al usuario y escribe sus "
             f"respuestas (numeradas) en `{respuestas}`.")
     fases = validar_fases(proy)
     if not r["ok"] or not fases:
         raise SystemExit("[DIRECTOR] Los planos no salieron bien (mira .director\\director.log). Se para aqui.")
     e = leer_estado(proy)
     e["etapa"] = "planos"
-    e["ruta"] = json.loads((d / "fases.json").read_text(encoding="utf-8")).get("ruta", "?")
-    e["fases"] = {f["id"]: {"estado": "pendiente"} for f in fases}
+    plan = json.loads((d / "fases.json").read_text(encoding="utf-8"))
+    e["ruta"], e["tamano"], e["arranque"] = plan.get("ruta", "?"), plan.get("tamano", ""), plan.get("arranque", "")
+    e["fases"] = {f["id"]: {"estado": "pendiente", "titulo": f.get("titulo", "")} for f in fases}
     guardar_estado(proy, e)
     log(proy, f"PLANOS OK: ruta {e['ruta']} · {len(fases)} fases ({sum(f.get('critica', False) for f in fases)} "
               f"criticas, {sum(f.get('herramienta') == 'pausa' for f in fases)} pausas)")
@@ -521,6 +718,12 @@ def lecturas_del_arnes(proy: Path, f: dict) -> str:
             k = str(carriles_dir / k) if not Path(k).is_absolute() else k
             if k not in kits and Path(k).exists():
                 kits.append(k)
+    panel = any(re.search(r"dashboard|panel|admin|\bapps?\b|gestion|mostrador|api\b", str(f.get(k, "")), re.I)
+                for k in ("titulo", "objetivo")) or bool(leer_estado(proy).get("arranque"))
+    guia_paneles = NOVA / "herramientas" / "diseno" / "GUIA_PANELES.md"
+    if panel and guia_paneles.exists():  # 22/12: el carril web manda montar el ESTUDIO de una web de marketing; una app no
+        kits = [str(guia_paneles) if Path(k).name == "carril_web.md" else k for k in kits]
+        kits = list(dict.fromkeys(kits))
     front = any(Path(a).suffix.lower() in (".html", ".css", ".js", ".jsx", ".tsx", ".vue") for a in f.get("archivos", []))
     extra: list[str] = []
     if front:
@@ -544,10 +747,9 @@ def lecturas_del_arnes(proy: Path, f: dict) -> str:
             chequeos = json.loads(reglas.read_text(encoding="utf-8"))["chequeos"] if reglas else []
         except (OSError, ValueError, KeyError):
             chequeos = []
-        panel = any(re.search(r"dashboard|panel|admin|app", str(f.get(k, "")), re.I) for k in ("titulo", "objetivo"))
         perfil = "panel" if panel else "web"
         if chequeos:
-            extra.append(f"- PROHIBIDO (lo comprueba {dis / 'detector_ia.py'} --perfil {perfil}; con FALLAS la fase no pasa): "
+            extra.append(f"- PROHIBIDO (lo comprueba {dis / 'detector_ia.py'} --perfil {perfil}; lo pasa la inspeccion): "
                          + "; ".join(f"{c['nombre']} -> {c['arreglo']}" for c in chequeos
                                      if c.get("nivel") == "falla" and c.get("perfil") in ("comun", perfil)))
         else:
@@ -572,14 +774,15 @@ def ficha(proy: Path, f: dict, extra: str = "") -> Path:
         f"## Objetivo\n{f['objetivo']}\n\n"
         + lecturas_del_arnes(proy, f)
         + "## Archivos que creas o modificas (solo estos)\n" + "\n".join(f"- `{a}`" for a in f["archivos"]) + "\n\n"
-        "## Cuando acabes, esto tiene que salir con codigo 0 (lo comprueba el director, pruebalo tu antes)\n"
+        "## Cuando acabes, esto tiene que salir con codigo 0 (lo comprueba el director"
+        + (")" if solo_edita(cfg()) else ", pruebalo tu antes)") + "\n"
         + "\n".join(f"- `{c}`" for c in f["criterios"]) + "\n\n"
         "## Reglas\n- Cambios por fragmentos (edit_file) en archivos que ya existen; no reescribas archivos enteros.\n"
         "- No modifiques tests ni archivos de otras fases. No pidas confirmacion: haz la fase entera.\n"
         "- Nunca claves/contrasenas con valor por defecto en el codigo; dinero con Decimal.\n"
         "- Archivos de web (.html/.css/.js): MAXIMO 150 lineas cada uno (el hook frena los mas grandes): parte en "
         "modulos desde el principio (p. ej. js/api.js, js/vistas_cliente.js, css/base.css, css/componentes.css).\n"
-        "- Herramientas de Nova (estudio web, revisar.py...): `& $env:NOVA_PYTHON \"<script>\" ...` (python a secas NO "
+        "- Herramientas de Nova (estudio web, revisar.py...): `" + _python_txt() + " \"<script>\" ...` (python a secas NO "
         "funciona aqui). El codigo del proyecto: `uv run --with-requirements requirements.txt ...`.\n"
         "- Git: NUNCA commit, push, checkout, reset ni clean (eso lo decide el usuario).\n"
         "- Si el hook te frena algo que de verdad necesitas, NO lo esquives: dilo en tu respuesta final (que y por que).\n"
@@ -595,6 +798,11 @@ def hacer_fase(proy: Path, f: dict, conv: str | None = None) -> tuple[bool, str 
     errores = ""
     desde = time.strftime("%Y-%m-%d %H:%M:%S")
     convs: list[str] = []
+    if leer_estado(proy)["fases"].get(f["id"], {}).get("intento"):  # se retoma tras un corte o un arreglo a mano
+        ok, errores = comprobar(proy, f["criterios"])
+        if ok:
+            log(proy, f"   {f['id']}: ya pasa sus criterios (se retoma sin gastar)")
+            return True, conv
     # escalera: Hydrogen (intentos_obra, todos en su conversacion = cache) -> Neon -> Carbon (conversaciones nuevas)
     pasos = [("obra", True)] * c["intentos_obra"] + [("arreglo", False), ("arreglo_2", False)]
     for i, (clave, misma_conv) in enumerate(pasos):
@@ -602,6 +810,8 @@ def hacer_fase(proy: Path, f: dict, conv: str | None = None) -> tuple[bool, str 
             # 26/11 noche (D2c): si Hydrogen fallo y el HOOK le freno algo, Neon/Carbon chocarian con el mismo freno:
             # se PAUSA y el usuario decide (el "dale seguir" por proyecto: .director\permisos.json)
             pausar(proy, f"{f['id']} · el hook freno algo que la fase necesita", texto_frenos(proy, f, frenos))
+        anotar_fase(proy, f["id"], estado="en curso", titulo=f.get("titulo", ""), intento=i + 1,
+                    desde=time.strftime("%H:%M"))
         paquete = ficha(proy, f, errores)
         r = llamar(proy, f"OBRA {f['id']} intento {i + 1}", clave, paquete, conv if misma_conv else None)
         if clave == "obra":
@@ -617,7 +827,7 @@ def hacer_fase(proy: Path, f: dict, conv: str | None = None) -> tuple[bool, str 
     return False, conv
 
 
-TELEMETRIA = Path(os.environ.get("DIRECTOR_TELEMETRIA") or NOVA / "memory" / "registros" / "telemetria_hooks.jsonl")
+TELEMETRIA = Path(os.environ.get("DIRECTOR_TELEMETRIA") or REG_DIR / "telemetria_hooks.jsonl")
 
 
 def frenos_hook(convs: list[str], desde: str) -> list[dict]:
@@ -697,9 +907,7 @@ def obra(proy: Path) -> None:
                 if ok_p:  # Nova/el usuario ya lo hicieron
                     log(proy, f"PAUSA {f['id']} ya resuelta (criterios OK)")
                     hechas.add(f["id"])
-                    e = leer_estado(proy)
-                    e["fases"][f["id"]] = {"estado": "hecha"}
-                    guardar_estado(proy, e)
+                    anotar_fase(proy, f["id"], estado="hecha")
                     resuelta = True
                 else:
                     espera = espera or f
@@ -714,9 +922,7 @@ def obra(proy: Path) -> None:
                 if len(hechas) == len(fases):
                     break
                 if espera:  # todo lo que se podia hacer sin el usuario esta hecho
-                    e = leer_estado(proy)
-                    e["fases"][espera["id"]] = {"estado": "esperando"}
-                    guardar_estado(proy, e)
+                    anotar_fase(proy, espera["id"], estado="esperando")
                     pausar(proy, f"{espera['id']} · {espera['titulo']}",
                            f"{espera['objetivo']}\n\n## Para Nova\n{espera.get('instrucciones_nova', '')}\n\n"
                            "## Se da por hecha cuando esto sale bien\n" + "\n".join(f"- `{x}`" for x in espera["criterios"]))
@@ -725,24 +931,19 @@ def obra(proy: Path) -> None:
             for fid, fut in list(en_marcha.items()):
                 if fut.done():
                     del en_marcha[fid]
-                    e = leer_estado(proy)
                     ok_fase, conv_fase = fut.result()
                     if conv_fase:  # la conversacion queda libre para la siguiente fase de su linea
                         previa = usadas.pop(conv_fase, {"fases": 0})
                         libres[conv_fase] = {"fases": previa["fases"] + 1, "ultima": fid}
                     if ok_fase:
                         hechas.add(fid)
-                        e["fases"][fid] = {"estado": "hecha"}
-                        guardar_estado(proy, e)
+                        anotar_fase(proy, fid, estado="hecha")
                     else:
-                        e["fases"][fid] = {"estado": "fallida"}
-                        e["etapa"] = "obra_parada"
-                        guardar_estado(proy, e)
+                        anotar_fase(proy, fid, estado="fallida")
+                        anotar(proy, etapa="obra_parada")
                         raise SystemExit(f"[DIRECTOR] La fase {fid} falla tras Hydrogen, Neon y Carbon. Se para: "
-                                         f"mira .director\\fases\\{fid}_arreglo.md (ultimo error). Toca Claude/el usuario.")
-    e = leer_estado(proy)
-    e["etapa"] = "obra_hecha"
-    guardar_estado(proy, e)
+                                         f"mira .director\\fases\\{fid}_arreglo.md (ultimo error). Decide el usuario (o pide ayuda a otro modelo).")
+    anotar(proy, etapa="obra_hecha")
     log(proy, "OBRA terminada: todas las fases pasan sus criterios")
 
 
@@ -750,6 +951,7 @@ def obra(proy: Path) -> None:
 FORMATO_HALLAZGOS = """{"hallazgos": [{"id": "H1", "gravedad": "critica|alta|media|baja", "archivo": "ruta",
   "linea": 0, "problema": "que pasa y como se explota", "arreglo": "cambio minimo",
   "contradice_enunciado": false}],
+ "descartados": {"C001": "por que no es un problema real (los candidatos C... de los escaneres que descartes)"},
  "zonas_criticas": ["ruta/de/archivo.py"],
  "veredicto": "apto | apto con avisos | no apto"}"""
 REGLAS_INSPECTOR = (
@@ -768,14 +970,17 @@ def escaneres(proy: Path) -> str:
         p = subprocess.run([os.environ.get("NOVA_PYTHON") or sys.executable, str(SEGURIDAD), str(proy)],
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         ruta = next((ln.split("paquete:")[-1].strip() for ln in p.stdout.splitlines() if "paquete:" in ln), "")
+        if ruta:
+            anotar(proy, escaneo=str(Path(ruta).with_name("candidatos.json")))  # para casar los descartes en la auditoria
         return Path(ruta).read_text(encoding="utf-8")[:20000] if ruta else p.stdout[-3000:]
     except (OSError, subprocess.TimeoutExpired) as ex:
         return f"(escaneres fallaron: {ex})"
 
 
 def visual(proy: Path) -> str:
-    """Ruta con_ui: revision visual local (0 tokens) para que el inspector la tenga en el paquete."""
-    if leer_estado(proy).get("ruta") != "con_ui" or os.environ.get("DIRECTOR_SIN_ESCANERES"):
+    """Ruta con_ui (o una web con index.html): revision visual local (0 tokens) para el inspector y la auditoria."""
+    if (os.environ.get("DIRECTOR_SIN_ESCANERES")
+            or leer_estado(proy).get("ruta") != "con_ui" and not (proy / "index.html").exists()):
         return ""
     rv = NOVA / "herramientas" / "revision_visual" / "revisar.py"
     if not rv.exists():
@@ -806,19 +1011,26 @@ def arrancar_app(proy: Path):
     """Si el proyecto es una app Python que sirve su web (app/main.py con FastAPI), la arranca con uvicorn en un puerto
     libre y devuelve (proceso, url). Si no, (None, carpeta). La primera version miraba la carpeta y salian '0 paginas'."""
     import socket
+    import urllib.error
     import urllib.request
     main_py = proy / "app" / "main.py"
-    if not main_py.exists() or "FastAPI" not in main_py.read_text(encoding="utf-8", errors="replace"):
+    arranque = str(leer_estado(proy).get("arranque") or "")
+    if "{puerto}" not in arranque and (not main_py.exists() or "FastAPI" not in main_py.read_text(encoding="utf-8", errors="replace")):
         return None, str(proy)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         puerto = s.getsockname()[1]
     tmp = proy / ".director" / "visual.db"
     cmd = ["uv", "run", "--with-requirements", "requirements.txt", "python", "-c",
-           f"import uvicorn; from app.main import crear_app; uvicorn.run(crear_app(r'{tmp}'), host='127.0.0.1', "
+           f"import uvicorn, app.main as m; uvicorn.run(m.crear_app(r'{tmp}') if hasattr(m, 'crear_app') else m.app, host='127.0.0.1', "
            f"port={puerto}, log_level='warning')"]
+    datos = proy / ".director" / "datos_prueba"  # nunca los datos reales
+    datos.mkdir(parents=True, exist_ok=True)
+    if "{puerto}" in arranque:  # 22/12: lo dice el plan (antes solo valia una FastAPI con crear_app)
+        cmd = _shell(arranque.replace("{puerto}", str(puerto)))
     try:
-        srv = subprocess.Popen(cmd, cwd=proy, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        srv = subprocess.Popen(cmd, cwd=proy, env={**os.environ, "APP_DATOS": str(datos)}, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL,
                                **({"creationflags": SIN_VENTANA} if WIN else {"start_new_session": True}))
     except OSError:
         return None, str(proy)
@@ -827,7 +1039,11 @@ def arrancar_app(proy: Path):
         try:
             with urllib.request.urlopen(url, timeout=2):
                 return srv, url
+        except urllib.error.HTTPError:  # responde aunque sea con error: esta viva
+            return srv, url
         except Exception:
+            if srv.poll() is not None:  # 22/12: ya se ha caido; antes esperaba 90 s a un muerto
+                return None, str(proy)
             time.sleep(1)
     _matar_arbol(srv.pid)
     return None, str(proy)
@@ -838,7 +1054,10 @@ def inspeccion(proy: Path) -> None:
     d = proy / ".director"
     fases = validar_fases(proy)
     todos = list(dict.fromkeys(x for f in fases for x in f["criterios"]))
-    ok, informe_crit = comprobar(proy, todos)
+    log(proy, "INSPECCION: comprobaciones, capturas y escaneres (1-3 min, 0 tokens)")
+    with ThreadPoolExecutor(max_workers=3) as pool:  # 22/12: a la vez (en fila eran ~4 min sin decir nada)
+        f_crit, f_vis, f_esc = pool.submit(comprobar, proy, todos), pool.submit(visual, proy), pool.submit(escaneres, proy)
+        (ok, informe_crit), t_visual, t_escaneres = f_crit.result(), f_vis.result(), f_esc.result()
     paquete = d / "paquete_inspeccion.md"
     paquete.write_text(
         "# PAQUETE · INSPECCION FINAL (eres el INSPECTOR: seguridad primero)\n\n"
@@ -864,9 +1083,9 @@ def inspeccion(proy: Path) -> None:
            if (d / "spec.md").exists() else "")
         + f"## Arquitectura prevista\n\n{(d / 'arquitectura.md').read_text(encoding='utf-8', errors='replace')}\n\n"
         f"## Criterios ({'todos OK' if ok else 'HAY FALLOS'})\n```\n{informe_crit[-6000:]}\n```\n\n"
-        + visual(proy)
-        + f"## Escaneres automaticos\n\n{escaneres(proy)}\n\n"
-        f"## Diff completo desde el inicio\n```diff\n{diff(proy, d / 'foto_inicial', c['max_diff_caracteres'])}\n```\n",
+        + t_visual
+        + f"## Escaneres automaticos\n\n{t_escaneres}\n\n"
+        f"## Diff completo desde el inicio\n```diff\n{diff(proy, ruta_foto(proy, 'foto_inicial'), c['max_diff_caracteres'])}\n```\n",
         encoding="utf-8")
     # v3 (26/11): PASO 1 revisa TODO con el paquete cerrado; PASO 2 Neon Extra High SOLO las zonas criticas.
     # v5 (26/11, medido en la v3: inspeccion = 9 de 12 puntos del 5h): paso 1 y reinspeccion con Neon Medium, y MODOS:
@@ -876,7 +1095,7 @@ def inspeccion(proy: Path) -> None:
     if modo == "ninguna":
         (d / "INSPECCION.md").write_text(
             f"# Inspeccion (solo maquinas, modo 'ninguna')\n\nCriterios: {'todos OK' if ok else 'HAY FALLOS'}\n\n"
-            f"```\n{informe_crit[-3000:]}\n```\n\n## Escaneres\n\n{escaneres(proy)[:6000]}\n", encoding="utf-8")
+            f"```\n{informe_crit[-3000:]}\n```\n\n## Escaneres\n\n{t_escaneres[:6000]}\n", encoding="utf-8")
         (d / "hallazgos.json").write_text(json.dumps({"hallazgos": [], "veredicto": "sin revisar por modelo"}),
                                           encoding="utf-8")
         log(proy, "INSPECCION modo 'ninguna': solo criterios y escaneres")
@@ -898,6 +1117,8 @@ def inspeccion(proy: Path) -> None:
     graves = leer_graves(proy)
     if graves and c.get("reinspeccion"):
         arreglar_hallazgos(proy, graves, todos)
+    if not leer_graves(proy):
+        arreglar_menores(proy, todos)
     e = leer_estado(proy)
     e["etapa"] = "inspeccionada"
     guardar_estado(proy, e)
@@ -933,7 +1154,7 @@ def zonas_criticas(proy: Path, fases: list[dict]) -> list[str]:
         graves = any(str(x.get("gravedad", "")).lower() in ("critica", "alta") for x in h.get("hallazgos", []))
     except (OSError, ValueError):
         z, graves = [], False
-    if not any(f.get("critica") for f in fases) and not graves:
+    if not graves and (not any(f.get("critica") for f in fases) or leer_estado(proy).get("tamano") == "pequeno"):
         return []
     if not z:  # si el paso 1 no las dice: los archivos de las fases marcadas criticas
         z = [a for f in fases if f.get("critica") for a in f["archivos"]]
@@ -972,19 +1193,55 @@ def leer_graves(proy: Path) -> list[dict]:
             and not x.get("contradice_enunciado")]
 
 
-def arreglar_hallazgos(proy: Path, graves: list[dict], criterios: list[str]) -> None:
+def arreglar_menores(proy: Path, criterios: list[str]) -> None:
+    """22/12 (ensayo real): la inspeccion encontro un "null" en pantalla y una busqueda que fallaba con tildes, de gravedad
+    media/baja, y se entregaban sin arreglar. UNA pasada de Hydrogen; si rompe los criterios se vuelve a lo de antes."""
+    ruta = proy / ".director" / "hallazgos.json"
+    try:
+        h = json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    menores = [x for x in h.get("hallazgos", []) if str(x.get("gravedad", "")).lower() in ("media", "baja")
+               and not x.get("contradice_enunciado")]
+    if not menores:
+        return
+    ok, _, _ = aplicar_arreglo(proy, menores, criterios, "menores")
+    if not ok:
+        base, fuera = ruta_foto(proy, "foto_prearreglo"), proy / ".director" / "arreglo_descartado"
+        for rel, p in archivos_texto(proy).items():
+            antes = base / rel
+            if not antes.exists() or antes.read_bytes() != p.read_bytes():
+                (fuera / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(p), fuera / rel)  # nada se borra: lo descartado queda en .director
+        for rel, p in archivos_texto(base).items():
+            if not (proy / rel).exists():
+                (proy / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, proy / rel)
+        log(proy, "   el arreglo de menores rompia los criterios: se deja como estaba")
+        return
+    ids = {x.get("id") for x in menores}
+    h["hallazgos"] = [x for x in h["hallazgos"] if x.get("id") not in ids]
+    h["arreglados"] = [{**x, "comprobado": "pasan los criterios; sin segunda inspeccion"} for x in menores]
+    ruta.write_text(json.dumps(h, ensure_ascii=False, indent=1), encoding="utf-8")
+    with open(proy / ".director" / "INSPECCION.md", "a", encoding="utf-8") as f:
+        f.write("\n## Arreglados despues (pasan los criterios; sin segunda inspeccion)\n"
+                + "\n".join(f"- {x.get('id')}: {str(x.get('problema'))[:160]}" for x in menores) + "\n")
+
+
+def aplicar_arreglo(proy: Path, lista: list[dict], criterios: list[str], que: str) -> tuple[bool, str, str | None]:
     d = proy / ".director"
-    shutil.rmtree(d / "foto_prearreglo", ignore_errors=True)
+    shutil.rmtree(ruta_foto(proy, "foto_prearreglo"), ignore_errors=True)
+    copia = ruta_foto(proy, "foto_prearreglo")
     for rel, p in archivos_texto(proy).items():
-        (d / "foto_prearreglo" / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(p, d / "foto_prearreglo" / rel)
+        (copia / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(p, copia / rel)
     paquete = d / "paquete_arreglo.md"
     paquete.write_text(
         "# PAQUETE · ARREGLAR HALLAZGOS DE LA INSPECCION (solo estos, cambios minimos)\n\n"
-        + json.dumps(graves, ensure_ascii=False, indent=1)
+        + json.dumps(lista, ensure_ascii=False, indent=1)
         + "\n\nNo cambies nada mas. No modifiques tests. Cuando acabes deben pasar:\n"
         + "\n".join(f"- `{x}`" for x in criterios) + "\n", encoding="utf-8")
-    log(proy, f"ARREGLO de {len(graves)} hallazgos critico/alto (Hydrogen)")
+    log(proy, f"ARREGLO de {len(lista)} hallazgos {que} (Hydrogen)")
     r = llamar(proy, "ARREGLO HALLAZGOS", "obra", paquete)
     ok, informe = comprobar(proy, criterios)
     if not ok:  # 2o intento en la MISMA conversacion (cache), con el error
@@ -994,22 +1251,200 @@ def arreglar_hallazgos(proy: Path, graves: list[dict], criterios: list[str]) -> 
         llamar(proy, "ARREGLO HALLAZGOS 2", "obra", paquete, r["conversacion"])
         ok, informe = comprobar(proy, criterios)
     log(proy, f"   criterios tras el arreglo: {'OK' if ok else 'FALLAN'}")
+    return ok, informe, r["conversacion"]
+
+
+def arreglar_hallazgos(proy: Path, graves: list[dict], criterios: list[str]) -> None:
+    d = proy / ".director"
+    ok, informe, _ = aplicar_arreglo(proy, graves, criterios, "critico/alto")
     rp = d / "paquete_reinspeccion.md"
     rp.write_text(
         "# PAQUETE · REINSPECCION CORTA\n\nComprueba SOLO si estos hallazgos quedaron arreglados sin romper nada.\n"
         "REGLAS DE GASTO: todo esta en este paquete (el diff del arreglo y los criterios ya ejecutados). NO ejecutes "
         "nada y lee como MAXIMO 2 archivos. No busques hallazgos nuevos.\n\n"
         + json.dumps(graves, ensure_ascii=False, indent=1)
-        + f"\n\n## Diff del arreglo\n```diff\n{diff(proy, d / 'foto_prearreglo', 40000)}\n```\n"
+        + f"\n\n## Diff del arreglo\n```diff\n{diff(proy, ruta_foto(proy, 'foto_prearreglo'), 40000)}\n```\n"
         f"## Criterios ({'todos OK' if ok else 'FALLAN'})\n```\n{informe[-4000:]}\n```\n\n"
-        f"Reescribe `{d / 'hallazgos.json'}` (mismo formato: quita los arreglados, deja el resto tal cual) y anade al "
+        f"Reescribe `{d / 'hallazgos.json'}` (mismo formato: quita los arreglados, deja el resto tal cual, tambien `descartados`) y anade al "
         f"final de `{d / 'INSPECCION.md'}` una seccion '## Reinspeccion' (maximo 10 lineas).\n", encoding="utf-8")
     llamar(proy, "REINSPECCION", "reinspeccion", rp)
 
 
 # -------------------------------------------------------------------------------------------- estado y modelos
+def correr(proy: Path, script: Path, *args: str, tope: int = 600) -> tuple[int, str]:
+    try:
+        p = subprocess.run([os.environ.get("NOVA_PYTHON") or sys.executable, str(script), str(proy), *args],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=tope)
+        return p.returncode, p.stdout + p.stderr
+    except (OSError, subprocess.TimeoutExpired) as ex:
+        return -1, f"no termino: {str(ex)[:150]}"
+
+
+def auditoria(proy: Path) -> int:
+    """ (22/12): lo ultimo antes de entregar, 0 tokens. No comprueba nada por su cuenta: lanza A LA VEZ lo que ya existe
+    (criterios del plan, nova_seguridad, revisor_construccion, radiografia, revision visual y, solo si el proyecto tiene
+    tamano, despliegue y produccion) y lo junta en UN mensaje. 0 = listo, 1 = no listo, 3 = listo pero con algo sin mirar."""
+    d = proy / ".director"
+    h = NOVA / "herramientas"
+    fases = validar_fases(proy) if (d / "fases.json").exists() else []
+    criterios = list(dict.fromkeys(x for f in fases if f.get("herramienta") != "pausa" for x in f["criterios"]))
+    trabajos = {"seguridad": lambda: correr(proy, SEGURIDAD),
+                "construccion": lambda: correr(proy, h / "construccion" / "revisor_construccion.py", "--json",
+                                               "--sin-externas", "--informe", str(d / "REVISION_CONSTRUCCION.md")),
+                "radiografia": lambda: radiografiar(proy),
+                "despliegue": lambda: correr(proy, h / "proyecto" / "revisar_despliegue.py", tope=180),
+                "produccion": lambda: correr(proy, h / "proyecto" / "revisar_produccion.py", tope=180),
+                "visual": lambda: visual(proy),
+                "criterios": lambda: comprobar(proy, criterios) if criterios else None}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futuros = {k: pool.submit(v) for k, v in trabajos.items()}
+        res = {}
+        for k, fut in futuros.items():
+            try:
+                res[k] = fut.result()
+            except Exception as ex:  # un revisor roto no cuenta como limpio
+                res[k] = ex
+    falta, mirar, sin, bien = juntar(proy, res)
+    veredicto = ("NO LISTO" if falta else "LISTO, con cosas por mirar" if mirar or sin else "LISTO PARA ENTREGAR")
+    bloque = lambda t, xs, n: [f"\n{t}"] + [f"- {x}" for x in xs[:n]] + (
+        [f"- ... y {len(xs) - n} mas en AUDITORIA.md"] if len(xs) > n else []) if xs else []
+    texto = lambda n: "\n".join([f"AUDITORIA de {proy.name}: {veredicto}"]
+                                + bloque(f"Hay que arreglar ({len(falta)}):", falta, n)
+                                + bloque(f"Conviene mirar ({len(mirar)}):", mirar, n)
+                                + bloque(f"No se ha podido comprobar ({len(sin)}):", sin, n) + bloque("Bien:", bien, 20))
+    (d / "AUDITORIA.md").write_text(texto(500) + "\n", encoding="utf-8")
+    print(texto(8))
+    anotar(proy, auditoria=veredicto)
+    return 1 if falta else 3 if sin else 0
+
+
+# Avisos de revisor_construccion que ya cubre nova_seguridad en la misma auditoria, y los que en una app local pequena solo
+# importan el dia que se publique en internet (no se callan: van juntos en una linea y enteros en REVISION_CONSTRUCCION.md)
+def clave_cand(x: dict) -> tuple[str, str]:
+    return re.sub(r":\d+$", "", str(x.get("donde"))), str(x.get("que"))[:60]
+
+
+def sin_descartados(proy: Path, altos: list[dict]) -> list[dict]:
+    """Quita los candidatos que el inspector descarto CON motivo (mismo archivo e idea, y no mas de los que descarto)."""
+    try:
+        des = json.loads((proy / ".director" / "hallazgos.json").read_text(encoding="utf-8")).get("descartados") or {}
+        antes = json.loads(Path(leer_estado(proy)["escaneo"]).read_text(encoding="utf-8"))
+    except (OSError, ValueError, KeyError, AttributeError):
+        return altos
+    cupo: dict = {}
+    for x in antes:
+        if isinstance(des, dict) and len(str(des.get(x.get("id")) or "")) >= 8:
+            cupo[clave_cand(x)] = cupo.get(clave_cand(x), 0) + 1
+    quedan = []
+    for x in altos:
+        if cupo.get(clave_cand(x), 0) > 0:
+            cupo[clave_cand(x)] -= 1
+        else:
+            quedan.append(x)
+    return quedan
+
+
+def agrupar(altos: list[dict]) -> list[str]:
+    """29 avisos iguales = 1 linea con los sitios."""
+    grupos: dict[str, list[dict]] = {}
+    for x in altos:
+        grupos.setdefault(re.split(r": (?=[A-Z]+ /)", x["que"])[0][:70], []).append(x)
+    return [f"Seguridad {g[0]['sev'].lower()}, sin confirmar: {g[0]['que'][:130]} (`{g[0]['donde']}`"
+            + (f" y {len(g) - 1} sitios mas)" if len(g) > 1 else ")") for g in grupos.values()]
+
+
+YA_CUBIERTOS = {"DEPENDENCIAS", "SECRETO_HISTORIAL"}
+SOLO_SI_SE_PUBLICA = {"CUERPO_SIN_LIMITE", "DOCS_EXPUESTOS", "SIN_CABECERAS", "SIN_RATE_LIMIT", "SIN_ARQUITECTURA", "SIN_CAPAS"}
+
+
+def juntar(proy: Path, res: dict) -> tuple[list[str], list[str], list[str], list[str]]:
+    """(hay que arreglar, conviene mirar, no comprobado, bien) a partir de lo que dijo cada revisor."""
+    falta, mirar, sin, bien = [], [], [], []
+    for k in [k for k, v in res.items() if isinstance(v, Exception)]:
+        sin.append(f"{k}: {res.pop(k)!r}"[:200])
+    if (c := res.get("criterios")) is not None:
+        rotos = re.findall(r"^\$ (.+)\n-> FALLA", c[1], re.M)
+        falta += [f"No pasa: `{x[:160]}`" for x in rotos]
+        if c[0]:
+            bien.append("pasan todas las comprobaciones del plan (tests incluidos)")
+    elif "criterios" in res:
+        sin.append("tests: este proyecto no tiene plan del director; pasalos aparte")
+    graves = [x for x in (leer_graves(proy) if (proy / ".director" / "hallazgos.json").exists() else [])]
+    falta += [f"Inspeccion {x.get('id')} ({x.get('gravedad')}): {str(x.get('problema'))[:180]}" for x in graves]
+    try:
+        arr = json.loads((proy / ".director" / "hallazgos.json").read_text(encoding="utf-8")).get("arreglados") or []
+    except (OSError, ValueError):
+        arr = []
+    if arr:
+        bien.append(f"{len(arr)} fallos menores de la inspeccion ya arreglados (pasan los tests; lista en INSPECCION.md)")
+    if "seguridad" in res:
+        rc, sal = res["seguridad"]
+        paquete = next((ln.split("paquete:")[-1].strip() for ln in sal.splitlines() if "paquete:" in ln), "")
+        if rc == 4 or not paquete:
+            sin.append("seguridad: " + ("el proyecto no tiene git y el escaner no lo mira" if rc == 4 else sal.strip()[-200:]))
+        else:
+            carpeta = Path(paquete).parent
+            cands = json.loads((carpeta / "candidatos.json").read_text(encoding="utf-8"))
+            cands = [x for x in cands if not str(x.get("donde")).startswith(".director")]
+            altos = [x for x in cands if x.get("sev") in ("CRITICA", "ALTA")]
+            total, altos = len(altos), sin_descartados(proy, altos)
+            if total > len(altos):
+                bien.append(f"seguridad: el inspector descarto con motivo {total - len(altos)} de {total} avisos altos")
+            mirar += agrupar(altos)
+            esc = json.loads((carpeta / "estado.json").read_text(encoding="utf-8"))["escaneres"]
+            sin += [f"{k}: {v[:140]}" for k, v in esc.items()
+                    if v.startswith(("ERROR", "NO INSTALADO", "SIN REVISAR", "PARCIAL"))]
+            if not total:
+                bien.append(f"seguridad: nada critico ni alto ({len(cands)} menores, detalle en `{carpeta}`)")
+    if "construccion" in res:
+        rc, sal = res["construccion"]
+        try:
+            hs = json.loads(sal[sal.index("{"):sal.rindex("}") + 1])["hallazgos"]
+            hs = [x for x in hs if not str(x["archivo"]).startswith(".director")]
+            hs = [x for x in hs if x["grado"] == "BLOQUEA" or x.get("regla") not in YA_CUBIERTOS
+                  and "sin variable sospechosa" not in x["mensaje"]]
+            if leer_estado(proy).get("tamano") == "pequeno":
+                luego = [x for x in hs if x["grado"] == "AVISA" and x.get("regla") in SOLO_SI_SE_PUBLICA]
+                hs = [x for x in hs if x not in luego]
+                if luego:
+                    bien.append(f"uso local: hay {len(luego)} ajustes que solo hacen falta si algun dia se publica en "
+                                "internet (.director/REVISION_CONSTRUCCION.md)")
+            de = lambda g: [f"{x['mensaje'][:170]} (`{x['archivo']}:{x['linea']}`)" for x in hs if x["grado"] == g]
+            falta += de("BLOQUEA")
+            mirar += de("AVISA")
+            if not de("BLOQUEA"):
+                bien.append("construccion: sin bloqueos")
+        except (ValueError, KeyError):
+            sin.append(f"construccion: {sal.strip()[-200:]}")
+    if "radiografia" in res:
+        ruta, motivo = res["radiografia"]
+        try:
+            x = json.loads((ruta.parent / "datos.json").read_text(encoding="utf-8"))
+            if x["ciclos"]:
+                mirar.append(f"estructura: {len(x['ciclos'])} ciclo(s) entre piezas (`{ruta}`)")
+            bien.append(f"radiografia: {len(x['piezas'])} pieza(s), {len(x['duplicados'])} duplicado(s) (`{ruta}`)")
+        except (AttributeError, OSError, ValueError, KeyError):
+            sin.append(f"radiografia: {motivo or 'sin datos'}")
+    for k in ("despliegue", "produccion"):
+        if k in res:
+            rc, sal = res[k]
+            if rc:
+                mirar.append(f"{k}: " + " ".join(sal.split())[:300])
+    if v := res.get("visual"):
+        problemas = list(dict.fromkeys(ln.strip("- ").strip() for ln in v.splitlines()
+                                       if re.match(r"- (?!externo|marco:|InternVL)\S|\[FALLA\]", ln)))
+        if re.search(r"^# Revision visual: OK", v, re.M):
+            bien.append("pantallas: se ven bien en ordenador y movil (revision automatica)")
+        else:
+            mirar.append("pantallas: la revision automatica no las da por buenas (.director/VISUAL.md)")
+        mirar += [f"pantallas: {x[:160]}" for x in problemas[:6]]
+        (proy / ".director" / "VISUAL.md").write_text(v, encoding="utf-8")
+    return falta, mirar, sin, bien
+
+
 def estado(proy: Path) -> None:
     e = leer_estado(proy)
+    print(progreso(proy, e, vivo=bool(en_marcha(proy)) or e.get("etapa") in ("auditada", "pausa")) + "\n")
     print(f"Etapa: {e.get('etapa')} · fases: " + ", ".join(f"{k}={v.get('estado')}" for k, v in e["fases"].items()))
     por = {}
     for x in e["llamadas"]:
@@ -1092,7 +1527,7 @@ def lanzar(proy: Path, idea: Path | None, radiografia: Path | None, continuar: b
     print(f"[DIRECTOR] LANZADO en segundo plano (PID {pid}). Tarda ~20-40 min y trabaja solo con la CLI agy.\n"
           "NOVA: NO esperes, NO consultes el estado ni abras sus archivos ahora (gastarias tokens para nada). "
           "Dile al usuario, tal cual: 'Lanzado el director; Marina te avisa cuando acabe. Luego preguntame como "
-          "fue.' Cuando pregunte: <PYTHON> <este script> resumen")
+          f"fue.' Cuando pregunte: {_python_txt()} \"{Path(__file__).resolve()}\" resumen")
 
 
 def avisar(texto: str, tipo: str = "fin") -> None:
@@ -1192,8 +1627,9 @@ def resumen(proy: Path) -> None:
     print(f"PROYECTO: {proy}")
     if en_marcha(proy):
         print("ESTADO: TODAVIA TRABAJANDO (no ha terminado). Dile al usuario que espere el aviso de Marina.")
-    print(f"RUTA: {e.get('ruta', '?')} · ETAPA: {e.get('etapa')} · FASES: "
-          + ", ".join(f"{k} {v.get('estado')}" for k, v in e["fases"].items()))
+    print(progreso(proy, e, vivo=bool(en_marcha(proy)) or e.get("etapa") in ("auditada", "pausa")))
+    if not (d / "PAUSA.md").exists():
+        print(supuestos_texto(proy).strip())
     if (d / "PAUSA.md").exists():
         print("\n" + (d / "PAUSA.md").read_text(encoding="utf-8").strip() + "\n")
         print("NOVA: haz lo que pide la PAUSA (o preguntaselo al usuario) y luego lanza con --continuar.")
@@ -1211,6 +1647,10 @@ def resumen(proy: Path) -> None:
             print(f"- {x.get('gravedad', '?').upper()} {x.get('id')}: {str(x.get('problema'))[:220]}{marca}")
     except (OSError, ValueError):
         print("INSPECCION: sin hallazgos.json (no llego a inspeccionar o fallo).")
+    if (d / "AUDITORIA.md").exists():
+        print("\n" + (d / "AUDITORIA.md").read_text(encoding="utf-8").strip()[:3500] + "\n")
+    if (proy / ARRANCADOR).exists():
+        print(f"PARA ABRIRLA: doble clic en {proy / ARRANCADOR}")
     print(f"INFORME COMPLETO PARA EL USUARIO: {d / 'INSPECCION.md'}")
     print("NOVA: explicaselo en corto (que se hizo, si pasa las pruebas, lo critico en palabras sencillas, lo que "
           "tiene que decidir el y cuanto gasto). No releas el codigo.")
@@ -1218,7 +1658,7 @@ def resumen(proy: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("accion", choices=["lanzar", "todo", "continuar", "planos", "obra", "inspeccion", "estado",
+    ap.add_argument("accion", choices=["lanzar", "todo", "continuar", "planos", "obra", "inspeccion", "auditoria", "estado",
                                        "resumen", "modelos"])
     ap.add_argument("proyecto", nargs="?")
     ap.add_argument("--idea")
@@ -1248,6 +1688,8 @@ def main() -> None:
         return estado(proy)
     if a.accion == "resumen":
         return resumen(proy)
+    if a.accion == "auditoria":
+        raise SystemExit(auditoria(proy))
     d = proy / ".director"
     if a.inspeccion:  # se guarda en el estado: vale para 'lanzar' (proceso aparte) y para 'continuar'
         e = leer_estado(proy)
@@ -1270,6 +1712,7 @@ def main() -> None:
     (d / "en_marcha.json").write_text(json.dumps({"pid": os.getpid(), "desde": time.strftime("%Y-%m-%d %H:%M:%S")}),
                                       encoding="utf-8")
     git_excluir(proy)
+    anotar(proy, parado="")
     try:
         if a.accion in ("todo", "planos"):
             e = leer_estado(proy)
@@ -1280,6 +1723,8 @@ def main() -> None:
             obra(proy)
         if a.accion in ("todo", "inspeccion", "continuar"):
             inspeccion(proy)
+            auditoria(proy)
+            anotar(proy, etapa="auditada")
         estado(proy)
         resultado = "terminado"
     except Pausa as ex:
@@ -1287,6 +1732,7 @@ def main() -> None:
         print(f"[DIRECTOR] EN PAUSA: {ex}. Lee {d / 'PAUSA.md'}")
     except SystemExit as ex:
         resultado = f"parado: {ex}"
+        anotar(proy, parado=str(ex).replace("[DIRECTOR]", "").strip()[:300])
         registrar_error(proy, "parado", motivo=str(ex))
         raise
     finally:
@@ -1296,9 +1742,9 @@ def main() -> None:
                 json.dumps({"cuando": time.strftime("%Y-%m-%d %H:%M:%S"), "resultado": resultado},
                            ensure_ascii=False), encoding="utf-8")
             n = len(leer_graves(proy)) if resultado == "terminado" else 0
-            avisar(f"el usuario, el director necesita que decidas algo en {proy.name}. Preguntale a Nova."
+            avisar(f"El director necesita que decidas algo en {proy.name}. Preguntale a Nova."
                    if resultado.startswith("en pausa") else
-                   f"el usuario, el director ha terminado {proy.name}. "
+                   f"El director ha terminado {proy.name}. "
                    + ("Todo listo, preguntale a Nova como fue." if resultado == "terminado" and not n else
                       f"Hay {n} avisos importantes, preguntale a Nova." if resultado == "terminado" else
                       "Se ha parado antes de acabar, preguntale a Nova que paso."),
@@ -1307,7 +1753,7 @@ def main() -> None:
             que = ("esta EN PAUSA y necesita al usuario (preguntas, vale de diseno o un permiso)"
                    if resultado.startswith("en pausa") else "ha TERMINADO" if resultado == "terminado"
                    else "se ha PARADO antes de acabar")
-            ok_chat = avisar_nova(f"[director] Nova: el director de '{proy.name}' {que}. Ejecuta `& $env:NOVA_PYTHON "
+            ok_chat = avisar_nova(f"[director] Nova: el director de '{proy.name}' {que}. Ejecuta `{_python_txt()} "
                                   f"\"{Path(__file__).resolve()}\" resumen \"{proy}\"` y haz lo que diga tu kit del carril "
                                   "proyecto (preguntale o explicale al usuario).")
             log(proy, f"aviso en el chat de Antigravity: {'enviado' if ok_chat else 'no se pudo (Antigravity cerrado)'}")
