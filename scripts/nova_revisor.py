@@ -6,7 +6,7 @@ Que hizo Nova, cuanto gasto y donde fallo. Lo lee TODO en local (0 tokens).
   --recolectar   Guarda un resumen de cada conversacion de brain\ en memory\registros\actividad_nova.json
                  (Antigravity borra conversaciones viejas: asi no se pierden). Lo lanza auto_save_session.ps1 al
                  cerrar Antigravity y la tarea semanal.
-  --informe      Escribe documentos_generados\informes_nova\informe_<fecha>.md con los ultimos --dias (7).
+  --informe      Escribe <documentos>\informes_nova\informe_<fecha>.md con los ultimos --dias (7).
 
 Uso:  <PYTHON> <NOVA_HOME>\antigravity\scripts\nova_revisor.py --recolectar --informe [--dias 7]
 """
@@ -23,14 +23,79 @@ from pathlib import Path
 A = Path.home() / ".gemini" / "antigravity"
 BRAIN = A / "brain"
 REG = A / "memory" / "registros"
+# Registros por equipo. REG = los de ESTE equipo (nova_rutas.registros_dir); los datos que suman
+# varios equipos (telemetria, errores del director, avisos de logs) se leen con registros_todos(); plan B: la local.
+try:
+    import sys as _sys0
+    _sys0.path.insert(0, str(A / "scripts"))
+    import nova_rutas as _rutas_reg
+
+    REG = _rutas_reg.registros_dir(crear=False)
+except Exception:
+    _rutas_reg = None
 LIBRO = REG / "actividad_nova.json"
 TELEMETRIA = REG / "telemetria_hooks.jsonl"
+
+
+def estado_sync(memoria: Path) -> str:
+    """22/12 (P-34): lo que dice el Doctor. Solo deja sync_status_aviso.json si algo falla; el sync_status.json de antes
+    ya no lo escribe nadie (parado el 09/12) y el informe lo daba por bueno."""
+    aviso = memoria / "sync_status_aviso.json"
+    try:
+        if aviso.exists():
+            d = json.loads(aviso.read_text(encoding="utf-8-sig"))
+            return f"AVISO ({d.get('Fecha')}): {d.get('Texto')}"
+        doctor = memoria / "doctor_estado.json"
+        if doctor.exists():
+            return f"sin avisos (ultimo Doctor: {time.strftime('%Y-%m-%d %H:%M', time.localtime(doctor.stat().st_mtime))})"
+    except (OSError, ValueError, AttributeError):
+        pass
+    return "sin datos"
+
+
+def registros_todos(nombre: str) -> list[Path]:
+    """El registro `nombre` de todos los equipos (con plan B: solo el de este)."""
+    try:
+        r = _rutas_reg.registros_todos(nombre)
+        return r or [REG / nombre]
+    except Exception:
+        return [REG / nombre]
+
+
+def _carpetas_registros() -> list[Path]:
+    try:
+        return _rutas_reg.registros_carpetas() or [REG]
+    except Exception:
+        return [REG]
+
+
+def lineas_todos(nombre: str):
+    """Itera las lineas de `nombre` de todos los equipos; OSError solo si no se puede abrir ninguno."""
+    abierto = False
+    for ruta in registros_todos(nombre):
+        try:
+            with ruta.open(encoding="utf-8", errors="replace") as fh:
+                abierto = True
+                yield from fh
+        except OSError:
+            continue
+    if not abierto:
+        raise OSError(f"sin registro {nombre}")
 SALIDA = A / "documentos_generados" / "informes_nova"
+# Informes en <documentos>/informes_nova (nova_rutas); plan B: la local de arriba
+try:
+    import sys as _sys
+    _sys.path.insert(0, str(A / "scripts"))
+    import nova_rutas as _nova_rutas
+
+    SALIDA = _nova_rutas.documentos_dir(crear=False) / "informes_nova"
+except Exception:
+    pass
 
 HERRAMIENTAS_LOCALES = {
     "redactor": r"redact(?:or|ar)\.py", "resumir": r"resumir\.py|conversor\.py", "nova_tarea (webs)": r"nova_tarea\.py",
     "nova_secciones (Qwen)": r"nova_secciones\.py", "verificador webs": r"nova_pipeline_local\.py",
-    "sync": r"nova_sync_pedir\.py|sync_antigravity\.ps1", "trello": r"trello\.py", "radar web": r"radar_web\.py",
+    "sync": r"nova_sync\w*\.py", "trello": r"trello\.py", "radar web": r"radar_web\.py",
     "puente Brave": r"127\.0\.0\.1:5005", "diagnostico": r"nova_diagnostico_sandbox\.py",
 }
 RE_PY_ATAJO = re.compile(r"(?i)(^|[;&|(]|\bcmd(\.exe)?\s+/[ck]\s+\"?)\s*(python3?|py)(\.exe)?(?=\s|$)")
@@ -119,15 +184,18 @@ def resumir_conversacion(f: Path) -> dict:
     return r
 
 
-def leer_libro() -> dict:
-    try:
-        return json.loads(LIBRO.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+def leer_libro(solo_este: bool = False) -> dict:
+    libro: dict = {}
+    for ruta in ([LIBRO] if solo_este else registros_todos("actividad_nova.json")):
+        try:
+            libro.update(json.loads(ruta.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            continue
+    return libro
 
 
 def recolectar() -> int:
-    libro = leer_libro()
+    libro = leer_libro(solo_este=True)
     n = 0
     for f in BRAIN.glob("*/.system_generated/logs/transcript_full.jsonl"):
         try:
@@ -189,8 +257,8 @@ def novedades_20_11(tel: list[dict], desde: datetime) -> list[str]:
     orq_lineas = cuenta(lambda d: d.get("orquestador") or d.get("aviso_orquestador"))
     orq_convs = len({d.get("conv") for d in tel if d.get("orquestador") or d.get("aviso_orquestador")})
     bufer = [d for d in tel if d.get("decision") == "aviso_bufer"]
-    informes_orq = [f for f in (REG / "orquestador").glob("*.md")
-                    if datetime.fromtimestamp(f.stat().st_mtime).astimezone() >= desde] if (REG / "orquestador").exists() else []
+    informes_orq = [f for c in _carpetas_registros() for f in (c / "orquestador").glob("*.md")
+                    if datetime.fromtimestamp(f.stat().st_mtime).astimezone() >= desde]
     cons_dir = A / "memory" / "consultas"
     consultas = [f for f in cons_dir.glob("*.json")] if cons_dir.exists() else []
     abiertas = 0
@@ -288,7 +356,6 @@ def reescrituras(tel: list[dict]) -> list[str]:
     return L
 
 
-DIRECTOR_ERRORES = Path.home() / ".gemini" / "antigravity" / "memory" / "registros" / "director_errores.jsonl"
 
 
 def director(desde: datetime) -> list[str]:
@@ -297,7 +364,7 @@ def director(desde: datetime) -> list[str]:
     L = ["## 9. Nova Director: lo que fallo (para mejorarlo)", ""]
     filas = []
     try:
-        for linea in DIRECTOR_ERRORES.open(encoding="utf-8", errors="replace"):
+        for linea in lineas_todos("director_errores.jsonl"):
             try:
                 d = json.loads(linea)
             except ValueError:
@@ -340,7 +407,7 @@ def informe(dias: int) -> Path:
     convs.sort(key=lambda c: c.get("inicio", ""))
     tel = []
     try:
-        for linea in TELEMETRIA.open(encoding="utf-8", errors="replace"):
+        for linea in lineas_todos("telemetria_hooks.jsonl"):
             try:
                 d = json.loads(linea)
             except ValueError:
@@ -437,17 +504,20 @@ def informe(dias: int) -> Path:
     L.append("")
 
     L += ["## 6. Estado de los servicios", ""]
-    try:
-        s = json.loads((A / "memory" / "sync_status.json").read_text(encoding="utf-8-sig"))
-        L.append(f"- **Sync con Drive:** {s.get('Estado')} ({s.get('Modo')}, {s.get('Timestamp')}) · pendientes subir "
-                 f"{s.get('PendientesSubir', 0)} · bloqueados {len(s.get('Bloqueados') or [])} · errores {len(s.get('Errores') or [])}")
-    except (OSError, ValueError):
-        L.append("- **Sync con Drive:** sin datos")
-    for nombre, f, patron in [("Puente de adjuntos", REG / "puente_capturas.log", r"ERROR|pendiente"),
-                              ("Nova Voz", REG / "nova_voice.log", r"^\[[\d:]+\] (Error|Excepci|No encuentro|Aduana: error)"),
-                              ("Interruptor MCP", REG / "nova_mcp.log", r"error")]:
+    L.append(f"- **Sync:** {estado_sync(A / 'memory')}")
+    for nombre, f, patron in [("Puente de adjuntos", "puente_capturas.log", r"ERROR|pendiente"),
+                              ("Nova Voz", "nova_voice.log", r"^\[[\d:]+\] (Error|Excepci|No encuentro|Aduana: error)"),
+                              ("Interruptor MCP", "nova_mcp.log", r"error")]:
         try:
-            lineas = [x for x in f.read_text(encoding="utf-8", errors="replace").splitlines()[-2000:] if re.search(patron, x, re.I)]
+            lineas = []
+            for ruta_log in registros_todos(f):  # de todos los equipos (las ultimas 2000 lineas de cada uno)
+                try:
+                    texto_log = ruta_log.read_text(encoding="utf-8", errors="replace").splitlines()[-2000:]
+                except OSError:
+                    continue
+                lineas += [x for x in texto_log if re.search(patron, x, re.I)]
+            if not any(r.exists() for r in registros_todos(f)):
+                raise OSError("sin registro")
             L.append(f"- **{nombre}:** {len(lineas)} avisos/errores recientes" + (f" (ultimo: `{lineas[-1][:110]}`)" if lineas else " ✅"))
         except OSError:
             L.append(f"- **{nombre}:** sin registro")

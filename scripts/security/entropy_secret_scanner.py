@@ -28,6 +28,15 @@ IGNORED_PATTERNS = {
     ".woff", ".woff2", ".ttf", ".eot", ".mp4", ".mp3", ".pdf"
 }
 
+# 17/12: nombres de reglas de validacion y middleware de Laravel (su valor 'a|b:c' no es un secreto)
+REGLAS_LARAVEL = {
+    "required", "nullable", "sometimes", "string", "integer", "numeric", "boolean", "array", "file", "image", "mimes", "mimetypes",
+    "extensions", "max", "min", "size", "between", "email", "url", "date", "exists", "unique", "in", "not_in", "confirmed", "same",
+    "different", "regex", "alpha", "alpha_num", "alpha_dash", "digits", "uuid", "json", "dimensions", "accepted", "filled", "present",
+    "prohibited", "required_if", "required_with", "required_without", "after", "before", "throttle", "auth", "guest", "verified", "signed",
+    "can", "password",
+}
+
 # Regex de tokens conocidos que SIEMPRE bloquean el commit
 KNOWN_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("OpenAI API Key", re.compile(r"sk-[a-zA-Z0-9_-]{20,}")),
@@ -36,9 +45,40 @@ KNOWN_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("Stripe API Key", re.compile(r"sk_(live|test)_[0-9a-zA-Z]{24,}")),
     ("Google Cloud API Key", re.compile(r"AIza[0-9A-Za-z-_]{35}")),
     ("Slack Token", re.compile(r"xox[baprs]-[0-9a-zA-Z]{10,48}")),
-    ("Private Key RSA/EC/OPENSSH", re.compile(r"-----BEGIN (?:RSA|EC|DSA|OPENSSH) PRIVATE KEY-----")),
-    ("Database URL with Password", re.compile(r"(postgres|mysql|mongodb)://[^:]+:([^@]+)@")),
+    ("Private Key RSA/EC/OPENSSH", re.compile(r"-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|ENCRYPTED) )?PRIVATE KEY-----")),
+    # 15/12 (Claude): tambien postgresql://, mariadb:// y mongodb+srv:// (antes se colaban)
+    ("Database URL with Password", re.compile(
+        r"(?P<esquema>postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?)://(?P<usuario>[^:/@\s]+):(?P<clave>[^@\s]+)@"
+        r"(?P<host>[^:/?#\s'\"]*)")),
 ]
+
+# 15/12 (Claude, revisor): una URL de BD con la contrasena de relleno (marcador) no es un secreto. 16/12: vale en CUALQUIER
+# archivo (config, tests, .md, compose...), no solo en los de ejemplo; solo cuenta la CONTRASENA: una real sigue bloqueando
+# aunque el usuario o el host sean de relleno, y en tests y .md tambien.
+SUFIJOS_EJEMPLO = (".example", ".sample", ".template")
+RELLENO_CREDENCIAL = {
+    "user", "username", "usuario", "pass", "password", "passwd", "clave", "contrasena", "contraseña", "secret",
+    "changeme", "example", "ejemplo", "dummy", "placeholder",
+}
+# <...>, ${...}, {...} / {{...}}, %(...)s, xxx / xxxx, ***
+_RX_MARCADOR = re.compile(
+    r"<[^<>]+>|\$\{[^{}]*\}|\{+[^{}]*\}+|%\([^()]*\)s|[xX]{3,}|\*{3,}"
+)
+
+
+def es_archivo_ejemplo(path: Path) -> bool:
+    """`.env.example`, `config.sample`, `settings.template`... (el sufijo final manda)."""
+    return path.name.lower().endswith(SUFIJOS_EJEMPLO)
+
+
+def _es_relleno(valor: str) -> bool:
+    v = valor.strip()
+    return bool(_RX_MARCADOR.fullmatch(v)) or v.lower() in RELLENO_CREDENCIAL
+
+
+def url_bd_de_ejemplo(match: re.Match[str], file_path: Path) -> bool:
+    """True si la contrasena de esta URL de BD es un marcador (pass, changeme, <...>, ${...}, xxx...), en cualquier archivo."""
+    return _es_relleno(match.group("clave"))
 
 # Deteccion de asignaciones a variables / claves sospechosas
 ASSIGNMENT_PATTERN = re.compile(
@@ -195,6 +235,49 @@ def line_assigns_suspicious_var(line: str) -> bool:
             return True
     return False
 
+# 14/12 (Claude, OK del usuario): criterio "solo literales". Antes una linea con una variable sospechosa bloqueaba
+# CUALQUIER literal largo de esa linea (headers.get("..."), f-strings, rutas, regex). Ahora solo bloquea por entropia el
+# literal que es DIRECTAMENTE el valor de una asignacion o de un par clave-valor con nombre sospechoso.
+_NOMBRE = r"[A-Za-z_][A-Za-z0-9_\-.]*"
+_LITERAL = r"(?P<pre>[rRbBuU]{0,2})(?P<q>[\"'])(?P<val>[^\"'\\]*)(?P=q)\s*(?:$|[,;)}\]]|#|//)"
+LITERAL_ASSIGN_PATTERNS = (
+    # var = "..."  /  var: tipo = "..."  /  var := "..."
+    re.compile(r"(?<![A-Za-z0-9_])(?P<nombre>" + _NOMBRE + r")(?:\s*:\s*[A-Za-z_][\w.\[\], |]*?)?\s*"
+               r"(?::=|(?<![=!<>])=(?!=))\s*" + _LITERAL),
+    # "clave": "..."  /  clave: "..."
+    re.compile(r"(?<![A-Za-z0-9_])(?P<nombre>[\"']?" + _NOMBRE + r"[\"']?)\s*:(?!=)\s*" + _LITERAL),
+    # 17/12 (PHP/Ruby): 'clave' => '...'
+    re.compile(r"(?<![A-Za-z0-9_])(?P<nombre>[\"']?" + _NOMBRE + r"[\"']?)\s*=>\s*" + _LITERAL),
+)
+
+
+def _parece_ruta(val: str) -> bool:
+    """Ruta de archivo o URL (no una clave con barras, p. ej. una AWS secret en base64)."""
+    if "\\" in val or re.match(r"^(?:[A-Za-z]:|\.{0,2}/|~|\w+://)", val):
+        return True
+    if "/" in val:
+        if re.search(r"\.[A-Za-z0-9]{1,5}$", val):
+            return True
+        return all(re.fullmatch(r"[A-Za-z][A-Za-z_\-.]*", seg) for seg in val.split("/") if seg)
+    return False
+
+
+def literales_sospechosos(line: str) -> set[str]:
+    """Literales que son DIRECTAMENTE el valor de `var = "..."`, `var: tipo = "..."`, `var := "..."`, `"clave": "..."`
+    o `clave: "..."` con nombre sospechoso. Sin f-strings, rutas ni datos triviales (1-3 caracteres)."""
+    res: set[str] = set()
+    for patron in LITERAL_ASSIGN_PATTERNS:
+        for m in patron.finditer(line):
+            nombre = m.group("nombre").strip("\"'")
+            val = m.group("val")
+            if not nombre or not SUSPICIOUS_VAR_PATTERN.search(nombre):
+                continue
+            if len(val) <= 3 or "{" in val or _parece_ruta(val):
+                continue
+            res.add(val)
+    return res
+
+
 def is_known_non_secret(token: str) -> bool:
     """Filtra falsos positivos obvios: URLs, regexes, paquetes npm, assets, etc."""
     # URLs y protocolos
@@ -203,21 +286,49 @@ def is_known_non_secret(token: str) -> bool:
     # Paquetes npm / dependencias scoped
     if token.startswith("@") and "/" in token:
         return True
+    # 17/12 (PHP/Laravel): trozo de codigo entre dos literales (`])->middleware(`), no un valor
+    if token.startswith(("]", ")", "}")) or "->" in token or "=>" in token or "::" in token:
+        return True
+    # 17/12 (PHP/Laravel): reglas de validacion ('required|file|mimes:pdf,png|max:2048') y middleware ('throttle:login')
+    if re.fullmatch(r"[a-z_]+(?::[A-Za-z0-9_.,*/-]+)?(?:\|[a-z_]+(?::[A-Za-z0-9_.,*/-]+)?)*", token):
+        partes = {p.split(":")[0] for p in token.split("|")}
+        if partes <= REGLAS_LARAVEL:
+            return True
     # Rutas de assets o archivos con extension comun
     if re.search(r"\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|mp4|webm|mp3|css|scss|json|md|html|tsx?|jsx?|py)$", token, re.IGNORECASE):
         return True
     # Clases Tailwind con calc o corchetes
     if any(k in token for k in ("calc(", "min-h-[", "max-w-[", "grid-cols-[", "bg-[", "text-[")):
         return True
-    # Expresiones regulares comunes
-    if any(k in token for k in ("(?:", "(?i", "[0-9", "[a-z", "[A-Z", "\\d", "\\w", "\\s", "^", "$")) and len(token) > 10:
+    # Expresiones regulares comunes. 15/12 (Claude): `^` o `$` sueltos ya NO bastan (una clave real puede llevarlos y se
+    # colaba como "regex"); un ancla solo cuenta si ademas hay sintaxis de regex: clase [...], grupo (...) o .* / .+
+    if any(k in token for k in ("(?:", "(?i", "[0-9", "[a-z", "[A-Z", "\\d", "\\w", "\\s")) and len(token) > 10:
+        return True
+    if (len(token) > 10 and (token.startswith("^") or token.endswith("$"))
+            and re.search(r"\[[^\]]+\]|\([^)]*\)|\.[*+]", token)):
         return True
     # Nombres de modelos IA comunes
     if "/" in token and any(m in token.lower() for m in ("internvl", "qwen", "llama", "mistral", "claude", "gemini", "deepseek", "phi-", "bert", "gpt")):
         return True
+    # Cuantificadores de regex tipo {20,} o {3,8}
+    if re.search(r"\{\d+(?:,\d*)?\}", token):
+        return True
     # Format strings tipo Python/C
     if re.search(r"\{[a-zA-Z0-9_():]+\}", token):
         return True
+    # Identificadores puros (nombres, no valores): UPPER_SNAKE con guiones bajos o camelCase,
+    # solo letras y sin digitos. P. ej. "FIREBASE_API_KEY", "returnSecureToken",
+    # "INVALID_LOGIN_CREDENTIALS" (falsos positivos, 10/12). Las claves reales llevan
+    # digitos o mayusculas al azar; los patrones conocidos (AIza..., etc.) se cazan aparte.
+    if re.fullmatch(r"[A-Z]+(?:_[A-Z]+)+", token) or re.fullmatch(r"[a-z]+(?:[A-Z][a-z]+)+", token):
+        return True
+    # snake_case o kebab-case en minusculas SOLO si una palabra delata un nombre de campo o un
+    # valor de prueba ("next_page_token", "nuevo-refresh-token"); "mi-clave-secreta" sigue saltando.
+    if re.fullmatch(r"[a-z]+(?:[_-][a-z]+)+", token):
+        palabras = set(re.split(r"[_-]", token))
+        if palabras & {"token", "key", "id", "url", "page", "test", "fake", "dummy", "mock",
+                       "example", "ejemplo", "demo", "prueba", "nuevo", "placeholder"}:
+            return True
     return False
 
 def evaluate_token_entropy(token: str, line_context: str) -> tuple[bool, bool, float]:
@@ -236,7 +347,8 @@ def evaluate_token_entropy(token: str, line_context: str) -> tuple[bool, bool, f
     if is_known_non_secret(token):
         return False, False, ent
 
-    assigns_suspicious = line_assigns_suspicious_var(line_context)
+    # 14/12: solo cuenta si el token es DIRECTAMENTE el valor literal de una asignacion sospechosa
+    assigns_suspicious = token in literales_sospechosos(line_context)
 
     if assigns_suspicious:
         # En variables sospechosas (password, secret, token, api_key), umbral sensible y BLOQUEA
@@ -257,8 +369,9 @@ def scan_line(line: str, line_no: int, file_path: Path) -> list[dict[str, str | 
 
     # 1. Comprobacion de patrones conocidos (SIEMPRE BLOQUEAN)
     for name, pattern in KNOWN_PATTERNS:
-        match = pattern.search(line)
-        if match:
+        for match in pattern.finditer(line):
+            if name == "Database URL with Password" and url_bd_de_ejemplo(match, file_path):
+                continue
             val = match.group(0)
             findings.append({
                 "file": str(file_path),
@@ -291,9 +404,9 @@ def scan_line(line: str, line_no: int, file_path: Path) -> list[dict[str, str | 
 
     return findings
 
-def scan_file(file_path: Path, repo_root: Path, guardian_rules: list[tuple[bool, re.Pattern[str]]]) -> list[dict[str, str | int | float | bool]]:
-    """Escanea un archivo individual."""
-    if is_ignored_path(file_path, repo_root, guardian_rules) or not file_path.is_file():
+def scan_file(file_path: Path, repo_root: Path, guardian_rules: list[tuple[bool, re.Pattern[str]]], texto: str | None = None) -> list[dict[str, str | int | float | bool]]:
+    """Escanea un archivo individual. `texto` = contenido preparado en git (si se da, no se lee el disco)."""
+    if is_ignored_path(file_path, repo_root, guardian_rules) or (texto is None and not file_path.is_file()):
         return []
 
     # Bloqueo directo si el nombre del archivo es un .env en staging o .pem
@@ -308,11 +421,14 @@ def scan_file(file_path: Path, repo_root: Path, guardian_rules: list[tuple[bool,
             "blocking": True
         }]
 
-    try:
-        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
-            lines = f.readlines()
-    except Exception:
-        return []
+    if texto is not None:
+        lines = texto.splitlines()
+    else:
+        try:
+            with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+                lines = f.readlines()
+        except Exception:
+            return []
 
     findings: list[dict[str, str | int | float | bool]] = []
     for idx, line in enumerate(lines, 1):
@@ -326,17 +442,33 @@ def get_git_staged_files(repo_root: Path) -> list[Path]:
     """Obtiene los archivos en staging listos para commit en Git."""
     try:
         res = subprocess.run(
-            ["git", "diff", "--cached", "--name-only", "--diff-filter=ACM"],
+            # 24/12: -z (con acentos en la ruta git la entrecomilla y el archivo no se miraba) y R (renombrado y cambiado)
+            ["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
             capture_output=True,
-            text=True,
             check=True,
             cwd=str(repo_root)
         )
-        return [repo_root / p.strip() for p in res.stdout.splitlines() if p.strip()]
+        return [repo_root / p for p in res.stdout.decode("utf-8", "surrogateescape").split("\0") if p]
     except Exception:
         return []
 
+
+def texto_preparado(file_path: Path, repo_root: Path) -> str | None:
+    """Contenido que entra en el commit (indice), que puede no ser el del disco. None si no se puede leer."""
+    try:
+        res = subprocess.run(["git", "show", f":{file_path.relative_to(repo_root).as_posix()}"],
+                             capture_output=True, check=True, cwd=str(repo_root))
+        return res.stdout.decode("utf-8", "ignore")
+    except Exception:
+        return None
+
 def main() -> int:
+    # 17/12: con stdout en cp1252 (tuberia en Windows) imprimir la vista previa de un .docx con acentos/flechas lanzaba UnicodeEncodeError
+    for _flujo in (sys.stdout, sys.stderr):
+        try:
+            _flujo.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     parser = argparse.ArgumentParser(description="Escaneo de secretos por entropia y patrones.")
     parser.add_argument("--staged", action="store_true", help="Escanear solo archivos en staging de Git")
     parser.add_argument("--path", type=str, default=".", help="Ruta de archivo o directorio a escanear")
@@ -363,7 +495,9 @@ def main() -> int:
 
     all_findings: list[dict[str, str | int | float | bool]] = []
     for f in files_to_scan:
-        all_findings.extend(scan_file(f, repo_root, guardian_rules))
+        if args.staged and is_ignored_path(f, repo_root, guardian_rules):
+            continue
+        all_findings.extend(scan_file(f, repo_root, guardian_rules, texto_preparado(f, repo_root) if args.staged else None))
 
     blocking_findings = [f for f in all_findings if f.get("blocking", True)]
     warning_findings = [f for f in all_findings if not f.get("blocking", True)]

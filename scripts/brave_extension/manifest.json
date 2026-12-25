@@ -7,7 +7,7 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' ws://127.0.0.1:5005;"
   },
-  "permissions": ["tabs", "scripting", "storage", "alarms", "debugger"],
+  "permissions": ["tabs", "scripting", "storage", "alarms", "debugger", "downloads"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"

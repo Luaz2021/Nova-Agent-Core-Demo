@@ -121,6 +121,8 @@ while ($true) {
     $sinVentana = 0
     while ($sinVentana -lt 3) {   # 3 revisiones seguidas sin ventana (~9 s) = cerrado
         if (Test-AntigravityAbierto) { $sinVentana = 0 } else { $sinVentana++; Start-Sleep -Seconds 3; continue }
+        # 09/11: el puente de adjuntos va PRIMERO (si el usuario sube algo nada mas abrir, que ya este escuchando) y con el
+        # Python directo (el pythonw de WindowsApps es un lanzador intermedio y tarda mas en arrancar).
         if (Test-Path $puenteScript) {
             $runningPte = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^pythonw?(\.exe)?$' -and $_.CommandLine -like "*nova_puente_capturas.py*--daemon*" }
             if (-not $runningPte) {
@@ -129,8 +131,12 @@ while ($true) {
             }
         }
         if (Test-Path $bufferScript) {
+            # solo procesos de Python con el script en modo daemon (antes contaba cualquier proceso que nombrara el
+            # script, p. ej. una consola que lo mencionaba, y entonces no lo relanzaba: 08/11 el puente estuvo parado)
             $runningBuf = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^pythonw?(\.exe)?$' -and $_.CommandLine -like "*nova_buffer_guardian.py*--daemon*" }
             if (-not $runningBuf) {
+                # 09/11: con el atajo pythonw de WindowsApps NO arrancaba desde el guardian (hoy 4 de 8 conversaciones
+                # sin copia en memory\chat_logs). Python directo, como el puente de adjuntos.
                 $bufPyw = if ($vozPyw) { $vozPyw } else { $pywCmd }
                 Start-Process -FilePath $bufPyw -ArgumentList "`"$bufferScript`" --daemon" -WindowStyle Hidden
             }

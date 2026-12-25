@@ -1,7 +1,7 @@
 """
 Nova Local Worker v2.0 (Obrero Local Portable + Contrato 2-Llamadas Consenso Claude)
 ====================================================================================
-- Lee dinamicamente ~/.gemini/antigravity/memory/perfil_usuario.json (o Google Drive en Central)
+- Lee dinamicamente ~/.gemini/antigravity/memory/perfil_usuario.json
   para detectar que modelo instalo el Escaner de Hardware (qwen2.5-coder:7b, qwen2.5-coder:3b)
   o si el equipo es Basico (ia_local.instalada = false), evitando ahogar equipos sin RAM/GPU.
 - Soporta ejecucion clasica (--task / --file) y Modo Contrato 1-Shot (--brief-json + auto-test)
@@ -22,12 +22,23 @@ from ollama_comun import ensure_ollama_service, generar_qwen
 
 
 def get_memory_dir():
-    """Sync v4: memoria siempre en ~/.gemini/antigravity/memory; Drive es solo respaldo."""
+    """La memoria vive siempre en ~/.gemini/antigravity/memory."""
     local_mem = os.path.expanduser(
         os.path.join("~", ".gemini", "antigravity", "memory")
     )
     os.makedirs(local_mem, exist_ok=True)
     return local_mem
+
+
+def get_registros_dir():
+    """Registros por equipo (nova_rutas.registros_dir); plan B: la carpeta local de siempre."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import nova_rutas
+
+        return str(nova_rutas.registros_dir(crear=True))
+    except Exception:
+        return os.path.join(get_memory_dir(), "registros")
 
 
 def modelo_nova(clave, defecto):
@@ -159,7 +170,7 @@ def main():
         with open(args.file, encoding="utf-8") as f:
             task_prompt = f.read()
     else:
-        default_task = os.path.join(mem_dir, "registros", "tasks_local_worker.md")
+        default_task = os.path.join(get_registros_dir(), "tasks_local_worker.md")
         if os.path.exists(default_task):
             with open(default_task, encoding="utf-8") as f:
                 task_prompt = f.read()
@@ -178,7 +189,7 @@ def main():
         print("NO escribas este codigo desde la nube: vuelca el fallo a nova_pendiente.txt y avisa al usuario.")
         sys.exit(2)
 
-    out_file = args.out or os.path.join(mem_dir, "registros", "resultado_local_worker.md")
+    out_file = args.out or os.path.join(get_registros_dir(), "resultado_local_worker.md")
     os.makedirs(os.path.dirname(os.path.abspath(out_file)), exist_ok=True)
     with open(out_file, "w", encoding="utf-8") as f:
         f.write(code)
