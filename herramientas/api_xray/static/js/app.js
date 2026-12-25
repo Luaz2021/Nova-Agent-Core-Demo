@@ -99,7 +99,57 @@ async function runApiScan(urlOverride = null) {
 	}
 }
 
+// 30/11 (N10): analizar un JSON pegado o un archivo .json, sin URL ni red
+async function runJsonScan(texto, nombre = "datos") {
+	if (!texto || !texto.trim()) {
+		setStatus("Pega un JSON o elige un archivo .json.", true);
+		return;
+	}
+	const btn = qs("#json-scan-btn");
+	btn.disabled = true;
+	btn.textContent = "Analizando...";
+	setStatus(`Analizando ${nombre} (JSON local) ...`);
+	try {
+		const resp = await fetch("/api/scan", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ json: texto, nombre }),
+		});
+		const data = await resp.json();
+		if (!resp.ok) throw new Error(data.error || `Error HTTP ${resp.status}`);
+		state.scan = data;
+		renderProbeView(qs("#panel-probe"), data, runApiScan);
+		renderDataView(qs("#panel-data"), data);
+		state.refreshEr = renderErView(qs("#panel-er"), data);
+		renderDiagView(qs("#panel-diag"), data);
+		switchTab(state.activeTab);
+		setStatus(
+			`OK · ${data.backend.label} · ${data.pagination.scanned} registros · ${data.model.tables.length} tablas inferidas`,
+		);
+	} catch (err) {
+		setStatus(err.message || "Error al analizar el JSON.", true);
+		showToast(err.message || "Error al analizar el JSON.");
+	} finally {
+		btn.disabled = false;
+		btn.textContent = "Analizar JSON";
+	}
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+	qs("#toggle-json-btn")?.addEventListener("click", () =>
+		qs("#json-drawer")?.classList.toggle("hidden"),
+	);
+	qs("#json-file-btn")?.addEventListener("click", () => qs("#json-file")?.click());
+	qs("#json-file")?.addEventListener("change", async (e) => {
+		const archivo = e.target.files?.[0];
+		if (!archivo) return;
+		const texto = await archivo.text();
+		qs("#json-input").value = texto.length > 200000 ? `${texto.slice(0, 200000)}\n…` : texto;
+		runJsonScan(texto, archivo.name);
+	});
+	qs("#json-scan-btn")?.addEventListener("click", () =>
+		runJsonScan(qs("#json-input").value, "datos"),
+	);
 	qs("#scan-form")?.addEventListener("submit", (e) => {
 		e.preventDefault();
 		runApiScan();

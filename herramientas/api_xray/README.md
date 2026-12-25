@@ -20,6 +20,8 @@ Opciones útiles:
 
 - Abrir escaneando directo una API: `python3 api_xray.py --url https://dummyjson.com/products`
 - Solo consola (sin navegador): `python3 api_xray.py --cli https://dummyjson.com/products --all --sql sqlite`
+- Un JSON tuyo, sin red: botón **JSON propio** en la web, o `python3 api_xray.py --json datos.json --inserts mysql`
+  (guarda un `.sql` con el esquema y todos los datos; `sqlite`, `mysql` o `postgres`).
 
 ## Las 4 secciones de la interfaz
 
