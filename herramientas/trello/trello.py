@@ -1,8 +1,8 @@
 """
 TRELLO · herramienta generica de Nova (sustituye a los scripts sueltos add_card_fase*, populate_trello_<proyecto>...).
 
-La clave y el token se leen EN LOCAL del vault (trello_api_key / trello_token en vault\\secrets.json) o de las variables
-TRELLO_API_KEY / TRELLO_TOKEN. Nunca se imprimen ni salen en los errores: Nova solo ve los resultados.
+La clave y el token se leen de tu cofre LOCAL (scripts/nova_claves.py: TRELLO_API_KEY / TRELLO_TOKEN) o de las variables
+de entorno. Nunca se imprimen ni salen en los errores: Nova solo ve los resultados.
 
     python trello.py tableros
     python trello.py listas "<tablero>"                         (tablero = id o parte del nombre)
@@ -24,7 +24,6 @@ _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 import argparse
 import json
-import os
 import re
 import sys
 import urllib.error
@@ -32,14 +31,18 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import nova_claves  # noqa: E402
+
 API = "https://api.trello.com/1"
 
 
 def credenciales() -> tuple[str, str]:
-    clave, token = os.environ.get("TRELLO_API_KEY", ""), os.environ.get("TRELLO_TOKEN", "")
+    clave = nova_claves.clave("TRELLO_API_KEY")
+    token = nova_claves.clave("TRELLO_TOKEN")
     if clave and token:
         return clave, token
-    # v3.2: solo el cofre local (antes tambien el Drive privado del autor)
+    # versiones antiguas: quien ya la tenia en el cofre anterior no pierde nada
     candidatos = [Path.home() / ".gemini" / "antigravity" / "vault" / "secrets.json"]
     for ruta in candidatos:
         try:
@@ -49,7 +52,8 @@ def credenciales() -> tuple[str, str]:
                     return s["trello_api_key"], s["trello_token"]
         except (OSError, ValueError):
             continue
-    sys.exit("[TRELLO] No encuentro trello_api_key / trello_token en el vault ni en TRELLO_API_KEY / TRELLO_TOKEN.")
+    faltan = [n for n, v in (("TRELLO_API_KEY", clave), ("TRELLO_TOKEN", token)) if not v]
+    sys.exit("[TRELLO] " + "; ".join(nova_claves.falta(n) for n in faltan))
 
 
 def llamar(metodo: str, ruta: str, **params):
@@ -100,7 +104,7 @@ def salida(datos, como_json: bool, fmt):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Trello para Nova (claves del vault, nunca impresas)")
+    ap = argparse.ArgumentParser(description="Trello para Nova (claves del cofre local, nunca impresas)")
     ap.add_argument("orden", choices=["tableros", "listas", "tarjetas", "buscar", "crear-tablero", "crear-lista",
                                       "crear-tarjeta", "mover", "comentar", "archivar"])
     ap.add_argument("args", nargs="*")
