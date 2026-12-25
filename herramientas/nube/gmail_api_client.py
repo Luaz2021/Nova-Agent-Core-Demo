@@ -1,11 +1,10 @@
 r"""
 Gmail Zero-Token IMAP Client
-Ubicacion: <NOVA_HOME>\antigravity\herramientas\nube\gmail_api_client.py
+Ubicacion: <NOVA_HOME>/antigravity/herramientas/nube/gmail_api_client.py
 Principio API/CLI First: Busqueda y lectura de correos en Gmail a 0 tokens de navegador (<500ms).
 Soporta sintaxis nativa del buscador de Gmail mediante la extension IMAP X-GM-RAW.
 """
 
-import os
 import sys
 import json
 import imaplib
@@ -13,6 +12,10 @@ import email
 from email.header import decode_header
 import re
 from html.parser import HTMLParser
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import nova_claves  # noqa: E402
 
 
 class HTMLTextExtractor(HTMLParser):
@@ -42,25 +45,9 @@ class HTMLTextExtractor(HTMLParser):
 
 
 def load_vault_credentials():
-    user = os.environ.get("GMAIL_USER")
-    pwd = os.environ.get("GMAIL_APP_PASSWORD")
-    if user and pwd:
-        return user, pwd.replace(" ", "")
-
-    # v3.2: cofre local del usuario (antes buscaba el Drive privado del autor)
-    vault_path = os.path.join(os.path.expanduser("~"), ".gemini", "config", "secrets.env")
-    if os.path.exists(vault_path):
-        try:
-            with open(vault_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if line.startswith("GMAIL_USER="):
-                        user = line.split("=", 1)[1].strip()
-                    elif line.startswith("GMAIL_APP_PASSWORD="):
-                        pwd = line.split("=", 1)[1].strip().replace(" ", "")
-        except Exception:
-            pass
-    return user, pwd
+    user = nova_claves.clave("GMAIL_USER")
+    pwd = nova_claves.clave("GMAIL_APP_PASSWORD")
+    return user, (pwd.replace(" ", "") if pwd else pwd)
 
 
 def decode_mime_str(val):
@@ -131,7 +118,7 @@ def extract_body(msg):
 def connect_imap():
     user, pwd = load_vault_credentials()
     if not user or not pwd:
-        raise RuntimeError("Faltan GMAIL_USER o GMAIL_APP_PASSWORD en vault/google_cloud.env")
+        raise RuntimeError("Faltan GMAIL_USER o GMAIL_APP_PASSWORD: ponlos en ~/.gemini/config/secrets.env (contrasena de aplicacion de Google)")
     mail = imaplib.IMAP4_SSL("imap.gmail.com", 993)
     mail.login(user, pwd)
     return mail

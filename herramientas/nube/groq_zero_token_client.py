@@ -1,37 +1,27 @@
 r"""
 Groq Zero-Token Offloader Client (Whisper Audio + Llama 3.3 70B Summarizer)
-Ubicacion: <NOVA_HOME>\antigravity\herramientas\nube\groq_zero_token_client.py
+Ubicacion: <NOVA_HOME>/antigravity/herramientas/nube/groq_zero_token_client.py
 Principio API/CLI First: Procesa textos gigantes o transcribe audios gratis en la nube de Groq
 para no consumir creditos de contexto en Antigravity ni bateria local.
 """
 
-import os
 import sys
 import json
 import subprocess
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import nova_claves  # noqa: E402
 
 
 def get_groq_key():
-    key = os.environ.get("GROQ_API_KEY")
-    if key:
-        return key
-    # v3.2: cofre local del usuario (antes buscaba el Drive privado del autor)
-    vault_path = os.path.join(os.path.expanduser("~"), ".gemini", "config", "secrets.env")
-    if os.path.exists(vault_path):
-        try:
-            with open(vault_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    if line.strip().startswith("GROQ_API_KEY="):
-                        return line.strip().split("=", 1)[1].strip()
-        except Exception:
-            pass
-    return None
+    return nova_claves.clave("GROQ_API_KEY")
 
 
 def summarize_or_ask(prompt_text, system_prompt="Eres un asistente tecnico conciso. Responde en español directo al grano."):
     key = get_groq_key()
     if not key:
-        print(json.dumps({"error": "No se encontro GROQ_API_KEY (configuralo con: python ~/.gemini/antigravity/scripts/nova_claves.py)"}))
+        print(json.dumps({"error": nova_claves.falta("GROQ_API_KEY")}))
         return
 
     payload = json.dumps({
