@@ -118,12 +118,12 @@ class TestNivel1(Base):
         self.assertNotIn("IOSFODNN7", todo)
 
     def test_cuentas_con_valor_falla(self):
-        r = repo({"mod.py": MOD_OK}, {**QA_BASE, "cuentas": {"admin": {"usuario_env": "admin@x.com", "clave_env": "X_PASS"}}})
+        r = repo({"mod.py": MOD_OK}, {**QA_BASE, "cuentas": {"admin": {"usuario_env": "admin@example.com", "clave_env": "X_PASS"}}})
         tocar(r, "mod.py", MOD_OK + "\n")
         d = qa.nivel1(r)
         self.assertEqual(d["resultado"], "FALLA")
         self.assertTrue(any(e["paso"] == "qa.json" and "usuario_env" in e["mensaje"] for e in d["errores"]))
-        self.assertNotIn("admin@x.com", Path(d["informe"]).read_text(encoding="utf-8"))
+        self.assertNotIn("admin@example.com", Path(d["informe"]).read_text(encoding="utf-8"))
 
     def test_tests_pytest_sin_pytest_es_no_cubierto(self):
         pt = "import pytest\nimport mod\n\n\ndef test_a():\n    assert mod.suma(1, 1) == 2\n"

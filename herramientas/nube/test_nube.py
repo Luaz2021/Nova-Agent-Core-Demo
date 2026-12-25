@@ -40,10 +40,10 @@ class Escudo(unittest.TestCase):
 
     def test_anonimizar_en_los_tres_sistemas(self):
         with mock.patch.object(escudo, "_palabras_privadas", return_value=[r"\bAcme\b"]), \
-                mock.patch.object(escudo.os.path, "expanduser", return_value="/home/pepita"):
-            for ruta in (r"C:\Users\pepita\app\a.py", "/home/pepita/app/a.py", "/Users/pepita/app/a.py"):
-                r = escudo.anonimizar(f"{ruta} de Pepita para acme")
-                self.assertNotIn("pepita", r.lower())
+                mock.patch.object(escudo.os.path, "expanduser", return_value="/home/pepe"):
+            for ruta in (r"C:\Users\pepe\app\a.py", "/home/pepe/app/a.py", "/Users/pepe/app/a.py"):
+                r = escudo.anonimizar(f"{ruta} de Pepe para acme")
+                self.assertNotIn("pepe", r.lower())
                 self.assertNotIn("acme", r.lower())
                 self.assertIn("a.py", r)
 
