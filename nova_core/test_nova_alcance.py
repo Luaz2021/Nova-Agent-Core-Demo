@@ -38,7 +38,7 @@ BASE = Path(tempfile.mkdtemp(prefix="nova_alc_"))
 os.environ.pop("NOVA_LAB_ALCANCE", None)
 na.ALCANCE_LAB_DEFECTO = BASE / "no_existe" / "ALCANCE.md"  # que un D:/Lab real no contamine los tests
 HOY = date(2026, 12, 10)
-TOKEN = "ejemplo-uno"
+TOKEN = "ejemplo-" * 3
 
 
 def proyecto(nombre, git=True, codigo=True, alcance=None, permiso=False):
@@ -168,7 +168,7 @@ pst["ok"] = proyecto("st_ok", alcance=alcance_txt(), permiso=True)
 for k in ("caducado", "sin_firma", "sin_permiso"):
     escribe_propiedad(pst[k])
 escribe_propiedad(pst["vieja"], horas=30)
-escribe_propiedad(pst["token"], token="ejemplo-dos")
+escribe_propiedad(pst["token"], token="distinto-" * 3)
 escribe_propiedad(pst["ok"])
 URL_ST = "ffuf -u https://staging.ejemplo.test/FUZZ"
 for k, etiqueta in [("caducado", "caducado"), ("sin_firma", "sin firma"), ("sin_permiso", "sin permiso_escrito existente"),
