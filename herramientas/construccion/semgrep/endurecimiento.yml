@@ -1,0 +1,466 @@
+# Reglas de Semgrep PROPIAS del arnes de Nova (endurecimiento, capa 04). Funcionan SIN RED: config local, nada de p/...
+# Cubren lo que los heuristicos de revisor_construccion.py ven peor por ser de varias lineas o de flujo (taint simple).
+# Cada regla lleva metadata.regla = ID del revisor equivalente (o SEMGREP_xxx si no hay equivalente), nivel 0-10 y capa "04".
+# Validar:  semgrep --validate --config endurecimiento.yml --metrics off
+# Lo lanzan revisor_construccion.py (r_semgrep, solo con herramientas externas) y nova_seguridad.py (_semgrep, siempre).
+rules:
+  # ------------------------------------------------------------------------------------------ SQL armado y pasado a execute
+  - id: nova-py-sql-armado
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: "SQL armado con texto (f-string, format, % o +) y pasado a execute/text/raw: usar parametros (cursor.execute(sql, (valor,)), text(...).bindparams)."
+    metadata: {regla: SQL_CONCATENADO, nivel: 2, capa: "04"}
+    pattern-sources:
+      - pattern: f"...{$X}..."
+      - pattern: '"..." % $X'
+      - pattern: '"...".format(...)'
+      - pattern: '"..." + $X'
+      - pattern: '$X + "..."'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $CUR.execute($Q, ...)
+              - pattern: $CUR.executemany($Q, ...)
+              - pattern: $CUR.executescript($Q)
+              - pattern: $MODEL.objects.raw($Q, ...)
+              - pattern: $QS.raw($Q, ...)
+              - pattern: text($Q)
+              - pattern: sqlalchemy.text($Q)
+              - pattern: pd.read_sql($Q, ...)
+              - pattern: pandas.read_sql($Q, ...)
+          - focus-metavariable: $Q
+    pattern-sanitizers:
+      - pattern: $F.bindparams(...)
+
+  # ------------------------------------------------------------------------------------------ deserializacion y codigo con datos de la peticion
+  - id: nova-py-deserializacion-peticion
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: "Dato de la peticion llega a eval/exec/pickle/yaml.load: ejecucion de codigo remota. Usar ast.literal_eval, json o yaml.safe_load, y validar el dato."
+    metadata: {regla: DESERIALIZACION_INSEGURA, nivel: 2, capa: "04"}
+    pattern-sources:
+      - pattern: request.$ATTR
+      - pattern: request.$M(...)
+      - pattern: await request.$M(...)
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def $F(..., $P: $T = Body(...), ...):
+                    ...
+              - pattern: |
+                  def $F(..., $P: $T = Query(...), ...):
+                    ...
+              - pattern: |
+                  def $F(..., $P: $T = Form(...), ...):
+                    ...
+              - pattern: |
+                  async def $F(..., $P: $T = Body(...), ...):
+                    ...
+              - pattern: |
+                  async def $F(..., $P: $T = Query(...), ...):
+                    ...
+              - pattern: |
+                  async def $F(..., $P: $T = Form(...), ...):
+                    ...
+          - focus-metavariable: $P
+    pattern-sinks:
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: marshal.loads(...)
+      - pattern: yaml.unsafe_load(...)
+      - patterns:
+          - pattern: yaml.load(...)
+          - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+          - pattern-not: yaml.load(..., Loader=SafeLoader, ...)
+
+  - id: nova-py-comando-peticion
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: "Dato de la peticion llega a un comando del sistema (os.system o subprocess con shell=True): inyeccion de comandos. Pasar una lista de argumentos sin shell y validar el dato."
+    metadata: {regla: DESERIALIZACION_INSEGURA, nivel: 2, capa: "04"}
+    pattern-sources:
+      - pattern: request.$ATTR
+      - pattern: request.$M(...)
+      - pattern: await request.$M(...)
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def $F(..., $P: $T = Body(...), ...):
+                    ...
+              - pattern: |
+                  def $F(..., $P: $T = Query(...), ...):
+                    ...
+              - pattern: |
+                  async def $F(..., $P: $T = Query(...), ...):
+                    ...
+              - pattern: |
+                  async def $F(..., $P: $T = Body(...), ...):
+                    ...
+          - focus-metavariable: $P
+    pattern-sinks:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+      - pattern: subprocess.$F(..., shell=True, ...)
+
+  # ------------------------------------------------------------------------------------------ SSRF
+  - id: nova-py-ssrf
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: "SSRF: la URL de la peticion llega a requests/httpx/urlopen sin lista blanca de destinos. Validar el host contra una lista permitida y bloquear IPs privadas y metadatos de la nube."
+    metadata: {regla: SEMGREP_SSRF, nivel: 2, capa: "04"}
+    pattern-sources:
+      - pattern: request.$ATTR
+      - pattern: request.$M(...)
+      - pattern: await request.$M(...)
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def $F(..., $P: $T = Query(...), ...):
+                    ...
+              - pattern: |
+                  def $F(..., $P: $T = Body(...), ...):
+                    ...
+              - pattern: |
+                  async def $F(..., $P: $T = Query(...), ...):
+                    ...
+              - pattern: |
+                  async def $F(..., $P: $T = Body(...), ...):
+                    ...
+          - focus-metavariable: $P
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: requests.$M($URL, ...)
+              - pattern: httpx.$M($URL, ...)
+              - pattern: urllib.request.urlopen($URL, ...)
+              - pattern: urlopen($URL, ...)
+              - pattern: $C.get($URL, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(get|post|put|patch|delete|head|options|request)$
+          - focus-metavariable: $URL
+    pattern-sanitizers:
+      - patterns:
+          - pattern: $F(...)
+          - metavariable-regex:
+              metavariable: $F
+              regex: (?i).*(allow|permit|whitelist|lista_blanca|valid|safe|sanit|comprobar|check).*
+
+  # ------------------------------------------------------------------------------------------ path traversal
+  - id: nova-py-ruta-archivo
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: "Path traversal: un nombre de archivo que viene de la peticion o del cliente llega a open/send_file/FileResponse sin sanear. Usar secure_filename o un uuid, resolver la ruta y comprobar que queda dentro de la carpeta permitida."
+    metadata: {regla: SEMGREP_RUTA_ARCHIVO, nivel: 2, capa: "04"}
+    pattern-sources:
+      - pattern: request.$ATTR
+      - pattern: request.$M(...)
+      - pattern: await request.$M(...)
+      - pattern: $UP.filename
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def $F(..., $P: $T = Query(...), ...):
+                    ...
+              - pattern: |
+                  def $F(..., $P: $T = Form(...), ...):
+                    ...
+              - pattern: |
+                  async def $F(..., $P: $T = Query(...), ...):
+                    ...
+              - pattern: |
+                  async def $F(..., $P: $T = Form(...), ...):
+                    ...
+          - focus-metavariable: $P
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: open($P, ...)
+              - pattern: send_file($P, ...)
+              - pattern: FileResponse($P, ...)
+              - pattern: send_from_directory($D, $P, ...)
+              - pattern: $X.save($P, ...)
+              - pattern: os.remove($P)
+          - focus-metavariable: $P
+    pattern-sanitizers:
+      - pattern: secure_filename(...)
+      - pattern: os.path.basename(...)
+      - pattern: uuid.uuid4(...)
+      - pattern: str(uuid.uuid4(...))
+      - pattern: pathlib.Path(...).name
+      - pattern: Path(...).name
+
+  # ------------------------------------------------------------------------------------------ llamadas salientes sin timeout
+  - id: nova-py-requests-sin-timeout
+    languages: [python]
+    severity: WARNING
+    message: "Llamada saliente sin timeout=: una respuesta que no llega deja colgado el proceso. Poner timeout=(conexion, lectura)."
+    metadata: {regla: HTTP_SIN_TIMEOUT, nivel: 7, capa: "04"}
+    patterns:
+      - pattern-either:
+          - pattern: requests.get(...)
+          - pattern: requests.post(...)
+          - pattern: requests.put(...)
+          - pattern: requests.patch(...)
+          - pattern: requests.delete(...)
+          - pattern: requests.head(...)
+          - pattern: requests.request(...)
+          - pattern: urllib.request.urlopen(...)
+      - pattern-not: requests.$M(..., timeout=..., ...)
+      - pattern-not: requests.$M(..., **$KW)
+      - pattern-not: urllib.request.urlopen(..., timeout=..., ...)
+      - pattern-not: urllib.request.urlopen($A, $B, $C, ...)
+
+  # ------------------------------------------------------------------------------------------ CORS con credenciales
+  - id: nova-py-cors-credenciales
+    languages: [python]
+    severity: ERROR
+    message: "CORS con origen comodin (*) y credenciales a la vez: cualquier web puede leer respuestas de un usuario con sesion. Poner una lista cerrada de origenes."
+    metadata: {regla: CORS_CREDENCIALES, nivel: 2, capa: "04"}
+    pattern-either:
+      - pattern: $APP.add_middleware(CORSMiddleware, ..., allow_origins=["*"], ..., allow_credentials=True, ...)
+      - pattern: $APP.add_middleware(CORSMiddleware, ..., allow_origin_regex=".*", ..., allow_credentials=True, ...)
+      - pattern: CORS($APP, ..., origins="*", ..., supports_credentials=True, ...)
+      - pattern: CORS($APP, ..., origins=["*"], ..., supports_credentials=True, ...)
+      - pattern: 'CORS($APP, ..., resources={..., "...": {..., "origins": "*", ...}, ...}, ..., supports_credentials=True, ...)'
+
+  # ------------------------------------------------------------------------------------------ cookies sin flags
+  - id: nova-py-cookie-sin-flags
+    languages: [python]
+    severity: WARNING
+    message: "set_cookie sin los tres flags: httponly=True, secure=True y samesite. Sin ellos la cookie se lee desde JavaScript, viaja por http y se manda en peticiones de otras webs."
+    metadata: {regla: COOKIE_SIN_FLAGS, nivel: 2, capa: "04"}
+    patterns:
+      - pattern: $R.set_cookie(...)
+      - pattern-not: $R.set_cookie(..., httponly=True, ..., secure=True, ..., samesite=..., ...)
+      - pattern-not: $R.set_cookie(..., **$KW)
+      - pattern-not: $R.set_cookie(..., httponly=$H, ..., secure=$S, ..., samesite=..., ...)
+
+  # ------------------------------------------------------------------------------------------ debug
+  - id: nova-py-debug-activo
+    languages: [python]
+    severity: WARNING
+    message: "Modo debug encendido (DEBUG = True, debug=True): muestra trazas y consola interactiva. Apagarlo en produccion y leerlo del entorno."
+    metadata: {regla: DEBUG_ACTIVO, nivel: 1, capa: "04"}
+    pattern-either:
+      - pattern: DEBUG = True
+      - pattern: $APP.run(..., debug=True, ...)
+      - pattern: $APP.debug = True
+
+  # ------------------------------------------------------------------------------------------ JWT sin verificar firma
+  - id: nova-py-jwt-sin-firma
+    languages: [python]
+    severity: ERROR
+    message: "jwt.decode sin verificar la firma o sin fijar algorithms=[...]: se acepta un token falsificado (alg none, cambio de algoritmo). Fijar algorithms y verificar siempre."
+    metadata: {regla: SEMGREP_JWT_SIN_FIRMA, nivel: 2, capa: "04"}
+    patterns:
+      - pattern-either:
+          - pattern: 'jwt.decode(..., options={..., "verify_signature": False, ...}, ...)'
+          - pattern: jwt.decode(..., verify=False, ...)
+          - pattern: jwt.decode(..., algorithms=[..., "none", ...], ...)
+          - pattern: jwt.decode($T, $K)
+          - pattern: jwt.decode($T, key=$K)
+          - pattern: jwt.decode($T, $K, audience=$A)
+      - pattern-not: jwt.decode(..., algorithms=..., ...)
+      - pattern-not: jwt.decode(..., **$KW)
+
+  # ------------------------------------------------------------------------------------------ hash debil de contrasenas
+  - id: nova-py-hash-debil-contrasena
+    languages: [python]
+    severity: WARNING
+    message: "md5/sha1 aplicado a una contrasena (sin sal ni KDF): usar bcrypt, argon2, scrypt o hashlib.pbkdf2_hmac."
+    metadata: {regla: HASH_DEBIL, nivel: 2, capa: "04"}
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5($PW.encode(...), ...)
+          - pattern: hashlib.sha1($PW.encode(...), ...)
+          - pattern: hashlib.md5($PW, ...)
+          - pattern: hashlib.sha1($PW, ...)
+      - metavariable-regex:
+          metavariable: $PW
+          regex: (?i).*(pass|passwd|pwd|contra|clave).*
+
+  # ------------------------------------------------------------------------------------------ JavaScript / TypeScript
+  - id: nova-js-eval-function
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "eval(...) o new Function(...) con texto que no es literal: ejecuta codigo arbitrario. Quitarlo o usar una tabla de operaciones permitidas."
+    metadata: {regla: DESERIALIZACION_INSEGURA, nivel: 2, capa: "04"}
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: new Function(..., $X)
+      - pattern-not: eval("...")
+      - pattern-not: new Function("...")
+      - pattern-not: new Function("...", "...")
+      - pattern-not: new Function("...", "...", "...")
+
+  - id: nova-js-cookie-sin-httponly
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "res.cookie sin httpOnly: true (y secure/sameSite): la cookie se lee desde JavaScript y viaja sin proteccion."
+    metadata: {regla: COOKIE_SIN_FLAGS, nivel: 2, capa: "04"}
+    patterns:
+      - pattern-either:
+          - pattern: $RES.cookie($N, $V)
+          - pattern: $RES.cookie($N, $V, {...})
+      - pattern-not: '$RES.cookie($N, $V, {..., httpOnly: true, ...})'
+      - pattern-not: $RES.cookie($N, $V, {..., ...$OPTS})
+      - pattern-not: '$RES.cookie($N, $V, {..., httpOnly: $H, ...})'
+
+  - id: nova-js-exec-plantilla
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "child_process.exec / execSync con una plantilla de texto armada con datos: inyeccion de comandos. Usar execFile/spawn con lista de argumentos y sin shell."
+    metadata: {regla: DESERIALIZACION_INSEGURA, nivel: 2, capa: "04"}
+    pattern-either:
+      - pattern: $CP.exec(`...${$X}...`, ...)
+      - pattern: $CP.execSync(`...${$X}...`, ...)
+      - pattern: exec(`...${$X}...`, ...)
+      - pattern: execSync(`...${$X}...`, ...)
+
+  # ------------------------------------------------------------------------------------------ PHP / Laravel (17/12/2026)
+  # Fuente: investigaciones/laravel_php_seguridad_2026-12-17.md (seccion 5). Prueba: semgrep --test --config endurecimiento.yml .
+  - id: nova-php-ejecucion-peticion
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: "Dato de la peticion llega a unserialize/eval/exec/system/include: ejecucion de codigo remota. Usar json_decode, listas fijas de valores y escapeshellarg; nunca el dato tal cual."
+    metadata: {regla: SEMGREP_PHP_DESERIALIZACION, nivel: 2, capa: "04"}
+    pattern-sources:
+      - pattern: $_GET[...]
+      - pattern: $_POST[...]
+      - pattern: $_REQUEST[...]
+      - pattern: $_COOKIE[...]
+      - pattern: $REQ->input(...)
+      - pattern: $REQ->get(...)
+      - pattern: $REQ->query(...)
+      - pattern: $REQ->post(...)
+      - pattern: $REQ->all()
+      - pattern: $REQ->header(...)
+      - pattern: $REQ->cookie(...)
+      - pattern: request(...)
+    pattern-sinks:
+      - exact: true
+        patterns:
+          - pattern-either:
+              - pattern: unserialize($X, ...)
+              - pattern: eval($X)
+              - pattern: shell_exec($X)
+              - pattern: exec($X, ...)
+              - pattern: system($X, ...)
+              - pattern: passthru($X, ...)
+              - pattern: popen($X, ...)
+              - pattern: proc_open($X, ...)
+              - pattern: include $X
+              - pattern: include_once $X
+              - pattern: require $X
+              - pattern: require_once $X
+          - focus-metavariable: $X
+    pattern-sanitizers:
+      - pattern: escapeshellarg(...)
+      - pattern: intval(...)
+      - pattern: (int) $X
+      - pattern: basename(...)
+
+  - id: nova-php-sql-peticion
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: "Dato de la peticion llega a DB::raw/whereRaw/selectRaw/orderByRaw/query sin bindings: inyeccion SQL. Usar 'campo = ?' con [$valor] o el query builder; para ORDER BY, lista blanca de columnas."
+    metadata: {regla: SEMGREP_PHP_SQL, nivel: 2, capa: "04"}
+    pattern-sources:
+      - pattern: $_GET[...]
+      - pattern: $_POST[...]
+      - pattern: $_REQUEST[...]
+      - pattern: $REQ->input(...)
+      - pattern: $REQ->get(...)
+      - pattern: $REQ->query(...)
+      - pattern: $REQ->post(...)
+      - pattern: $REQ->all()
+      - pattern: request(...)
+    pattern-sinks:
+      - exact: true
+        patterns:
+          - pattern-either:
+              - pattern: DB::raw($X)
+              - pattern: DB::raw($X, $B)
+              - pattern: DB::select($X)
+              - pattern: DB::select($X, $B)
+              - pattern: DB::statement($X)
+              - pattern: DB::statement($X, $B)
+              - pattern: DB::unprepared($X)
+              - pattern: DB::unprepared($X, $B)
+              - pattern: $Q->whereRaw($X)
+              - pattern: $Q->whereRaw($X, $B)
+              - pattern: $Q::whereRaw($X)
+              - pattern: $Q::whereRaw($X, $B)
+              - pattern: $Q->orWhereRaw($X)
+              - pattern: $Q->orWhereRaw($X, $B)
+              - pattern: $Q->selectRaw($X)
+              - pattern: $Q->selectRaw($X, $B)
+              - pattern: $Q::selectRaw($X)
+              - pattern: $Q::selectRaw($X, $B)
+              - pattern: $Q->orderByRaw($X)
+              - pattern: $Q->orderByRaw($X, $B)
+              - pattern: $Q::orderByRaw($X)
+              - pattern: $Q::orderByRaw($X, $B)
+              - pattern: $Q->groupByRaw($X)
+              - pattern: $Q->groupByRaw($X, $B)
+              - pattern: $Q->havingRaw($X)
+              - pattern: $Q->havingRaw($X, $B)
+              - pattern: $Q->fromRaw($X)
+              - pattern: $Q->fromRaw($X, $B)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $PDO->query($X)
+                      - pattern: $PDO->exec($X)
+                  - metavariable-regex:
+                      metavariable: $PDO
+                      regex: '^\$(pdo|db|dbh|conn|connection|mysqli|link)\w*$'
+              - pattern: mysqli_query($C, $X)
+          - metavariable-regex:
+              metavariable: $X
+              regex: '(?s).*\$'
+          - focus-metavariable: $X
+    pattern-sanitizers:
+      - pattern: intval(...)
+      - pattern: (int) $X
+      - pattern: (float) $X
+      - pattern: in_array(...)
+
+  - id: nova-php-asignacion-masiva
+    mode: taint
+    languages: [php]
+    severity: WARNING
+    message: "$request->all() llega a create/update/fill: asignacion masiva. Usar $request->validated() (FormRequest) o $request->only([...]), y $fillable con lista cerrada en el modelo."
+    metadata: {regla: SEMGREP_PHP_ASIGNACION_MASIVA, nivel: 3, capa: "04"}
+    pattern-sources:
+      - pattern: $REQ->all()
+      - pattern: $REQ->input()
+      - pattern: $REQ->post()
+      - pattern: request()->all()
+    pattern-sinks:
+      - exact: true
+        patterns:
+          - pattern-either:
+              - pattern: $M::create($X)
+              - pattern: $M::forceCreate($X)
+              - pattern: $M::updateOrCreate($A, $X)
+              - pattern: $M::firstOrCreate($A, $X)
+              - pattern: $O->update($X)
+              - pattern: $O->fill($X)
+              - pattern: $O->forceFill($X)
+          - focus-metavariable: $X
+    pattern-sanitizers:
+      - pattern: $REQ->validated()
+      - pattern: $REQ->only(...)
+      - pattern: $REQ->safe()
+      - pattern: $REQ->except(...)
