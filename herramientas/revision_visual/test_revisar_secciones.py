@@ -6,7 +6,6 @@ Uso: PYTHONIOENCODING=utf-8 python test_revisar_secciones.py
 import contextlib
 import io
 import json
-import re
 import shutil
 import sys
 import tempfile
