@@ -482,7 +482,7 @@ class MenoresTests(Base):
         self.assertEqual(filas[-1]["prompt_tokens"], 7)
 
     def test_ruta_por_defecto_del_log(self) -> None:
-        # 08/12: el log va a los registros de ESTE equipo (Drive si esta montado; si no, la carpeta local)
+        # 08/12: el log va a los registros de ESTE equipo (nova_rutas)
         sys.path.insert(0, str(or_worker.NOVA_HOME / "antigravity" / "scripts"))
         import nova_rutas
 

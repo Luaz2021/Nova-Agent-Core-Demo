@@ -182,7 +182,7 @@ ERRORES = REG_DIR / "director_errores.jsonl"
 
 def registrar_error(proy: Path, tipo: str, **datos) -> None:
     """26/11 noche (el usuario: "los errores deben ir apuntados para la revision semanal y cazar lo que falla"): un registro
-    central de TODO lo que va mal en el director (viaja por Drive; lo resume nova_revisor.py seccion 9).
+    central de TODO lo que va mal en el director (lo resume nova_revisor.py seccion 9).
     tipo: fase_falla | cli_error | pausa | parado | inspeccion_sin_informe."""
     fila = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "proyecto": proy.name, "tipo": tipo}
     fila.update({k: (str(v)[:800] if isinstance(v, str) else v) for k, v in datos.items()})
