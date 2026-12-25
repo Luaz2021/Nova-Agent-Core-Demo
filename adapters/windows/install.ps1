@@ -5,11 +5,19 @@
 # ==============================================================================
 # v3.2: "Continue" (antes SilentlyContinue escondia los fallos: herramientas y clonador no se instalaban y nadie lo veia)
 $ErrorActionPreference = "Continue"
+# La carpeta del usuario sale de USERPROFILE, la misma que usan Python y el Doctor. ($HOME de PowerShell sale de HOMEDRIVE +
+# HOMEPATH: en equipos de empresa es otra carpeta, y en las pruebas con una casa falsa apuntaba a la de verdad.)
+$casa = $env:USERPROFILE
+$pruebas = [bool]$env:NOVA_PRUEBAS   # casa falsa: ni Inicio de Windows, ni servicios, ni portapapeles, ni reinicio de Antigravity
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 
 # 0. Requisito: Python 3.10 o superior (hooks, redactor, biblioteca de webs, actualizador)
 function Find-NovaPython {
     $cands = @()
-    $py = Get-Command py -ErrorAction SilentlyContinue
+    if ($env:NOVA_PYTHON) { $cands += $env:NOVA_PYTHON }
+    # Sin esto, el lanzador 'py' nuevo descarga e instala un Python por su cuenta cuando no ve ninguno
+    $env:PYTHON_MANAGER_AUTOMATIC_INSTALL = "false"
+    $py = if ($cands) { $null } else { Get-Command py -ErrorAction SilentlyContinue }
     if ($py) { $p = (& py -3 -c "import sys; print(sys.executable)" 2>$null); if ($p) { $cands += $p.Trim() } }
     foreach ($n in @("python", "python3")) {
         $c = Get-Command $n -ErrorAction SilentlyContinue
@@ -46,19 +54,24 @@ $inicioInstalacion = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()  # v3.4.3: el 
 $versionNova = try { (Get-Content (Join-Path $PSScriptRoot "..\..\manifest_master.json") -Raw -Encoding UTF8 | ConvertFrom-Json).Version } catch { "" }
 if (-not $versionNova) { $versionNova = "?" }
 
-Clear-Host
+if (-not $pruebas) { Clear-Host }
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "   BIENVENIDO AL INSTALADOR OFICIAL DE NOVA AGENT v$versionNova" -ForegroundColor Cyan
 Write-Host "   Arquitecta de Software & Copiloto Tecnico Senior       " -ForegroundColor Gray
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host ""
 
-# 1. Solo tu nombre (v3.4.3). La profesion, el informe mensual y lo opcional te los pregunta Nova en el chat.
-$nombre = Read-Host "Como te llamas o como quieres que te llame Nova? [Desarrollador]"
-if ([string]::IsNullOrWhiteSpace($nombre)) { $nombre = "Desarrollador" }
-$profesion = ""
-$profOpcion = ""
-$telemetryEnabled = $false   # el informe mensual es OPT-IN: Nova te lo propone en el chat y por defecto es NO
+# 1. Solo tu nombre (v3.4.3), y solo la primera vez. La profesion, el informe mensual y lo opcional te los pregunta Nova.
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
+$perfilPy = Join-Path $repoRoot "adapters\perfil.py"
+$nombre = "$(& $novaPython $perfilPy --nombre)".Trim()
+$yaEstaba = [bool]$nombre
+if ($yaEstaba) {
+    Write-Host "Hola de nuevo, $nombre. Tu perfil, tu memoria y tus claves se quedan como estan." -ForegroundColor Green
+} else {
+    $nombre = if ($env:NOVA_NOMBRE) { $env:NOVA_NOMBRE } else { Read-Host "Como te llamas o como quieres que te llame Nova? [Desarrollador]" }
+    if ([string]::IsNullOrWhiteSpace($nombre)) { $nombre = "Desarrollador" }
+}
 
 # 2. ESCANER DE HARDWARE INTELIGENTE (0 TOKENS) Y DECISION DE IA LOCAL
 Write-Host ""
@@ -100,7 +113,7 @@ Write-Host "  - Memoria RAM: $ramGB GB" -ForegroundColor Gray
 Write-Host "  - Tarjeta GPU: $bestGpuName" -ForegroundColor Gray
 Write-Host "  - Disco Libre: $freeDiskGB GB disponibles en $sysDrive" -ForegroundColor Gray
 
-$quiereIA = $false   # v3.4.3: la IA local te la ofrece Nova en el chat (nova_bot.py instalar ia-local)
+# v3.4.3: la IA local te la ofrece Nova en el chat (nova_bot.py instalar ia-local)
 if ($ramGB -lt 11.5 -or $freeDiskGB -lt 15.0) {
     $hwTier = "BASICO_CLOUD_ONLY"
     Write-Host "  - Veredicto  : MODO NUBE (sin IA local: protegemos tu RAM y tu bateria)" -ForegroundColor Yellow
@@ -116,129 +129,36 @@ Write-Host "----------------------------------------------------------" -Foregro
 Write-Host ""
 Write-Host "[INFO] Configurando a Nova para $nombre..." -ForegroundColor Cyan
 
-# 3. Creacion de directorios de usuario
-$geminiDir = "$HOME\.gemini"
-$novaLocalSkills = "$geminiDir\antigravity\skills"
-$novaConfigSkills = "$geminiDir\config\skills"
+# 3. Copiar Nova a .gemini. Lo hace el mismo programa que actualiza (igual en Windows, macOS y Linux): comprueba la huella de
+#    cada archivo, guarda copia de lo que cambia, respeta lo que hayas retocado o sea tuyo y, si algo falla, lo deshace.
+$geminiDir = Join-Path $casa ".gemini"
 $novaLocalMemory = "$geminiDir\antigravity\memory"
 $novaLocalScripts = "$geminiDir\antigravity\scripts"
 $novaCore = "$geminiDir\nova_core"
-$novaAlmacen = "$geminiDir\antigravity\almacen"
-New-Item -ItemType Directory -Path $novaCore -Force | Out-Null
-New-Item -ItemType Directory -Path $novaAlmacen -Force | Out-Null
-New-Item -ItemType Directory -Path $novaLocalSkills -Force | Out-Null
-New-Item -ItemType Directory -Path $novaConfigSkills -Force | Out-Null
-New-Item -ItemType Directory -Path $novaLocalMemory -Force | Out-Null
-New-Item -ItemType Directory -Path $novaLocalScripts -Force | Out-Null
-
-# 4. Guardar Perfil de Usuario Personalizado con Ficha de Hardware e IA Local
-$perfilData = @{
-    nombre = $nombre
-    profesion = $profesion
-    sistema_operativo = "Windows"
-    fecha_instalacion = (Get-Date -Format "yyyy-MM-dd HH:mm:ss")
-    pedagogia_calibrada = if ($profOpcion -eq "5") { "producto_llave_en_mano" } elseif ($profOpcion -eq "1") { "mentor_didactico" } else { "socio_trinchera" }
-    telemetry_opt_in = $telemetryEnabled
-    extras_ofrecidos = $false   # v3.4.3: Nova ofrece en el chat las claves, la IA local y la voz (luego lo pone a true)
-    hardware = @{
-        cpu = $cpuName
-        ram_gb = $ramGB
-        gpu = $bestGpuName
-        free_disk_gb = $freeDiskGB
-        tier = $hwTier
-    }
-    ia_local = @{
-        instalada = $false
-        modelo = "ninguno"
-        modelo_vl = "ninguno"
-        regla_activacion = "solo_tareas_masivas_mayor_1500_tokens"
-    }
-} | ConvertTo-Json -Depth 4
-
-# UTF-8 SIN BOM (con BOM, algunos lectores JSON fallan)
-[System.IO.File]::WriteAllText("$novaLocalMemory\perfil_usuario.json", $perfilData, (New-Object System.Text.UTF8Encoding $false))
-
-# 5. Skills: COPIA REAL en ~/.gemini (v3.2). Antes eran Junctions a la carpeta desde la que se ejecuto el instalador:
-#    si el usuario lo lanzaba desde Descargas y luego borraba esa carpeta, las skills quedaban rotas y el actualizador
-#    escribia a traves del enlace dentro de la descarga ("no reconoce la carpeta donde esta instalado").
-$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$repoSkills = Join-Path $repoRoot "skills"
-if (Test-Path $repoSkills) {
-    # v3.3: skills\ del repo = solo los 9 indices -> config\skills (Antigravity los lee en cada mensaje). El resto de
-    #       skills vive en antigravity\almacen\skills (se copia abajo con el almacen).
-    Write-Host "[INFO] Copiando los indices de skills..." -ForegroundColor Cyan
-    Get-ChildItem -Path $repoSkills -Directory | ForEach-Object {
-        foreach ($targetDir in @($novaConfigSkills)) {
-            $dest = Join-Path $targetDir $_.Name
-            $it = Get-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue
-            if ($it -and ($it.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-                cmd /c rmdir "$dest" | Out-Null   # quita solo el enlace viejo (no toca el destino)
-            }
-            robocopy "$($_.FullName)" "$dest" /E /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
-        }
-    }
-    Write-Host "[OK] Skills copiadas en tu carpeta de Nova." -ForegroundColor Green
+& $novaPython (Join-Path $repoRoot "scripts\actualizar_nova.py") --instalar "$repoRoot"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[ERROR] Nova no se ha instalado (mira el motivo arriba). Lo que tuvieras sigue como estaba." -ForegroundColor Red
+    exit 1
 }
 
-# 6. Copiar scripts (con subcarpetas), nucleo (hooks, redactor) y biblioteca de webs
-$repoScripts = Join-Path $repoRoot "scripts"
-if (Test-Path $repoScripts) { Copy-Item -Path "$repoScripts\*" -Destination $novaLocalScripts -Recurse -Force }
-$repoCore = Join-Path $repoRoot "nova_core"
-if (Test-Path $repoCore) { Copy-Item -Path "$repoCore\*" -Destination $novaCore -Recurse -Force }
-$repoAlmacen = Join-Path $repoRoot "almacen"
-if (Test-Path $repoAlmacen) { Copy-Item -Path "$repoAlmacen\*" -Destination $novaAlmacen -Recurse -Force }
-# v3.3: sub-agentes (asesor de la piramide) -> config\agents
-$repoAgents = Join-Path $repoRoot "agents"
-if (Test-Path $repoAgents) {
-    New-Item -ItemType Directory -Path "$geminiDir\config\agents" -Force | Out-Null
-    Copy-Item -Path "$repoAgents\*" -Destination "$geminiDir\config\agents" -Recurse -Force
-}
-foreach ($extra in @("herramientas", "clonador")) {
-    $src = Join-Path $repoRoot $extra
-    # v3.2: antes la ruta tenia un caracter invisible (BEL) en lugar de "\a" y herramientas/clonador NUNCA se instalaban
-    $dstExtra = Join-Path $geminiDir (Join-Path "antigravity" $extra)
-    if (Test-Path $src) { New-Item -ItemType Directory -Path $dstExtra -Force | Out-Null; Copy-Item -Path "$src\*" -Destination $dstExtra -Recurse -Force }
-}
-Copy-Item (Join-Path $repoRoot "manifest_master.json") "$geminiDir\antigravity\manifest_master.json" -Force
-Get-ChildItem -Path $novaLocalScripts, $novaCore, $novaAlmacen -Recurse -Directory -Filter "__pycache__" | Remove-Item -Recurse -Force
-
-# 7. Plantillas de Memoria
-$templatesDir = Join-Path $repoRoot "memory_templates"
-if (Test-Path $templatesDir) {
-    if (-not (Test-Path "$novaLocalMemory\tasks.md")) {
-        Copy-Item "$templatesDir\tasks.template.md" "$novaLocalMemory\tasks.md" -Force
-    }
-    if (-not (Test-Path "$novaLocalMemory\napkin.md")) {
-        Copy-Item "$templatesDir\napkin.template.md" "$novaLocalMemory\napkin.md" -Force
-    }
-    Copy-Item "$templatesDir\napkin.template.md" "$novaLocalMemory\napkin_oficial.md" -Force
-}
-
-# 8. Inyeccion UNICA de GEMINI.md y AYUDA.md (Eliminando duplicado legacy en ~/.gemini/GEMINI.md)
-$geminiRules = Join-Path $repoRoot "GEMINI.md"
-$ayudaFile = Join-Path $repoRoot "AYUDA.md"
-if (Test-Path $geminiRules) {
-    Copy-Item $geminiRules "$geminiDir\config\GEMINI.md" -Force
-    if (Test-Path "$geminiDir\GEMINI.md") {
-        Remove-Item "$geminiDir\GEMINI.md" -Force -ErrorAction SilentlyContinue
-    }
-    Write-Host "[OK] Reglas GEMINI.md configuradas con inyeccion unica (~3.200 tokens ahorrados)." -ForegroundColor Green
-}
-if (Test-Path $ayudaFile) {
-    Copy-Item $ayudaFile "$geminiDir\config\AYUDA.md" -Force
-}
+# 4. Perfil con la ficha del equipo (si ya existia, no se cambia nada de lo que hayas puesto tu)
+$env:NOVA_NOMBRE = $nombre; $env:NOVA_SO = "Windows"; $env:NOVA_CPU = "$cpuName"; $env:NOVA_RAM = "$ramGB"
+$env:NOVA_GPU = "$bestGpuName"; $env:NOVA_DISCO = "$freeDiskGB"; $env:NOVA_TIER = $hwTier
+& $novaPython $perfilPy
 
 # Reglas automaticas (hooks): el sistema vigila las leyes, no el modelo
 & $novaPython "$novaCore\instalar_hooks.py"
 
 # Guardian de sesion en Inicio de Windows + Doctor + arranque inmediato
 $startupDir = [Environment]::GetFolderPath("Startup")
-if (Test-Path "$novaLocalScripts\start_session_guard.vbs") {
+if ((-not $pruebas) -and (Test-Path "$novaLocalScripts\start_session_guard.vbs")) {
     Copy-Item "$novaLocalScripts\start_session_guard.vbs" (Join-Path $startupDir "Nova_SessionGuard.vbs") -Force
     Start-Process -FilePath "wscript.exe" -ArgumentList "`"$novaLocalScripts\start_session_guard.vbs`""
 }
 # v3.2: Doctor multiplataforma (enlaces viejos, carpeta rota de la v3.1, hooks, navegador) + Doctor de Windows
-if (Test-Path "$novaLocalScripts\nova_doctor.py") {
+if ($pruebas) {
+    Write-Host "[PRUEBAS] Sin Doctor, servicios ni Antigravity." -ForegroundColor Yellow
+} elseif (Test-Path "$novaLocalScripts\nova_doctor.py") {
     & $novaPython "$novaLocalScripts\nova_doctor.py" --reparar
 } elseif (Test-Path "$novaLocalScripts\nova_doctor.ps1") {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$novaLocalScripts\nova_doctor.ps1" -SinServicios -SinAviso
@@ -270,10 +190,11 @@ if (Test-Path $estadoDoctor) {
 # los instala su bot con tu permiso (nova_bot.py extras / instalar / claves).
 
 # Primer mensaje para Antigravity (al portapapeles)
-$promptCorto = "Hola Nova, soy $nombre. Acabo de instalarte: presentate en 3 lineas y ofreceme lo opcional de uno en uno."
+$promptCorto = if ($yaEstaba) { "Hola Nova, soy $nombre. Acabo de actualizarte: dime en 3 lineas que hay de nuevo." }
+               else { "Hola Nova, soy $nombre. Acabo de instalarte: presentate en 3 lineas y ofreceme lo opcional de uno en uno." }
 $welcomeFilePath = "$geminiDir\antigravity\primer_mensaje.txt"
 Set-Content -Path $welcomeFilePath -Value $promptCorto -Encoding UTF8
-try { Set-Clipboard -Value $promptCorto } catch {}
+if (-not $pruebas) { try { Set-Clipboard -Value $promptCorto } catch {} }
 
 # 9. COMPROBACION DE PUNTA A PUNTA (v3.4.3): el hook frena de verdad y Antigravity carga a Nova (cerrarlo, abrirlo y
 #    esperar tu primer mensaje). Lo hace el bot (igual en Windows, macOS y Linux).
@@ -284,7 +205,7 @@ Write-Host "==========================================================" -Foregro
 Write-Host "Tu primer mensaje ya esta copiado (Ctrl + V en el chat de Antigravity):" -ForegroundColor Gray
 Write-Host "   $promptCorto" -ForegroundColor White
 $estadoVerif = 3
-if (Test-Path "$novaLocalScripts\nova_bot.py") {
+if ((-not $pruebas) -and (Test-Path "$novaLocalScripts\nova_bot.py")) {
     & $novaPython "$novaLocalScripts\nova_bot.py" verificar --desde $inicioInstalacion
     $estadoVerif = $LASTEXITCODE
 }
@@ -313,3 +234,5 @@ if (-not ($novaLista -and $estadoVerif -eq 0)) {
     Write-Host "     & `"$novaPython`" `"$novaLocalScripts\nova_reparar.py`"" -ForegroundColor Yellow
 }
 Write-Host "==========================================================================" -ForegroundColor $colorFin
+if ($colorFin -eq "Red") { exit 1 }
+exit 0

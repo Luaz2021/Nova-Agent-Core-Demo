@@ -1,0 +1,6 @@
+{
+  "Puente": true,
+  "Version": "3.x",
+  "Nota": "Solo sirve para el salto desde el actualizador 2.x/3.x: al escribir este archivo donde estaba el manifiesto, el actualizador viejo guarda antes el suyo en la copia, y asi el nuevo sabe que tenia instalado el usuario. No cambiar ni una letra.",
+  "Components": []
+}
