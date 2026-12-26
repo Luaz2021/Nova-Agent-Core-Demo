@@ -12,7 +12,7 @@ Todo lo generado va al banco de medios (generar.py) y se reutiliza en otras webs
   foto  "<que se ve>" [--ratio 16:9] [--n 2] [--carpeta <web>] [--nombre hero] [--tema heladeria]
   video "<que pasa>"  [--ratio 16:9] [--max-puntos 100] [--carpeta <web>] [--nombre hero_video] [--tema ...]
   estado
-Uso: & $env:NOVA_PYTHON "<NOVA_HOME>\antigravity\herramientas\diseno\flow.py" <orden> ...
+Uso: & $env:NOVA_PYTHON "<NOVA_HOME>/antigravity/herramientas/diseno/flow.py" <orden> ...
 """
 
 from __future__ import annotations

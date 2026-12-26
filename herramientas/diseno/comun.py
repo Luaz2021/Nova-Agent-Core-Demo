@@ -9,6 +9,9 @@ from __future__ import annotations
 import colorsys
 import json
 import re
+import shutil
+import subprocess
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -16,8 +19,15 @@ from pathlib import Path
 
 NOVA = Path.home() / ".gemini"
 AG = NOVA / "antigravity"
-DATOS = AG / "herramientas" / "diseno" / "datos"  # viaja por Drive con el mapeo de herramientas
+DATOS = AG / "herramientas" / "diseno" / "datos"
 BANCO = DATOS / "banco_medios"
+try:  # si el usuario eligio otra carpeta de trabajo (NOVA_TRABAJO), el banco va alli
+    sys.path.insert(0, str(AG / "scripts"))
+    import nova_rutas as _rutas
+    if _rutas.trabajo_aparte():
+        BANCO = _rutas.banco_medios_dir(crear=False)
+except Exception:  # noqa: BLE001 - sin nova_rutas se queda la carpeta local
+    pass
 BIBLIOTECA = AG / "almacen" / "biblioteca_web"
 MEMORIA = DATOS / "memoria.json"
 MEMORIAS_VIEJAS = [BIBLIOTECA / "memoria_disenos.json", AG / "herramientas" / "datos" / "estudio_web" / "memoria.json"]
@@ -194,7 +204,20 @@ MEDIOS_EXT = {".mp4", ".webm", ".mov", ".png", ".jpg", ".jpeg", ".webp"}
 
 
 def a_papelera(ruta: Path) -> bool:
-    """Manda un archivo a la Papelera de reciclaje de Windows (SHFileOperationW con deshacer, sin dialogos)."""
+    """Manda un archivo a la papelera (reversible, sin dialogos). Si el sistema no tiene, devuelve False y no borra nada."""
+    ruta = Path(ruta).resolve()
+    if sys.platform == "darwin":
+        destino = Path.home() / ".Trash" / ruta.name
+        if destino.exists():
+            destino = destino.with_name(f"{ruta.stem} {time.strftime('%H-%M-%S')}{ruta.suffix}")
+        try:
+            shutil.move(str(ruta), str(destino))
+        except OSError:
+            return False
+        return not ruta.exists()
+    if sys.platform != "win32":
+        gio = shutil.which("gio")
+        return bool(gio) and subprocess.run([gio, "trash", str(ruta)], capture_output=True).returncode == 0 and not ruta.exists()
     import ctypes
     from ctypes import wintypes
 

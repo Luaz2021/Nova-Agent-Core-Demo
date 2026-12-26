@@ -1,10 +1,10 @@
 r"""
-NOVA · DETECTOR DE "CARA DE IA" (28/11/2026, Claude) · pendiente D9.
+NOVA · DETECTOR DE "CARA DE IA" (28/11/2026 · pendiente D9.
 Abre la web (archivo o URL) en Chromium, mide ESTILOS COMPUTADOS y comprueba las reglas de herramientas/diseno/datos/reglas.json
 (degradado violeta, eyebrow en mayusculas, 3 tarjetas con icono, 2 botones en la portada, fuentes genericas, azul SaaS,
 contraste, lineas eternas...) y, en paneles/dashboards, las huellas del "dashboard de 2010" (KPI con icono en circulo,
 graficas arcoiris, tarjetas de color, sombras gordas, numeros sin alinear...).
-Uso:  & $env:NOVA_PYTHON "<NOVA_HOME>\antigravity\herramientas\diseno\detector_ia.py" <index.html|carpeta|URL> [--perfil web|panel|auto] [--json salida.json]
+Uso:  <PYTHON> "<NOVA_HOME>/antigravity/herramientas/diseno/detector_ia.py" <index.html|carpeta|URL> [--perfil web|panel|auto] [--json salida.json]
 Salida 0 = sin fallas, 1 = hay FALLAS (bloquean la entrega), 2 = mal llamado. Escribe <carpeta>/diseno/detector_ia.md.
 Desde Python: from detector_ia import revisar; r = revisar("ruta", "auto")  -> {"perfil", "fallas", "avisos"}
 """
@@ -89,6 +89,24 @@ JS = r"""
       const emo = EMO.test(T(h.innerText).slice(0, 4)); return ic || emo; }).length;
     if (conIcono >= 3) out.gemelas.push({sel: sel(p), n: hijos.length, conIcono});
   });
+  // 20/12 (modos de trabajo): componentes HERMANOS (3+ tarjetas del mismo tipo en la misma fila) con anchos o object-fit desiguales
+  out.hermanas = [];
+  const clases = el => new Set((typeof el.className === 'string' ? el.className : '').split(/\s+/).filter(Boolean));
+  const parecidas = (a, b) => { const A = clases(a), B = clases(b); if (!A.size && !B.size) return true; let i = 0; A.forEach(x => { if (B.has(x)) i++; }); return i / (A.size + B.size - i) >= 0.5; };
+  const datas = el => [...el.attributes].filter(x => x.name.startsWith('data-')).map(x => x.name);
+  const mismoTipo = (a, b) => a.tagName === b.tagName && (parecidas(a, b) || datas(a).some(d => datas(b).includes(d)));
+  [...new Set(visibles.map(e => e.parentElement).filter(Boolean))].forEach(p => {
+    const d = getComputedStyle(p).display; if (!/grid|flex/.test(d)) return;
+    const hijos = [...p.children].filter(h => vis(h) && h.getBoundingClientRect().height > 80); if (hijos.length < 3) return;
+    const grupos = []; hijos.forEach(h => { const g = grupos.find(x => mismoTipo(x[0], h)); if (g) g.push(h); else grupos.push([h]); });
+    grupos.forEach(g => {
+      const filas = []; g.forEach(h => { const top = h.getBoundingClientRect().top; const f = filas.find(x => Math.abs(x.top - top) <= 8); if (f) f.items.push(h); else filas.push({top, items: [h]}); });
+      const fila = filas.sort((a, b) => b.items.length - a.items.length)[0]; if (!fila || fila.items.length < 3) return;
+      const ws = fila.items.map(h => Math.round(h.getBoundingClientRect().width));
+      const imgs = fila.items.map(h => { const im = h.querySelector('img'); if (!im || !vis(im)) return null; return {fit: getComputedStyle(im).objectFit, h: Math.round(im.getBoundingClientRect().height)}; });
+      out.hermanas.push({sel: sel(p), n: fila.items.length, anchos: ws, fits: imgs.map(i => i ? i.fit : null), altosImg: imgs.map(i => i ? i.h : null)});
+    });
+  });
   out.emojis = visibles.filter(el => ['H1','H2','H3','H4','LI','BUTTON','A','SPAN','DIV','P','STRONG'].includes(el.tagName) && [...el.childNodes].some(n => n.nodeType === 3 && EMO.test(n.textContent)) && !el.closest('footer'))
     .slice(0, 20).map(el => ({sel: sel(el), txt: T(el.textContent).slice(0, 30)}));
   // sets de iconos
@@ -169,6 +187,14 @@ JS = r"""
   out.sangre = [...document.querySelectorAll('img, video, canvas, picture')].filter(vis).some(el => { const r = el.getBoundingClientRect(); return r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.4; });
   out.titularMax = Math.max(0, ...visibles.filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length >= 2)).map(el => parseFloat(getComputedStyle(el).fontSize) / innerWidth * 100));
   out.scripts = [...document.querySelectorAll('script')].map(s => s.src || '').filter(Boolean);
+  out.css = [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href).filter(h => h && !/fonts\.googleapis/.test(h));
+  // 02/12 (reloj v2, el usuario): barra fija mezclada con las fotos y texto encima del despiece/producto en canvas
+  const barra = [...document.querySelectorAll('header, nav, [class*=cabecera], [class*=header], [class*=navbar]')].find(e => {
+    const s = getComputedStyle(e), r = e.getBoundingClientRect(); return (s.position === 'fixed' || s.position === 'sticky') && r.top <= 2 && r.width >= innerWidth * 0.9; });
+  out.barra = barra ? (() => { const s = getComputedStyle(barra); return {sel: sel(barra), mezcla: s.mixBlendMode, transp: transp(s.backgroundColor) && (s.backgroundImage === 'none')}; })() : null;
+  out.textoSobreLienzo = [...document.querySelectorAll('canvas')].filter(c => { const r = c.getBoundingClientRect(); return r.width >= innerWidth * 0.6 && r.height >= innerHeight * 0.5; })
+    .flatMap(c => [...c.parentElement.querySelectorAll('h1, h2, h3, p')].filter(t => !t.contains(c) && T(t.innerText).length >= 3 && getComputedStyle(t).display !== 'none')
+      .map(t => ({lienzo: sel(c), txt: T(t.innerText).slice(0, 40)}))).slice(0, 6);
   return out;
 }
 """
@@ -196,6 +222,18 @@ def _normal_objetivo(objetivo: str) -> str:
     return p.as_uri()
 
 
+def _leer_recurso(pag, url: str):
+    """Texto de un .js/.css enlazado. file:// se lee del disco (el navegador no lo deja pedir); lo demas, por la red."""
+    try:
+        if url.startswith("file:"):
+            from urllib.parse import urlparse, unquote
+            ruta = unquote(urlparse(url).path).lstrip("/") if re.match(r"^file:///[A-Za-z]:", url) else unquote(urlparse(url).path)
+            return Path(ruta.split("?")[0]).read_text(encoding="utf-8", errors="replace")
+        return pag.request.get(url, timeout=8000).text()
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def medir(objetivo: str, ancho: int = 1366, alto: int = 900) -> dict:
     from playwright.sync_api import sync_playwright
 
@@ -221,14 +259,21 @@ def medir(objetivo: str, ancho: int = 1366, alto: int = 900) -> dict:
             if src in vistos:
                 continue
             vistos.add(src)
-            try:
-                cuerpo = pag.request.get(src, timeout=8000).text()
-            except Exception:  # noqa: BLE001
+            cuerpo = _leer_recurso(pag, src)
+            if cuerpo is None:
                 continue
             texto += "\n" + cuerpo
             for imp in re.findall(r"""import\s[^'"]*['"](\.{1,2}/[^'"]+)['"]""", cuerpo):
                 cola.append(urljoin(src, imp))
         m["codigo3d"] = texto
+        # 02/12: abierta como archivo (file://) el navegador no deja leer las reglas del CSS enlazado y el aviso
+        # "sin reduced-motion" salia aunque la web si lo respetaba. Se lee el CSS directamente.
+        if m["movimiento"]["anim"] and not m["movimiento"]["reduced"]:
+            for href in m.get("css", []):
+                cuerpo = _leer_recurso(pag, href) or ""
+                if "prefers-reduced-motion" in cuerpo:
+                    m["movimiento"]["reduced"] = True
+                    break
         nav.close()
     return m
 
@@ -244,11 +289,18 @@ def revisar(objetivo: str, perfil: str = "auto", premium: bool = False) -> dict:
     premium = premium or bool(m.get("lienzos"))
     hall: list[tuple[str, str]] = []  # (id, detalle)
 
+    # 20/12 (modos de trabajo): hhh[cid] = nivel que manda en ESTE perfil (anula el del json y su filtro de perfil)
+    nivel.setdefault("tarjetas_hermanas_desiguales", {
+        "id": "tarjetas_hermanas_desiguales", "perfil": "comun", "nivel": "falla",
+        "nombre": "Tarjetas hermanas desiguales (anchos o object-fit distintos en la misma fila)",
+        "arreglo": "Componentes equivalentes: columnas iguales (repeat(n, minmax(0, 1fr))), mismo alto de imagen, mismo object-fit y mismo pie."})
+    forzado: dict[str, str] = {}
+
     def h(cid: str, detalle: str) -> None:
         c = nivel.get(cid, {})
         if c.get("solo_premium") and not premium:
             return
-        if c.get("nivel", "aviso") != "off" and c.get("perfil", "comun") in ("comun", perfil):
+        if cid in forzado or (c.get("nivel", "aviso") != "off" and c.get("perfil", "comun") in ("comun", perfil)):
             hall.append((cid, detalle))
 
     vh = m["vh"]
@@ -292,6 +344,24 @@ def revisar(objetivo: str, perfil: str = "auto", premium: bool = False) -> dict:
         if any(f in txt for f in frases):
             h("frases_ia", f"boton '{b['txt']}'")
     # tarjetas gemelas / emojis / iconos
+    if perfil == "panel":
+        forzado["tarjetas_gemelas_icono"] = "aviso"  # componentes hermanos: en un panel solo se avisa
+    forzado["tarjetas_hermanas_desiguales"] = "falla" if perfil == "panel" else "aviso"
+    tol = u.get("tolerancia_hermanas", 0.15)
+    for g in m.get("hermanas", []):
+        ws = g["anchos"]
+        fits = {f for f in g["fits"] if f}
+        motivos = []
+        if max(ws) and (max(ws) - min(ws)) / max(ws) > tol:
+            motivos.append("anchos desiguales")
+        # object-fit distinto solo cuenta si las cajas de imagen tambien salen distintas (alto > 4 %): con cajas iguales
+        # (p. ej. contain/contain/cover en cajas de 160 px) la rejilla se ve uniforme y no es "deforme"
+        alts = [a for a in g["altosImg"] if a]
+        if len(fits) > 1 and alts and (max(alts) - min(alts)) / max(alts) > 0.04:
+            motivos.append("object-fit distintos")
+        if motivos:
+            h("tarjetas_hermanas_desiguales", f"{g['sel']}: {g['n']} tarjetas hermanas, {' y '.join(motivos)} (anchos {'/'.join(str(w) for w in ws)} px; "
+              f"object-fit {'/'.join(str(f or '-') for f in g['fits'])}; alto imagen {'/'.join(str(a if a is not None else '-') for a in g['altosImg'])} px)")
     for g in m["gemelas"]:
         if g["n"] >= u.get("min_tarjetas_gemelas", 3):
             h("tarjetas_gemelas_icono", f"{g['sel']}: {g['n']} tarjetas iguales, {g['conIcono']} con icono/emoji arriba")
@@ -378,6 +448,15 @@ def revisar(objetivo: str, perfil: str = "auto", premium: bool = False) -> dict:
         if len(secs) > u.get("max_secciones_misma_maqueta", 2):
             titulo, visual = f.split("|")
             h("maqueta_repetida", f"{len(secs)} secciones con titulo a la {titulo} y bloque visual a la {visual}: {', '.join(secs[:4])}")
+    # ---- 02/12 (reloj v2): reglas de producto premium
+    for t in m.get("textoSobreLienzo", []):
+        h("texto_sobre_lienzo", f"'{t['txt']}' encima de {t['lienzo']}")
+    br = m.get("barra")
+    if br and (br["mezcla"] != "normal" or br["transp"]):
+        h("barra_mezclada", f"{br['sel']}: " + (f"mix-blend-mode {br['mezcla']}" if br["mezcla"] != "normal" else "fondo transparente"))
+    cod = m.get("codigo3d", "")
+    if "drawImage" in cod and re.search(r"Math\.max\(\s*\w+\s*/\s*\w+\.naturalWidth|Math\.max\(\s*\w+\s*/\s*\w+\.width\s*,", cod):
+        h("lienzo_cover", "el canvas escala las imagenes con Math.max (cover): en pantallas apaisadas corta arriba y abajo")
     if not m.get("sangre"):
         h("sin_sangre", "ninguna foto, video o lienzo ocupa el ancho de la pantalla")
     if m.get("titularMax", 0) < u.get("min_titular_gigante_vw", 8):
@@ -421,7 +500,7 @@ def revisar(objetivo: str, perfil: str = "auto", premium: bool = False) -> dict:
     for cid, det in hall:
         c = nivel.get(cid, {})
         item = {"id": cid, "nombre": c.get("nombre", cid), "donde": det, "arreglo": c.get("arreglo", "")}
-        (fallas if c.get("nivel") == "falla" else avisos).append(item)
+        (fallas if forzado.get(cid, c.get("nivel")) == "falla" else avisos).append(item)
     return {"perfil": perfil, "premium": premium, "objetivo": objetivo, "fallas": fallas, "avisos": avisos, "fecha": time.strftime("%Y-%m-%d %H:%M")}
 
 

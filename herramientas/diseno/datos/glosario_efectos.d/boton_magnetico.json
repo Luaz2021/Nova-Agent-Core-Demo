@@ -1,0 +1,11 @@
+{
+  "id": "boton_magnetico",
+  "nombre_es": "Boton magnetico",
+  "nombre_en": "magnetic button",
+  "categoria": "interaccion",
+  "que_es": "El boton se desplaza unos pixeles hacia el puntero cuando el cursor esta cerca, y vuelve a su sitio al salir.",
+  "como_se_reconoce": "El boton se mueve hacia el cursor de forma acotada (unas decenas de pixeles maximo) y regresa con una curva suave; no cambia de forma ni de tamano.",
+  "como_se_hace": "pointermove en el area del boton (solo puntero de raton y sin reduced-motion): dx = (x - centro)·0.45 acotado a ±25 px; dy acotado a ±18 px; transform: translate(dx, dy); pointerleave: transform vacio.",
+  "ejemplo": "Boton Pedir en el video Capa Zero. Riesgo cliche: usarlo solo en el CTA principal.",
+  "recetario": null
+}

@@ -1,0 +1,11 @@
+{
+  "id": "carrusel_orbital_scroll",
+  "nombre_es": "Carrusel orbital con scroll",
+  "nombre_en": "orbital scroll carousel",
+  "categoria": "movimiento",
+  "que_es": "Los productos giran en arco alrededor de un punto al bajar la pagina; el scroll elige cual esta activa y las demas se desvanecen al alejarse.",
+  "como_se_reconoce": "En fotogramas seguidos al bajar, cada producto recorre un arco (no una linea recta) y su opacidad baja al alejarse del centro; la mesa gira al mismo ritmo.",
+  "como_se_hace": "Seccion sticky de 100svh; progreso = (scrollY - inicio)/total·N; se suaviza con lerp (x += (target - x)*0.22) en requestAnimationFrame; cada elemento: translate3d(cx+sin(a)·R, cy-cos(a)·R) con a=(i-progreso)·paso; opacidad = clamp((1.03-|i-progreso|)/0.22).",
+  "ejemplo": "Video Capa Zero / Bruma (carrusel circular). Repo de referencia bruma-motion-lab: solo tecnica, sin copiar codigo ni imagenes.",
+  "recetario": null
+}

@@ -12,6 +12,7 @@
   "min_contraste_texto_grande": 3.0,
   "max_parrafos_centrados_largos": 1,
   "min_tarjetas_gemelas": 3,
+  "tolerancia_hermanas": 0.15,
   "max_colores_graficas": 5,
   "max_blur_sombra_px": 30,
   "max_radio_tarjeta_panel_px": 16,
@@ -182,7 +183,7 @@
    "perfil": "comun",
    "nivel": "falla",
    "nombre": "Texto con poco contraste",
-   "arreglo": "Minimo 4,5:1 (3:1 en textos grandes). Sobre fotos, velo oscuro de 0 a 60 %."
+   "arreglo": "Minimo 4,5:1 (3:1 en textos grandes). Sobre fotos, un degradado corto solo debajo del texto (nunca una capa sobre toda la foto) o el texto en una zona tranquila."
   },
   {
    "id": "lineas_largas",
@@ -347,6 +348,27 @@
    "solo_premium": true,
    "nombre": "Ningun titular o cifra gigante (momento 'guau')",
    "arreglo": "Una palabra o cifra a 8vw o mas (la marca en la portada, 1.900 m, la firma del pie)."
+  },
+  {
+   "id": "texto_sobre_lienzo",
+   "perfil": "web",
+   "nivel": "aviso",
+   "nombre": "Texto encima del despiece/producto en canvas",
+   "arreglo": "El titulo va en SU pantalla antes del canvas (02/12, el usuario: 'como vas a poner letra encima del diseno'). En el canvas solo el producto y, como mucho, una linea de progreso fina."
+  },
+  {
+   "id": "barra_mezclada",
+   "perfil": "web",
+   "nivel": "aviso",
+   "nombre": "Barra fija transparente o con mix-blend sobre las fotos",
+   "arreglo": "Barra solida (negra o del fondo), alto fijo en --cab, y el contenido empieza debajo: body padding-top y escenas sticky con top: var(--cab)."
+  },
+  {
+   "id": "lienzo_cover",
+   "perfil": "web",
+   "nivel": "aviso",
+   "nombre": "Fotogramas del canvas con 'cover' (Math.max)",
+   "arreglo": "Despiece/producto: contain (Math.min) al ~94 % y fundir solo los bordes de la imagen con el fondo. Medir antes el color de los bordes del video."
   }
  ]
 }

@@ -102,6 +102,7 @@
     "moda"
    ],
    "estilos_biblioteca": [
+    "ecom-premium",
     "lujo-editorial",
     "editorial",
     "galeria",
@@ -185,6 +186,7 @@
     "escalada"
    ],
    "estilos_biblioteca": [
+    "ecom-campana",
     "fuerza",
     "deportivo",
     "club",
@@ -356,6 +358,7 @@
     "consultora"
    ],
    "estilos_biblioteca": [
+    "ecom-tecnico",
     "oscuro-tech",
     "producto-tech",
     "industrial",

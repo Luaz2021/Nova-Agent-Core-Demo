@@ -5,7 +5,7 @@ Activo cuando el usuario pide un **panel de administración, dashboard, admin, b
 ## 1. Qué leer antes de tocar código (obligatorio)
 - **Guía mandante:** `<NOVA_HOME>/antigravity/herramientas/diseno/GUIA_PANELES.md` (patrones, 15 reglas comprobables y checklist visual de 20 puntos). Se pueden consultar otras guías de diseño como apoyo, pero en paneles manda esta.
 - **Si el panel va en Flet:** `<NOVA_HOME>/antigravity/herramientas/diseno/RECETAS_FLET_PANELES.md`. **Antes de escribir una sola línea**, comprueba la versión de Flet del proyecto (`requirements.txt` o `pip show flet`) y usa la receta de esa versión (0.28.x frente a 1.x).
-- **Para el gusto:** los gustos del usuario, si los tienes apuntados en su perfil.
+- **Para el gusto:** `<NOVA_HOME>/antigravity/almacen/diseno/gusto_usuario.md` (vacío hasta que el usuario lo rellena).
 - **Si es panel HTML:** base de partida `<NOVA_HOME>/antigravity/herramientas/diseno/datos/paneles/panel_base.html` (identidad adaptada a la marca o al oficio, respetando `marca/identidad.json` si existe).
 - **QA y seguridad:** sección 0 de `<NOVA_HOME>/antigravity/herramientas/diseno/GUIA_UX_UI_QA.md` (roles, estados y capturas) y, si gestiona datos o usuarios reales, `<NOVA_HOME>/antigravity/herramientas/construccion/ESTANDAR_CONSTRUCCION.md` (arquitectura antes de programar).
 
