@@ -4,7 +4,7 @@
     - Con Antigravity abierto mantiene vivos el Buffer Guardian, el Puente de adjuntos y Nova Voz (si esta).
     - Al abrir Antigravity: Nova Doctor en segundo plano y, si Nova Sync esta configurado, "sincroniza" (baja).
     - Mientras esta abierto: atiende los pedidos de sync de Nova (memory\pedir_sync.json), porque Antigravity no
-      deja a Nova escribir en la unidad de Google Drive. Solo ejecuta nova_sync.py con modos permitidos.
+      deja a Nova escribir en una unidad de red o de la nube. Solo ejecuta nova_sync.py con modos permitidos.
     - Al cerrar Antigravity: apaga los servicios y, si Nova Sync esta configurado, "sube los cambios".
     - v3.2: Nova Voz Live (si hay GEMINI_API_KEY) o la voz clasica, las dos con el MONITO FLOTANTE fuera de
       Antigravity. Al cerrar apaga tambien el monito y los paneles sidecar huerfanos.

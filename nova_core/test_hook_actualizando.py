@@ -249,3 +249,10 @@ def test_sin_marca_no_cuesta_nada():
     for _ in range(200):
         A.en_marcha()
     assert time.perf_counter() - t < 0.5
+
+
+def test_sync_quedarse_con_una_version_lo_confirma_el_usuario():
+    sync = f'& "$env:NOVA_PYTHON" "{AG / "scripts/nova_sync_pedir.py"}"'
+    assert orden(f"{sync} resolver memory/tasks.md --la-mia")["decision"] == "force_ask"
+    assert orden(f"{sync} desconectar")["decision"] == "deny"
+    assert orden(f"{sync} estado")["decision"] != "deny"

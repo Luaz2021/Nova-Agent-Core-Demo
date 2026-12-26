@@ -319,7 +319,9 @@ def revisar_sync() -> None:
     except (OSError, ValueError):
         nota("sync", "AVISO", "la configuracion de Nova Sync no se puede leer (repite 'Nova, configura el sync')")
         return
-    if not Path(cfg.get("carpeta", "")).is_dir():
+    if ult.get("Estado") == "BLOQUEADOS":
+        nota("sync", "AVISO", "dos equipos cambiaron lo mismo: di 'sincroniza' y te pregunto con cual te quedas")
+    elif cfg.get("tipo") != "git" and not Path(cfg.get("carpeta", "")).is_dir():
         nota("sync", "AVISO", f"no veo la carpeta de Drive ({cfg.get('carpeta')}): abre Google Drive para escritorio")
     elif ult.get("Estado") not in (None, "OK", "CONFLICTOS"):
         nota("sync", "AVISO", f"ultima pasada {ult.get('Modo')}: {ult.get('Estado')} ('Nova, como va el sync')")
