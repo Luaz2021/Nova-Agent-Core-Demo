@@ -325,11 +325,11 @@ def modo_verificar(args, carpeta: Path) -> int:
     return r.returncode
 
 
-CLONADOR = Path(__file__).resolve().parent.parent / "herramientas" / "clonador_web" / "motor" / "clonar.py"
+CLONADOR = Path(__file__).resolve().parent.parent / "clonador" / "motor" / "clonar.py"
 
 
 def modo_referencia(args, carpeta: Path) -> int:
-    """el usuario da una web de REFERENCIA: el clonador del usuario y Claude (herramientas/clonador_web: solo se EJECUTA) la mide
+    """el usuario da una web de REFERENCIA: el clonador de Nova (clonador/: solo se EJECUTA) la mide
     y la rehace en local, sin Qwen. Lo util se copia a <carpeta>/nova_referencia/<web>/ para trabajar SOLO ahi."""
     if not CLONADOR.exists():
         print(f"[NOVA TAREA] No encuentro el clonador en {CLONADOR}. Avisa al usuario.")

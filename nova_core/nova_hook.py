@@ -3149,14 +3149,14 @@ def regla_contenido(nombre: str, args: dict, conv: str = "", modo: str = "charla
             "y cuentale al usuario su ultima linea."
         )
     # v3.2 Nova Sync: los borrados masivos (--forzar) y desconectar los decide el usuario en una terminal, no Nova
-    if cmd_limpio and re.search(r"(?i)nova_sync(_pedir|_git)?\.py\b.*\bresolver\b", cmd_limpio):
-        return "force_ask", ("SYNC: dos equipos cambiaron el mismo archivo y Nova va a quedarse con una de las dos versiones (la "
-                             "otra se guarda en la copia). Aprueba solo si es la que has elegido.")
     if cmd_limpio and re.search(r"(?i)nova_sync(_pedir|_git)?\.py\b.*(--forzar|\bdesconectar\b)", cmd_limpio):
         return "deny", (
             "Forzar borrados masivos o desconectar Nova Sync lo decide el usuario: dile que lo ejecute el en una "
             "terminal si de verdad lo quiere. Tu usa nova_sync_pedir.py bajar|subir|espejo|estado|configurar."
         )
+    if cmd_limpio and re.search(r"(?i)nova_sync(_pedir|_git)?\.py\b.*\bresolver\b", cmd_limpio):
+        return "force_ask", ("SYNC: dos equipos cambiaron el mismo archivo y Nova va a quedarse con una de las dos versiones (la "
+                             "otra se guarda en la copia). Aprueba solo si es la que has elegido.")
     # v4: lo que se queda puesto al iniciar sesion es configuracion del equipo: lo pone el usuario
     if cmd_limpio and (re.search(r"(?i)nova_(sesion|lanzar)\.py\b.*(--instalar|--al-iniciar)\b", cmd_limpio)
                        or re.search(r"(?i)registrar_nocturno\.py\b(?!.*--simular)", cmd_limpio)):
