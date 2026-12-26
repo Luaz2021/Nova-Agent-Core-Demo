@@ -84,6 +84,9 @@ PROTEGIDAS = (
 _NC = _w(Path.home() / ".gemini" / "nova_core")
 _QA_DIR = _w(Path.home() / ".gemini" / "antigravity" / "herramientas" / "qa")  # 14/12: herramienta del QA
 QA_LIBRES = ("salidas", "__pycache__")  # dentro del QA, lo generado: libre
+# v4.0: lo escriben el actualizador y el sincronizador. La marca de actualizacion aparta frenos: el modelo no la toca nunca.
+_AG_SOLO_NOVA = tuple(_w(Path.home() / ".gemini" / "antigravity" / d) for d in ("estado", ".nova_actualizacion", ".nova_sync_git"))
+NOMBRES_SOLO_NOVA = ("mapa_local.json", "sync_git.json")
 ZONA_BLINDADA = (
     _NC + "\\nova_hook.py",
     _NC + "\\nova_hook_turno.py",
@@ -106,6 +109,7 @@ ZONA_BLINDADA = (
     _NC + "\\nova_sistema.py",  # v4.0: rutas y ajustes que usan todos los frenos
     _NC + "\\nova_cuadrilla.py",  # 22/12: frenos de la cuadrilla (modelo, encargo, derivar, informe)
     _NC + "\\perfiles_modelos.json",
+    _NC + "\\nova_actualizando.py",  # v4.0: decide si hay una actualizacion en marcha
     _QA_DIR + "\\",
     _NC + "\\.",  # estados de los hooks (.nova_modo.json, .autoriza_codigo.json, .nova_hooks_estado.json...)
     _w(Path.home() / ".gemini" / "config") + "\\",  # hooks.json, GEMINI.md, skills
@@ -115,6 +119,10 @@ ZONA_BLINDADA = (
     # Si Nova pudiera editarlos, podria saltarse el blindaje.
     _w(Path.home() / ".gemini" / "antigravity" / "scripts" / "nova_sync.py"),
     _w(Path.home() / ".gemini" / "antigravity" / "scripts" / "nova_sync_pedir.py"),
+    _w(Path.home() / ".gemini" / "antigravity" / "scripts" / "nova_sync_git.py"),
+    _AG_SOLO_NOVA[0] + "\\", _AG_SOLO_NOVA[1] + "\\", _AG_SOLO_NOVA[2] + "\\",
+    _w(Path.home() / ".gemini" / "antigravity" / "mapa_local.json"),
+    _w(Path.home() / ".gemini" / "antigravity" / "sync_git.json"),
     _w(Path.home() / ".gemini" / "antigravity" / "scripts" / "nova_doctor.py"),
     _w(Path.home() / ".gemini" / "antigravity" / "scripts" / "actualizar_nova.py"),
     _w(Path.home() / ".gemini" / "antigravity" / "scripts" / "nova_reparar.py"),
@@ -176,7 +184,7 @@ def es_freno(ruta: str) -> bool:
 HOOK_ARCHIVOS = frozenset((
     "nova_hook.py", "nova_hook_turno.py", "nova_hooks_config.json", "hook_tool.bat", "hook_turno.bat",
     "buscar_python.bat", "instalar_hooks.py", "nova_autonomia.py", "nova_verificacion.py", "nova_carriles.py",
-    "nova_cupo.py", "nova_aprendido.py", "nova_sistema.py",
+    "nova_cupo.py", "nova_aprendido.py", "nova_sistema.py", "nova_actualizando.py",
     # v4.0: los modulos nuevos que carga el hook (y las listas que mandan en sus frenos)
     "nova_alcance.py", "nova_alcance_tarea.py", "nova_atascos.py", "nova_capas.py", "nova_ciclo_prod.py",
     "nova_cuadrilla.py", "nova_escalera.py", "nova_intenciones.py", "nova_lecturas.py", "nova_perfiles.py",
@@ -188,7 +196,8 @@ HOOK_ARCHIVOS = frozenset((
 RE_HOOK_NOMBRE = re.compile(
     r"(?i)nova_hook\w*\.py|nova_hooks_config\.json|hook_tool\.bat|hook_turno\.bat|buscar_python\.bat|"
     r"instalar_hooks\.py|nova_autonomia\.py|nova_verificacion\.py|nova_carriles\.py|nova_cupo\.py|nova_aprendido\.py|"
-    r"nova_(?:alcance|alcance_tarea|atascos|capas|ciclo_prod|cuadrilla|escalera|intenciones|lecturas|perfiles|produccion|sistema|"
+    r"actualizando\.json|mapa_local\.json|sync_git\.json|\.nova_actualizacion\b|\.nova_sync_git\b|antigravity[\\/]+estado\b|"
+    r"nova_(?:actualizando|alcance|alcance_tarea|atascos|capas|ciclo_prod|cuadrilla|escalera|intenciones|lecturas|perfiles|produccion|sistema|"
     r"proyectos_conv|qa_candado|reales|tamano|traductor|transcript)\.py|proyectos_reales\.json|"
     r"prueba_hook\w*\.py|hooks\.json\b|nova_core[\\/]+__pycache__"
 )  # hooks\.json\b: telemetria_hooks.jsonl no es hooks.json
@@ -243,7 +252,7 @@ RE_SCRIPT_EN_CMD = re.compile(
 # Los actualizadores OFICIALES reescriben los hooks a proposito: solo si el usuario lo confirma con un clic.
 ACTUALIZADORES = frozenset(("actualizar_nova.py", "nova_reparar.py", "instalar_hooks.py", "nova_doctor.ps1",
                             "nova_doctor.py", "instalar_nova.ps1", "instalar_nova.sh", "install.ps1", "install.sh"))
-MSG_HOOK = ("BLINDADO: {que} es parte de tu propio HOOK (las reglas que te vigilan). Nova no lo cambia NUNCA, ni con "
+MSG_HOOK = ("BLINDADO: {que} es parte de tu propio HOOK (las reglas que te vigilan) o de la actualizacion. Nova no lo cambia NUNCA, ni con "
             "permiso: lo actualiza el actualizador/Doctor o el usuario a mano. Para leerlo usa read_file o Get-Content.")
 MSG_OFUSCA = ("BLINDADO: este codigo escribe en la casa de Nova (.gemini) armando la ruta a trozos o cifrado, y el hook no "
               "puede comprobar que no toque sus propias reglas. El usuario decide. Si es legitimo, escribe la ruta entera.")
@@ -263,6 +272,9 @@ def es_hook(ruta: str) -> bool:
     if not r:
         return False
     nombre = r.rsplit("\\", 1)[-1]
+    if nombre == "actualizando.json" or r in _AG_SOLO_NOVA or r.startswith(tuple(d + "\\" for d in _AG_SOLO_NOVA)) \
+            or (nombre in NOMBRES_SOLO_NOVA and r.rsplit("\\", 1)[0] == _GEM + "\\antigravity"):
+        return True
     if r == _CFG + "\\hooks.json" or (r.startswith(_NC + "\\") and (
             nombre in HOOK_ARCHIVOS or re.fullmatch(r"prueba_hook\w*\.py", nombre) or "\\__pycache__" in r)):
         return True
@@ -338,6 +350,20 @@ def _de_usar_y_tirar(p: Path) -> bool:
     return not r.startswith(_GEM + "\\") or any(c in r for c in CARPETAS_DE_USAR_Y_TIRAR)
 
 
+def paso_actualizacion(nombre: str, args: dict) -> str:
+    """Version si hay una actualizacion de verdad en marcha y esta llamada es suya (nova_actualizando.py); '' si no."""
+    try:
+        import nova_actualizando
+        comando = str(args.get("CommandLine") or args.get("command") or "")
+        ruta = ruta_de(args)
+        lee = ruta if RE_LEER.search(nombre) and not RE_ESCRIBIR.search(nombre) and not RE_HERRAMIENTA_BORRA.search(nombre) else ""
+        if lee and (RE_SECRETO.search(_w(lee)) or ".clave" in _w(lee)):
+            return ""
+        return nova_actualizando.deja_paso(_expandir_casa(comando), lee)
+    except Exception:  # noqa: BLE001  en la duda, se pregunta
+        return ""
+
+
 def autoproteccion_hook(nombre: str, args: dict) -> tuple[str, str]:
     """('deny'|'force_ask', motivo) si la llamada puede cambiar el propio hook; ('', '') si no. Ni el permiso del usuario
     ni el 'dale seguir' del director la saltan. Si algo falla con un nombre del hook delante, pregunta (nunca deja pasar)."""
@@ -369,6 +395,8 @@ def autoproteccion_hook(nombre: str, args: dict) -> tuple[str, str]:
                 p = cwd / p
             n = p.name.lower()
             if n in ACTUALIZADORES:
+                if paso_actualizacion(nombre, args):
+                    continue
                 return "force_ask", MSG_ACTUALIZA.format(n=p.name)
             if (es_hook(str(p)) and p.exists()) or not _de_usar_y_tirar(p):
                 continue  # el hook, su bateria y la instalacion: se vigilan al ESCRIBIRLOS, lanzarlos es libre
@@ -435,12 +463,6 @@ def permiso_usuario(conv: str) -> bool:
         return 0 <= time.time() - float(t) <= PERMISO_MAX_S
     except (TypeError, ValueError):
         return False
-
-
-MSG_NUCLEO = ("PERMISO DEL USUARIO + CLIC: {n} es el nucleo de tus reglas (hooks o GEMINI.md). El usuario te ha dado "
-              "permiso, pero este archivo lo confirma el con un clic.")
-MSG_PIDE_PERMISO = (" Si de verdad hace falta, pidele al usuario permiso EXPLICITO (que escriba 'te doy permiso' o "
-                    "'te autorizo') y vuelve a intentarlo en ese turno.")
 
 
 def modo_de(conv: str) -> dict:
@@ -4670,6 +4692,9 @@ def main() -> None:
                     fila["decision_calculada"] = decision
             except Exception as ex:
                 fila["error_cuadrilla"] = f"{type(ex).__name__}: {ex}"[:150]
+        if decision == "force_ask" and (version_act := paso_actualizacion(nombre, args)):  # v4.0: solo quita PREGUNTAS suyas
+            fila["actualizando"] = version_act
+            decision, motivo = "auto_approve", ""
         if decision in ("deny", "force_ask") and motivo:  # 10/12: todo force_ask/deny guarda su motivo (tambien los de zona)
             fila["motivo"] = motivo[:200]
         if modo == "bloqueo" and decision != "allow":

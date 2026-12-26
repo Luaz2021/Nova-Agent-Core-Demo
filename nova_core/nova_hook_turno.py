@@ -1044,6 +1044,32 @@ def aviso_informe_mensual() -> str:
             "No lo prepares ni lo envies sin que diga que si.")
 
 
+def actualizando() -> str:
+    try:
+        import nova_actualizando
+        return nova_actualizando.en_marcha()
+    except Exception:  # noqa: BLE001  en la duda, los avisos de siempre
+        return ""
+
+
+def resultado_actualizacion(mem: Path) -> str:
+    """La actualizacion acaba en segundo plano y nadie ve su consola: se cuenta UNA vez, en una linea."""
+    f = mem / "actualizacion_resultado.json"
+    if not f.is_file():
+        return ""
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("avisado") is not False:
+        return ""
+    d["avisado"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    cuantos = {k: len(v) if isinstance(v, (list, dict)) else int(v or 0) for k, v in d.items() if k in ("retocado", "respetado", "ajeno")}
+    suyos = sum(cuantos.values())
+    return (f"[ACTUALIZACION] Nova ya esta en la v{d.get('a')} (antes v{d.get('de')})."
+            + (f" {suyos} archivo(s) que el usuario habia cambiado se respetaron o se guardaron aparte." if suyos else "")
+            + (f" Copia de lo anterior: antigravity/backups/{d.get('copia')}." if d.get("copia") else "")
+            + " Diselo al usuario en UNA linea al final de tu respuesta.")
+
+
 def aviso_actualizacion() -> str:
     """v3.2: Nova se mantiene al dia SOLA. Una vez al dia comprueba en segundo plano si hay parche (actualizar_nova.py
     --check) y, si lo hay, se lo ofrece al usuario (como mucho una vez cada 3 dias). Con su SI, ejecuta /actualizar-nova."""
@@ -1059,6 +1085,9 @@ def aviso_actualizacion() -> str:
         subprocess.Popen([sys.executable, *args], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, creationflags=SIN_VENTANA)
     try:
+        contado = resultado_actualizacion(mem)
+        if contado:
+            return contado
         # AUTOREPARACION (sin intervencion humana): actualizacion a medias (descargas fallidas, o el actualizador viejo
         # pidio "ejecutalo otra vez") -> se termina SOLA en segundo plano: el usuario ya dijo que si al empezarla.
         reciente = any(time.time() - b.stat().st_mtime < 86400 for b in (ag / "backups").glob("backup_previo_*")) \
@@ -1080,6 +1109,9 @@ def aviso_actualizacion() -> str:
             lanzado.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
             if act.exists():
                 fondo(str(act), "--check")
+                import nova_actualizando
+                if not nova_actualizando.leer_mapa() and "--mapa" in act.read_text(encoding="utf-8", errors="replace"):
+                    fondo(str(act), "--mapa")  # falta o esta roto: lo rehace el actualizador; aqui no se escribe
             if doc.exists():
                 fondo(str(doc), "--reparar")
             return ""
@@ -1839,6 +1871,9 @@ def pre(datos: dict) -> dict:
     auto = _conf_hooks().get("automatizacion_sin_avisos", True) is not False and es_automatizacion(datos)
     if auto:  # sin llamar a los avisos: asi no se marcan como "avisado" y el usuario los recibe en su siguiente conversacion
         apuntar({"evento": "PreInvocation", "conv": str(datos.get("conversationId", ""))[:8], "decision": "automatizacion_sin_avisos"})
+    elif version_act := actualizando():
+        pasos.append(("actualizacion", f"[ACTUALIZACION] Nova se esta actualizando ahora mismo (v{version_act}); tarda poco. No edites "
+                                       "sus archivos ni lances otra actualizacion: si el usuario pregunta, diselo en una linea."))
     else:
         aviso_d = aviso_doctor(datos)
         if aviso_d:
@@ -3017,6 +3052,9 @@ def stop(datos: dict) -> dict:
     if agente_externo(datos):  # 07/12: agy de un agente externo: sin voz ni correcciones de Nova
         return {}
     avisar_voz(datos)
+    if actualizando():  # v4.0: con Nova a medio cambiar, el cierre del turno no pide nada; el siguiente vuelve a mirar
+        apuntar({"evento": "Stop", "conv": str(datos.get("conversationId", ""))[:8], "decision": "actualizando"})
+        return {}
     transcript = datos.get("transcriptPath") or ""
     if not transcript or not Path(transcript).exists():
         return {}
