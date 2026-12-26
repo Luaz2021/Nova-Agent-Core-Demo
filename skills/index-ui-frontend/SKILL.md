@@ -56,5 +56,5 @@ description: "Conector UI/Frontend: Nova directora de arte con el ESTUDIO WEB (f
 - **Cierre (obligatorias):** `design-critique` | `frontend-a11y` | `web-seo-mastery` | `gemini-webperf`
 - **Opcionales de direccion:** `build-awwwards-quality-sites` | `swiss-kinetic-typography-grid` | `flagship-saas-experimental-patterns` | `moodboard-builder` | `gemini-brand-tokens` | `brand-to-design-md` | `gemini-ui-artisan` | `design-doctrine` | `web-legal-compliance`
 - **Jerarquia, QA & Textos:** `visual-hierarchy` | `design-qa` | `ux-writing`
-- **React 19, Next.js 16 & Clones:** `nextjs-turbopack` | `react-patterns` | `react-performance` | Clonar webs: `clonador` (solo ejecutar)
-- **Sistema de Diseno, Vision & Tests:** `design-system` | `icon-system` | `gemini-ui-guidelines` | `gemini-vision-to-code` | `html-to-interaction-prompts` | `frontend-patterns` | `react-testing` | `figma-nova-bridge`
+- **React 19, Next.js 16 & Clones:** `nextjs-turbopack` | `react-patterns` | `react-performance` | `pocock-ts-engineering` | `osmani-web-engineering` | Clonar webs: `clonador` (solo ejecutar)
+- **Sistema de Diseno, Vision & Tests:** `design-system` | `icon-system` | `editorial-diagram-design` | `gemini-ui-guidelines` | `gemini-vision-to-code` | `html-to-interaction-prompts` | `frontend-patterns` | `react-testing` | `figma-nova-bridge`
