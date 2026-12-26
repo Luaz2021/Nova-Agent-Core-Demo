@@ -61,6 +61,18 @@ def cerrar_restos(base: Path) -> None:
             pass
 
 
+def borrar(base: Path) -> None:
+    """Borra el temporal entero: los objetos de git son de solo lectura y en Windows rmtree los dejaba (carpetas acumuladas)."""
+    def forzar(accion, ruta, _error):
+        try:
+            os.chmod(ruta, 0o700)
+            accion(ruta)
+        except OSError:
+            pass
+    larga = "\\\\?\\" + str(base) if sys.platform == "win32" else str(base)  # rutas de mas de 260 caracteres
+    shutil.rmtree(larga, **({"onexc": forzar} if sys.version_info >= (3, 12) else {"onerror": forzar}))
+
+
 def ligero(carpeta: str, nombres: list[str]) -> set[str]:
     fuera = set()
     for n in nombres:
@@ -88,6 +100,9 @@ def montar(casa: Path) -> Path:
     for f in [*(guiones / n for n in FUERA_DEL_HOME), *guiones.glob("*.vbs")]:
         if f.is_file():
             f.write_text("", encoding="utf-8")
+    doctor = guiones / "nova_doctor.py"
+    if doctor.is_file():  # uno falso: ningun test lanza el de verdad (test_doctor_aislado lo coge de NOVA_REPO)
+        doctor.write_text("# Doctor falso de las pruebas: no repara nada\n", encoding="utf-8")
     # mantenimiento diario ya hecho: si no, cada turno de prueba lanzaria un Doctor reparando
     (gemini / "antigravity/memory/actualizacion_disponible.json").write_text('{"hay": false}', encoding="utf-8")
     return gemini
@@ -104,7 +119,7 @@ def entorno(casa: Path, tmp: Path) -> dict:
     navegadores = {"win32": Path(os.environ.get("LOCALAPPDATA", "")) / "ms-playwright", "darwin": Path.home() / "Library/Caches/ms-playwright"}
     e.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(navegadores.get(sys.platform, Path.home() / ".cache/ms-playwright")))
     # sin esto, con LOCALAPPDATA de mentira, `py` y uv no ven ningun Python, descargan uno y lo apuntan en el registro de verdad
-    e.update(PYTHON_MANAGER_AUTOMATIC_INSTALL="false", UV_PYTHON_DOWNLOADS="never", UV_PYTHON_INSTALL_REGISTRY="0", NOVA_PRUEBAS="1",
+    e.update(PYTHON_MANAGER_AUTOMATIC_INSTALL="false", UV_PYTHON_DOWNLOADS="never", UV_PYTHON_INSTALL_REGISTRY="0", NOVA_PRUEBAS="1", NOVA_REPO=str(RAIZ),
              PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""))
     if os.name == "nt":
         e["HOMEDRIVE"], e["HOMEPATH"] = os.path.splitdrive(str(casa))
@@ -176,7 +191,7 @@ def main() -> int:
         if "--dejar" in sys.argv:
             print("temporal:", base)
         else:
-            shutil.rmtree(base, ignore_errors=True)
+            borrar(base)
 
 
 if __name__ == "__main__":

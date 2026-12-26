@@ -77,6 +77,16 @@ def quitar_enlace(p: Path) -> None:
         os.rmdir(p)  # junction de Windows
 
 
+def casa_de_pruebas() -> bool:
+    """HOME de mentira o modo pruebas: el Doctor no toca nada del equipo (variables, tareas, Inicio, accesos)."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import nova_comun
+        return nova_comun.casa_de_pruebas()
+    except Exception:  # noqa: BLE001  instalacion a medias: manda la variable
+        return bool(os.environ.get("NOVA_PRUEBAS") or os.environ.get("NOVA_DOCTOR_SIN_PS"))
+
+
 def nova_python() -> Path | None:
     p = GEMINI / "nova_env" / ("Scripts/python.exe" if WIN else "bin/python")
     return p if p.exists() else None
@@ -385,7 +395,7 @@ def revisar_ollama() -> None:
 # ------------------------------------------------------------------ Windows: Doctor completo
 def doctor_windows() -> None:
     ps = AG / "scripts" / "nova_doctor.ps1"
-    if WIN and ps.exists() and not os.environ.get("NOVA_DOCTOR_SIN_PS"):  # (NOVA_DOCTOR_SIN_PS: solo pruebas)
+    if WIN and ps.exists() and not casa_de_pruebas():
         print("[DOCTOR] Doctor completo de Windows (Python propio, hooks, Ollama, voz)...")
         subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps),
                         "-SinServicios", "-SinAviso"], check=False)

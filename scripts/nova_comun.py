@@ -179,6 +179,40 @@ def hablar(texto: str, rol: str = "nova") -> None:
 
 
 # ------------------------------------------------------------------ v4.0: rutas de cada sistema
+def casa_real() -> Path:
+    """La carpeta del usuario segun el SISTEMA, aunque HOME o USERPROFILE digan otra cosa."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+        nucleo, avanzado, perfil = (ctypes.WinDLL(x) for x in ("kernel32", "advapi32", "userenv"))
+        nucleo.GetCurrentProcess.restype = wintypes.HANDLE
+        ficha = wintypes.HANDLE()
+        if avanzado.OpenProcessToken(wintypes.HANDLE(nucleo.GetCurrentProcess()), 0x0008, ctypes.byref(ficha)):  # TOKEN_QUERY
+            largo = wintypes.DWORD(1024)
+            texto = ctypes.create_unicode_buffer(largo.value)
+            bien = perfil.GetUserProfileDirectoryW(ficha, texto, ctypes.byref(largo))
+            nucleo.CloseHandle(ficha)
+            if bien:
+                return Path(texto.value)
+        return Path.home()
+    import pwd
+    try:
+        return Path(pwd.getpwuid(os.getuid()).pw_dir)
+    except KeyError:  # usuario sin ficha (algunos contenedores)
+        return Path.home()
+
+
+def casa_de_pruebas() -> bool:
+    """True con un HOME de mentira o en modo pruebas. Ahi no se tocan variables de usuario, tareas ni el inicio del
+    sistema: son del equipo, no del HOME, y un test los cambiaria de verdad."""
+    if os.environ.get("NOVA_PRUEBAS") or os.environ.get("NOVA_DOCTOR_SIN_PS"):
+        return True
+    try:
+        return os.path.normcase(Path.home().resolve()) != os.path.normcase(casa_real().resolve())
+    except OSError:
+        return True
+
+
 def datos_locales() -> Path:
     """Carpeta de datos de Nova que nunca se sincroniza (compilaciones, caches). No la crea."""
     if sys.platform == "win32":
@@ -382,6 +416,8 @@ def _ordenes_tarea(t: Tarea, quitar: bool = False, sistema: str | None = None) -
 
 def instalar_tarea(t: Tarea) -> tuple[bool, str]:
     """Deja la tarea puesta en ESTE equipo (la reemplaza si ya estaba). Devuelve (bien, detalle)."""
+    if casa_de_pruebas():
+        return False, "casa de pruebas: no se tocan las tareas del equipo"
     try:
         for ruta, datos in archivos_tarea(t).items():
             ruta.parent.mkdir(parents=True, exist_ok=True)
@@ -396,6 +432,8 @@ def instalar_tarea(t: Tarea) -> tuple[bool, str]:
 
 
 def quitar_tarea(t: Tarea) -> None:
+    if casa_de_pruebas():
+        return
     for orden in _ordenes_tarea(t, quitar=True):
         try:
             subprocess.run(orden, capture_output=True, timeout=30, **sin_ventana())

@@ -31,6 +31,9 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nova_comun  # noqa: E402
+
 SECRETS = Path.home() / ".gemini" / "config" / "secrets.env"
 TIMEOUT_S = 10
 
@@ -111,7 +114,7 @@ def guardar(datos: dict) -> None:
     SECRETS.write_text("\n".join(lineas) + "\n", encoding="utf-8")
     if os.name != "nt":
         os.chmod(SECRETS, 0o600)
-    elif datos.get("GEMINI_API_KEY"):  # v3.2: Nova Voz Live y el guardian la buscan en las variables de Windows
+    elif datos.get("GEMINI_API_KEY") and not nova_comun.casa_de_pruebas():  # v3.2: Nova Voz Live y el guardian la buscan en las variables de Windows
         import subprocess
         try:  # la clave va por una variable del proceso, nunca en la linea de comandos
             subprocess.run(["powershell.exe", "-NoProfile", "-Command",

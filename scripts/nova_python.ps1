@@ -49,7 +49,16 @@ function Get-NovaPython([switch]$W) {
     return $exe
 }
 
+function Test-CasaPruebas {
+    # Las variables de usuario, el Inicio y los accesos son del equipo, no del HOME: con un HOME de mentira (tests) o en
+    # modo pruebas no se tocan. La carpeta real la da Windows aunque USERPROFILE diga otra cosa.
+    if ($env:NOVA_PRUEBAS -or $env:NOVA_DOCTOR_SIN_PS) { return $true }
+    $real = [Environment]::GetFolderPath("UserProfile")
+    try { return ([IO.Path]::GetFullPath($env:USERPROFILE).TrimEnd("\") -ne [IO.Path]::GetFullPath($real).TrimEnd("\")) } catch { return $true }
+}
+
 function Set-NovaPythonEnv {
+    if (Test-CasaPruebas) { return (Get-NovaPython) }
     $py = Get-NovaPython
     $pyw = Get-NovaPython -W
     if (-not (Test-Path -LiteralPath $py -PathType Leaf)) { return $null }

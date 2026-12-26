@@ -136,6 +136,8 @@ def test_instalar_y_quitar_tarea_de_inicio(tmp_path, monkeypatch):
     monkeypatch.setattr(C.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(C.subprocess, "run", lambda o, **k: subprocess.CompletedProcess(o, 0, "", ""))
     t = C.Tarea("guardian", CMD, al_iniciar=True)
+    assert C.instalar_tarea(t)[0] is False and not C.tarea_instalada(t)  # HOME de mentira: el equipo no se toca
+    monkeypatch.setattr(C, "casa_de_pruebas", lambda: False)
     assert C.instalar_tarea(t) == (True, "puesta")
     assert C.tarea_instalada(t)
     C.quitar_tarea(t)

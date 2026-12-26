@@ -26,7 +26,10 @@ param(
     [switch]$CasaFalsa          # v3.4: pruebas en una casa falsa: monta Python y hooks, pero NO toca variables de usuario,
                              # Inicio de Windows, accesos directos ni servicios (lo usa nova_reparar.py con NOVA_DOCTOR_SIN_PS)
 )
-if ($CasaFalsa) { $SinServicios = $true; $SinAviso = $true }
+. (Join-Path $PSScriptRoot "nova_python.ps1")
+if (Test-CasaPruebas) { $CasaFalsa = $true }   # aunque nadie lo pida: un HOME de mentira nunca cambia el equipo
+if ($CasaFalsa) { $SinServicios = $true; $SinAviso = $true; $env:NOVA_PRUEBAS = "1"; $env:UV_NO_MODIFY_PATH = "1" }
+$env:UV_PYTHON_INSTALL_REGISTRY = "0"          # uv no apunta su Python en el registro: Nova lo usa por su ruta
 $ErrorActionPreference = "Continue"
 $G       = Join-Path $env:USERPROFILE ".gemini"
 $AG      = Join-Path $G "antigravity"
@@ -133,7 +136,8 @@ function Find-Uv {
     return $null
 }
 $uv = Find-Uv
-if (-not $uv) {
+if (-not $uv -and $CasaFalsa) { Nota "uv" "AVISO" "modo prueba: uv no esta y no se instala" }
+elseif (-not $uv) {
     Log "uv no esta: se instala la version $UvVer (instalador oficial de astral.sh)"
     $inst = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://astral.sh/uv/$UvVer/install.ps1 | iex" 2>&1 | Out-String
     $uv = Find-Uv
