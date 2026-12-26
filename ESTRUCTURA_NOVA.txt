@@ -1,5 +1,5 @@
 ==========================================================================================
- NOVA AGENT · ESTRUCTURA DEL REPOSITORIO PUBLICO (version 3.4.2, 30/11/2026)
+ NOVA AGENT · ESTRUCTURA DEL REPOSITORIO PUBLICO (version 4.0, 26/12/2026)
  Creado por Saul Alexander Martinez Rivas (@Luaz2021). Licencia MIT (las voces Ayla y Marina NO: LICENCIA_VOCES.md).
  PARA QUIEN HAGA EL PROXIMO PARCHE (persona o IA): lee esto ENTERO antes de tocar nada y, al terminar, ACTUALIZA
  este archivo (estructura, compatibilidad y el registro de cambios del final). Es el mapa del repo.
@@ -25,16 +25,18 @@
   AYUDA.md                -> ~/.gemini/config/AYUDA.md                 atajos para el usuario
   skills/                 -> ~/.gemini/config/skills/                  SOLO los 9 indices index-* (Antigravity los mete en
                                                                       cada mensaje: nada mas aqui)
-  almacen/skills/         -> ~/.gemini/antigravity/almacen/skills/      las ~162 skills de verdad (se leen bajo demanda)
+  almacen/skills/         -> ~/.gemini/antigravity/almacen/skills/      las 183 skills de verdad (se leen bajo demanda)
   almacen/biblioteca_web/ -> ~/.gemini/antigravity/almacen/biblioteca_web/  motor de webs de negocio
-  agents/                 -> ~/.gemini/config/agents/                  sub-agentes (asesor de la piramide)
+  agents/                 -> ~/.gemini/config/agents/                  cuadrilla: arquitecto, programador, tester, revisor, lector, asesor
   nova_core/              -> ~/.gemini/nova_core/                      hooks, frenos, redactor de documentos, linter
   scripts/                -> ~/.gemini/antigravity/scripts/            sync, Doctor, actualizador, guardian, MCP...
   herramientas/           -> ~/.gemini/antigravity/herramientas/        herramientas oficiales (indice: herramientas/LEEME.md)
   clonador/               -> ~/.gemini/antigravity/clonador/           clonador de webs de referencia (motor + revision)
+  automatizaciones/       -> ~/.gemini/antigravity/automatizaciones/   plantillas para Antigravity (se ponen en pausa)
   memory_templates/       -> ~/.gemini/antigravity/memory/             plantillas (se guardan como *_oficial.md)
   adapters/, instalar_*   -> (solo instalacion)
   herramientas_autor/     -> (solo el autor: generar_manifest.py)
+  pruebas/instalador/     -> (solo el repo) instalar, actualizar desde la 3.4.4, reparar y sync en una casa temporal
 
 ------------------------------------------------------------------------------------------
 3. PIEZAS CLAVE
@@ -97,7 +99,7 @@ clonador/motor/ojos_hydrogen.py (v3.4): Hydrogen (CLI agy) mira capturas; Intern
 1) Clon LIMPIO fuera de Google Drive (Drive mete desktop.ini dentro de .git y lo rompe). Rama nueva (vX.Y).
 2) Privacidad: nada de rutas personales, nombres, cofres de claves, proyectos o datos del autor. En los textos para
    Nova: "el usuario" (GEMINI.md le dice que use el nombre de perfil_usuario.json).
-3) Lo que el usuario puede cambiar va en PRESERVAR de herramientas_autor/generar_manifest.py (no se pisa).
+3) Lo que el usuario puede cambiar va en CONSERVAR de herramientas_autor/generar_manifest.py (no se pisa).
 4) Si una carpeta/archivo se MUEVE o se RETIRA: el actualizador no borra; que lo aparte el Doctor (con copia en
    backups/) como hace revisar_skills_sueltas().
 5) Probar: hooks en una casa falsa (USERPROFILE/HOME a otra carpeta) con rutas de Windows y de Mac; el actualizador
@@ -108,6 +110,18 @@ clonador/motor/ojos_hydrogen.py (v3.4): Hydrogen (CLI agy) mira capturas; Intern
 ------------------------------------------------------------------------------------------
 6. REGISTRO DE CAMBIOS (lo mas nuevo arriba)
 ------------------------------------------------------------------------------------------
+v4.0 (26/12/2026) · NOVA COMPLETA PARA LOS TRES SISTEMAS
+  - Orquestador: cuadrilla de sub-agentes (agents/ + nova_core/nova_cuadrilla.py). El hook exige encargo concreto y guias leidas.
+  - Hooks: atascos, escalera, alcance de la tarea, puerta de produccion, QA, paquetes inexistentes, modo arreglo. La
+    autoproteccion manda tambien sobre el agente externo y la libertad absoluta. Todo se ajusta en nova_hooks_config.json.
+  - Herramientas nuevas: qa, construccion, proyecto, proyectos, produccion, marca, 3d, openrouter, android_drive, video/edicion.
+  - Actualizador nuevo: manifiesto con Archivos/Previas/Retirados, ensayo, vuelta atras y mapa local. La 3.4.4 se actualiza sola
+    con su propio actualizador (adapters/puente).
+  - Nova Sync por repositorio Git PRIVADO (scripts/nova_sync_git.py). El de Google Drive sigue para quien ya lo tenga.
+  - macOS y Linux: nova_sesion.py hace lo de session_guard.ps1; lo ponen el instalador y el actualizador (launchd / systemd).
+  - Claves: lo pegado en el chat se retiene y se pregunta. Cofre local por sistema (claves.env); nova_claves.clave() lo lee.
+  - Pruebas: nova_core/probar.py (nucleo, en una casa temporal) y pruebas/instalador/correr.py. GitHub Actions: instalador.yml.
+
 v3.4.4 (30/11/2026) · INSTALADOR NUEVO: SOLO LO BASICO, COMPROBADO DE PUNTA A PUNTA
   ANTES: 8 preguntas seguidas en la consola (nombre, informe mensual, profesion, IA local, voz, Voz Live, claves,
     permisos del IDE) y nadie comprobaba que Antigravity cargara a Nova.

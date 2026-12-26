@@ -7,7 +7,7 @@
 echo "[NOVA GUARD] Verificando staging de Git antes del commit..."
 
 # 1. Comprobar archivos .env en staging
-# quotepath=off: con acentos en la ruta git la entrecomilla y se colaba; sin D: borrar un .env del repositorio SI se puede
+# 24/12: quotepath=off (con acentos en la ruta git la entrecomilla y se colaba); sin D: borrar un .env del repo SI se puede
 STAGED_ENV=$(git -c core.quotepath=off diff --cached --name-only --diff-filter=ACMR | grep -E "(\.env|\.env\.local|\.pem)$" || true)
 if [ -n "$STAGED_ENV" ]; then
     echo "========================================================================"
@@ -19,9 +19,9 @@ if [ -n "$STAGED_ENV" ]; then
 fi
 
 # 2. Comprobar consultas SQL suicidas: DELETE FROM sin WHERE
-# v3.3: solo las lineas que se ANADEN (+), como pre-commit-hook.sh. Antes tambien las borradas: quitar un texto que
-# explicaba el error frenaba el commit (falso positivo).
-# sin -S: distinguia mayusculas y dejaba pasar "delete from"
+# 26/11 (Claude): solo las lineas que se ANADEN (+), como pre-commit-hook.sh. Antes tambien las
+# borradas: quitar un texto que explicaba el error frenaba el commit (falso positivo).
+# 24/12: sin -S (distinguia mayusculas y dejaba pasar "delete from").
 DANGEROUS_SQL=$(git diff --cached | grep -E "^\+" | grep -v "^+++" | grep -iE "DELETE[[:space:]]+FROM[[:space:]]+[a-zA-Z0-9_]+[[:space:]]*;" || true)
 if [ -n "$DANGEROUS_SQL" ]; then
     echo "========================================================================"
@@ -36,8 +36,10 @@ if [ -n "$NOVA_PYTHON" ] && [ -x "$NOVA_PYTHON" ]; then
     PYTHON_EXE="$NOVA_PYTHON"
 elif [ -x "$HOME/.gemini/nova_env/Scripts/python.exe" ]; then
     PYTHON_EXE="$HOME/.gemini/nova_env/Scripts/python.exe"
+elif [ -x "$HOME/.gemini/nova_env/bin/python" ]; then
+    PYTHON_EXE="$HOME/.gemini/nova_env/bin/python"
 else
-    PYTHON_EXE=$(which python 2>/dev/null || which python3 2>/dev/null || echo "python")
+    PYTHON_EXE=$(command -v python3 2>/dev/null || command -v python 2>/dev/null || echo "python")
 fi
 "$PYTHON_EXE" "$HOME/.gemini/antigravity/scripts/security/entropy_secret_scanner.py" --staged
 SCAN_STATUS=$?
@@ -73,6 +75,16 @@ if [ -n "$GIT_DIR" ] && [ -f "$GIT_DIR/hooks/pre-commit" ]; then
         if [ $LOCAL_STATUS -ne 0 ]; then
             exit $LOCAL_STATUS
         fi
+    fi
+fi
+
+# 6. El hook que ya tenia el repositorio antes de instalar este (install_git_guard.py lo guarda, no lo pisa)
+ANTERIOR="$(dirname "$0")/pre-commit.antes-de-nova"
+if [ -f "$ANTERIOR" ]; then
+    if [ -x "$ANTERIOR" ]; then "$ANTERIOR" "$@"; else sh "$ANTERIOR" "$@"; fi
+    ANTERIOR_STATUS=$?
+    if [ $ANTERIOR_STATUS -ne 0 ]; then
+        exit $ANTERIOR_STATUS
     fi
 fi
 

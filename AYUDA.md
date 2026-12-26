@@ -3,7 +3,7 @@
 
 ```text
 ==========================================================================
-   NOVA COPILOT ENGINE - BIENVENIDA Y MAPA DE COMANDOS (125 SKILLS)
+   NOVA COPILOT ENGINE - BIENVENIDA Y MAPA DE COMANDOS (192 SKILLS)
    Creado por Saul Alexander Martinez Rivas (@Luaz2021)
 ==========================================================================
 ¡Hola! Soy Nova, tu copiloto tecnica y arquitecta de trinchera en Antigravity.
@@ -19,10 +19,11 @@ sobre tu rama activa y permiso primero antes de tocar tu terminal.
 | :--- | :--- |
 | `hola` / `continuamos` / `seguimos` | Lee el puente de sesion y `tasks.md` y retoma exactamente en la ultima frase respondiendo en 2-3 lineas ejecutivas. |
 | `/ayuda` o `ayuda` | Muestra este archivo estatico completo sin gastar tokens de salida (`6.0x`) redactando desde cero. |
-| `Nova, configura el sync` | **Nova Sync (varios equipos):** te guia paso a paso. Si no tienes Google Drive para escritorio te da el enlace oficial; luego crea la carpeta `Nova_Sync` en tu Drive (te pide permiso) y hace la primera pasada. En el 2o equipo deja tu Nova igual que la del 1o. Windows y Mac (Linux: con rclone). |
-| `Nova, sincroniza` | **Baja** de Drive lo nuevo. Nunca escribe en Drive. Si un archivo cambio en los dos equipos gana Drive y el tuyo queda al lado como `*.local-*`. En Windows corre solo al abrir Antigravity. |
-| `Nova, sube los cambios` | **Sube** a Drive lo que cambiaste aqui (lo UNICO que escribe en Drive). Si otro equipo subio algo mas nuevo, ese archivo queda bloqueado hasta que sincronices. En Windows corre solo al cerrar Antigravity. |
-| `Nova, deja este equipo igual que Drive` | **Espejo:** guarda una copia de lo distinto y deja este equipo identico a Drive (para un equipo desordenado). |
+| `Nova, configura el sync` | Prepara tu Nova para varios equipos con un repositorio privado tuyo de GitHub. Te guia o lo hace ella. |
+| `Nova, sincroniza` | Baja lo nuevo de tus otros equipos y lo junta con lo de aqui. En Windows corre solo al abrir Antigravity. |
+| `Nova, sube los cambios` | Sube lo que has cambiado en este equipo. En Windows corre solo al cerrar Antigravity. Las claves y los proyectos nunca se suben. |
+| `Nova, ¿como va el sync?` | Dice la ultima vez y si hay algo por decidir. |
+| `Nova, deja este equipo igual que Drive` | Solo si sigues con el Nova Sync antiguo de Google Drive: guarda copia de lo distinto y deja este equipo igual que Drive. |
 | `Nova` (en voz alta, Windows) | **Nova Voz Live:** dices "Nova" y hablas normal; te pregunta lo que falte y le pasa el encargo a Nova en Antigravity. Te avisa hablando al terminar y te pregunta los permisos por voz. Necesita `GEMINI_API_KEY` (gratis en AI Studio). El **monito flotante** va fuera de Antigravity: arrastralo donde quieras; clic derecho para apagar la voz. Se esconde con juegos a pantalla completa. |
 | `Nova, instala tu voz` | **Pack de voz (opcional):** Ayla (voz de Nova) y Marina (guardian y videos), generadas en tu equipo. Windows/Linux con GPU NVIDIA o Mac con chip Apple. Escribe en el chat *acepto la licencia de las voces* (`LICENCIA_VOCES.md`: solo para uso dentro de Nova) y Nova la instala. A mano en Windows: `powershell -ExecutionPolicy Bypass -File "%USERPROFILE%\.gemini\antigravity\herramientas\voz_clon\instalar.ps1"`; Mac/Linux: `sh ~/.gemini/antigravity/herramientas/voz_clon/instalar.sh` (y escribes ACEPTO). |
 | `Nova, revisate` | **Nova Doctor:** revisa y repara la instalacion (carpetas, skills, reglas automaticas, librerias, navegador). |
@@ -40,6 +41,9 @@ sobre tu rama activa y permiso primero antes de tocar tu terminal.
 | `Nova analiza este proyecto: [ruta]` | Triaje Read-Only en 60s y entrega del **Reporte Tanque de 7 Puntos** (Stack, UI Anti-Slop, a11y, SEO, Legal/RGPD, Ciberseguridad y Deploy 0 EUR). |
 | `te lo dejo en tus manos` | Activa el modo autonomo: ejecucion `1-Shot` consolidada, `unittest` en verde, Chaos QA y reporte final. |
 | `/director hazme una app de [idea]` (v3.3) | NOVA DIRECTOR: planos -> obra por fases -> inspeccion, sin ventanas y con tope de gasto. Pausa y te pregunta si falta algo. Necesita la CLI `agy`. |
+| `Hazme el anteproyecto de [idea]` (v4.0) | Flujo, pantallas y decisiones por escrito antes de programar. |
+| `Pasale el QA a esto` (v4.0) | QA por niveles: pruebas, recorrido como un cliente, accesibilidad, carga y movil. |
+| `Nova, pon el informe semanal` (v4.0) | Copia la automatizacion EN PAUSA; la activas tu en el panel de Automatizaciones de Antigravity. |
 | `Modo encargo [cliente]: ...` (v3.4) | Tipo de proyecto: `uni`, `prueba`, `cliente` o `trabajo`. En **cliente** y **trabajo** Nova monta la organizacion profesional (plantilla, fechas en Trello, mapa de zonas, despliegue, costes, incidentes con quien metio cada fallo); en **trabajo** solo sube a la rama asignada. |
 | `quiero una web para ...` (v3.4) | Cerebro de diseno: te entrevista (o decide con `--auto`), elige ADN, composicion y concepto, pone fotos (Google Flow por tu Brave, con TU cuenta) y pasa el detector de "cara de IA" antes de ensenarla. |
 | `hazlo tu` / `te doy permiso` (v3.3) | Modo ENCARGO (trabaja sola en su zona) / permiso para tocar lo protegido en ESTE mensaje (con copia). Los hooks, reglas y el Doctor nunca. |
@@ -57,6 +61,7 @@ sobre tu rama activa y permiso primero antes de tocar tu terminal.
 | `/compartir-skill [nombre]` | Empaqueta un `SKILL.md` creado o mejorado por el usuario y lo propone al Core oficial con etiqueta `skill-comunitaria` para revision y creditos de autor. |
 | `/enviar-informe` | Prepara el informe de aprendizaje (SOLO lecciones, servilleta nueva y TIPO de errores; sin rutas, correos ni claves) en `memory/informe_para_enviar.md`. Lo revisas, borras lo que quieras y, si dices que si, abre el formulario de GitHub (etiqueta `informe-uso`). Si aceptaste al instalar, Nova te lo propone una vez al mes. |
 | `/actualizar-nova` o *"Nova, busca actualizaciones"* / *"Nova, ¿hay actualizaciones?"* | Ejecuta `actualizar_nova.py` con backup preventivo, descarga skills/scripts nuevos y el Napkin oficial de Saul (`napkin_oficial.md`) sin tocar tus notas personales ni tareas. |
+| `actualizar_nova.py --ensayo` / `--volver` (v4.0) | Ver antes que cambiaria / volver a la version de antes. Si habias retocado un archivo de Nova, tu version queda guardada. |
 | *(Exclusivo Saul)* `revisa el buzon de la comunidad` | Escanea los issues recibidos (`buzon-creador`, `napkin-crowd`, `skill-comunitaria`), aplica el filtro forense de 4 puntos (KISS, Seguridad, SO, Originalidad) y presenta el resumen listo para aprobar. |
 
 ---

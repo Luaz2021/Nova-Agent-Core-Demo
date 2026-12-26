@@ -52,7 +52,7 @@
   }
 
   // ---- 12/11 (Claude) GUARDIAN DE CLAVES: una clave de API pegada NO llega a la nube. Se quita del texto, Python la
-  // guarda en el cofre (vault\google_cloud.env) y en el mensaje queda "[clave guardada en el cofre: NOMBRE]".
+  // pregunta en una ventana y en el mensaje queda "[clave retenida: NOMBRE ...]".
   const RE_CLAVE = /\b(sk-(?:gamma-|ant-|or-|proj-)?[A-Za-z0-9_-]{20,}|sk_[a-f0-9]{32,}|AIza[0-9A-Za-z_-]{30,}|(?:ghp|gho|ghs|ghu)_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|re_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}|gsk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|sb_(?:secret|publishable)_[A-Za-z0-9_-]{20,}|(?:sk|rk|pk)_live_[A-Za-z0-9]{20,}|xox[abprs]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16}|eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,})\b/g;
   // Claves sin prefijo conocido (Trello...): una tira larga de letras Y numeros pegada sola
   const RE_SUELTA = /^[A-Za-z0-9_\-]{32,}$/;

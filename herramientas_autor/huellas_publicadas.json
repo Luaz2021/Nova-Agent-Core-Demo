@@ -1,8 +1,12 @@
 {
+ "antigravity/almacen/PROCEDENCIA_SKILLS.md": [
+  "C89B70CEB0FE16C6"
+ ],
  "antigravity/almacen/biblioteca_web/.gitignore": [
   "DBFB85D3697AE837"
  ],
  "antigravity/almacen/biblioteca_web/LEEME.md": [
+  "451B76EE9A491367",
   "65FD63D0A660E326",
   "FD028173C5D2C5F2"
  ],
@@ -42,10 +46,14 @@
   "4DA11830A830797F"
  ],
  "antigravity/almacen/biblioteca_web/categorias/comercio/_categoria.json": [
+  "9F79F0EC7C228596",
   "B4693CC75034CD4D"
  ],
  "antigravity/almacen/biblioteca_web/categorias/comercio/tienda.json": [
   "B8823C0475028A7A"
+ ],
+ "antigravity/almacen/biblioteca_web/categorias/comercio/tienda_deportiva.json": [
+  "F14CDE7EEF9DFD27"
  ],
  "antigravity/almacen/biblioteca_web/categorias/deporte/_categoria.json": [
   "F9AA22D2DD468B58"
@@ -75,6 +83,7 @@
   "F05BC91198B1212A"
  ],
  "antigravity/almacen/biblioteca_web/categorias/hosteleria/_categoria.json": [
+  "1925BD34F2DAC925",
   "28EBE42BA7D104C0",
   "599BEEB2FB5C47F4"
  ],
@@ -83,6 +92,9 @@
  ],
  "antigravity/almacen/biblioteca_web/categorias/hosteleria/cafeteria.json": [
   "F486376E82D42338"
+ ],
+ "antigravity/almacen/biblioteca_web/categorias/hosteleria/chocolateria.json": [
+  "B31D229336BAF158"
  ],
  "antigravity/almacen/biblioteca_web/categorias/hosteleria/heladeria.json": [
   "DA614F91D13E0337"
@@ -144,7 +156,29 @@
   "ABF3B2DC47E7063E",
   "C60FB266B8F98EFC"
  ],
+ "antigravity/almacen/biblioteca_web/fichas/LEEME.md": [
+  "9D80D01DA9F31115"
+ ],
+ "antigravity/almacen/biblioteca_web/fichas/_indice.json": [
+  "031D09893207A760"
+ ],
+ "antigravity/almacen/biblioteca_web/fichas/_plantilla.json": [
+  "B240AB40B877B1A4"
+ ],
+ "antigravity/almacen/biblioteca_web/fichas/flores_bloom.json": [
+  "7FFFE9CDD048ED46"
+ ],
+ "antigravity/almacen/biblioteca_web/fichas/ropa_bagverse.json": [
+  "55FD143A6265A08F"
+ ],
+ "antigravity/almacen/biblioteca_web/fichas/smoothies_siplab.json": [
+  "7FB8CE78F8555CE0"
+ ],
+ "antigravity/almacen/biblioteca_web/fichas/zapatillas_strata.json": [
+  "6303BC7C91F05B17"
+ ],
  "antigravity/almacen/biblioteca_web/general/estilos/_meta.json": [
+  "0DE058ED85338C26",
   "E5F98C3694A5BEA3"
  ],
  "antigravity/almacen/biblioteca_web/general/estilos/bento.json": [
@@ -177,6 +211,15 @@
  "antigravity/almacen/biblioteca_web/general/estilos/deportivo.json": [
   "7858167FF03B7122"
  ],
+ "antigravity/almacen/biblioteca_web/general/estilos/ecom-campana.json": [
+  "BC58FC088BCB683A"
+ ],
+ "antigravity/almacen/biblioteca_web/general/estilos/ecom-premium.json": [
+  "BAED5D647C4C8517"
+ ],
+ "antigravity/almacen/biblioteca_web/general/estilos/ecom-tecnico.json": [
+  "3767EA394CFEA526"
+ ],
  "antigravity/almacen/biblioteca_web/general/estilos/editorial.json": [
   "00EB0836C6705ECE"
  ],
@@ -200,6 +243,7 @@
  ],
  "antigravity/almacen/biblioteca_web/general/estilos/galeria.json": [
   "4BF0FA96EB983160",
+  "C0637A3A482AB8AC",
   "FDE92096226D0030"
  ],
  "antigravity/almacen/biblioteca_web/general/estilos/gradiente-suave.json": [
@@ -233,7 +277,8 @@
   "64C55F15DBEAF75F"
  ],
  "antigravity/almacen/biblioteca_web/general/estilos/perfumeria.json": [
-  "410A520A252333F7"
+  "410A520A252333F7",
+  "D1463231644CAC07"
  ],
  "antigravity/almacen/biblioteca_web/general/estilos/portafolio.json": [
   "35E06FAF948AA346"
@@ -257,7 +302,8 @@
   "A6BC77A17A95F715"
  ],
  "antigravity/almacen/biblioteca_web/general/paletas.json": [
-  "85AE024B7E25BEB0"
+  "85AE024B7E25BEB0",
+  "9191079A853D34FC"
  ],
  "antigravity/almacen/biblioteca_web/iconos/LICENSE_lucide.txt": [
   "1E7290B35280A048"
@@ -327,6 +373,276 @@
   "8062B7D7D588CEA2",
   "BD0D04496633C06C"
  ],
+ "antigravity/almacen/biblioteca_web/recetario/LEEME.md": [
+  "0E35A5856C356BF6"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/_herramientas/capturar.py": [
+  "41D356C55211C9CB"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/escena_fija_capitulos/LEEME.md": [
+  "8BC4C8EDC8AB9E5F"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/escena_fija_capitulos/assets/eclair.webp": [
+  "8022096CB99899A9"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/escena_fija_capitulos/assets/grosella.webp": [
+  "9DC5428403BA1B1D"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/escena_fija_capitulos/assets/napolitana.webp": [
+  "5305CDB8A00540F9"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/escena_fija_capitulos/assets/tarta.webp": [
+  "C4A15AAF8674D51D"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/escena_fija_capitulos/codigo/escena.css": [
+  "61ACED8DBC068345"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/escena_fija_capitulos/codigo/escena.js": [
+  "C06D63A11DC28C1C"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/escena_fija_capitulos/demo.html": [
+  "678ACC80A269892D"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/escena_fija_capitulos/meta.json": [
+  "119E117B5F0ED1A4"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/LEEME.md": [
+  "A3908BAFE0DB44B8"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/assets/croissants_rejilla.webp": [
+  "6A753162D6318C12"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/assets/eclair.webp": [
+  "ACB30D32B817E535"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/assets/grosellas.webp": [
+  "22D05668DCA286EF"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/assets/macarons.webp": [
+  "919AF310EE392523"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/assets/madalenas.webp": [
+  "85AA66ACCDC7B97F"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/assets/pain_chocolat.webp": [
+  "12155701B1A0D4DA"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/assets/tarta_limon.webp": [
+  "75805EAB38FD25E6"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/assets/tartaletas_crema.webp": [
+  "352FFBECF3461E7D"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/codigo/pista_inercia.js": [
+  "30FDA28CB91C8CE9"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/demo.html": [
+  "19590AF2B3848280"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/galeria_webgl_inercia/meta.json": [
+  "A598ED8F98A7902A"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/indice.json": [
+  "CBC7F1C909BAAB56"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/letras_cineticas/LEEME.md": [
+  "01F6FE46695C07EA"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/letras_cineticas/codigo/letras3d.js": [
+  "D3F0B7CF79B0D2FC"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/letras_cineticas/demo.html": [
+  "D8AAC4091174509D"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/letras_cineticas/meta.json": [
+  "08A8E8549340DACE"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/particulas_producto/LEEME.md": [
+  "DC49EB13C56A00F4"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/particulas_producto/codigo/brasas_canvas.html": [
+  "684344322749F501"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/particulas_producto/demo.html": [
+  "619A027E41BB82FA"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/particulas_producto/meta.json": [
+  "37C543ECFBD03982"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/LEEME.md": [
+  "92BF37283BFB3187"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/assets/pieza_00.webp": [
+  "E9034ABE068E16B4"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/assets/pieza_01.webp": [
+  "56544595DF3A2C51"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/assets/pieza_02.webp": [
+  "065EBB9DDA6AA103"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/assets/pieza_03.webp": [
+  "138C8C08C02F411D"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/assets/pieza_04.webp": [
+  "4776B6005ED92B91"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/assets/pieza_05.webp": [
+  "3940E3A79D748662"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/assets/pieza_06.webp": [
+  "F33F6AF7E04D8A80"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/assets/pieza_07.webp": [
+  "CD4DE95D28153154"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/assets/principal.webp": [
+  "014FBCE87E670772"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/codigo/flotantes.js": [
+  "95764950822F5697"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/demo.html": [
+  "6A95F92157006DC7"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/piezas_flotantes_profundidad/meta.json": [
+  "FE1842CCAE4BF636"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/LEEME.md": [
+  "1010C278BAA9BC13"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/assets/espresso_vertido.webp": [
+  "E83995AEE2A5F630"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/assets/granos_tostados.webp": [
+  "F98EC54BAB655830"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/assets/molino.webp": [
+  "6275E16344E079CF"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/assets/ola_textura.webp": [
+  "703279F7C983624E"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/assets/poster.webp": [
+  "03F988FE5090B741"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/assets/tostado.mp4": [
+  "5D9A06CDD6156D32"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/codigo/cortina_liquida.css": [
+  "123067D0A1C62759"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/codigo/cortina_liquida.js": [
+  "BD378F6D68F5666E"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/codigo/revelado_inset.html": [
+  "71AB5B137DA89BDF"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/demo.html": [
+  "9D6B47A21F7180B2"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/revelado_mascara/meta.json": [
+  "3215A676357A767D"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/scroll_secuencia_canvas/LEEME.md": [
+  "2A4E6279BDCC37D8"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/scroll_secuencia_canvas/codigo/secuencia.css": [
+  "A24DE47453CD9247"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/scroll_secuencia_canvas/codigo/secuencia.html": [
+  "BAF2EE3B6860697E"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/scroll_secuencia_canvas/codigo/secuencia.js": [
+  "7B38B9678D2B8149"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/scroll_secuencia_canvas/demo.html": [
+  "EDD0B349252DCDD7"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/scroll_secuencia_canvas/meta.json": [
+  "B151548B1C878AC3"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/shader_velocidad/LEEME.md": [
+  "41869F521ECF9CDC"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/shader_velocidad/assets/barra.webp": [
+  "01D23FA41AC9C405"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/shader_velocidad/assets/coldbrew.webp": [
+  "9D2234FE7DCDF367"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/shader_velocidad/assets/espresso.webp": [
+  "7ED5D8A0BD9AEC92"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/shader_velocidad/assets/flatwhite.webp": [
+  "BA9BB2BCB8CBF3B6"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/shader_velocidad/assets/v60.webp": [
+  "7F8AFBDB1160A776"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/shader_velocidad/demo.html": [
+  "81EEAE42C59FA7BF"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/shader_velocidad/meta.json": [
+  "5E7B457C3E03FDCB"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/texto_detras_objeto/LEEME.md": [
+  "41B1813E4181FCB8"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/texto_detras_objeto/assets/cold_brew_nata.webp": [
+  "33C7FE25EAD1F98A"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/texto_detras_objeto/assets/latte_caramelo_frio.webp": [
+  "F30CA3C1AEC2DB09"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/texto_detras_objeto/assets/matcha_frio.webp": [
+  "24D2EC2083532474"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/texto_detras_objeto/codigo/texto_detras_objeto.html": [
+  "3824A02258D6F71A"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/texto_detras_objeto/demo.html": [
+  "C340B1A609AAE580"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/texto_detras_objeto/meta.json": [
+  "E851664094A5040F"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/transicion_view_transitions/LEEME.md": [
+  "8A8E7BB30484E5A5"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/transicion_view_transitions/assets/cold_brew_nata.webp": [
+  "585D7FCFE4C196CD"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/transicion_view_transitions/assets/frappe.webp": [
+  "42F3AED284C0DBF4"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/transicion_view_transitions/assets/latte_caliente.webp": [
+  "9A3FC7D9D6A74D75"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/transicion_view_transitions/assets/latte_caramelo_frio.webp": [
+  "367110F5E96112F4"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/transicion_view_transitions/assets/matcha_frio.webp": [
+  "77AA4E6FAEEFF44B"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/transicion_view_transitions/demo.html": [
+  "436324FEF0D524F2"
+ ],
+ "antigravity/almacen/biblioteca_web/recetario/transicion_view_transitions/meta.json": [
+  "1BBE591D27C001D6"
+ ],
+ "antigravity/almacen/biblioteca_web/referencias/LEEME.md": [
+  "5F90AB4A3D643D70"
+ ],
+ "antigravity/almacen/biblioteca_web/referencias/_herramientas/capturar_referencias.py": [
+  "72EEC6F96542A40A"
+ ],
+ "antigravity/almacen/biblioteca_web/referencias/indice.json": [
+  "00EFE2583EF618A1"
+ ],
+ "antigravity/almacen/biblioteca_web/referencias/panorama_awwwards_2026-12-01.md": [
+  "A9E8C5527B898372"
+ ],
  "antigravity/almacen/biblioteca_web/sistema.css": [
   "2AC6F4B2EF7615CE",
   "613B1B7D04CE0974",
@@ -336,8 +652,15 @@
   "5F1480D4B19338EB",
   "CECAFEFEB27389BD"
  ],
+ "antigravity/almacen/diseno/gusto_usuario.md": [
+  "A8DC09A564A08598"
+ ],
+ "antigravity/almacen/diseno/registro_firmas.json": [
+  "94EDB1533AF07198"
+ ],
  "antigravity/almacen/skills/_archivo/LEEME.md": [
-  "1F35A847B70A34A6"
+  "1F35A847B70A34A6",
+  "45BC9B5BB2822A69"
  ],
  "antigravity/almacen/skills/_archivo/env-drift-sentinel/SKILL.md": [
   "5A6EFAF897B4274A"
@@ -345,10 +668,14 @@
  "antigravity/almacen/skills/_archivo/gemini-cloud-sync/SKILL.md": [
   "2063607FBEE58955"
  ],
+ "antigravity/almacen/skills/agencia-marca/SKILL.md": [
+  "BABAA532E668ABA9"
+ ],
  "antigravity/almacen/skills/agent-introspection-debugging/SKILL.md": [
   "FFF7F445327F52B9"
  ],
  "antigravity/almacen/skills/agent-security-hardening/SKILL.md": [
+  "00D2EA6E9FA9EE63",
   "CE374B4BB2F1C39C"
  ],
  "antigravity/almacen/skills/agentic-engineering/SKILL.md": [
@@ -518,7 +845,8 @@
   "00330C023B892DA3"
  ],
  "antigravity/almacen/skills/autonomous-loops/SKILL.md": [
-  "32A11CE0CB59E5E9"
+  "32A11CE0CB59E5E9",
+  "E38CF8F3FD635E36"
  ],
  "antigravity/almacen/skills/backend-patterns/SKILL.md": [
   "9E553DFA63B69A02"
@@ -526,10 +854,14 @@
  "antigravity/almacen/skills/benchmark-optimization-loop/SKILL.md": [
   "6D59DD32E4C376A2"
  ],
+ "antigravity/almacen/skills/blender-5-studio/SKILL.md": [
+  "A859FC71DB1865BA"
+ ],
  "antigravity/almacen/skills/blockchain-security-foundry/SKILL.md": [
   "37926648709A1DD2"
  ],
  "antigravity/almacen/skills/brand-design/SKILL.md": [
+  "BDDEE2CD47752448",
   "D78FCE6FBFAF1A8F"
  ],
  "antigravity/almacen/skills/brand-design/examples/brand-manual.html": [
@@ -620,6 +952,7 @@
   "EAD7DC1EFC8DEC9B"
  ],
  "antigravity/almacen/skills/cursorrules-advisor/SKILL.md": [
+  "39E94845F20E93CD",
   "4FC6E5F3CD91EF49"
  ],
  "antigravity/almacen/skills/cursorrules-advisor/bundled-rules/anti-overengineering.mdc": [
@@ -694,29 +1027,84 @@
  "antigravity/almacen/skills/docker-patterns/SKILL.md": [
   "ED40AEE1805552F1"
  ],
+ "antigravity/almacen/skills/ecc-agent-patterns/SKILL.md": [
+  "C233D4E24AA203E3"
+ ],
+ "antigravity/almacen/skills/editorial-diagram-design/SKILL.md": [
+  "645911965AC0FEE9"
+ ],
  "antigravity/almacen/skills/embedded-robotics-maker/SKILL.md": [
   "3DBAED98FB4953CB"
  ],
+ "antigravity/almacen/skills/env-drift-sentinel/SKILL.md": [
+  "C11389E57D0A258B"
+ ],
+ "antigravity/almacen/skills/env-drift-sentinel/scripts/nombres_env.py": [
+  "64B2F71B19CACA77"
+ ],
+ "antigravity/almacen/skills/env-drift-sentinel/scripts/test_nombres_env.py": [
+  "3DD104C03039BFBE"
+ ],
  "antigravity/almacen/skills/estructura-proyectos/SKILL.md": [
   "19F9CF96EAFED1A7",
-  "2B69B0C475320834"
+  "2B69B0C475320834",
+  "A8D12F8BCAB5E7FE"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/.github/workflows/guardia-nova.yml.plantilla": [
+  "CDEB04A27E9CF11D"
  ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/AGENTS.md.plantilla": [
+  "476742ACA434C19C",
   "A8C941E91A52CFD3"
  ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/CLAUDE.md.plantilla": [
   "336CC4FBF19BEAAD"
  ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/CODEOWNERS.plantilla": [
+  "BA51357C0485356F"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/DOCUMENTACION.md.plantilla": [
+  "C53F746BBDEA3D5E"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/ESTADO.md.plantilla": [
+  "75757E5792C746F9"
+ ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/GEMINI.md.plantilla": [
   "336CC4FBF19BEAAD"
  ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/LEEME_PLANTILLA.md": [
+  "426EF6B03121BC4F",
   "DFBC7DD464799A12"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/PLANO.md.plantilla": [
+  "F9AD6CA6F92B6137"
  ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/README.md": [
   "143617D38DA47CE2"
  ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/01-PRD-S.md": [
+  "E90B2DEBED499AD9"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/01-PRD.md": [
+  "4F752BF289AC7268"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/01-aceptacion.md": [
+  "84E54AE76686A2AD"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/02-LEEME.md": [
+  "B537A9B0BE40DD75"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/02-amenazas-STRIDE.md": [
+  "D3B3C38EB6A63F9D"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/02-contrato-api.md": [
+  "934528ACE031C44E"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/02-modelo-datos.md": [
+  "F43EE8FEE204CF13"
+ ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/COSTES.md": [
+  "0681F99EC99F3016",
   "3C2D48FA5C252603"
  ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/ENTREGAS.md": [
@@ -735,10 +1123,12 @@
   "33DCFAF0DB681974"
  ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/incidentes/0000-plantilla.md": [
+  "47E12711959EE2B9",
   "865682A204BD6EF4"
  ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/incidentes/README.md": [
-  "AC240708DEDC4BB0"
+  "AC240708DEDC4BB0",
+  "B55CBF71FCC83624"
  ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/docs/specs/0000-plantilla.md": [
   "238A73874F4C1904"
@@ -751,6 +1141,123 @@
  ],
  "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/extras/gitignore.txt": [
   "DF0FF6ABEFCAACE1"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/pre-commit.plantilla": [
+  "3CA8635086D7D653"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/LEEME.md": [
+  "7A6CE90B43FA9D95"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/docs/05-vuelta-atras.md": [
+  "1378B97623C9BC12"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/node/.dockerignore": [
+  "54630538E0901843"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/node/.env.example": [
+  "9BE05DD7B97A661A"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/node/.github/workflows/ci.yml": [
+  "B4DD60A6C20322B8"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/node/Dockerfile": [
+  "6777313DFD93BFD8"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/node/docker-compose.yml": [
+  "27C1F43AB744EB98"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/node/package-lock.json": [
+  "FA9EA340E1EA7D2A"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/node/package.json": [
+  "4AFE14B2E9ED14DA"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/node/src/server.js": [
+  "06A562329B3339B0"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/node/test/health.test.js": [
+  "54C086293E106A05"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/.dockerignore": [
+  "FBCD2FC1148FCA02"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/.env.example": [
+  "31B440AF5588DCD1"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/.github/workflows/ci.yml": [
+  "2D81018205ED864B"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/Dockerfile": [
+  "A360328658A66C3B"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/app/__init__.py": [
+  "E3B0C44298FC1C14"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/app/main.py": [
+  "1D1168B1C4260132"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/docker-compose.yml": [
+  "EC4E81F341E3B4EB"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/requirements-dev.txt": [
+  "56EBC71FA9651C9F"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/requirements.txt": [
+  "5C6B4FEEC17E416B"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/tests/test_health.py": [
+  "A329D1DD89098DEF"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/backups/backup_mariadb.sh": [
+  "5286BC1FC7D224D8"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/backups/backup_postgres.sh": [
+  "86596D37B9383B2D"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/backups/restaurar_prueba.sh": [
+  "24A75436153D7E08"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/backups/restaurar_prueba_mariadb.sh": [
+  "A97B700280F195FB"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/docs/06-backups.md": [
+  "4803BCD82BF2E65F"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/docs/06-runbooks.md": [
+  "F038A1F2E319CFF6"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/docs/07-postmortem.md": [
+  "C5DF88319152534A"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/docs/07-slo.md": [
+  "F1FCCC0C7DC7CEEB"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/logs/node/logging_json.js": [
+  "2BDABC18A0BF9571"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/logs/python/logging_json.py": [
+  "F0D702EEEEB7ECED"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/tests/prueba_real_docker.sh": [
+  "CA8806D05CA2348A"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/tests/prueba_real_docker_mariadb.sh": [
+  "E9852E399560D58E"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/tests/test_backups_con_dobles.sh": [
+  "116D48169C2BF7FA"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/tests/test_backups_mariadb_con_dobles.sh": [
+  "147685B66AD14740"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/tests/test_logging_json.py": [
+  "868646CA594CE0A7"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/tests/test_logging_json.test.js": [
+  "A944C0F90BFA5B6B"
+ ],
+ "antigravity/almacen/skills/estructura-proyectos/plantillas_produccion/tests/test_revisar_produccion.py": [
+  "4F03DD2EA3394AA6"
  ],
  "antigravity/almacen/skills/fastapi-patterns/SKILL.md": [
   "EAFB7FB4990BF1EF"
@@ -769,6 +1276,9 @@
  ],
  "antigravity/almacen/skills/flagship-saas-experimental-patterns/SKILL.md": [
   "64172F093F3F2218"
+ ],
+ "antigravity/almacen/skills/flet-crossplatform-app/SKILL.md": [
+  "3A7DEDBE9130D68F"
  ],
  "antigravity/almacen/skills/flutter-dart-core/SKILL.md": [
   "3750D61EDD50C323"
@@ -1761,6 +2271,7 @@
   "7F1498C4D8A282D7"
  ],
  "antigravity/almacen/skills/gemini-brave-sentinel/SKILL.md": [
+  "058EC97B23B9B643",
   "0979C8919536DD09",
   "AB630B8772A59120"
  ],
@@ -1769,6 +2280,9 @@
  ],
  "antigravity/almacen/skills/gemini-clean-architecture/SKILL.md": [
   "59ACE36B7CF39183"
+ ],
+ "antigravity/almacen/skills/gemini-cloud-sync/SKILL.md": [
+  "11757FAE21D3FB0D"
  ],
  "antigravity/almacen/skills/gemini-concise-clean-code/SKILL.md": [
   "75114B43B69D2724"
@@ -1782,6 +2296,7 @@
  ],
  "antigravity/almacen/skills/gemini-daily-briefing/SKILL.md": [
   "49937F5D0267DA4F",
+  "61B6667165C970D6",
   "DF9C408041774D73",
   "FE1B6ED9C86FE063"
  ],
@@ -1793,13 +2308,15 @@
  ],
  "antigravity/almacen/skills/gemini-git-guardian/scripts/pre-commit": [
   "C3B8A7A37A173D60",
-  "CA398C242F4895B1"
+  "CA398C242F4895B1",
+  "EC5F2577CC6E531A"
  ],
  "antigravity/almacen/skills/gemini-git-guardian/scripts/pre-commit-hook.sh": [
   "4D85FF50CF00BA18"
  ],
  "antigravity/almacen/skills/gemini-humanizer-prose/SKILL.md": [
   "001ECBF72465EAD2",
+  "A74FF2D05E3BB35D",
   "B5CC0FE36D6CC210"
  ],
  "antigravity/almacen/skills/gemini-lecture-transcriber/SKILL.md": [
@@ -1810,7 +2327,8 @@
   "97A910CD328D9CA0"
  ],
  "antigravity/almacen/skills/gemini-lecture-transcriber/scripts/transcribe.py": [
-  "74B7BD470E3A2824"
+  "74B7BD470E3A2824",
+  "A306E6C3DD8C1ACB"
  ],
  "antigravity/almacen/skills/gemini-lecture-transcriber/scripts/transcribir.py": [
   "6D2C628B35C7DC45"
@@ -1840,7 +2358,8 @@
   "92D18810FF039C53"
  ],
  "antigravity/almacen/skills/gemini-military-cybersec/SKILL.md": [
-  "5CD72A39D75BF24C"
+  "5CD72A39D75BF24C",
+  "8048D4D60A75B7E0"
  ],
  "antigravity/almacen/skills/gemini-motion-artifacts/SKILL.md": [
   "0921F0AF71A969C7"
@@ -1895,7 +2414,11 @@
   "20356CA43AC48124",
   "9BAE69577A7731ED"
  ],
+ "antigravity/almacen/skills/gemini-owasp-sentinel/MATRIZ_OWASP.md": [
+  "E2E023A6AC670382"
+ ],
  "antigravity/almacen/skills/gemini-owasp-sentinel/SKILL.md": [
+  "15E71117FE157B0D",
   "2E5984D6D61A3AAF"
  ],
  "antigravity/almacen/skills/gemini-playwright-tester/SKILL.md": [
@@ -1954,7 +2477,8 @@
   "4CDBFFE95FA790BE"
  ],
  "antigravity/almacen/skills/gemini-stride-security/SKILL.md": [
-  "0E73D69906F39689"
+  "0E73D69906F39689",
+  "FD82AB648E34CFC0"
  ],
  "antigravity/almacen/skills/gemini-supabase-security/SKILL.md": [
   "0CADCC4A165E6A50"
@@ -2106,6 +2630,9 @@
  "antigravity/almacen/skills/generative-media-director/references/free-generative-arsenal.md": [
   "62A5A7909490F243"
  ],
+ "antigravity/almacen/skills/growth-cro-copywriting/SKILL.md": [
+  "62AE1944D36B2F72"
+ ],
  "antigravity/almacen/skills/gsap-core/SKILL.md": [
   "F5669F5CFCBEE890"
  ],
@@ -2164,16 +2691,19 @@
   "9177FBC43B3DD9E0"
  ],
  "antigravity/almacen/skills/ig-audience-insights/SKILL.md": [
+  "0552048E89A5D6DE",
   "22E06911ABEB9EB7"
  ],
  "antigravity/almacen/skills/ig-caption-writer/SKILL.md": [
+  "7563373A75061DBC",
   "76361BC417A63F04"
  ],
  "antigravity/almacen/skills/ig-caption-writer/references/caption-checklist.md": [
   "96EAE37731054360"
  ],
  "antigravity/almacen/skills/ig-carousel-planner/SKILL.md": [
-  "0184021015D8F3FD"
+  "0184021015D8F3FD",
+  "7471B5D73966D344"
  ],
  "antigravity/almacen/skills/ig-carousel-planner/references/slide-architecture.md": [
   "2F023BE7465BFF48"
@@ -2188,12 +2718,14 @@
   "7E42B6AE43D558EF"
  ],
  "antigravity/almacen/skills/ig-hashtag-strategist/SKILL.md": [
-  "41D11409077BF75C"
+  "41D11409077BF75C",
+  "773071E1516DA20D"
  ],
  "antigravity/almacen/skills/ig-hashtag-strategist/references/sourcing-tactics.md": [
   "7E7BB22511359618"
  ],
  "antigravity/almacen/skills/ig-hook-extractor/SKILL.md": [
+  "1FCD6C11B08A05EE",
   "6682459ADBF00798"
  ],
  "antigravity/almacen/skills/ig-hook-extractor/references/classification-rules.md": [
@@ -2203,6 +2735,7 @@
   "FC06191A275ABFA8"
  ],
  "antigravity/almacen/skills/ig-humanizer/SKILL.md": [
+  "701D1E0E7F44D04C",
   "C2BDF52F553B67E6"
  ],
  "antigravity/almacen/skills/ig-humanizer/references/audit-checklist.md": [
@@ -2227,10 +2760,12 @@
   "6E12A2169B0FA925"
  ],
  "antigravity/almacen/skills/ig-repurposer/SKILL.md": [
+  "4020D125CCD0A2C0",
   "7A528B47B4081624"
  ],
  "antigravity/almacen/skills/instagram-common/SKILL.md": [
-  "2DB31D0BB299AC00"
+  "2DB31D0BB299AC00",
+  "D19FA6F95328B1FF"
  ],
  "antigravity/almacen/skills/instagram-common/references/algorithm-heuristics.md": [
   "332979BAA0297CA0"
@@ -2262,17 +2797,60 @@
  "antigravity/almacen/skills/java-swing-windowbuilder/SKILL.md": [
   "B2BD6F299081AE57"
  ],
+ "antigravity/almacen/skills/karpathy-ponytail-craft/SKILL.md": [
+  "B65E5A26B950BF4C"
+ ],
+ "antigravity/almacen/skills/laravel-php/SKILL.md": [
+  "061AB6BA9610074D"
+ ],
  "antigravity/almacen/skills/logo-brief-writer/SKILL.md": [
   "EB5C57588C6490A7"
  ],
  "antigravity/almacen/skills/logo-brief-writer/references/ai-logo-prompts.md": [
   "7B62F49D574577CA"
  ],
+ "antigravity/almacen/skills/mantenimiento-clientes/ACTUALIZACIONES.md": [
+  "40F4922448AB20F5"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/COPIAS_PROBADAS.md": [
+  "9273CFE638FC5E29"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/GOLIVE.md": [
+  "DF5DA57A8ADB8BE7"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/MONITORIZACION_BARATA.md": [
+  "149E22A7DF0360B7"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/RECETA_PLESK_SIN_SSH.md": [
+  "79BF9E36F671F8A1"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/RUNBOOK_INCIDENTES.md": [
+  "6B4F65D53D32E471"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/SKILL.md": [
+  "12347293BD27521B"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/plantillas/SLA_mantenimiento.md": [
+  "DBC3DCB542ACD1C8"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/plantillas/guion_contrato_mantenimiento.json": [
+  "2D1B7F21DC3CDBB1"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/plantillas/informe_mensual_cliente.md": [
+  "2AB7E04248B765E8"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/plantillas/mantenimiento.json": [
+  "49795D64E26AF7EA"
+ ],
+ "antigravity/almacen/skills/mantenimiento-clientes/plantillas/vigilancia.json": [
+  "910FB9FD61B83D65"
+ ],
  "antigravity/almacen/skills/mcp-server-ppt/SKILL.md": [
   "929764B86F4BBD0A"
  ],
  "antigravity/almacen/skills/mobile-security-masvs/SKILL.md": [
-  "D9A6423D8A18FAC5"
+  "D9A6423D8A18FAC5",
+  "FA62F2948A52FF71"
  ],
  "antigravity/almacen/skills/moodboard-builder/SKILL.md": [
   "E37334BCB4FC1F3F"
@@ -2331,17 +2909,37 @@
  "antigravity/almacen/skills/nextjs-turbopack/SKILL.md": [
   "048FB3FFDB7E3E88"
  ],
+ "antigravity/almacen/skills/nova-anteproyecto/SKILL.md": [
+  "C8F3AE657AE37654"
+ ],
  "antigravity/almacen/skills/nova-awake-sentinel/SKILL.md": [
   "B9AA5A7A6F197499"
  ],
  "antigravity/almacen/skills/nova-community-feedback/SKILL.md": [
   "94A20F5C7F0DD95B"
  ],
+ "antigravity/almacen/skills/nova-construccion/SKILL.md": [
+  "F952D67DA24E8657"
+ ],
+ "antigravity/almacen/skills/nova-diseno-estudio/SKILL.md": [
+  "F614401BAB4942B0"
+ ],
  "antigravity/almacen/skills/nova-piramide/SKILL.md": [
+  "221539F606901C48",
   "B70156F2F43B9F7F"
  ],
  "antigravity/almacen/skills/nova-web-director/SKILL.md": [
-  "6DDD4291C41233CA"
+  "6DDD4291C41233CA",
+  "829F8D5FB7C87867"
+ ],
+ "antigravity/almacen/skills/osmani-web-engineering/SKILL.md": [
+  "7CEA35E04F0A4DD4"
+ ],
+ "antigravity/almacen/skills/pocock-ts-engineering/SKILL.md": [
+  "B9EDE9DBDBA2A2DA"
+ ],
+ "antigravity/almacen/skills/polyhaven-assets/SKILL.md": [
+  "347D6BAFD04CEA02"
  ],
  "antigravity/almacen/skills/ppt-master/SKILL.md": [
   "50848B00419222DF"
@@ -2352,17 +2950,32 @@
  "antigravity/almacen/skills/production-audit/SKILL.md": [
   "397AF812D1834DC2"
  ],
+ "antigravity/almacen/skills/proveedores-cloud/SKILL.md": [
+  "209F20EC4CF8C885"
+ ],
+ "antigravity/almacen/skills/proveedores-cloud/proveedores.json": [
+  "3BB956C10CC27971"
+ ],
+ "antigravity/almacen/skills/proveedores-cloud/proveedores.py": [
+  "D66C7438B4398EFB"
+ ],
+ "antigravity/almacen/skills/proveedores-cloud/test_proveedores.py": [
+  "9BAFA8B2E34306C2"
+ ],
  "antigravity/almacen/skills/react-native-expo/SKILL.md": [
   "75E554755DDF8BF1"
  ],
  "antigravity/almacen/skills/react-patterns/SKILL.md": [
+  "4EA18454747B54AB",
   "ED0BE18BCE0B785C"
  ],
  "antigravity/almacen/skills/react-performance/SKILL.md": [
-  "228863940FB904D5"
+  "228863940FB904D5",
+  "D945F586EAB8AF6B"
  ],
  "antigravity/almacen/skills/react-testing/SKILL.md": [
-  "021C09ADEE818C78"
+  "021C09ADEE818C78",
+  "2E0BD7844D4E6083"
  ],
  "antigravity/almacen/skills/remotion-video-agent/SKILL.md": [
   "DE64CB7BA950D2D0"
@@ -2460,8 +3073,14 @@
  "antigravity/almacen/skills/security-audit-cloudflare/validate-findings.cjs": [
   "E85F232E36BFAC0F"
  ],
+ "antigravity/almacen/skills/seguridad-multilenguaje/SKILL.md": [
+  "0B2F287060A3AB93"
+ ],
  "antigravity/almacen/skills/site-motion-excellence-director/SKILL.md": [
   "CD8E69B36EF73A26"
+ ],
+ "antigravity/almacen/skills/social-research-radar/SKILL.md": [
+  "C60C26B759259649"
  ],
  "antigravity/almacen/skills/spring-boot-scaffolding/FUENTE.md": [
   "A66E6BF849804B7C"
@@ -2544,6 +3163,12 @@
  "antigravity/almacen/skills/spring-rest-api-conventions/templates/PageResponse.java": [
   "2ADE1B18DEADD59A"
  ],
+ "antigravity/almacen/skills/store-publishing-compliance/SKILL.md": [
+  "F69A91EDE030E0DF"
+ ],
+ "antigravity/almacen/skills/store-publishing-compliance/references/rechazos-reales-foros.md": [
+  "709C144660BFBAA3"
+ ],
  "antigravity/almacen/skills/swiss-kinetic-typography-grid/SKILL.md": [
   "0330F808B1B8282F"
  ],
@@ -2575,6 +3200,7 @@
   "D202E8ED7ADDB97A"
  ],
  "antigravity/almacen/skills/web-seo-mastery/SKILL.md": [
+  "22405DE7A66D2DB7",
   "9BA98ABCA4B2C55E"
  ],
  "antigravity/almacen/skills/webgl-shaders-postprocessing/SKILL.md": [
@@ -2583,16 +3209,47 @@
  "antigravity/almacen/skills/zero-token-scraper-forge/SKILL.md": [
   "7B472D652379828F"
  ],
+ "antigravity/automatizaciones/LEEME.md": [
+  "F787D030C12CF4EC"
+ ],
+ "antigravity/automatizaciones/plantillas/informe_mensual_cliente/LEEME.md": [
+  "2E837E6F1BFBDD04"
+ ],
+ "antigravity/automatizaciones/plantillas/informe_mensual_cliente/sidecar.json": [
+  "0CC32559A3C273E3"
+ ],
+ "antigravity/automatizaciones/plantillas/informe_semanal/LEEME.md": [
+  "9909B9F02D6D93C0"
+ ],
+ "antigravity/automatizaciones/plantillas/informe_semanal/sidecar.json": [
+  "C327FC75CD83BE42"
+ ],
+ "antigravity/automatizaciones/plantillas/revision_mensual/LEEME.md": [
+  "23141E5B67C2EC32"
+ ],
+ "antigravity/automatizaciones/plantillas/revision_mensual/sidecar.json": [
+  "CE48A85CABC850B7"
+ ],
+ "antigravity/automatizaciones/prueba_hooks/LEEME.md": [
+  "434E118AB98E11E3"
+ ],
+ "antigravity/automatizaciones/prueba_hooks/sidecar.json": [
+  "D31EDF5A38D277E5"
+ ],
  "antigravity/clonador/LEEME.md": [
+  "86C502594B1F59B7",
   "E1219504670B206E"
  ],
  "antigravity/clonador/herramientas/exportar_jsx.py": [
+  "605086BBEA056159",
   "89D3A55C5B509BA1"
  ],
  "antigravity/clonador/herramientas/exportar_react.py": [
-  "3BE124D0F14F39AC"
+  "3BE124D0F14F39AC",
+  "ECD3213A0C3DABC8"
  ],
  "antigravity/clonador/herramientas/revision/LEEME.md": [
+  "AEDFA5C9B9F669DA",
   "AF195BD66401AEB3"
  ],
  "antigravity/clonador/herramientas/revision/careo.py": [
@@ -2611,10 +3268,12 @@
  ],
  "antigravity/clonador/motor/1_ANALIZAR.bat": [
   "0DDC422536B4EEDF",
+  "5182EC9D6CB14CCF",
   "BF74979803FDBC8E",
   "FBEB92C7394BC459"
  ],
  "antigravity/clonador/motor/1_ANALIZAR.sh": [
+  "BE522BA83C3EFDB5",
   "C11168C5D08942BF"
  ],
  "antigravity/clonador/motor/2_CREAR.bat": [
@@ -2627,22 +3286,26 @@
  ],
  "antigravity/clonador/motor/3_VERIFICAR.bat": [
   "2E5D69A264CC5BCB",
+  "9DAA94451FF4BAC8",
   "B92EE5CE717C9FD7",
   "EAD5F8F93122689E"
  ],
  "antigravity/clonador/motor/3_VERIFICAR.sh": [
+  "1B6CA7D82A3C9B9C",
   "90E3039E9E918221"
  ],
  "antigravity/clonador/motor/CLONAR.bat": [
   "0E3464289031EAFE",
   "4673AA0F5BCA6D12",
+  "9273CA97A6FDB910",
   "D74C80679AF175A7"
  ],
  "antigravity/clonador/motor/CLONAR.command": [
   "BA738A0163432AA0"
  ],
  "antigravity/clonador/motor/CLONAR.sh": [
-  "2782F215339433FE"
+  "2782F215339433FE",
+  "AAD34EC95E9D331F"
  ],
  "antigravity/clonador/motor/ERRORES_QWEN.txt": [
   "4F7D30C4251FF3C5"
@@ -2651,18 +3314,22 @@
   "5AE0D6F2075EF125"
  ],
  "antigravity/clonador/motor/LEEME.txt": [
+  "D1A2959CC61F0547",
   "FBDDA207E4A5247C"
  ],
  "antigravity/clonador/motor/_comun.sh": [
-  "CB2F32CD41249BB1"
+  "CB2F32CD41249BB1",
+  "DB1ECCDF971A5E4F"
  ],
  "antigravity/clonador/motor/analizar.py": [
   "2090D516AD7CE149",
+  "905B675806CDAB0D",
   "BA49DDBCB10F2DFC"
  ],
  "antigravity/clonador/motor/auto_planos.py": [
   "228127B7480D1D4A",
-  "AD184C3376582088"
+  "AD184C3376582088",
+  "C78D5112411D38BB"
  ],
  "antigravity/clonador/motor/autopsia_collector.py": [
   "73AB69DEDC5569CA"
@@ -2670,7 +3337,8 @@
  "antigravity/clonador/motor/capturar.py": [
   "3187DB9B8563AB2B",
   "48F392DF4EEDF0D8",
-  "B9A17B9D6105CFDC"
+  "B9A17B9D6105CFDC",
+  "C80D27F297F5EA34"
  ],
  "antigravity/clonador/motor/clon-interacciones.js": [
   "83D1DAEC33D683D2"
@@ -2678,17 +3346,21 @@
  "antigravity/clonador/motor/clonar.py": [
   "1B7607ADA6B33C5A",
   "33E8A0013EE1F884",
-  "48254E576F9D3E8B"
+  "48254E576F9D3E8B",
+  "EF109C3ACD515BBA"
  ],
  "antigravity/clonador/motor/comparar.py": [
   "439606A26ACF867A",
-  "5B4522A214BB8A5C"
+  "5B4522A214BB8A5C",
+  "DC00E803E12B7279"
  ],
  "antigravity/clonador/motor/comprimir_para_nova.py": [
+  "2449E17E5CF698F4",
   "2C745918636EDBA4",
   "D7897055089E76AA"
  ],
  "antigravity/clonador/motor/construir.py": [
+  "0CFFDEF72AD33243",
   "3FF6790B86CF7B6E"
  ],
  "antigravity/clonador/motor/convertir.py": [
@@ -2697,19 +3369,23 @@
  ],
  "antigravity/clonador/motor/crear.py": [
   "93A562AFBB4DD7E3",
+  "CC0100DE66CCB5FE",
   "D129B9C09DEC3D78"
  ],
  "antigravity/clonador/motor/crear_cero.py": [
   "593C6D078A74F7C2"
  ],
  "antigravity/clonador/motor/diseccionar.py": [
-  "852190AF1F4F3E2E"
+  "852190AF1F4F3E2E",
+  "F1065D04A2CF26A5"
  ],
  "antigravity/clonador/motor/explorador_dinamico.py": [
   "3907DC9B50F23226",
-  "4FC58789E3F4F5E1"
+  "4FC58789E3F4F5E1",
+  "6AB929AAD21C6B71"
  ],
  "antigravity/clonador/motor/extraer.py": [
+  "4A5DFE4578D90914",
   "58A32DB9A7940046",
   "B3BA43C4FBBD61C2",
   "F899A2BB3BF11901"
@@ -2757,10 +3433,12 @@
  ],
  "antigravity/clonador/motor/interacciones.py": [
   "40983FB0C8D7E4A7",
+  "7E1B79104B1499B9",
   "A3CBD9C204646D4F"
  ],
  "antigravity/clonador/motor/lote.py": [
   "591D42A6D30A9E49",
+  "E042CCF3474983C1",
   "F1AB434BE1ECE825"
  ],
  "antigravity/clonador/motor/lote.txt": [
@@ -2776,54 +3454,102 @@
   "8A60E8B14EAAF2B0"
  ],
  "antigravity/clonador/motor/ojos_hydrogen.py": [
-  "41048AA30E853B7E"
+  "41048AA30E853B7E",
+  "A129C6D542B4936A"
  ],
  "antigravity/clonador/motor/ordenes.py": [
   "0763A6AF5A3E67D8",
+  "AE74A64BC721CDF8",
   "BEB1FDB9EDE37DC0"
  ],
  "antigravity/clonador/motor/probar_guia.py": [
   "B5FB1A96E925078E"
  ],
  "antigravity/clonador/motor/probar_interacciones.py": [
-  "0DC2EF7FD687A9BD"
+  "0DC2EF7FD687A9BD",
+  "7A1B339FE494BE2E"
  ],
  "antigravity/clonador/motor/pruebas/demo_variantes.html": [
   "45A83363BC9F46D9"
  ],
  "antigravity/clonador/motor/puente_interactividad.py": [
-  "9775EAF252CCB56B"
+  "9775EAF252CCB56B",
+  "E283C1B1F390B6AB"
+ ],
+ "antigravity/clonador/motor/radar.py": [
+  "29573182D640503A"
  ],
  "antigravity/clonador/motor/reintentar.txt": [
   "4E83FEF91DCF7034"
+ ],
+ "antigravity/clonador/motor/rutas_clon.py": [
+  "3D9A21ED5F60278A"
  ],
  "antigravity/clonador/motor/url.txt": [
   "2F7F73451A79B703"
  ],
  "antigravity/clonador/motor/verificar.py": [
   "0EF6F30EB3288800",
-  "89EB076E8C5AB2D6"
+  "89EB076E8C5AB2D6",
+  "A8EE299A95AC1E00"
  ],
  "antigravity/clonador/motor/vigilante.py": [
+  "871C0E1400B1CE6B",
   "B8E3B2214727A5CD"
+ ],
+ "antigravity/clonador/test_clonador_web.py": [
+  "B63AFA5560FD62A0"
  ],
  "antigravity/herramientas/.nova_protegido": [
   "79791A9441732A29",
   "F7B4FAA595910B19"
  ],
+ "antigravity/herramientas/3d/LEEME.md": [
+  "C29D02CBC4D0D5A0"
+ ],
+ "antigravity/herramientas/3d/blender_gn_builder.py": [
+  "659E19F8935DBD1F"
+ ],
+ "antigravity/herramientas/3d/ejemplos/gn_pedestal_parametrico.json": [
+  "B07F39407E51E2BF"
+ ],
+ "antigravity/herramientas/3d/mcp_blender/instalar_blender_mcp.py": [
+  "A01E2E361AE84522"
+ ],
+ "antigravity/herramientas/3d/mcp_blender/mcp_blender_propuesta.json": [
+  "CF3EA5E93C62D809"
+ ],
+ "antigravity/herramientas/3d/polyhaven_cli.py": [
+  "8AC3BDB605645884"
+ ],
+ "antigravity/herramientas/3d/test_3d.py": [
+  "07F7FAD4D8E72098"
+ ],
  "antigravity/herramientas/LEEME.md": [
   "5549C45B6389FD07",
   "86C864E76FEF0AC5",
+  "9846705A297D6BDD",
   "A720D47A6759B8A4",
   "C40A6D571AE3D918",
   "C66FB6852CF4ABEB",
   "F70C2FA9813D267D"
  ],
+ "antigravity/herramientas/android_drive/LEEME.md": [
+  "8701654C6BC80076"
+ ],
+ "antigravity/herramientas/android_drive/arreglar_proyecto.py": [
+  "17053D6C87A39098"
+ ],
+ "antigravity/herramientas/android_drive/test_arreglar_proyecto.py": [
+  "5003F0273E748B0D"
+ ],
  "antigravity/herramientas/api_xray/README.md": [
+  "5B19A0505EA6CABB",
   "AE477975EC6156B3"
  ],
  "antigravity/herramientas/api_xray/api_xray.py": [
-  "15417F0AB40BD6F5"
+  "15417F0AB40BD6F5",
+  "B8CAF73CCD9C3EEB"
  ],
  "antigravity/herramientas/api_xray/core/__init__.py": [
   "74CA5062048E1E28"
@@ -2832,7 +3558,11 @@
   "43F8025CA760EB8F"
  ],
  "antigravity/herramientas/api_xray/core/exporter.py": [
+  "8DF5A8FD907359B7",
   "A8AB49D35BF62769"
+ ],
+ "antigravity/herramientas/api_xray/core/fuente_local.py": [
+  "C748A6DA2EB59732"
  ],
  "antigravity/herramientas/api_xray/core/http_probe.py": [
   "E9F2553D534A4AC2"
@@ -2844,6 +3574,7 @@
   "BA63A420F5E509E2"
  ],
  "antigravity/herramientas/api_xray/ejecutar_api_xray.bat": [
+  "32438A7FD394F73B",
   "D10443CF2917FC83"
  ],
  "antigravity/herramientas/api_xray/ejecutar_api_xray.command": [
@@ -2856,12 +3587,15 @@
   "D4EBE3939A6321E6"
  ],
  "antigravity/herramientas/api_xray/server.py": [
-  "73F59212BC390ACA"
+  "73F59212BC390ACA",
+  "E8EB1516889DDDF5"
  ],
  "antigravity/herramientas/api_xray/static/index.html": [
+  "1E41E745FB84854F",
   "6880E4BE9AED229E"
  ],
  "antigravity/herramientas/api_xray/static/js/app.js": [
+  "413E3AD9F2D84566",
   "B7D8E316729EF17A"
  ],
  "antigravity/herramientas/api_xray/static/js/utils.js": [
@@ -2871,7 +3605,8 @@
   "BD2B87582DA529BA"
  ],
  "antigravity/herramientas/api_xray/static/js/view_diag.js": [
-  "81F9E70B74B0F9B9"
+  "81F9E70B74B0F9B9",
+  "FB2B11581674122F"
  ],
  "antigravity/herramientas/api_xray/static/js/view_er.js": [
   "17261C82FD836ACC"
@@ -2888,38 +3623,58 @@
  "antigravity/herramientas/api_xray/tests/test_casos_dificiles.py": [
   "1E6FBFF9ACA577B6"
  ],
+ "antigravity/herramientas/api_xray/tests/test_json_local.py": [
+  "640A37D18DB5653B"
+ ],
  "antigravity/herramientas/api_xray/tests/test_scanner.py": [
   "2457719B5EB66959"
  ],
  "antigravity/herramientas/carriles/LEEME.md": [
+  "931EF8C47E6E72B0",
   "C1164D835774FCB1"
  ],
  "antigravity/herramientas/carriles/carril_backend.md": [
+  "D8C6218AC8C4E251",
   "ECC74FDF2740E7A8"
  ],
  "antigravity/herramientas/carriles/carril_consola.md": [
   "BAC391975DCE499B"
  ],
+ "antigravity/herramientas/carriles/carril_edicion.md": [
+  "70855024C198C4E2"
+ ],
  "antigravity/herramientas/carriles/carril_investigacion.md": [
   "608CC942987BDFD5"
  ],
+ "antigravity/herramientas/carriles/carril_marca.md": [
+  "58CFCDB21176911B"
+ ],
+ "antigravity/herramientas/carriles/carril_paneles.md": [
+  "E6520ADB7704348A"
+ ],
  "antigravity/herramientas/carriles/carril_proyecto.md": [
-  "C5B58B0E923B2011"
+  "C5B58B0E923B2011",
+  "DFC75AB21BAF8334"
  ],
  "antigravity/herramientas/carriles/carril_rea.md": [
-  "A8A9F6CB791408F7"
+  "A8A9F6CB791408F7",
+  "AAD8D7F3C9E9F98A"
  ],
  "antigravity/herramientas/carriles/carril_redaccion.md": [
+  "1929BA2110111CE1",
   "812E42F4FD23BA9B"
  ],
  "antigravity/herramientas/carriles/carril_video.md": [
+  "92986250EA0FD198",
   "B04DC9744A84CF40"
  ],
  "antigravity/herramientas/carriles/carril_web.md": [
+  "117C01133E66965A",
   "9532B1F05DF51B76",
   "A6F0A5CE3DB879AE"
  ],
  "antigravity/herramientas/carriles/carriles.json": [
+  "0E20E323B81D9FAD",
   "E270E79B5F6B82D9"
  ],
  "antigravity/herramientas/codebase_memory/LEEME.md": [
@@ -2932,7 +3687,74 @@
   "BE6B1D755E19D6F6"
  ],
  "antigravity/herramientas/codebase_memory/radiografia.py": [
-  "A23EF8BA28644BAB"
+  "A23EF8BA28644BAB",
+  "CA5287F77C9A5963"
+ ],
+ "antigravity/herramientas/construccion/ESTANDAR_CONSTRUCCION.md": [
+  "7119F99A6F905520"
+ ],
+ "antigravity/herramientas/construccion/ESTANDAR_ENDURECIMIENTO.md": [
+  "4F31574BD4DC00E2"
+ ],
+ "antigravity/herramientas/construccion/LEEME.md": [
+  "4C6627B394E3C294"
+ ],
+ "antigravity/herramientas/construccion/_grafo.py": [
+  "2A49AC4CE7610279"
+ ],
+ "antigravity/herramientas/construccion/anteproyecto.py": [
+  "C9B1AAA40CA5FF8E"
+ ],
+ "antigravity/herramientas/construccion/arquitectura.py": [
+  "802011B32B4210E1"
+ ],
+ "antigravity/herramientas/construccion/ejemplos/generar_ejemplos.py": [
+  "5B5915DAD5A2CBD2"
+ ],
+ "antigravity/herramientas/construccion/ejemplos/generar_laravel.py": [
+  "2B1D958CFF3661B0"
+ ],
+ "antigravity/herramientas/construccion/fixtures/anteproyecto_fisio_2026-12-19.md": [
+  "8DDAF028B8A3D9A7"
+ ],
+ "antigravity/herramientas/construccion/fixtures/anteproyecto_taller_2026-12-20.md": [
+  "064F9CF47E35FD77"
+ ],
+ "antigravity/herramientas/construccion/matriz_niveles.py": [
+  "1A496CA0962ACD6C"
+ ],
+ "antigravity/herramientas/construccion/plan_pruebas.py": [
+  "BFAB97FB607561D2"
+ ],
+ "antigravity/herramientas/construccion/plantillas/ANTEPROYECTO.md": [
+  "0667B9340EA974BA"
+ ],
+ "antigravity/herramientas/construccion/plantillas/anteproyecto_render.mjs": [
+  "333C403E523890DA"
+ ],
+ "antigravity/herramientas/construccion/reglas_front.py": [
+  "D7447FB7C267E73D"
+ ],
+ "antigravity/herramientas/construccion/revisor_construccion.py": [
+  "B5BD5753739B2A6A"
+ ],
+ "antigravity/herramientas/construccion/revisor_php.py": [
+  "31B6D4D755721D92"
+ ],
+ "antigravity/herramientas/construccion/semgrep/endurecimiento.php": [
+  "3BB650A91DCC9011"
+ ],
+ "antigravity/herramientas/construccion/semgrep/endurecimiento.yml": [
+  "46964520DB62BAE0"
+ ],
+ "antigravity/herramientas/construccion/test_anteproyecto.py": [
+  "E1706AC35C9939DF"
+ ],
+ "antigravity/herramientas/construccion/test_construccion.py": [
+  "9A8908A8D1EC21CA"
+ ],
+ "antigravity/herramientas/construccion/test_plan_pruebas.py": [
+  "6F79A98F2CD713EC"
  ],
  "antigravity/herramientas/consultas/nova_consulta.py": [
   "36F747A5BDE421E6"
@@ -2941,9 +3763,11 @@
   "3F17AF641939F795"
  ],
  "antigravity/herramientas/director/LEEME.md": [
-  "D07B840B5FFA5DB0"
+  "D07B840B5FFA5DB0",
+  "E917095531BCAA58"
  ],
  "antigravity/herramientas/director/catalogo.md": [
+  "571BC4E6BA17495B",
   "72EF1A08C8A8884C"
  ],
  "antigravity/herramientas/director/director.json": [
@@ -2951,36 +3775,76 @@
  ],
  "antigravity/herramientas/director/nova_director.py": [
   "529F0EDEE7841820",
+  "9F40C7771B18C677",
   "D6A10037444073DF"
  ],
  "antigravity/herramientas/director/pruebas/LEEME.md": [
-  "1077EBACCBEC1F12"
+  "1077EBACCBEC1F12",
+  "8C955DC8C58F50A6"
  ],
  "antigravity/herramientas/director/pruebas/agy_falso.py": [
-  "ADE7E38EBC4ED958"
+  "ADE7E38EBC4ED958",
+  "E15119C21257FACF"
  ],
  "antigravity/herramientas/director/pruebas/idea.md": [
   "F4128CE29DEC009F"
  ],
+ "antigravity/herramientas/director/test_director.py": [
+  "7F99F5CEEF1DE8FD"
+ ],
  "antigravity/herramientas/diseno/GUIA_ESTRUCTURA_Y_MARCA.md": [
+  "28BEB753111A8EDE",
   "F6F399B191675644"
  ],
+ "antigravity/herramientas/diseno/GUIA_FLOW.md": [
+  "42DD39E275762186"
+ ],
+ "antigravity/herramientas/diseno/GUIA_PANELES.md": [
+  "4A236FC4FCE42894"
+ ],
+ "antigravity/herramientas/diseno/GUIA_RECORTE_PRODUCTO.md": [
+  "F5A952EDCCCF95E8"
+ ],
+ "antigravity/herramientas/diseno/GUIA_UX_UI_QA.md": [
+  "BEA51AA07DDDF89B"
+ ],
+ "antigravity/herramientas/diseno/GUIA_VER_REFERENCIAS.md": [
+  "C83378510FE6BFF3"
+ ],
  "antigravity/herramientas/diseno/LEEME.md": [
-  "2AA4F241108D8A1D"
+  "2AA4F241108D8A1D",
+  "60FDC7A72F7E1CD1"
+ ],
+ "antigravity/herramientas/diseno/METODO_DISENADOR.md": [
+  "8F967EA5B3ADAA66"
+ ],
+ "antigravity/herramientas/diseno/RECETAS_FLET_PANELES.md": [
+  "8C852B75BEE1E15D"
+ ],
+ "antigravity/herramientas/diseno/REFERENCIAS_ECOMMERCE.md": [
+  "808DBC7422F6C693"
  ],
  "antigravity/herramientas/diseno/adn.py": [
-  "06CBF9E5F8C5C901"
+  "06CBF9E5F8C5C901",
+  "1C7283E45434E257"
  ],
  "antigravity/herramientas/diseno/banco_importar.py": [
-  "4A5CDDC78BF81D74"
+  "4A5CDDC78BF81D74",
+  "65A8299A4A2BC568"
+ ],
+ "antigravity/herramientas/diseno/biblioteca_refs.py": [
+  "7E6DA4F791B0C9D5"
  ],
  "antigravity/herramientas/diseno/composicion.py": [
-  "35F7BF53AFB180BC"
+  "35F7BF53AFB180BC",
+  "6DD29D3ED573913A"
  ],
  "antigravity/herramientas/diseno/comun.py": [
-  "03172A5E3D9008FC"
+  "03172A5E3D9008FC",
+  "6AB7D4AC2046F5D1"
  ],
  "antigravity/herramientas/diseno/concepto.py": [
+  "26E2AB4A788D5AB3",
   "449E8D47E524025A"
  ],
  "antigravity/herramientas/diseno/datos/banco_medios/fotos/20261128_02beff0d.webp": [
@@ -3326,59 +4190,233 @@
   "9AF3D72F3873409F"
  ],
  "antigravity/herramientas/diseno/datos/fuentes_externas.json": [
+  "65849BE72C81A492",
   "6DBF433D667B1792"
  ],
  "antigravity/herramientas/diseno/datos/glosario.json": [
   "F1DA7726B94C87AF"
  ],
+ "antigravity/herramientas/diseno/datos/glosario_efectos.d/LEEME.md": [
+  "C801F24A2973081D"
+ ],
+ "antigravity/herramientas/diseno/datos/glosario_efectos.d/boton_magnetico.json": [
+  "3C8834376792915E"
+ ],
+ "antigravity/herramientas/diseno/datos/glosario_efectos.d/carrusel_orbital_scroll.json": [
+  "C9CE6E603400DE1B"
+ ],
+ "antigravity/herramientas/diseno/datos/glosario_efectos.d/texto_letra_por_letra.json": [
+  "23DA592A025FAFDF"
+ ],
+ "antigravity/herramientas/diseno/datos/glosario_efectos.d/vista_previa_cursor.json": [
+  "45BE7BCBBF509D8A"
+ ],
+ "antigravity/herramientas/diseno/datos/glosario_efectos.d/vuelo_al_carrito.json": [
+  "FA9493BCBEDEF1B9"
+ ],
+ "antigravity/herramientas/diseno/datos/glosario_efectos.json": [
+  "930CF5926E0B8A83"
+ ],
  "antigravity/herramientas/diseno/datos/paneles/panel_base.html": [
   "8BF5F1F82BB944B5"
  ],
  "antigravity/herramientas/diseno/datos/reglas.json": [
+  "0119BEC600022C3A",
   "88665E188C10CEED"
  ],
  "antigravity/herramientas/diseno/datos/sensaciones.json": [
-  "7552B3FED364C973"
+  "7552B3FED364C973",
+  "A86F21430287E021"
  ],
  "antigravity/herramientas/diseno/datos/skills_por_fase.json": [
   "D1C5B0BF34CB2827"
  ],
  "antigravity/herramientas/diseno/detector_ia.py": [
+  "32235BCDD022BCCC",
   "7A9EDF9A10B89F36"
  ],
  "antigravity/herramientas/diseno/entrevista.py": [
-  "59015E2A09A2A544"
+  "59015E2A09A2A544",
+  "8AD335D6B4F69936"
+ ],
+ "antigravity/herramientas/diseno/estilos/capitulos.py": [
+  "554898CA94CAE384"
+ ],
+ "antigravity/herramientas/diseno/estilos/paginas.py": [
+  "4B9853294C855C62"
+ ],
+ "antigravity/herramientas/diseno/estilos/plantillas/chill/css/estilo.css": [
+  "48B8257C3A46BCA8"
+ ],
+ "antigravity/herramientas/diseno/estilos/plantillas/chill/js/app.js": [
+  "5B0689E99F2181AC"
+ ],
+ "antigravity/herramientas/diseno/estilos/plantillas/chill/js/chill.js": [
+  "212430A897FDCFD5"
+ ],
+ "antigravity/herramientas/diseno/estilos/plantillas/chill/js/humo.js": [
+  "2BCD992C439CA3C1"
+ ],
+ "antigravity/herramientas/diseno/estilos/plantillas/top/css/estilo.css": [
+  "C55E7C553D6CE808"
+ ],
+ "antigravity/herramientas/diseno/estilos/plantillas/top/js/app.js": [
+  "2CDFE8172F377A91"
+ ],
+ "antigravity/herramientas/diseno/estilos/plantillas/top/js/letras.js": [
+  "979869917198A0D9"
+ ],
+ "antigravity/herramientas/diseno/estilos/test_capitulos.py": [
+  "235061996E8B5C21"
+ ],
+ "antigravity/herramientas/diseno/estudio_diseno.py": [
+  "AA7C655824E1EC67"
+ ],
+ "antigravity/herramientas/diseno/estudio_piezas.py": [
+  "7AA32485B17CE486"
+ ],
+ "antigravity/herramientas/diseno/estudio_visual.py": [
+  "E1491E51EB29A726"
  ],
  "antigravity/herramientas/diseno/flow.py": [
   "114A8CD44CC50DB5",
+  "2DF107D3C32A783D",
   "5F68A4E10DC22357"
  ],
+ "antigravity/herramientas/diseno/flow_descargas.py": [
+  "C082BE27EA2F8D66"
+ ],
  "antigravity/herramientas/diseno/generar.py": [
+  "A55FADF685095B6E",
   "E7C3B1F587086742"
  ],
  "antigravity/herramientas/diseno/kit_premium_3d/LEEME.md": [
-  "B54D7377F17B53AE"
+  "B54D7377F17B53AE",
+  "FDF00293AB2E9C42"
  ],
  "antigravity/herramientas/diseno/kit_premium_3d/NIVEL_PREMIUM.md": [
+  "1012AABBBDEA075E",
   "40C47D6EB9C7BACD"
  ],
  "antigravity/herramientas/diseno/kit_premium_3d/REFERENCIAS_28-11.md": [
   "36469EEC0DE95E6E"
  ],
+ "antigravity/herramientas/diseno/kit_premium_3d/TECNICAS_AWWWARDS_01-12.md": [
+  "572EB3C3E3DBC713"
+ ],
  "antigravity/herramientas/diseno/kit_premium_3d/ejemplo_taza.py": [
   "F0398D97475E9A1E"
  ],
  "antigravity/herramientas/diseno/kit_premium_3d/escena.js": [
-  "767362D9FDDA34EE"
+  "767362D9FDDA34EE",
+  "804BA696714E02EE"
  ],
  "antigravity/herramientas/diseno/kit_premium_3d/estudio_blender.py": [
+  "6B6B34BAD2F39EB8",
   "CC4C5CDFBDAA2D70"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_capitulos_a_sangre/ABRIR_WEB.cmd": [
+  "8B4805FBA4CE0833"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_capitulos_a_sangre/CERRAR_WEB.cmd": [
+  "2A334F8795EFF3C8"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_capitulos_a_sangre/LEEME.md": [
+  "03A3AC19961AEB89"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_capitulos_a_sangre/css/estilo.css": [
+  "B669B147D0FB771F"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_capitulos_a_sangre/index.html": [
+  "8560555C048DE089"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_capitulos_a_sangre/js/app.js": [
+  "14ABCF69D7880782"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_capitulos_a_sangre/servir.py": [
+  "07991C49858F5F52"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/ABRIR_WEB.cmd": [
+  "FCCBD4CFFAF9F302"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/LEEME.md": [
+  "74FF9FDA2EA2F5E4"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/assets/flow/ola_chocolate.webp": [
+  "703279F7C983624E"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/css/base.css": [
+  "54EB6893631A1919"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/css/portada.css": [
+  "C700A3CCE349C13A"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/css/resto.css": [
+  "A3FDC87007366167"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/css/secciones.css": [
+  "CC7A6117DAE35004"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/index.html": [
+  "25811325734857A9"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/js/capas.js": [
+  "AE4825A6CB0643AC"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/js/datos.js": [
+  "4886493104D0B7F2"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/js/main.js": [
+  "1C2508678A7AB72A"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/js/portada.js": [
+  "AC62F782936B0355"
+ ],
+ "antigravity/herramientas/diseno/kit_premium_3d/referencias_lujo/LEEME.md": [
+  "CB207CAC9CB7930F"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/LEEME.md": [
+  "2C87CC1B1D834C9F"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/capturar.py": [
+  "8811843C30743B06"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/componentes.py": [
+  "15B1105A10F4E3FC"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/demo.py": [
+  "A54792BE6C27A594"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/fuentes/BarlowCondensed-Bold.ttf": [
+  "E476562EC9C1E16C"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/fuentes/BarlowCondensed-SemiBold.ttf": [
+  "7B619D14BC232750"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/fuentes/HankenGrotesk.ttf": [
+  "813B3F8FA0965405"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/fuentes/OFL_BarlowCondensed.txt": [
+  "186D750EB496A4C1"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/fuentes/OFL_HankenGrotesk.txt": [
+  "E02CCB89A86839B2"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/tema.py": [
+  "45A14728F11C58F7"
+ ],
+ "antigravity/herramientas/diseno/kits/app_marketplace_premium/test_kit_escritorio.py": [
+  "55453F903A320CFA"
  ],
  "antigravity/herramientas/diseno/leer_flow.py": [
   "9DDBDBCB7B3C279C"
  ],
+ "antigravity/herramientas/diseno/paleta_imagenes.py": [
+  "FECB893E6DC53F89"
+ ],
  "antigravity/herramientas/diseno/pelicula_scroll.py": [
-  "395F78AA5A41D662"
+  "395F78AA5A41D662",
+  "C1F57FB21693185A"
  ],
  "antigravity/herramientas/diseno/recoger_descargas.py": [
   "99F138591220E87A"
@@ -3387,55 +4425,478 @@
   "449E7E01C6E89245"
  ],
  "antigravity/herramientas/diseno/recortar.py": [
-  "7C8780F38EBC4593"
+  "7C8780F38EBC4593",
+  "8A8C221BABFA5ACD"
+ ],
+ "antigravity/herramientas/diseno/recortar_capas.py": [
+  "48B443632FF451CB"
+ ],
+ "antigravity/herramientas/diseno/recortar_producto.py": [
+  "86B9CD759508932B"
+ ],
+ "antigravity/herramientas/diseno/revisar_interfaz.py": [
+  "F2F342FB7C1B788A"
+ ],
+ "antigravity/herramientas/diseno/test_biblioteca_refs.py": [
+  "7B9EF3F79DC255E5"
+ ],
+ "antigravity/herramientas/diseno/test_detector_hermanos.py": [
+  "6DF929A9E24B045E"
+ ],
+ "antigravity/herramientas/diseno/test_estudio_diseno.py": [
+  "A974FB204AFA297F"
+ ],
+ "antigravity/herramientas/diseno/test_estudio_piezas.py": [
+  "50C0FF54966740DA"
+ ],
+ "antigravity/herramientas/diseno/test_estudio_visual.py": [
+  "D8CC28F13D2B6B14"
+ ],
+ "antigravity/herramientas/diseno/test_flow_descargas.py": [
+  "1B3012C298A48B6D"
+ ],
+ "antigravity/herramientas/diseno/test_paleta_imagenes.py": [
+  "7ADF4748B3084E28"
+ ],
+ "antigravity/herramientas/diseno/test_recortar_capas.py": [
+  "3700FD7EE85D07E1"
+ ],
+ "antigravity/herramientas/diseno/test_recortar_producto.py": [
+  "A2853757629B9B18"
+ ],
+ "antigravity/herramientas/diseno/test_web_estudio.py": [
+  "ACC969FC2F1BA595"
  ],
  "antigravity/herramientas/diseno/web.py": [
-  "3683334438D1CE8C"
+  "3683334438D1CE8C",
+  "47ABA243B7E0B68C"
  ],
  "antigravity/herramientas/estudio_web/estudio.py": [
   "419BC8B04F27D5EF",
-  "439A374036C2D4F9"
+  "439A374036C2D4F9",
+  "95D21CD27CD0295E"
  ],
  "antigravity/herramientas/horario/nova_horario.py": [
   "1F2BA3078E63C29C",
-  "8AB795E52D230549"
+  "8AB795E52D230549",
+  "F8931185B2EB88DC"
+ ],
+ "antigravity/herramientas/horario/test_horario.py": [
+  "81D7E2EDCA110DB7"
+ ],
+ "antigravity/herramientas/marca/entrega.py": [
+  "E842A0A55D318664"
+ ],
+ "antigravity/herramientas/marca/marca.py": [
+  "2787AF5DA467662A"
+ ],
+ "antigravity/herramientas/marca/plantillas/aplicaciones.md": [
+  "729837B9F8D391B6"
+ ],
+ "antigravity/herramientas/marca/plantillas/briefing.md": [
+  "08A2933BEE40BEA3"
+ ],
+ "antigravity/herramientas/marca/plantillas/estrategia.md": [
+  "49C31AF3CA3A9733"
+ ],
+ "antigravity/herramientas/marca/plantillas/identidad.json": [
+  "87100A253901F1EC"
+ ],
+ "antigravity/herramientas/marca/plantillas/investigacion.md": [
+  "211757E486318D3B"
+ ],
+ "antigravity/herramientas/marca/plantillas/naming.md": [
+  "AE2769C2B8C65998"
+ ],
+ "antigravity/herramientas/marca/plantillas/rutas.md": [
+  "2E8A896FC677285D"
+ ],
+ "antigravity/herramientas/marca/plantillas/voz.md": [
+  "078D4B95FAD968A0"
+ ],
+ "antigravity/herramientas/marca/test_marca.py": [
+  "F4DE6AAD930FA3F0"
+ ],
+ "antigravity/herramientas/marca/trazos.py": [
+  "2546E2EE2EEEFB9E"
  ],
  "antigravity/herramientas/nube/gmail_api_client.py": [
   "030B4835102C2303",
+  "68E231091A6EED5A",
   "7F3F762D71C75BD3",
   "FC09E50D0C4911EE"
  ],
  "antigravity/herramientas/nube/groq_zero_token_client.py": [
   "0E543D542B5C904D",
   "48271D96AF4AEE57",
+  "CF2FC728E51E079B",
   "F3E415A805E90348"
  ],
  "antigravity/herramientas/nube/nova_external_shield.py": [
   "10C18F4BAC67FDDA",
   "886DF049528CD7A4",
-  "8B46A54A607F172D"
+  "8B46A54A607F172D",
+  "90CB06C9345A1FDF"
+ ],
+ "antigravity/herramientas/nube/test_nube.py": [
+  "866EC6597BC3B101"
  ],
  "antigravity/herramientas/nube/youtube_api_client.py": [
+  "04FE74A667807B8B",
   "1807FFA3E5D91C70",
   "B475BE99D887A198",
   "FDEEDA051B7262D7"
+ ],
+ "antigravity/herramientas/openrouter/LEEME.md": [
+  "50283F2A7ACE5730"
+ ],
+ "antigravity/herramientas/openrouter/or_worker.py": [
+  "1565A42257E89139"
+ ],
+ "antigravity/herramientas/openrouter/test_or_worker.py": [
+  "CC1FE89A5D7C0977"
  ],
  "antigravity/herramientas/penpot_mcp/LEEME.md": [
   "0DC4403018225259"
  ],
  "antigravity/herramientas/penpot_mcp/lanzar.py": [
-  "2F4B5056DD372B56"
+  "2F4B5056DD372B56",
+  "764F391D6BC4010C"
+ ],
+ "antigravity/herramientas/penpot_mcp/test_lanzar.py": [
+  "8509AAF8657CCDD2"
+ ],
+ "antigravity/herramientas/produccion/.env.example": [
+  "9A8669AF8CFC5531"
+ ],
+ "antigravity/herramientas/produccion/PRODUCCION.md": [
+  "7F48E29AFA5F6EB8"
+ ],
+ "antigravity/herramientas/produccion/TELEGRAM.md": [
+  "CED64CEC3D868685"
  ],
  "antigravity/herramientas/proyecto/GEMINI_community.md": [
   "827DBAAD5DE5F9EE"
  ],
+ "antigravity/herramientas/proyecto/diagnostico_capas.py": [
+  "4D242BFF30C78537"
+ ],
  "antigravity/herramientas/proyecto/primer_mensaje_demo.txt": [
   "05B4B41E342AF957"
+ ],
+ "antigravity/herramientas/proyecto/revisar_despliegue.py": [
+  "68C7E0DBC0313798"
+ ],
+ "antigravity/herramientas/proyecto/revisar_produccion.py": [
+  "3794122647411B73"
+ ],
+ "antigravity/herramientas/proyecto/test_diagnostico_capas.py": [
+  "DE996EEBA23CA6C5"
+ ],
+ "antigravity/herramientas/proyecto/test_revisar_despliegue.py": [
+  "0244195CB74B5A9F"
+ ],
+ "antigravity/herramientas/proyectos/nova_sesion.py": [
+  "E341537656A8903A"
+ ],
+ "antigravity/herramientas/proyectos/test_nova_sesion.py": [
+  "E060312B82801D78"
  ],
  "antigravity/herramientas/pruebas/phantom_test.ps1": [
   "60C763D98B3442F9",
   "7A1CFDD565B4EE03",
   "E14C9E8D2AA3C6F3"
+ ],
+ "antigravity/herramientas/qa/LEEME.md": [
+  "29BF94BD8F99F07B"
+ ],
+ "antigravity/herramientas/qa/QA_JSON.md": [
+  "AA3FC6663563B554"
+ ],
+ "antigravity/herramientas/qa/flujo_web.py": [
+  "F742B6756B49A31B"
+ ],
+ "antigravity/herramientas/qa/gherkin_a_flujos.py": [
+  "592269667125B2A7"
+ ],
+ "antigravity/herramientas/qa/humo_flet.py": [
+  "B16FE123878B333E"
+ ],
+ "antigravity/herramientas/qa/listas/LEEME.md": [
+  "F7D9811BFB1BA76E"
+ ],
+ "antigravity/herramientas/qa/listas/api_backend.md": [
+  "C3CA10A1E0B49576"
+ ],
+ "antigravity/herramientas/qa/listas/app_flet.md": [
+  "97E6680CEE1A44AF"
+ ],
+ "antigravity/herramientas/qa/listas/datos_ia.md": [
+  "3A8BE518A1E3232A"
+ ],
+ "antigravity/herramientas/qa/listas/escritorio.md": [
+  "CFB440C3C818F441"
+ ],
+ "antigravity/herramientas/qa/listas/movil.md": [
+  "8EDDF1E9B3F211FC"
+ ],
+ "antigravity/herramientas/qa/listas/panel_admin.md": [
+  "ABE422951179F35B"
+ ],
+ "antigravity/herramientas/qa/listas/web.md": [
+  "830A202C708E26EC"
+ ],
+ "antigravity/herramientas/qa/movil_expo.py": [
+  "986E40870F2833A5"
+ ],
+ "antigravity/herramientas/qa/n3/LEEME.md": [
+  "74D7FAB15A045919"
+ ],
+ "antigravity/herramientas/qa/n3/PLATAFORMAS.md": [
+  "81291D978B3E7660"
+ ],
+ "antigravity/herramientas/qa/n3/a11y.py": [
+  "A149FCB0FBEFE0CA"
+ ],
+ "antigravity/herramientas/qa/n3/android.py": [
+  "DA89ECC7A781E47A"
+ ],
+ "antigravity/herramientas/qa/n3/capturas.py": [
+  "F338B34B0976176C"
+ ],
+ "antigravity/herramientas/qa/n3/carga.py": [
+  "1DBEFCBB0D18369A"
+ ],
+ "antigravity/herramientas/qa/n3/comun.py": [
+  "FA3B3F3CBB036786"
+ ],
+ "antigravity/herramientas/qa/n3/comun_api.py": [
+  "4A2C7182D19AA0CC"
+ ],
+ "antigravity/herramientas/qa/n3/comun_plat.py": [
+  "C228B674092BD922"
+ ],
+ "antigravity/herramientas/qa/n3/comun_web.py": [
+  "5C27AF5FB2AA17B5"
+ ],
+ "antigravity/herramientas/qa/n3/contrato.py": [
+  "CE3F56D70F65CCA5"
+ ],
+ "antigravity/herramientas/qa/n3/endpoints.py": [
+  "C7A35FCF0D9F84B7"
+ ],
+ "antigravity/herramientas/qa/n3/escritorio.py": [
+  "0F339BE31B8735D5"
+ ],
+ "antigravity/herramientas/qa/n3/estres.py": [
+  "2533D3E6A2E9E4FA"
+ ],
+ "antigravity/herramientas/qa/n3/flet_web.py": [
+  "A621B37C1B4057C2"
+ ],
+ "antigravity/herramientas/qa/n3/flujos_web.py": [
+  "CA00E589AD82B545"
+ ],
+ "antigravity/herramientas/qa/n3/instalar_entorno.py": [
+  "E2E7A3C8C905204F"
+ ],
+ "antigravity/herramientas/qa/n3/integracion.py": [
+  "9A60D03C87E22D48"
+ ],
+ "antigravity/herramientas/qa/n3/package-lock.json": [
+  "C23CEAC66EC0BB5F"
+ ],
+ "antigravity/herramientas/qa/n3/package.json": [
+  "B266A4CF4FF1E61D"
+ ],
+ "antigravity/herramientas/qa/n3/recorrido.py": [
+  "2E0A1963D86E6E07"
+ ],
+ "antigravity/herramientas/qa/n3/rendimiento.py": [
+  "E8E02AE98C34CD43"
+ ],
+ "antigravity/herramientas/qa/n3/requirements.txt": [
+  "83E417B54D7F5704"
+ ],
+ "antigravity/herramientas/qa/n3/suite_endpoints.py": [
+  "07471C4451706773"
+ ],
+ "antigravity/herramientas/qa/n3/test_api_n3.py": [
+  "65B94B3FB60716A6"
+ ],
+ "antigravity/herramientas/qa/n3/test_estres.py": [
+  "D71A0AE9CA59C0A0"
+ ],
+ "antigravity/herramientas/qa/n3/test_plataformas_movil.py": [
+  "23F8F672A01D9084"
+ ],
+ "antigravity/herramientas/qa/n3/test_plataformas_web.py": [
+  "589ED2B56F343269"
+ ],
+ "antigravity/herramientas/qa/n3/test_web_n3.py": [
+  "8996E1C9519BF831"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_api/app.py": [
+  "7CA8BB51215CEF53"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_api/qa.json": [
+  "7255104452532EFD"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_flet_aviso/main.py": [
+  "BFF4FE51C67C84D7"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_flet_aviso/qa.json": [
+  "A03915F0EA358935"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_flet_web/main.py": [
+  "87D33C47884AEE9C"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_flet_web/qa.json": [
+  "AC1285ED97F0EB6E"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_web/limpia/foto.png": [
+  "6B3A85C4AF7F4BA6"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_web/limpia/index.html": [
+  "FA47B8993A2C8B5E"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_web/limpia/robots.txt": [
+  "9B57054B344709A8"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_web/limpia/sitemap.xml": [
+  "B6D3CBF99714572C"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_web/sucia/foto.png": [
+  "6B3A85C4AF7F4BA6"
+ ],
+ "antigravity/herramientas/qa/n3/trampa_web/sucia/index.html": [
+  "95282C35C34B3477"
+ ],
+ "antigravity/herramientas/qa/nivel2.py": [
+  "971E4ED6BD0608AC"
+ ],
+ "antigravity/herramientas/qa/nivel3.py": [
+  "BD117A9BBC6C47DC"
+ ],
+ "antigravity/herramientas/qa/paginas_web.py": [
+  "749332050F74D750"
+ ],
+ "antigravity/herramientas/qa/plantillas/LEEME.md": [
+  "B5199F51BFFF4C71"
+ ],
+ "antigravity/herramientas/qa/plantillas/ios_maestro_github.yml": [
+  "6998F85B89F430CB"
+ ],
+ "antigravity/herramientas/qa/qa.plantilla.json": [
+  "A282004CBC61DC1D"
+ ],
+ "antigravity/herramientas/qa/qa.py": [
+  "1DA9018FF191BEE0"
+ ],
+ "antigravity/herramientas/qa/qa_cliente.py": [
+  "2660C49A158BC99D"
+ ],
+ "antigravity/herramientas/qa/seguridad_auto.py": [
+  "5B0E5AF7C6F8EF98"
+ ],
+ "antigravity/herramientas/qa/sistema.py": [
+  "774B766C3DFF0EBD"
+ ],
+ "antigravity/herramientas/qa/test_gherkin_a_flujos.py": [
+  "C3E353AA1A065A1E"
+ ],
+ "antigravity/herramientas/qa/test_humo_flet.py": [
+  "CDB1895FEEB6B915"
+ ],
+ "antigravity/herramientas/qa/test_movil_expo.py": [
+  "61B3BADDBE6294AB"
+ ],
+ "antigravity/herramientas/qa/test_n3_integracion.py": [
+  "0320F3D82B29EC72"
+ ],
+ "antigravity/herramientas/qa/test_nivel2.py": [
+  "A058119D2CF8BA7F"
+ ],
+ "antigravity/herramientas/qa/test_nivel3.py": [
+  "AB7D2CFCB7F734FF"
+ ],
+ "antigravity/herramientas/qa/test_paginas_web.py": [
+  "9AE67DA238CBBE30"
+ ],
+ "antigravity/herramientas/qa/test_qa.py": [
+  "8D4CF5265BBFBF56"
+ ],
+ "antigravity/herramientas/qa/test_qa_jdbc.py": [
+  "7DDFC5664953DB3A"
+ ],
+ "antigravity/herramientas/qa/test_qa_ligero.py": [
+  "5BAA8EFE6A1C6F7E"
+ ],
+ "antigravity/herramientas/qa/test_qa_paso_web.py": [
+  "201FB843FC030ACF"
+ ],
+ "antigravity/herramientas/qa/test_qa_trampa.py": [
+  "D5A4451E50DA461A"
+ ],
+ "antigravity/herramientas/qa/test_seguridad_auto.py": [
+  "674BCDC198DEAD36"
+ ],
+ "antigravity/herramientas/qa/test_tipos.py": [
+  "0B6BCE95965FB5AB"
+ ],
+ "antigravity/herramientas/qa/tipos.py": [
+  "B79E890F850885B5"
+ ],
+ "antigravity/herramientas/qa/trampa/servidor.py": [
+  "441852F1E83064F1"
+ ],
+ "antigravity/herramientas/qa/trampa/sitio/cuenta.html": [
+  "D11D7BCA44FC9BEC"
+ ],
+ "antigravity/herramientas/qa/trampa/sitio/estilo.css": [
+  "EDC54C6FEE153D18"
+ ],
+ "antigravity/herramientas/qa/trampa/sitio/formularios.html": [
+  "4ED5458B6FE99795"
+ ],
+ "antigravity/herramientas/qa/trampa/sitio/img/logo.svg": [
+  "A141476D0B386396"
+ ],
+ "antigravity/herramientas/qa/trampa/sitio/index.html": [
+  "B493363103553E3B"
+ ],
+ "antigravity/herramientas/qa/trampa/sitio/login.html": [
+  "2287ACB2520BB15D"
+ ],
+ "antigravity/herramientas/qa/trampa/sitio/sobre.html": [
+  "78105C15187B8223"
+ ],
+ "antigravity/herramientas/qa/trampa_flet/qa.json": [
+  "54AA36ADDCBF1514"
+ ],
+ "antigravity/herramientas/qa/trampa_flet/qa_fixtures/auditoria.jsonl": [
+  "A35BE90087C5FB99"
+ ],
+ "antigravity/herramientas/qa/trampa_flet/qa_fixtures/denuncias.json": [
+  "50491DF4D43D851A"
+ ],
+ "antigravity/herramientas/qa/trampa_flet/qa_fixtures/usuarios.json": [
+  "A7F5991B2E20AC61"
+ ],
+ "antigravity/herramientas/qa/trampa_flet/src/estilo/componentes.py": [
+  "E16DC790CD11A3EF"
+ ],
+ "antigravity/herramientas/qa/trampa_flet/src/estilo/tema.py": [
+  "8A4C937E074B477C"
+ ],
+ "antigravity/herramientas/qa/trampa_flet/src/pantallas/panel_bueno.py": [
+  "01F5D47EE77B97F7"
+ ],
+ "antigravity/herramientas/qa/trampa_flet/src/pantallas/panel_roto.py": [
+  "46BA0D2A92F85638"
+ ],
+ "antigravity/herramientas/qa/trampa_flet/src/servicios/datos.py": [
+  "1736072213E61169"
  ],
  "antigravity/herramientas/radar_web.py": [
   "079809D9CB107665",
@@ -3444,21 +4905,140 @@
   "D573764F95339722"
  ],
  "antigravity/herramientas/revision_visual/revisar.py": [
-  "C53C7804C1EB3E12"
+  "C53C7804C1EB3E12",
+  "C9DD65A580A41278"
+ ],
+ "antigravity/herramientas/revision_visual/test_revisar_secciones.py": [
+  "22F40763FB35AC1B"
+ ],
+ "antigravity/herramientas/seguridad/PROTOCOLO_ROJO_AZUL.md": [
+  "EF4206723F77C478"
+ ],
+ "antigravity/herramientas/seguridad/REGLAS_PENTEST.md": [
+  "B598C5B6654689C8"
  ],
  "antigravity/herramientas/seguridad/git_clone_sentinel.ps1": [
   "64F3DD2831CABDC9",
   "9FE7866D0848A48C",
-  "C7105EF3398D793E"
+  "C7105EF3398D793E",
+  "D652DBD0C7255B36"
+ ],
+ "antigravity/herramientas/seguridad/git_clone_sentinel.py": [
+  "7DD807CAC7002136"
+ ],
+ "antigravity/herramientas/seguridad/mirar_fuera.py": [
+  "968BF42950AD2E7D"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/comun.py": [
+  "1D7189008D8F0D04"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/detector_stack.py": [
+  "0DF87CBA415A3DA0"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/herramientas_stack.py": [
+  "8CB93210345F84F3"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/kit_proyecto.py": [
+  "7531C91B7D42AFB6"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/orquestador_seguridad.py": [
+  "4F1CC141457E55F3"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/reglas_basicas.py": [
+  "7405196F5618BF13"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/reglas_node.py": [
+  "3F0F363F54024CB5"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/reglas_python_escritorio.py": [
+  "2A26E37FB5E0EBE6"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/semgrep/multilenguaje.yml": [
+  "9E80B34648BADB4F"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/semgrep/pruebas/multilenguaje.cs": [
+  "29D11F086BD4B2A6"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/semgrep/pruebas/multilenguaje.go": [
+  "8F4A28BCEF9F33FF"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/semgrep/pruebas/multilenguaje.java": [
+  "250CCC8267552672"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/semgrep/pruebas/multilenguaje.js": [
+  "F613E076F91F72E3"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/semgrep/pruebas/multilenguaje.kt": [
+  "E69304D354CB8CF8"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/semgrep/pruebas/multilenguaje.py": [
+  "86A07D0FC1AD437D"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/semgrep/pruebas/multilenguaje.rs": [
+  "50AE8DBA2E33C519"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/test_multilenguaje.py": [
+  "FB5886BEB1368C60"
+ ],
+ "antigravity/herramientas/seguridad/multilenguaje/trampas/generar_trampas.py": [
+  "42E30DA8C12793B9"
  ],
  "antigravity/herramientas/seguridad/nova_repo_scanner.py": [
+  "0651DA55FAAC06B2",
   "357B1E6DA2FE92D5"
  ],
  "antigravity/herramientas/seguridad/nova_seguridad.py": [
-  "A54BEE9181D8CB3F"
+  "A54BEE9181D8CB3F",
+  "EBEBE2A05BE3AE22"
+ ],
+ "antigravity/herramientas/seguridad/nova_seguridad_reglas.py": [
+  "84A2A7A3F8A44E66"
+ ],
+ "antigravity/herramientas/seguridad/permisos_dos_usuarios.py": [
+  "A8D67AC2426C4ABB"
+ ],
+ "antigravity/herramientas/seguridad/permisos_rutas.py": [
+  "C32DB8F318FD843F"
+ ],
+ "antigravity/herramientas/seguridad/permisos_spring.py": [
+  "62F9DA6B65DC2FA0"
+ ],
+ "antigravity/herramientas/seguridad/shim_node_win.cjs": [
+  "350C5F17CB3D184A"
+ ],
+ "antigravity/herramientas/seguridad/test_git_clone_sentinel.py": [
+  "C78DD8863AA09578"
+ ],
+ "antigravity/herramientas/seguridad/test_mirar_fuera.py": [
+  "D556E1686E8F1650"
+ ],
+ "antigravity/herramientas/seguridad/test_nova_seguridad_puerta.py": [
+  "FFDAC16B592FA98B"
+ ],
+ "antigravity/herramientas/seguridad/test_permisos_dos_usuarios.py": [
+  "E5316811B9895B07"
+ ],
+ "antigravity/herramientas/seguridad/test_permisos_rutas.py": [
+  "756F2FB5261CB2BC"
+ ],
+ "antigravity/herramientas/seguridad/test_permisos_spring.py": [
+  "205E8A941BF1FFB0"
+ ],
+ "antigravity/herramientas/seguridad/test_reglas_workflows.py": [
+  "6B199E53553B18FB"
+ ],
+ "antigravity/herramientas/seguridad/test_seguridad_trampa.py": [
+  "0BE462FB554406B7"
+ ],
+ "antigravity/herramientas/seguridad/test_vacio_no_es_limpio.py": [
+  "F616C9E5F95E98BA"
+ ],
+ "antigravity/herramientas/seguridad/tmp_semgrep.py": [
+  "B626F3A5B0A36E43"
  ],
  "antigravity/herramientas/trello/trello.py": [
   "018350C6206F1EB4",
+  "75EFE853A0E4EBF4",
   "B127E605DC59B8A4",
   "B55B1030B3F7B098",
   "C84CEEBFDC1FC95B"
@@ -3483,13 +5063,90 @@
   "98AD810B3EC0AB39"
  ],
  "antigravity/herramientas/video/destilador_video/LEEME.md": [
+  "974F0482E689A5E4",
   "F5E94B17DA211830"
  ],
  "antigravity/herramientas/video/destilador_video/destilar.py": [
+  "5AF8711A6223AC53",
   "E86980466A6E6C27"
  ],
  "antigravity/herramientas/video/destilador_video/instalar.py": [
   "74710E7FD057324A"
+ ],
+ "antigravity/herramientas/video/edicion/LEEME.md": [
+  "D19FB803B8B13F97"
+ ],
+ "antigravity/herramientas/video/edicion/_comun.py": [
+  "377676B68FEF4766"
+ ],
+ "antigravity/herramientas/video/edicion/ejemplos/guion_planos_ejemplo.json": [
+  "A6DE182326C7E73E"
+ ],
+ "antigravity/herramientas/video/edicion/kdenlive_mlt.py": [
+  "2C66A22E6C2C1C8D"
+ ],
+ "antigravity/herramientas/video/edicion/nivel1_basico.py": [
+  "151DAB7C784893F2"
+ ],
+ "antigravity/herramientas/video/edicion/nivel2_intermedio.py": [
+  "15428D1C473D02F6"
+ ],
+ "antigravity/herramientas/video/edicion/nivel3_avanzado.py": [
+  "E48A5AA4440C4077"
+ ],
+ "antigravity/herramientas/video/edicion/proyecto_kdenlive.py": [
+  "F61BD6FF56711042"
+ ],
+ "antigravity/herramientas/video/edicion/prueba_extremo.py": [
+  "C057BB8BFD3BAEFF"
+ ],
+ "antigravity/herramientas/video/edicion/recetas/reel_3_herramientas/LEEME.md": [
+  "C0851DA8B76FEFCC"
+ ],
+ "antigravity/herramientas/video/edicion/recetas/reel_3_herramientas/alinear_v2.py": [
+  "F87A68D05F372663"
+ ],
+ "antigravity/herramientas/video/edicion/recetas/reel_3_herramientas/comparar_v2.py": [
+  "F6C39F5415F948F4"
+ ],
+ "antigravity/herramientas/video/edicion/recetas/reel_3_herramientas/escena_v2.py": [
+  "6DE4CF40EA842B09"
+ ],
+ "antigravity/herramientas/video/edicion/recetas/reel_3_herramientas/montar_v2.py": [
+  "A4AADCD05876950C"
+ ],
+ "antigravity/herramientas/video/edicion/recetas/reel_3_herramientas/render_v2.sh": [
+  "01B48253566D4414"
+ ],
+ "antigravity/herramientas/video/edicion/recetas/reel_3_herramientas/rotulos_v2.py": [
+  "068A7DDA37997ED7"
+ ],
+ "antigravity/herramientas/video/edicion/recetas/reel_3_herramientas/tiempos_v2.json": [
+  "D68BB9E195E36D6D"
+ ],
+ "antigravity/herramientas/video/edicion/reel_rapido.py": [
+  "349DA12167B257DB"
+ ],
+ "antigravity/herramientas/video/edicion/revisor_video.py": [
+  "E4D3113D32E58729"
+ ],
+ "antigravity/herramientas/video/edicion/signos_es.py": [
+  "C59266343AC4231C"
+ ],
+ "antigravity/herramientas/video/edicion/storyboard_planos.py": [
+  "48339E06061FA4EF"
+ ],
+ "antigravity/herramientas/video/edicion/test_edicion.py": [
+  "A8B8BB5DFC75499D"
+ ],
+ "antigravity/herramientas/video/edicion/test_reel_rapido.py": [
+  "9A438B6F6D352635"
+ ],
+ "antigravity/herramientas/video/edicion/test_storyboard.py": [
+  "1647A6565372F5B0"
+ ],
+ "antigravity/herramientas/video/edicion/transcribir_palabras.py": [
+  "3721665958909FBB"
  ],
  "antigravity/herramientas/video/generar_voz.py": [
   "3F22D7436AFC1A78",
@@ -3497,10 +5154,12 @@
   "C0AE4DFDFD5FADD4"
  ],
  "antigravity/herramientas/video/nova_intro_template.py": [
-  "499E3416E30562D4"
+  "499E3416E30562D4",
+  "68240BD647038E01"
  ],
  "antigravity/herramientas/video/nova_video_router.py": [
-  "1FA0778CF9257212"
+  "1FA0778CF9257212",
+  "969F84B784A71782"
  ],
  "antigravity/herramientas/voz/Nova_Voz_Live.bat": [
   "382771DD406D0DA7"
@@ -3509,12 +5168,14 @@
   "1FC2E08B7027EA68",
   "2E563783932DF75C",
   "93301002C9BCDAC3",
-  "DAF2FD76C61726AB"
+  "DAF2FD76C61726AB",
+  "DE6DDDABC170904D"
  ],
  "antigravity/herramientas/voz/guardian_claves.py": [
   "13C412843BEA607C",
   "1DEFCCF21878A505",
-  "2AC568CB3169450E"
+  "2AC568CB3169450E",
+  "C88000DE6734CE94"
  ],
  "antigravity/herramientas/voz/mascota.js": [
   "63C224EC151942CE",
@@ -3528,6 +5189,7 @@
   "2384AC499B7DB056",
   "58FA72FFBE705CC8",
   "90FF03A85790BA22",
+  "9FA7B583F096B0D9",
   "C2EAE4F9A3D3EF70",
   "D70D0EEE3CF2556C",
   "FC6BCDBBA8A91EE4"
@@ -3549,6 +5211,12 @@
  "antigravity/herramientas/voz/puente_antigravity.py": [
   "58A83ED628D0BB08",
   "7D5E53698787441F"
+ ],
+ "antigravity/herramientas/voz/test_guardian_claves.py": [
+  "4163ED3B1A8C215D"
+ ],
+ "antigravity/herramientas/voz/ventana_claves.py": [
+  "A868672859CD6E99"
  ],
  "antigravity/herramientas/voz/widget/fotogramas.zip": [
   "8DCD1CCD06504913"
@@ -3641,6 +5309,7 @@
  "antigravity/scripts/actualizar_nova.py": [
   "1AE17E3F57E157AD",
   "1B85B86A1D7196B1",
+  "384068276CD54474",
   "4DFD92BA5EDA3C1B",
   "5C79BB742839FFD0",
   "8AA0A2C048651570",
@@ -3652,16 +5321,22 @@
   "18BEA73749ED8D50",
   "5F2C101F56F14D4C",
   "9F2472E7B1ECBF92",
-  "B1F313CE7B413DF9"
+  "B1F313CE7B413DF9",
+  "DBF94D0A1F2D382F"
  ],
  "antigravity/scripts/brave_extension/content.js": [
   "1C341ECC08807C32",
   "206C59D4FA768430",
-  "C687509261B5AC20"
+  "C687509261B5AC20",
+  "D73B780BE4D6FB91"
  ],
  "antigravity/scripts/brave_extension/manifest.json": [
+  "2DA5B1EF84AD7289",
   "52CF2F3F85F2B5D0",
   "BD8BB04F5530BC64"
+ ],
+ "antigravity/scripts/brave_extension/sin_picker.js": [
+  "C9443F3DFB5E335C"
  ],
  "antigravity/scripts/enviar_feedback.py": [
   "4B173FE549C90EB7",
@@ -3674,11 +5349,16 @@
   "93E14E6A97C3DDC6"
  ],
  "antigravity/scripts/iniciar_brave_bridge.vbs": [
-  "07CBCD15DDBE7D97"
+  "07CBCD15DDBE7D97",
+  "DF47043A76A2A419"
  ],
  "antigravity/scripts/nova_auditoria.py": [
+  "6B4749C374CB80D5",
   "BF9D6B6161195931",
   "CE8A6E548F5A9501"
+ ],
+ "antigravity/scripts/nova_automatizaciones.py": [
+  "EC05DB913C2FFE91"
  ],
  "antigravity/scripts/nova_awake_sentinel.py": [
   "150A16EEBFAB890A",
@@ -3690,7 +5370,8 @@
  ],
  "antigravity/scripts/nova_brave_bridge_v3.py": [
   "752FE90496BE1524",
-  "7B19323E77F5CC6E"
+  "7B19323E77F5CC6E",
+  "8804AACFABC9CB6A"
  ],
  "antigravity/scripts/nova_buffer_guardian.py": [
   "1C2A9614D6C3E2CF",
@@ -3705,25 +5386,35 @@
  "antigravity/scripts/nova_buffer_guardian.sh": [
   "CEA3C1A6F9F38461"
  ],
+ "antigravity/scripts/nova_cambios.json": [
+  "06202160D51B559C"
+ ],
+ "antigravity/scripts/nova_cambios.py": [
+  "380CEBB97DE5FDE8"
+ ],
  "antigravity/scripts/nova_clave_gemini.py": [
-  "21D91D79481314EC"
+  "21D91D79481314EC",
+  "DFAEB3F453128CC4"
  ],
  "antigravity/scripts/nova_claves.py": [
   "9ABBFB25776D1E88",
   "D278B9BE5F5F1915",
-  "D582B8F90D06C043"
+  "D582B8F90D06C043",
+  "EA8EF9CC63FE6961"
  ],
  "antigravity/scripts/nova_color_oracle.py": [
   "9DB9D162AA0B1AEC"
  ],
  "antigravity/scripts/nova_comun.py": [
   "587E9CE6DF42AF90",
+  "BC225A5D6A48EBB9",
   "F672C9DEC475AF2D"
  ],
  "antigravity/scripts/nova_cost_logger.py": [
   "2925EC6F48299DFE",
   "418FE8FE20E8AC1A",
   "4FD3F5823B49322F",
+  "80FE7E8B04DEA37B",
   "B1AB110EB3383E3F",
   "E6A22CFA0EA5CEEA"
  ],
@@ -3733,22 +5424,34 @@
   "243AF0174C525060",
   "9F576691082B6C9D",
   "AD9C7E31F26686C7",
-  "B055EA83982A0480"
+  "B055EA83982A0480",
+  "EF2882F0849461F8"
  ],
  "antigravity/scripts/nova_doctor.py": [
   "01AF946D70AA0E1B",
   "2835A20C8E921344",
+  "3DA3E43A89D8F4E4",
   "435D7EF2D71A35BF",
   "68A9756C8F2024A3",
   "9CBCB68598FC27B2",
   "BDD784F0435AF937",
   "FF0B57E0EDD82E2E"
  ],
+ "antigravity/scripts/nova_estructura.json": [
+  "0D217093FB83EA2A"
+ ],
+ "antigravity/scripts/nova_estructura.py": [
+  "EB61DA6546AAE500"
+ ],
  "antigravity/scripts/nova_instalar_ia_local.py": [
   "9D7337369F2526AB"
  ],
+ "antigravity/scripts/nova_lanzar.py": [
+  "CF3E1AA109943AB3"
+ ],
  "antigravity/scripts/nova_local_worker.py": [
   "116F9838FCC6E6EF",
+  "2632A324746546F1",
   "32260F5BE5BC2312",
   "526B8278063BACE3",
   "6D785221F1A5A641",
@@ -3758,6 +5461,7 @@
   "19208DF6D77C8446",
   "2AC0EBE3C0785754",
   "43467AE131E9E653",
+  "854CDA2F14C4F4CC",
   "EB1B8D06D5688233"
  ],
  "antigravity/scripts/nova_modelos.json": [
@@ -3768,6 +5472,9 @@
   "0448A06871800786",
   "4CAA7C2C37A3AF68"
  ],
+ "antigravity/scripts/nova_pecofence_setup.ps1": [
+  "BB144097CA0395C2"
+ ],
  "antigravity/scripts/nova_pipeline_local.py": [
   "59701C3AE19AF851",
   "C381BF7E9A241097",
@@ -3776,38 +5483,60 @@
  "antigravity/scripts/nova_puente_capturas.py": [
   "592CF88EAC8E8AD6",
   "74535B3958F9C1B5",
+  "85C608849F9BDDDF",
   "D6421901DCFDAB28"
  ],
  "antigravity/scripts/nova_python.ps1": [
+  "3E9BF80AC77B1AF3",
   "B222440034D68D7A"
  ],
+ "antigravity/scripts/nova_python_enlaces.py": [
+  "14EA13FB341CC2A4"
+ ],
  "antigravity/scripts/nova_reparar.py": [
+  "2DCA45FCB1D50A8E",
   "8F61B67AC73E0536",
   "F8AB02F0276224B0"
  ],
  "antigravity/scripts/nova_revisor.py": [
   "15278B701F950C17",
   "6CD015A4ECB01C98",
-  "A1CE088B9C3C0D28"
+  "A1CE088B9C3C0D28",
+  "D7004401477C8088"
+ ],
+ "antigravity/scripts/nova_rutas.py": [
+  "1ED57F74895A0D1C"
  ],
  "antigravity/scripts/nova_secciones.py": [
   "513FCA0CE0CA7AFF",
   "63D5EA5583E9A41C",
   "EC6FEDCCCD867157"
  ],
+ "antigravity/scripts/nova_sesion.py": [
+  "CA158B5D58DF964F"
+ ],
  "antigravity/scripts/nova_sync.py": [
-  "039DA4058501EC38"
+  "039DA4058501EC38",
+  "4F95F52884EDF2A8"
+ ],
+ "antigravity/scripts/nova_sync_git.py": [
+  "D4887E8E7ADDABD3"
  ],
  "antigravity/scripts/nova_sync_pedir.py": [
-  "7BAF47AF8771E7AB"
+  "7BAF47AF8771E7AB",
+  "FAB297A3DA685D8D"
  ],
  "antigravity/scripts/nova_tarea.py": [
   "5238F080A8146096",
   "77BA91CACD80C44D",
   "7A697C53C28E0BA8",
+  "84DF295ADFD2323A",
   "86B6D21EB46A899F",
   "9E83762DBCBA990A",
   "EEB179EC73190A1F"
+ ],
+ "antigravity/scripts/nova_trabajo.py": [
+  "049EE9F9C0E96BE8"
  ],
  "antigravity/scripts/nova_turn_telemetry.py": [
   "7AEECAFF32DD2258",
@@ -3824,8 +5553,81 @@
   "1CA1F89AA4BAAAE3",
   "AE4033B75FD9D9DD"
  ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/.github/workflows/ci.yml": [
+  "960FDF1FE77AEFDB"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/Dockerfile": [
+  "D2241FE8A0A05002"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/app.py": [
+  "F270B66FE0BC4406"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/cliente.js": [
+  "116CD7D446A0C8B6"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/ia.js": [
+  "063576889463C8C4"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/next.config.js": [
+  "26C135224765E4CB"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/package.json": [
+  "179C02F057E64E50"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/page.php": [
+  "C63975734C14E27A"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/requirements.txt": [
+  "C115D92A8B5DB1E0"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/server.js": [
+  "AAB3EA1E23983D5E"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_limpio/vite.config.js": [
+  "F12A4B6140A693C2"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/.github/workflows/ci.yml": [
+  "799C42DDEF0C54ED"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/Dockerfile": [
+  "E227BF809F9EE8BB"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/app.py": [
+  "9016F04C81A3BC7B"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/cliente.js": [
+  "6DE61B196825EFFA"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/dist/app.js.map": [
+  "6EAC956E3AFE63D8"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/ia.js": [
+  "BFA77CF4BA3BA9FF"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/next.config.js": [
+  "719694302A1871EF"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/package.json": [
+  "FD5A9432887E6182"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/page.php": [
+  "E0A7569837643158"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/requirements.txt": [
+  "BA866C0DEC7A887C"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/server.js": [
+  "AEEEA52363376C0D"
+ ],
+ "antigravity/scripts/pruebas_auditoria/proyecto_sembrado/vite.config.js": [
+  "A42E0A62F45C8B4F"
+ ],
  "antigravity/scripts/qa/audit_dependencies.py": [
+  "003DC157D76DEB6A",
   "F427FF7F0B20A293"
+ ],
+ "antigravity/scripts/registrar_nocturno.py": [
+  "13BED43F2DCD2EC0"
  ],
  "antigravity/scripts/scrapers/free_ai_router.py": [
   "969B746E29AE9511",
@@ -3835,11 +5637,16 @@
   "5CCCB1BB05FBF079"
  ],
  "antigravity/scripts/security/entropy_secret_scanner.py": [
-  "5ED8DF6A8ED11ADE"
+  "5ED8DF6A8ED11ADE",
+  "7CD69BAE6C7BD939"
  ],
  "antigravity/scripts/security/install_git_guard.py": [
   "4783CF4DBCDF30F3",
-  "5725D41F893F87D4"
+  "5725D41F893F87D4",
+  "F886B5F34EDEA52C"
+ ],
+ "antigravity/scripts/security/pre-commit": [
+  "EC5F2577CC6E531A"
  ],
  "antigravity/scripts/session_guard.ps1": [
   "16C0FE0B25207DCD",
@@ -3848,12 +5655,14 @@
   "55F2E1592F57AD03",
   "5D1424E25C1B8A95",
   "849B05BCF566ACC7",
+  "BBBC44E5C9C4655C",
   "EB2D928AD13910ED",
   "EE80DEC0F0843EF1"
  ],
  "antigravity/scripts/start_awake_sentinel.vbs": [
   "622F8EDD48DA6E01",
-  "62CE113249AF5284"
+  "62CE113249AF5284",
+  "B2DC1E4A503029DB"
  ],
  "antigravity/scripts/start_session_guard.vbs": [
   "805313399AB92679"
@@ -3861,6 +5670,7 @@
  "antigravity/scripts/start_vigia_lint.vbs": [
   "6825040A55269DAD",
   "B9318747233E3B2F",
+  "D92F1E7FF8B05DE3",
   "DFA21A4FF29E2E9B"
  ],
  "antigravity/scripts/sync_antigravity.ps1": [
@@ -3885,6 +5695,7 @@
  "config/GEMINI.md": [
   "03C8748448B0EA26",
   "17B9D6395E2DE1B8",
+  "28394613041E932F",
   "47DBC302E6F9E6D3",
   "4C3F16F4A6B076BC",
   "759C98D4D14240B6",
@@ -3898,8 +5709,23 @@
   "E665D867A5DED082",
   "FAECD876FB7598C1"
  ],
+ "config/agents/arquitecto.md": [
+  "FF5B45B145724E70"
+ ],
  "config/agents/asesor.md": [
   "D7A6797BE4CD6584"
+ ],
+ "config/agents/lector.md": [
+  "1655C822CF4E0BAA"
+ ],
+ "config/agents/programador.md": [
+  "DC5EE6602256E77F"
+ ],
+ "config/agents/revisor.md": [
+  "C85E7CD63D405DC2"
+ ],
+ "config/agents/tester.md": [
+  "79580D524D849AE8"
  ],
  "config/skills/agent-introspection-debugging/SKILL.md": [
   "FFF7F445327F52B9"
@@ -5894,6 +7720,7 @@
   "A91EA0E1D9A507BD"
  ],
  "config/skills/index-ai-multimedia/SKILL.md": [
+  "8ED8205CB71847AF",
   "936293C0422A74CC",
   "F125F9C23B0761ED",
   "F4EF2D02E54B7939",
@@ -5902,13 +7729,15 @@
  "config/skills/index-backend-db/SKILL.md": [
   "01C1516A39566FA8",
   "37F311D77949CD28",
+  "3CAD4DAABDE6DF70",
   "9AE1C589E424590B"
  ],
  "config/skills/index-brand-growth/SKILL.md": [
   "587059BF56EB3535",
   "613647024F1D9783",
   "8F9C5DCA52442D9B",
-  "B47913D115DB7D46"
+  "B47913D115DB7D46",
+  "EC572CA6165E4A25"
  ],
  "config/skills/index-java/SKILL.md": [
   "904C2F0966718BF4"
@@ -5916,9 +7745,11 @@
  "config/skills/index-mobile-dev/SKILL.md": [
   "37E699FC897E1C0C",
   "8166B5AA1F0F93B0",
-  "9B481EEC1A5C17E9"
+  "9B481EEC1A5C17E9",
+  "9BDD96F9B45D02E4"
  ],
  "config/skills/index-motion-3d/SKILL.md": [
+  "3C2D024C465F55BB",
   "C62CE5B5D1DA134E",
   "F027696FFE24F675",
   "F0A06E8B62CED383"
@@ -5927,9 +7758,32 @@
   "26159414FB0D3A1C",
   "37C793EBFE20DA6E",
   "3F52F0B2C82E103A",
-  "6AFE58C5FA9E1F63"
+  "6AFE58C5FA9E1F63",
+  "8DE52F98DBF4C254"
+ ],
+ "config/skills/index-nova-core/references/automatizaciones.md": [
+  "E3E90AF1ED5F98A7"
+ ],
+ "config/skills/index-nova-core/references/costes.md": [
+  "E5EF2FFA300AF5E1"
+ ],
+ "config/skills/index-nova-core/references/mapeo-entorno.md": [
+  "8B5E4E0ABEFC0720"
+ ],
+ "config/skills/index-nova-core/references/piramide-capas.md": [
+  "750BD694D97F23A2"
+ ],
+ "config/skills/index-nova-core/references/proyectos-github.md": [
+  "55464DA613753AFA"
+ ],
+ "config/skills/index-nova-core/references/sincronizacion.md": [
+  "8C9DD3007A8827C5"
+ ],
+ "config/skills/index-nova-core/references/triaje-tanque.md": [
+  "35806D7EAA1E14FF"
  ],
  "config/skills/index-security-deploy/SKILL.md": [
+  "2F56E4503BC92115",
   "975C29E5FB1DEA5F",
   "B65DE261343D7B4A",
   "ECDF0ECC207A3F23",
@@ -5938,6 +7792,7 @@
  "config/skills/index-ui-frontend/SKILL.md": [
   "1EA95CCA2E3C7A2C",
   "29F408177AD15137",
+  "5B5657C5A1371CE0",
   "6CECA45AA6CB1B7D",
   "7C241BA5F5DF9DE1"
  ],
@@ -6181,24 +8036,46 @@
  "config/skills/zero-token-scraper-forge/SKILL.md/SKILL.md": [
   "150D20B7DE0CF642"
  ],
+ "nova_core/.gitignore": [
+  "579538DEE50AD258"
+ ],
  "nova_core/KISS_HAIKU.txt": [
   "BE57D93F7C8FA05E"
  ],
  "nova_core/README.md": [
   "7705BA3FE82972A3"
  ],
+ "nova_core/REGLAS_KISS_2026.md": [
+  "50B508A9C742295A"
+ ],
  "nova_core/analysis_options.yaml": [
   "0571DBFD5C391769"
  ],
+ "nova_core/atascos.json": [
+  "BD578E7C2E11B8E6"
+ ],
  "nova_core/biome.json": [
+  "2BBCA11FFBD49D5A",
   "478CAD7AC8033C4A"
  ],
  "nova_core/buscar_python.bat": [
   "4ECC88AFAE8D47FD"
  ],
+ "nova_core/charlas_inventadas.py": [
+  "6D5F416A7889AFAD"
+ ],
  "nova_core/conversor.py": [
   "3EE337F4F5CE7D2A",
   "66BCED68CCAE1241"
+ ],
+ "nova_core/datos_test/autorizacion/guion_completo.json": [
+  "36237B41F4B8C90C"
+ ],
+ "nova_core/datos_test/autorizacion/guion_vacio.json": [
+  "9D3D502A2D95AD99"
+ ],
+ "nova_core/datos_test/uem_prueba/guion_prueba.json": [
+  "253198FB4229B730"
  ],
  "nova_core/herramientas_nova.py": [
   "8ECD8D2142D7DCA3",
@@ -6213,22 +8090,61 @@
  "nova_core/instalar_hooks.py": [
   "19BB9E6E8EB001BF",
   "3BDA064D2A1A8283",
+  "7451BBF853CEEC08",
   "D2DFADF7FA6AF0D3"
  ],
+ "nova_core/intenciones.json": [
+  "C864AEEDA676E1D0"
+ ],
+ "nova_core/lecturas_obligatorias.json": [
+  "E8ED277AD7B1CF7C"
+ ],
+ "nova_core/nova_actualizando.py": [
+  "E58111EE586D2B83"
+ ],
+ "nova_core/nova_alcance.py": [
+  "0EFBD0FB7958C067"
+ ],
+ "nova_core/nova_alcance_tarea.py": [
+  "E8846A1A0C3F00BD"
+ ],
  "nova_core/nova_aprendido.py": [
-  "192489605496673F"
+  "192489605496673F",
+  "D41F650F664298A0"
+ ],
+ "nova_core/nova_atascos.py": [
+  "2FCD9D493BD39536"
+ ],
+ "nova_core/nova_auditoria_dependencias.py": [
+  "D002A8C3091CCB8B"
  ],
  "nova_core/nova_autonomia.py": [
-  "194747A1C16E844F"
+  "194747A1C16E844F",
+  "39362ED75FAFE4BA"
+ ],
+ "nova_core/nova_capas.py": [
+  "6B56A0C678CC44D4"
  ],
  "nova_core/nova_carriles.py": [
+  "5E10F2600BDD7CE4",
   "FF7222E62A35F8A7"
  ],
+ "nova_core/nova_ciclo_prod.py": [
+  "B8D297B44468AB38"
+ ],
+ "nova_core/nova_cuadrilla.py": [
+  "439F8637519D2E35"
+ ],
  "nova_core/nova_cupo.py": [
-  "09475D4583A25507"
+  "09475D4583A25507",
+  "A76A5DE5F24DC667"
  ],
  "nova_core/nova_doctor_cdp.py": [
+  "1A863CF00A992189",
   "746F3BC9927B9090"
+ ],
+ "nova_core/nova_escalera.py": [
+  "69329CB161F54EF4"
  ],
  "nova_core/nova_hook.py": [
   "09C52BC08560CA02",
@@ -6242,13 +8158,15 @@
   "C5AF43BD1AD497AA",
   "CFA13F0213E87EC0",
   "E98A3C5CD6E69F7F",
-  "FBF77D3EEA294BDB"
+  "FBF77D3EEA294BDB",
+  "FC8EA67C52158717"
  ],
  "nova_core/nova_hook_turno.py": [
   "1463A0899C876406",
   "18700EB84979B6BC",
   "1C94156EEB784F5F",
   "3D0BFE42C754E399",
+  "6A896CCC05208FAD",
   "6F78E228520939D6",
   "914F71EC8E9D06B1",
   "988FBC4BB77C7A1C",
@@ -6256,12 +8174,53 @@
   "FBF1E58EC0B84C6B"
  ],
  "nova_core/nova_hooks_config.json": [
+  "1B38604C9E1F5609",
   "23DD74D5DB5A27E2",
   "B1B1FEB811315CB2",
   "CE5144A9BC919F01"
  ],
+ "nova_core/nova_intenciones.py": [
+  "13DF9A8436ECF13F"
+ ],
+ "nova_core/nova_lecturas.py": [
+  "7BC67968E5614EFC"
+ ],
+ "nova_core/nova_nocturno.py": [
+  "C33FFA060A2B9404"
+ ],
+ "nova_core/nova_perfiles.py": [
+  "F7ACB47FECC1856A"
+ ],
+ "nova_core/nova_produccion.py": [
+  "555D5C7DBE50F298"
+ ],
+ "nova_core/nova_proyectos_conv.py": [
+  "B1273F20731E6185"
+ ],
+ "nova_core/nova_qa_candado.py": [
+  "C2676166825B339E"
+ ],
+ "nova_core/nova_reales.py": [
+  "A981CD56CAC3202C"
+ ],
+ "nova_core/nova_sistema.py": [
+  "96ABC4482868BE21"
+ ],
+ "nova_core/nova_tamano.py": [
+  "D9B0F929C457B03E"
+ ],
+ "nova_core/nova_telegram.py": [
+  "7010EC372D7FB858"
+ ],
+ "nova_core/nova_traductor.py": [
+  "214B2BBA34AAD9D3"
+ ],
+ "nova_core/nova_transcript.py": [
+  "3BBFECDDBDC94CAB"
+ ],
  "nova_core/nova_verificacion.py": [
-  "B6ED76248314AF35"
+  "B6ED76248314AF35",
+  "B84628B1D25C4C57"
  ],
  "nova_core/ollama_comun.py": [
   "0B333CECF028E477",
@@ -6270,11 +8229,33 @@
  ],
  "nova_core/orquestador.py": [
   "0D803D7AF50CAD7E",
+  "2C6A19D58400470C",
   "AF079BDA74693A7C",
   "B9CE61939B2A8B56"
  ],
+ "nova_core/perfiles_modelos.json": [
+  "EBFB9EDA8AE98772"
+ ],
+ "nova_core/plantilla_encargo.md": [
+  "4614EC68FB57EF9B"
+ ],
+ "nova_core/plantillas/ALCANCE.ejemplo.md": [
+  "23EE499A40DA76FA"
+ ],
+ "nova_core/plantillas_encargo.json": [
+  "C03C4D411D6961F3"
+ ],
+ "nova_core/probar.py": [
+  "9A5D319DEFD77A4C"
+ ],
+ "nova_core/produccion_checklists.json": [
+  "D2C018F86DF1DE1A"
+ ],
  "nova_core/prueba_hook_autoproteccion.py": [
   "14665C64CAAB85ED"
+ ],
+ "nova_core/prueba_hook_permisos.py": [
+  "2E3C9A2D6B993D60"
  ],
  "nova_core/pyproject.toml": [
   "DA90DE52046F72D9"
@@ -6282,26 +8263,43 @@
  "nova_core/redaccion/__init__.py": [
   "7363A8921B2B29C5"
  ],
+ "nova_core/redaccion/anteproyecto.py": [
+  "2D3E637AF678D970"
+ ],
+ "nova_core/redaccion/autorizacion.py": [
+  "B42E5247F7EDC70C"
+ ],
  "nova_core/redaccion/base.py": [
+  "5343F05F4708B232",
   "B69D0F4C68FD03D3"
  ],
  "nova_core/redaccion/borrador.py": [
   "3AEDB94FA4736622",
   "781A137CE12468D4",
+  "A66737D5C71531C1",
   "FC4DCEB3F563104C"
  ],
  "nova_core/redaccion/calidad.py": [
   "07478F3A7CBD93A7",
   "2FEC5C2C8BC3C825",
+  "92F24176DEC9E938",
   "C31C3E27005AE444"
  ],
+ "nova_core/redaccion/campos.py": [
+  "89445F3E7F3586AE"
+ ],
+ "nova_core/redaccion/contrato.py": [
+  "C44B822154D8DBC9"
+ ],
  "nova_core/redaccion/datos.py": [
+  "BAB5FD8EB48C5753",
   "CE791B8CE3D0B9CB",
   "E75F26D6C0639123"
  ],
  "nova_core/redaccion/diccionario.txt": [
   "653E63AADD84ED0A",
-  "88DAE17115C3EE9E"
+  "88DAE17115C3EE9E",
+  "F0A260102A754539"
  ],
  "nova_core/redaccion/enunciado.py": [
   "438DC8A159871776",
@@ -6321,14 +8319,28 @@
  "nova_core/redaccion/estilos/moderno.docx": [
   "4E60CA2126F5B083"
  ],
+ "nova_core/redaccion/estilos/uem.docx": [
+  "B92C3F3B084D6125"
+ ],
  "nova_core/redaccion/excel.py": [
   "49884D18726E228D",
+  "BEF32A6C3CEC5887",
   "FEDA784D0C24976E"
+ ],
+ "nova_core/redaccion/factura.py": [
+  "5642459831D9B1C1"
  ],
  "nova_core/redaccion/gamma.py": [
   "4FDFB2EB8426587C",
   "8FBD76498E08E14C",
+  "B7DD109ABD2B48FF",
   "DE8EE2AF8C735880"
+ ],
+ "nova_core/redaccion/inventados.py": [
+  "FE616047F860757B"
+ ],
+ "nova_core/redaccion/legales.py": [
+  "6D037954B6D31909"
  ],
  "nova_core/redaccion/logica.py": [
   "06CF7C730C656CA2",
@@ -6336,31 +8348,106 @@
   "948BE1ACD98C44E8"
  ],
  "nova_core/redaccion/ortografia.py": [
+  "19415C56186AEAE9",
   "229785ED5A86B836",
   "7D7C514A279AF920",
   "F898B25ABF642C16"
  ],
+ "nova_core/redaccion/proyectos.py": [
+  "7DA2A81A8D5C8985"
+ ],
  "nova_core/redaccion/tipos/academico.json": [
   "8724256AF0222CA3"
+ ],
+ "nova_core/redaccion/tipos/acta_aceptacion.json": [
+  "FB83E40E9FDB4B51"
  ],
  "nova_core/redaccion/tipos/actividad.json": [
   "49FC51AF4FA6012D",
   "AAC003FEE7962EF8"
  ],
+ "nova_core/redaccion/tipos/adr.json": [
+  "677E55E6F37ADBF8"
+ ],
+ "nova_core/redaccion/tipos/anteproyecto.json": [
+  "2DF61FA87CD1D6B1"
+ ],
+ "nova_core/redaccion/tipos/api.json": [
+  "4E9CA1A3A98F9C9A"
+ ],
+ "nova_core/redaccion/tipos/autorizacion.json": [
+  "53C07B1C75BF099D"
+ ],
+ "nova_core/redaccion/tipos/aviso_legal.json": [
+  "CF6C0F70FB6324B9"
+ ],
+ "nova_core/redaccion/tipos/changelog.json": [
+  "6F6464FBD2CDF56F"
+ ],
+ "nova_core/redaccion/tipos/contrato.json": [
+  "33D50EB3884878D7"
+ ],
  "nova_core/redaccion/tipos/doc_software.json": [
+  "1BCF1DB14AD0DF19",
   "BE5038CC1C0C9153"
  ],
+ "nova_core/redaccion/tipos/encargo_tratamiento.json": [
+  "D33CDECEAE3B09E4"
+ ],
+ "nova_core/redaccion/tipos/factura.json": [
+  "653E4FDA8CDE01D4"
+ ],
  "nova_core/redaccion/tipos/informe.json": [
+  "96EA2CC5F9DB082F",
   "A1F42D3E054F8F57"
  ],
+ "nova_core/redaccion/tipos/informe_mensual.json": [
+  "5AB83CD295526388"
+ ],
+ "nova_core/redaccion/tipos/informe_pentest.json": [
+  "0A318D6BA15DE762"
+ ],
+ "nova_core/redaccion/tipos/nda.json": [
+  "10DE06E20A8DC8D9"
+ ],
+ "nova_core/redaccion/tipos/orden_cambio.json": [
+  "B20A5D7433D01F7B"
+ ],
+ "nova_core/redaccion/tipos/plan_pruebas.json": [
+  "D16F19AD3ADC7295"
+ ],
+ "nova_core/redaccion/tipos/postmortem.json": [
+  "B92AABD4E4071752"
+ ],
  "nova_core/redaccion/tipos/presupuesto.json": [
-  "5E36EA42D1CAFDFA"
+  "5E36EA42D1CAFDFA",
+  "62652BF85FA1744D"
  ],
  "nova_core/redaccion/tipos/proyecto.json": [
-  "55578C93FB6E6AA0"
+  "55578C93FB6E6AA0",
+  "CB64CF4E21899D89"
+ ],
+ "nova_core/redaccion/tipos/proyecto_academico.json": [
+  "AB51EF21B974D588"
+ ],
+ "nova_core/redaccion/tipos/proyecto_uem.json": [
+  "97B30A18223A71DE"
+ ],
+ "nova_core/redaccion/tipos/requisitos.json": [
+  "1A324F31DEA078F1"
+ ],
+ "nova_core/redaccion/tipos/runbook.json": [
+  "2C761024E43F479A"
+ ],
+ "nova_core/redaccion/tipos/sla.json": [
+  "E2EC59A0A840906F"
  ],
  "nova_core/redaccion/tipos/solicitud_presupuesto.json": [
+  "134EDAEF91317298",
   "686A45CE4DF5CF98"
+ ],
+ "nova_core/redaccion/tipos/sow.json": [
+  "15BB6A692291BD20"
  ],
  "nova_core/redaccion/tipos/tesis.json": [
   "79B95F9D43A9A02F"
@@ -6368,9 +8455,11 @@
  "nova_core/redaccion/word.py": [
   "AC54C75E328BE083",
   "BBF1ED2C98EB70E9",
+  "D34FC0830276B9D8",
   "EDDDB6AA40E2ADA4"
  ],
  "nova_core/redactar.py": [
+  "0B7BAD8F01DA4A33",
   "787319772FEAD10B",
   "939C02F1FD475FF8",
   "FB50A077C485D519"
@@ -6400,10 +8489,14 @@
  ],
  "nova_core/requisitos_nova.txt": [
   "0431DC52A323778D",
+  "122A569D752E16ED",
   "AC9DA4D389512519",
   "CDDE45040DB4C769",
   "E353CD619C16473F",
   "F0BE740EBFBBC0E2"
+ ],
+ "nova_core/resumen_frenos.py": [
+  "DFF569F361ED2489"
  ],
  "nova_core/resumir.py": [
   "0CE4D71FFF98D341",

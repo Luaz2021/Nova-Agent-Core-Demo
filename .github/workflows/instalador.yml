@@ -34,6 +34,29 @@ jobs:
         run: for f in instalar_nova.sh adapters/*/install.sh; do sh -n "$f"; done
       - name: Pruebas del instalador
         run: python pruebas/instalador/correr.py
+  nucleo:
+    name: Hooks y nucleo (${{ matrix.sistema }})
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [macos-latest, ubuntu-latest]  # en Windows los pasa el autor: tardan mucho mas
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - name: Librerias de Nova (las que no existan en este sistema se saltan, como en el instalador)
+        run: |
+          python -m pip install pytest psutil
+          grep -v '^[[:space:]]*#' nova_core/requisitos_nova.txt | sed 's/[=<>].*//' | while read -r lib; do
+            [ -n "$lib" ] && { python -m pip install -q "$lib" || echo "sin $lib"; }
+          done
+      - name: Tests de los hooks y del nucleo
+        run: python nova_core/probar.py
   manifiesto:
     # Rojo = falta regenerarlo: python herramientas_autor/generar_manifest.py --version X.Y
     name: Manifiesto al dia (${{ matrix.sistema }})

@@ -761,8 +761,11 @@ def doctor(*args: str, carpeta: Path | None = None) -> None:
     lanzar((carpeta or ANTIGRAVITY) / "scripts" / "nova_doctor.py", "--reparar", *args)
 
 
-def reparar_arranque_windows() -> None:
-    if not WIN or PRUEBAS or os.environ.get("NOVA_DOCTOR_SIN_PS"):
+def reparar_arranque() -> None:
+    if PRUEBAS or os.environ.get("NOVA_DOCTOR_SIN_PS"):
+        return
+    if not WIN:  # macOS y Linux: lo pone si faltaba y, si ya corria, lo cambia por el nuevo
+        lanzar(ANTIGRAVITY / "scripts" / "nova_sesion.py", "--instalar")
         return
     vbs = ANTIGRAVITY / "scripts" / "start_session_guard.vbs"
     inicio = Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup"
@@ -867,7 +870,7 @@ def _actualizar(origen: Origen, forzar: bool, instalar: bool) -> int:
         **{k: plan[k] for k in ("retocado", "respetado", "ajeno", "abandonado")}, "retirados": len(plan["retirar"])})
     if not instalar:  # en la instalacion, de esto se encarga el instalador (con el Python propio de Nova ya montado)
         lanzar(GEMINI / "nova_core" / "instalar_hooks.py")
-        reparar_arranque_windows()
+        reparar_arranque()
         doctor()
     guardar_mapa()
     print(f"[OK] Nova v{version} lista: {contar_plan(plan, 'backups/' + copia.name)}")

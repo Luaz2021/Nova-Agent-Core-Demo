@@ -411,7 +411,9 @@ def _ordenes_tarea(t: Tarea, quitar: bool = False, sistema: str | None = None) -
     unidad = archivos[-1].name
     if quitar:
         return [["systemctl", "--user", "disable", "--now", unidad]]
-    return [["systemctl", "--user", "daemon-reload"], ["systemctl", "--user", "enable", "--now", unidad]]
+    ordenes = [["systemctl", "--user", "daemon-reload"], ["systemctl", "--user", "enable", "--now", unidad]]
+    # enable --now no reinicia lo que ya corria: tras una actualizacion seguiria el programa viejo (launchd si lo cambia)
+    return [*ordenes, ["systemctl", "--user", "restart", unidad]] if t.al_iniciar else ordenes
 
 
 def instalar_tarea(t: Tarea) -> tuple[bool, str]:

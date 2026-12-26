@@ -150,6 +150,11 @@ if [ -n "${NOVA_PRUEBAS:-}" ]; then
     DOCTOR_OK=1
 elif "$PY" "$GEMINI_DIR/scripts/nova_doctor.py" --reparar; then DOCTOR_OK=1; fi
 
+# Guardian de sesion (lo que en Windows hace session_guard.ps1): arranca y apaga las piezas de Nova con Antigravity
+if [ -z "${NOVA_PRUEBAS:-}" ]; then
+    "$PY" "$GEMINI_DIR/scripts/nova_sesion.py" --instalar || echo "[AVISO] Sin guardian de sesion: Nova funciona, pero sus piezas no arrancan solas."
+fi
+
 # ---------------------------------------------------------------- 3. Lo opcional, ahora lo ofrece Nova
 # v3.4.3: SOLO LO BASICO. La IA local, el pack de voz, las claves y los permisos del IDE ya no se preguntan aqui:
 # te los ofrece Nova en el chat, de uno en uno, y los instala su bot con tu permiso (nova_bot.py).

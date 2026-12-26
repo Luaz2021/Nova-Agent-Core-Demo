@@ -3,7 +3,7 @@ Nova - Clave de Gemini para NOVA VOZ LIVE (Windows). 17/11/2026, Claude.
 ==========================================================================
 Pide SOLO la clave de Gemini (gratis en https://aistudio.google.com/apikey), sin pasar por las demas claves,
 y la guarda como GEMINI_API_KEY en:
-  - el cofre de Nova: ~/.gemini/antigravity/vault/google_cloud.env (el mismo que usa la aduana de claves)
+  - el cofre de Nova: %LOCALAPPDATA%\\Nova\\cofre\\claves.env (el mismo que usa la aduana de claves)
   - las variables de Windows del usuario (ahi la busca Nova Voz Live al abrir Antigravity)
 La clave no se ve al escribirla y nunca se imprime ni se apunta en ningun log.
 

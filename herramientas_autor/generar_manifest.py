@@ -47,6 +47,7 @@ DESTINOS = {
     "nova_core": "nova_core",
     "herramientas": "antigravity/herramientas",
     "clonador": "antigravity/clonador",
+    "automatizaciones": "antigravity/automatizaciones",
     "almacen": "antigravity/almacen",
     "agents": "config/agents",
     "skills": "config/skills",
@@ -69,6 +70,12 @@ CONSERVAR = {
     "nova_core/nova_hooks_config.json",
     "herramientas/datos/estudio_web/casos.json",
     "herramientas/diseno/datos/banco_medios/indice.json",
+    "clonador/motor/lote.txt",
+    "clonador/motor/lote_repetir.txt",
+    "clonador/motor/reintentar.txt",
+    "clonador/motor/url.txt",
+    "clonador/motor/fuentes_google_cache.json",
+    "clonador/motor/fuentes_metricas_cache.json",
 }
 RE_MAL_NOMBRE = re.compile(r'[<>:"|?*\\\x00-\x1f]|[ .]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)', re.I)
 

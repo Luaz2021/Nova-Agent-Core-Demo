@@ -94,13 +94,26 @@ def leer() -> dict:
 
 
 def clave(nombre: str, *alias: str) -> str | None:
-    """v4.0: el valor de una clave para las herramientas de Nova: variable de entorno o secrets.env. Nunca lo imprime."""
+    """v4.0: el valor de una clave para las herramientas de Nova: variable de entorno, secrets.env o el cofre del chat. Nunca lo imprime."""
     nombres = [v for n in (nombre, *alias) for v in dict.fromkeys((n, n.upper()))]
     for n in nombres:
         if os.environ.get(n):
             return os.environ[n]
-    datos = leer()
+    datos = {**cofre_voz(), **leer()}
     return next((datos[n] for n in nombres if datos.get(n)), None)
+
+
+def cofre_voz() -> dict:
+    """Las claves que el usuario guardo desde el chat (guardian_claves.py). En macOS y Linux no hay variable de usuario donde
+    dejarlas: sin esto, las herramientas no las verian. Solo lectura."""
+    voz = str(nova_comun.ANTIGRAVITY / "herramientas" / "voz")
+    if voz not in sys.path:
+        sys.path.append(voz)
+    try:
+        import guardian_claves
+        return guardian_claves._valores()
+    except (ImportError, OSError, ValueError):
+        return {}
 
 
 def falta(nombre: str) -> str:
