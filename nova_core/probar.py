@@ -77,7 +77,7 @@ def ligero(carpeta: str, nombres: list[str]) -> set[str]:
     fuera = set()
     for n in nombres:
         p = Path(carpeta, n)
-        if n in ("__pycache__", "node_modules", ".git") or p.is_file() and (
+        if n in ("__pycache__", "node_modules", ".git") or p.is_file() and n != "panel_base.html" and (
                 p.stat().st_size > TOPE_ARCHIVO and p.suffix != ".py" or p.suffix.lower() in (".png", ".jpg", ".webp", ".html", ".css", ".svg")):
             fuera.add(n)
     return fuera
