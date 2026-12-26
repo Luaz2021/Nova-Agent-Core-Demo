@@ -70,21 +70,29 @@ if [ ! -d "$SCRIPT_DIR/adapters" ]; then
         exit 1
     fi
     # Solo con la descarga completa se reemplaza la version anterior (las notas viven en ~/.gemini, no aqui)
-    rm -rf "$INSTALL_ROOT"
+    # La anterior se aparta (no se borra): instalaciones viejas enlazaban sus skills aqui y podia haber cambios tuyos
+    if [ -d "$INSTALL_ROOT" ]; then
+        rm -rf "$INSTALL_ROOT-anterior"
+        mv "$INSTALL_ROOT" "$INSTALL_ROOT-anterior"
+    fi
     mv "$NUEVO" "$INSTALL_ROOT"
     SCRIPT_DIR="$INSTALL_ROOT"
 fi
 
 OS_NAME="$(uname -s)"
 case "$OS_NAME" in
-    Darwin*)
-        sh "$SCRIPT_DIR/adapters/macos/install.sh" < /dev/tty
-        ;;
-    Linux*)
-        sh "$SCRIPT_DIR/adapters/linux/install.sh" < /dev/tty
-        ;;
+    Darwin*) INSTALADOR="$SCRIPT_DIR/adapters/macos/install.sh" ;;
+    Linux*) INSTALADOR="$SCRIPT_DIR/adapters/linux/install.sh" ;;
     *)
         echo "[ERROR] Sistema operativo no reconocido: $OS_NAME"
         exit 1
         ;;
 esac
+# Con 'curl | sh' la entrada es el propio script: las preguntas se leen del terminal. Sin terminal, valores por defecto
+if [ -t 0 ]; then
+    sh "$INSTALADOR"
+elif (: < /dev/tty) 2>/dev/null; then
+    sh "$INSTALADOR" < /dev/tty
+else
+    sh "$INSTALADOR" < /dev/null
+fi

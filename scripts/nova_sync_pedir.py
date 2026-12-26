@@ -1,20 +1,23 @@
 """
-Nova Sync - pedir una sincronizacion (v3.2, Windows / macOS / Linux)
-Lo usa Nova (una sola llamada, espera el resultado y lo imprime en UNA linea):
+Nova Sync - pedir una sincronizacion (Windows / macOS / Linux)
+Lo usa Nova (una sola llamada, espera el resultado y lo imprime):
 
   <PYTHON> <NOVA_HOME>/antigravity/scripts/nova_sync_pedir.py bajar        "Nova, sincroniza"
   <PYTHON> <NOVA_HOME>/antigravity/scripts/nova_sync_pedir.py subir        "Nova, sube los cambios"
-  <PYTHON> <NOVA_HOME>/antigravity/scripts/nova_sync_pedir.py espejo       "Nova, deja este equipo igual que Drive"
   <PYTHON> <NOVA_HOME>/antigravity/scripts/nova_sync_pedir.py estado
-  <PYTHON> <NOVA_HOME>/antigravity/scripts/nova_sync_pedir.py configurar [--si] [--carpeta RUTA] [--nombre N]
+  <PYTHON> <NOVA_HOME>/antigravity/scripts/nova_sync_pedir.py configurar [--guiame | --hazlo [--si] | --url DIRECCION [--si]]
+  <PYTHON> <NOVA_HOME>/antigravity/scripts/nova_sync_pedir.py resolver ARCHIVO --la-mia | --la-otra
 
-En Windows Antigravity no deja a Nova escribir en la unidad de Google Drive: deja el pedido en
+Con el repositorio Git privado se ejecuta aqui mismo. Lo demas es solo para quien sigue con la carpeta de Google Drive
+(tambien 'espejo': "Nova, deja este equipo igual que Drive"). En Windows Antigravity no deja a Nova escribir en la unidad de
+Google Drive: deja el pedido en
 memory/pedir_sync.json y el guardian de sesion (fuera de Antigravity) ejecuta nova_sync.py.
 Si nadie recoge el pedido en 8 s (macOS/Linux, o guardian parado), lo ejecuta directamente.
 """
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -24,8 +27,21 @@ MEM = Path.home() / ".gemini" / "antigravity" / "memory"
 PEDIDO = MEM / "pedir_sync.json"
 RESULTADO = MEM / "sync_resultado.txt"
 SYNC = Path(__file__).with_name("nova_sync.py")
-MODOS = {"bajar", "subir", "espejo", "estado", "configurar"}
-PERMITIDOS = {"--si", "--simular", "--carpeta", "--nombre"}  # nunca --forzar desde el chat: ese lo decide el usuario en una terminal
+CONFIG = Path.home() / ".gemini" / "config" / "nova_sync.json"
+MODOS = {"bajar", "subir", "espejo", "estado", "configurar", "resolver"}
+CON_VALOR = ("--carpeta", "--nombre", "--url")
+PERMITIDOS = {"--si", "--simular", "--guiame", "--hazlo", "--la-mia", "--la-otra"}  # nunca --forzar: ese, el usuario en una terminal
+
+
+def usa_drive(modo: str, extra: list[str]) -> bool:
+    """El guardian solo hace falta para escribir en la unidad de Google Drive (el sistema anterior)."""
+    try:
+        cfg = json.loads(CONFIG.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        cfg = {}
+    if "--carpeta" in extra:
+        return True
+    return bool(cfg.get("carpeta")) and modo not in ("configurar", "resolver")
 
 
 def main() -> int:
@@ -42,13 +58,18 @@ def main() -> int:
     extra = []
     i = 1
     while i < len(args):
-        if args[i] in ("--carpeta", "--nombre") and i + 1 < len(args):
+        if args[i] in CON_VALOR and i + 1 < len(args):
             extra += [args[i], args[i + 1]]
             i += 2
             continue
-        if args[i] in PERMITIDOS:
+        if args[i] in PERMITIDOS or (modo == "resolver" and not args[i].startswith("-")):
             extra.append(args[i])
         i += 1
+    if not usa_drive(modo, extra):
+        r = subprocess.run([sys.executable, str(SYNC), modo, *extra], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        print((r.stdout.strip() or "SYNC: no ha contestado. Repite en un momento"))
+        return r.returncode
     MEM.mkdir(parents=True, exist_ok=True)
     RESULTADO.unlink(missing_ok=True)
     PEDIDO.write_text(json.dumps({"modo": modo, "args": extra, "pedido": time.strftime("%Y-%m-%d %H:%M:%S")}), encoding="utf-8")

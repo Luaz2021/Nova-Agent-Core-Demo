@@ -8,7 +8,8 @@ Uso:   python ~/.gemini/antigravity/scripts/nova_reparar.py          (o en el ch
 
 Hasta 3 rondas de:
   1. COTEJO CON GITHUB: cada archivo instalado contra manifest_master.json (SHA-256). Lo que falte o este cambiado se
-     vuelve a bajar y se verifica (actualizar_nova.py --force). Nunca toca memory/, tu perfil, tus claves ni hooks.json.
+     vuelve a bajar y se verifica (actualizar_nova.py --force). Lo que hayas retocado se guarda antes en una copia.
+     Nunca toca memory/, tu perfil ni tus claves.
   2. DOCTOR con escalera de reparacion: Python propio de Nova (nova_env) y sus librerias; si una pide compilar, busca en
      internet la ultima version ya compilada; si aun falla, libreria por libreria.
   3. COMPROBACIONES DE VERDAD: las librerias se importan, los hooks estan registrados y RESPONDEN, el guardian de sesion
@@ -40,7 +41,7 @@ MEM = AG / "memory"
 REG = MEM / "registros"
 ENV = GEMINI / "nova_env"
 RONDAS = 3
-PRUEBA = bool(os.environ.get("NOVA_DOCTOR_SIN_PS"))  # pruebas en casa falsa: no toca servicios ni el Inicio de Windows
+PRUEBA = bool(os.environ.get("NOVA_DOCTOR_SIN_PS") or os.environ.get("NOVA_PRUEBAS"))  # pruebas en casa falsa: no toca servicios ni el Inicio de Windows
 MODULOS = ["sounddevice", "numpy", "speech_recognition", "websocket", "edge_tts", "vosk", "PIL", "pystray", "pymupdf",
            "docx", "openpyxl", "pptx", "playwright", "aiohttp", "psutil", "imageio_ffmpeg", "watchdog"]
 MODULOS_VOZ = {"sounddevice", "speech_recognition", "edge_tts", "vosk", "pystray"}  # opcionales (igual que el Doctor)
@@ -84,19 +85,27 @@ def paso_cotejo() -> bool:
     if not act.exists():
         nota("cotejo", "FALLA", "falta scripts/actualizar_nova.py: vuelve a ejecutar el instalador")
         return False
-    for _ in range(2):  # 2 = archivos sin traer, o el actualizador se actualizo a si mismo: se repite una vez
-        code, out = corre([sys.executable, str(act), "--force"])
-        if code != 2:
-            break
+    code, out = corre([sys.executable, str(act), "--force"])
     if code == 0:
-        nota("cotejo", "OK", "todos los archivos coinciden con GitHub (SHA-256)")
+        res_act = leer_resultado()
+        if res_act.get("retocado"):  # reparar = volver a lo oficial, pero lo del usuario se guarda y se dice
+            nota("cotejo", "ARREGLADO", f"{len(res_act['retocado'])} archivos retocados por ti han vuelto a la version oficial; "
+                 f"los tuyos estan en backups/{res_act.get('copia')}/tus_cambios")
+        else:
+            nota("cotejo", "OK", "todos los archivos coinciden con GitHub (SHA-256)")
         return True
-    if code == 1:
-        nota("cotejo", "FALLA", "no se pudo consultar GitHub (sin internet o GitHub caido)")
-    else:
-        faltan = [l.strip(" -") for l in out.splitlines() if l.strip().startswith("- ")][:8]
-        nota("cotejo", "FALLA", f"archivos que no se pudieron traer: {', '.join(faltan) or 'ver informe'}")
+    motivo = next((l[len("[ALTO] "):] for l in out.splitlines() if l.startswith("[ALTO] ")), "ver informe")
+    nota("cotejo", "FALLA", motivo[:300])
     return False
+
+
+def leer_resultado() -> dict:
+    """Lo que hizo el actualizador, solo si ha sido ahora."""
+    f = MEM / "actualizacion_resultado.json"
+    try:
+        return json.loads(f.read_text(encoding="utf-8")) if time.time() - f.stat().st_mtime < 120 else {}
+    except (OSError, ValueError):
+        return {}
 
 
 # ------------------------------------------------------------------ 2. Doctor
@@ -190,7 +199,7 @@ def paso_guardian() -> bool:
     ok = True
     inicio = Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup" / "Nova_SessionGuard.vbs"
     vbs = SCRIPTS / "start_session_guard.vbs"
-    if not inicio.exists() and vbs.exists():
+    if inicio.parent.is_dir() and not inicio.exists() and vbs.exists():
         shutil.copy2(vbs, inicio)
         nota("guardian", "ARREGLADO", "guardian de sesion puesto en el Inicio de Windows")
     if procesos("session_guard.ps1") == 0 and vbs.exists():
