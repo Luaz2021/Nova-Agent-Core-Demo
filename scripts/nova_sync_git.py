@@ -542,7 +542,7 @@ class Pasada:
         r = git("push", "--porcelain", self.cfg["remoto"], f"{cambio}:{destino}", vale=(0, 1)).decode("utf-8", "replace")
         if re.search(r"(?m)^[ *]\t", r):
             return True
-        if re.search(r"(?m)^!\t.*(fetch first|non-fast-forward|stale|cannot lock|already exists|failed to update)", r):
+        if re.search(r"(?m)^!\t.*(fetch first|non-fast-forward|stale|cannot lock|already exists|failed to update|incorrect old value)", r):
             time.sleep(1)
             return False
         motivo = re.search(r"(?m)^!\t[^\t]*\t(.*)$", r)

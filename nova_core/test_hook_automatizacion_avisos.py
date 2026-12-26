@@ -7,6 +7,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -85,7 +86,7 @@ def con_avisos(txt):
 
 # 1) funcion
 check("workspace igual al del sidecar: automatizacion", ht.es_automatizacion({"workspacePaths": [str(WS_AUTO)]}))
-check("workspace con otra barra y mayusculas: automatizacion", ht.es_automatizacion({"workspacePaths": [str(WS_AUTO).upper() + "\\"]}))
+check("workspace con otra barra y mayusculas: automatizacion", ht.es_automatizacion({"workspacePaths": [str(WS_AUTO).upper() + "\\" if os.name == "nt" else str(WS_AUTO) + "/"]}))
 check("prompt del sidecar (con envoltorio USER_REQUEST y saltos): automatizacion",
       ht.es_automatizacion({"workspacePaths": [str(WS_OTRO)], "lastUserInput": "<USER_REQUEST>\n" + PROMPT.replace(" ", "  ") + " extra\n</USER_REQUEST>"}))
 check("conversacion normal: no", not ht.es_automatizacion({"workspacePaths": [str(WS_OTRO)], "lastUserInput": "hola, arregla esto"}))

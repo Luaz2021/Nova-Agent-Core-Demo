@@ -84,7 +84,7 @@ def rutas_de_otro(raices: list[Path], usuario: str = "") -> list[str]:
     for raiz in raices:
         for carpeta, dirs, files in os.walk(raiz):
             dirs[:] = [d for d in dirs if d not in SALTAR]
-            for f in (Path(carpeta, n) for n in files):
+            for f in (Path(carpeta, n) for n in sorted(files)):
                 if f.suffix.lower() not in CODIGO or f.name.startswith("test_") or f.name.startswith(".nova"):
                     continue
                 try:

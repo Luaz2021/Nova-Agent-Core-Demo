@@ -32,7 +32,9 @@ SIM.mkdir()
     "print('Gemini Models\\tWeekly Limit Remaining\\t%s%%\\t2026-12-19T22:29:42Z' % r)\n"
     "print('Gemini Models\\tFive Hour Limit Remaining\\t100%\\t2026-12-15T16:02:01Z')\n"
     "print('Claude and GPT models\\tWeekly Limit Remaining\\t100%\\t')\n", encoding="utf-8")
-(SIM / "agy.cmd").write_text('@echo off\r\n"%s" "%s" %%*\r\n' % (sys.executable, SIM / "fake_agy.py"), encoding="utf-8")
+(SIM / "agy.cmd").write_text(('@echo off\r\n"%s" "%s" %%*\r\n' if os.name == "nt" else '#!/bin/sh\nexec "%s" "%s" "$@"\n')
+                             % (sys.executable, SIM / "fake_agy.py"), encoding="utf-8")
+(SIM / "agy.cmd").chmod(0o755)
 os.environ["NOVA_AGY"] = str(SIM / "agy.cmd")
 
 

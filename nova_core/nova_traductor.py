@@ -96,7 +96,10 @@ def _limpiar(mensaje: str) -> str:
 
 
 def cargar_plantillas() -> dict:
-    return json.loads(PLANTILLAS.read_text(encoding="utf-8"))
+    d = json.loads(PLANTILLAS.read_text(encoding="utf-8"))
+    if os.name != "nt":  # v4.0: en el JSON van con \\ y en macOS y Linux asi no existen
+        d["rutas"] = {k: v.replace("\\", "/") for k, v in d["rutas"].items()}
+    return d
 
 
 # --------------------------------------------------------------------------------------------------------------------

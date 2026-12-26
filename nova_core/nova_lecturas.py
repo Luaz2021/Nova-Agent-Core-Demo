@@ -16,6 +16,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -76,6 +77,7 @@ def _norm(ruta: str | Path) -> str:
 
 
 def _ruta_guia(rel: str) -> Path:
+    rel = rel if os.name == "nt" else rel.replace("\\", "/")  # v4.0: en la configuracion van con \\
     p = Path(rel)
     return p if p.is_absolute() else (NOVA_HOME / rel)
 

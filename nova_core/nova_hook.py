@@ -3232,7 +3232,7 @@ def regla_contenido(nombre: str, args: dict, conv: str = "", modo: str = "charla
         )
     if comando and RE_CMD_ESCRIBE.search(cmd_zb):  # 14/12: sin el ruido "2>&1" / "2>$null" (no escribe nada)
         for trozo in re.findall(
-            r"[A-Za-z]:\\[^\"'|;&<>]+|~[\\/][^\"'|;&<>\s]+", comando
+            r"[A-Za-z]:\\[^\"'|;&<>]+|(?<![\w.:/])/(?:Users|home|Volumes|root|private|var|opt)/[^\"'|;&<>\s]+|~[\\/][^\"'|;&<>\s]+", comando
         ):
             if protegida_para(trozo.strip(), modo):
                 if perm and not intocable(trozo):
@@ -3816,7 +3816,7 @@ def zona_libre_accion(nombre: str, args: dict, datos: dict) -> list[str]:
         destinos = chat[:1]
     zonas = []
     for d in destinos:
-        if not re.match(r"^[A-Za-z]:[\\/]", d):
+        if not re.match(r"^(?:[A-Za-z]:[\\/]|/|~[\\/])", d):  # v4.0: tambien /home/... y ~/...
             continue  # relativa: la resuelve el cwd
         z = next((w for w in chat if dentro_de(d, [w])), "") or proyecto_real_de(d)
         if not z:
@@ -3919,7 +3919,8 @@ def clasificar_encargo(nombre: str, args: dict, datos: dict, e: dict | None = No
         # el Python de Nova en posicion de programa (al principio o tras ; | &) ejecuta: no es un sitio donde se escribe.
         # Puede estar fuera de nova_env (el del sistema en macOS/Linux). Como argumento si cuenta.
         interprete = {_norm(p) for p in (PYTHON_NOVA, os.environ.get("NOVA_PYTHON", "")) if p}
-        rutas = [r for r, antes in ((next(g for g in m.groups() if g), comando[:m.start()]) for m in RE_RUTA_EN_CMD.finditer(comando))
+        todas = [(next(g for g in m.groups() if g), comando[:m.start()]) for m in RE_RUTA_EN_CMD.finditer(comando)]
+        rutas = [r for r, antes in todas
                  if not (_norm(r) in interprete and re.search(r"(?:^|[;|&\n(])\s*[\"']?$", antes))]
         cwd = str(args.get("Cwd") or args.get("cwd") or datos.get("cwd") or "")
         solo_lee = comando_seguro(comando) and not RE_CMD_ESCRIBE.search(comando)
@@ -3939,7 +3940,8 @@ def clasificar_encargo(nombre: str, args: dict, datos: dict, e: dict | None = No
         herr = [_norm(str(GEMINI_DIR / "antigravity" / d)) for d in ("herramientas", "scripts", "temporal")]
         herr += [_norm(str(z)) for z in ZONAS_DRIVE_LECTURA]  # 08/12 (T-89): temporal y memoria viva en nova_trabajo
         herr.append(_norm(r"C:\Program Files\Blender Foundation"))  # 28/11: el kit premium 3D renderiza con Blender
-        if (re.search(r"(?i)\$env:NOVA_PYTHON|nova_env\\Scripts\\python|Blender Foundation\\[^\"']*blender\.exe", comando)
+        # v4.0: en macOS y Linux es $NOVA_PYTHON, nova_env/bin/python o el del sistema puesto como programa
+        if ((len(rutas) < len(todas) or re.search(r"(?i)\$env:NOVA_PYTHON|\$\{?NOVA_PYTHON\b|nova_env\\Scripts\\python|nova_env/bin/python|Blender Foundation\\[^\"']*blender\.exe", comando))
                 and all(dentro_de(r, raices + herr) or (not RE_CMD_ESCRIBE.search(comando) and dentro_de(r, casa))
                         or any(_norm(z).startswith(_norm(r) + "\\") for z in raices) for r in rutas)):
             return "dentro", ""
@@ -4219,9 +4221,10 @@ def escritura_alcance(datos: dict):
             return msg
         if mod:
             try:
-                raiz = mod.buscar_raiz_proyecto(Path(pr).parent)
+                real = Path(ruta.strip().strip("\"'"))  # no pr: con \\ no es una ruta en macOS ni Linux
+                raiz = mod.buscar_raiz_proyecto(real.parent)
                 al = mod.leer_alcance(raiz) if raiz else None
-                if al and al.get("permiso_escrito") and (raiz / al["permiso_escrito"]).resolve() == Path(pr).resolve():
+                if al and al.get("permiso_escrito") and (raiz / al["permiso_escrito"]).resolve() == real.resolve():
                     return msg
             except Exception:
                 pass

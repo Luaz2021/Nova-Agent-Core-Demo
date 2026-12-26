@@ -35,6 +35,8 @@ def check(nombre, cond, extra=""):
 
 
 _n = [0]
+PROY = "C:\\proy" if os.name == "nt" else "/proy"
+OTRO = "C:\\otro" if os.name == "nt" else "/otro"
 
 
 class Tr:
@@ -66,7 +68,7 @@ class Tr:
     def sub(self, tipo):
         self.llamadas(("invoke_subagent", {"TypeName": tipo, "Prompt": "arregla"}))
 
-    def qa(self, estado, proyecto="C:\\proy"):
+    def qa(self, estado, proyecto=PROY):
         self.llamadas(("run_command", {"CommandLine": f'python qa.py nivel1 --proyecto "{proyecto}"'}))
         self.salida(0 if estado == "OK" else 1, f"QA NIVEL 1: {estado} detalle")
 
@@ -75,7 +77,7 @@ class Tr:
         self.salida(codigo, "resultado")
 
 
-A, B, C = "C:\\proy\\a.py", "C:\\proy\\b.py", "C:\\proy\\c.py"
+A, B, C = (os.path.join(PROY, x) for x in ("a.py", "b.py", "c.py"))
 
 
 def datos(tr, inv=1):
@@ -182,9 +184,9 @@ check("INCOMPLETO no cuenta; openrouter = peldano 0", p[0]["fallidas"] == 1 and 
 
 # QA OK sin cambios cierra solo las piezas bajo --proyecto
 tr = Tr()
-tr.escribe("C:\\otro\\z.py"); tr.qa("FALLA", proyecto="C:\\otro")
-tr.escribe(A); tr.qa("FALLA", proyecto="C:\\proy")
-tr.qa("OK", proyecto="C:\\proy")
+tr.escribe(os.path.join(OTRO, "z.py")); tr.qa("FALLA", proyecto=OTRO)
+tr.escribe(A); tr.qa("FALLA", proyecto=PROY)
+tr.qa("OK", proyecto=PROY)
 p = ne.analizar(tr.ruta, conv=tr.conv)
 check("QA OK sin cambios cierra solo la del proyecto", [x["cerrada"] for x in p] == [False, True], str(p))
 

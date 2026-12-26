@@ -1,5 +1,6 @@
 """Corrector de Word (redaccion/ortografia.py): encuentra los fallos y, si Word se pasa de tiempo, ni rompe ni lo deja abierto (23/12)."""
 import subprocess
+import sys
 import unittest
 from unittest import mock
 
@@ -12,6 +13,8 @@ def words() -> set[str]:
 
 
 def hay_word() -> bool:
+    if sys.platform != "win32":
+        return False
     import winreg
 
     try:

@@ -55,6 +55,8 @@ jobs:
           grep -v '^[[:space:]]*#' nova_core/requisitos_nova.txt | sed 's/[=<>].*//' | while read -r lib; do
             [ -n "$lib" ] && { python -m pip install -q "$lib" || echo "sin $lib"; }
           done
+      - name: Navegador para los tests que abren una web
+        run: python -m playwright install --with-deps chromium
       - name: Tests de los hooks y del nucleo
         run: python nova_core/probar.py
   manifiesto:

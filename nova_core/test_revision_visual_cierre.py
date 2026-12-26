@@ -7,6 +7,7 @@ Ejecutar:  python test_revision_visual_cierre.py   (estado y telemetria aislados
 import os as _os
 _os.environ["NOVA_TELEMETRIA_PRUEBAS"] = "1"
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -69,10 +70,10 @@ class Tr:
         cmd = REVISAR + (" --secciones --tocados guia.html" if secciones else "")
         self.llama("run_command", {"CommandLine": cmd})
         if not secciones:
-            self.salida("VEREDICTO: OK\nInforme: " + WEB + "\\informe.md")
+            self.salida("VEREDICTO: OK\nInforme: " + WEB + os.sep + "informe.md")
             return
         caps = list(caps)
-        js = {"revision_visual": "OK", "informe": WEB + "\\informe.md", "capturas_secciones": caps, "incidencias": list(incs)}
+        js = {"revision_visual": "OK", "informe": WEB + os.sep + "informe.md", "capturas_secciones": caps, "incidencias": list(incs)}
         self.salida("VEREDICTO: OK\nPara cerrar el QA visual abre con read_file estas capturas: " + ", ".join(caps) + "\n"
                     + json.dumps(js, ensure_ascii=False))
 
@@ -134,7 +135,7 @@ check("css tocado: pide abrir capturas (todas)", r.get("decision") == "continue"
 (TMP / "web" / "capturas" / "revision_visual.json").write_text(json.dumps({"capturas_secciones": [CAP1], "incidencias": []}), encoding="utf-8")
 tr = Tr(); tr.usuario("arregla la guia"); tr.escribe("guia.html")
 tr.llama("run_command", {"CommandLine": REVISAR + " --secciones --tocados guia.html"})
-tr.salida("VEREDICTO: OK\nInforme: " + WEB + "\\informe.md"); tr.fin()
+tr.salida("VEREDICTO: OK\nInforme: " + WEB + os.sep + "informe.md"); tr.fin()
 r = cierre(tr, conv="c-json")
 check("sin la linea en la salida: lee revision_visual.json de la carpeta", r.get("decision") == "continue" and CAP1 in r["reason"], str(r))
 

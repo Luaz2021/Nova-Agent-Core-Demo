@@ -282,7 +282,7 @@ AT.pre_linea({"conversationId": nv("sb4"), "transcriptPath": str(tp)})
 chequea("conversacion normal: un mensaje del usuario si limpia (como hoy)", sandbox(nv("sb4"), normal) == "")
 
 # 22/12: el proyecto pedido se recuerda en charlas de mas de 20 mensajes (caso real: 45 permisos en una tarde)
-_fdp = str(Path("G:/nube/cosas/MIS_PROYECTOS/Panaderia_Demo_Clientes/ui/app.js"))
+_fdp = str(Path(("G:" if _os_tp.name == "nt" else "") + "/nube/cosas/MIS_PROYECTOS/Panaderia_Demo_Clientes/ui/app.js"))
 _cl = nv("larga")
 P.turno(_cl, "Panaderia Demo Clientes, zona proyectos, montalo")
 chequea("charla larga: recien pedido cuenta como zona", bool(P.confirmadas(_cl, [_fdp])))

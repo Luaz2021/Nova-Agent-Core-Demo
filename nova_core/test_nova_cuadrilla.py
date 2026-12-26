@@ -126,7 +126,7 @@ class Modelo(Base):
     def test_peldano_tras_dos_fallos(self):
         nc._importar("nova_escalera")
         import nova_escalera
-        pieza = [{"cerrada": False, "fallidas": 2, "archivos": {r"C:\p\src\iva.py"}}]
+        pieza = [{"cerrada": False, "fallidas": 2, "archivos": {r"C:\p\src\iva.py" if os.name == "nt" else "/p/src/iva.py"}}]
         with mock.patch.object(nova_escalera, "analizar", return_value=pieza):
             f = lambda m, p=BUENO: nc.freno_modelo("invoke_subagent", inv("programador", m, p), "", "t.jsonl", "c")
             self.assertEqual(f("Gemini Helium (High)"), "")

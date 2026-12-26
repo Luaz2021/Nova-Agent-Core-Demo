@@ -298,6 +298,11 @@ def pid_vivo(pid: int) -> bool:
         k.GetExitCodeProcess(ctypes.c_void_p(h), ctypes.byref(codigo))
         k.CloseHandle(ctypes.c_void_p(h))
         return codigo.value == 259  # STILL_ACTIVE
+    try:  # si lo lanzo este mismo programa y ya acabo, sigue saliendo como vivo hasta que se recoge
+        if os.waitpid(int(pid), os.WNOHANG)[0] == int(pid):
+            return False
+    except OSError:
+        pass
     try:
         os.kill(int(pid), 0)
         return True

@@ -5,6 +5,7 @@ Ejecutar: python test_escalera_db.py"""
 import os as _os
 _os.environ["NOVA_TELEMETRIA_PRUEBAS"] = "1"
 import json
+import os
 import sqlite3
 import sys
 import tempfile
@@ -90,7 +91,7 @@ def sal(codigo):
     return f"Duration: 1s\nCommand exited with code {codigo}.\n\nCommand output:\nx"
 
 
-PY = "C:\\proy\\mod.py"
+PY = "C:\\proy\\mod.py" if os.name == "nt" else "/proy/mod.py"
 CMD = {"CommandLine": "python -m pytest tests"}
 
 # ---- 1. formato y lector

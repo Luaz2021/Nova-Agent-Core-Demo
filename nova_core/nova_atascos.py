@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -384,6 +385,7 @@ def _leer_snapshot(salida: str, ws) -> str:
         if not m:
             return ""
         rel = m.group(1).strip().strip('"')
+        rel = rel if os.name == "nt" else rel.replace("\\", "/")
         cands = [Path(rel)] if Path(rel).is_absolute() else [d / rel for d in _dirs_trabajo(ws)] + [Path.cwd() / rel, Path.home() / ".gemini" / rel]  # el MCP de Playwright escribe donde arranca (.gemini)
         for p in cands:
             if p.is_file():
