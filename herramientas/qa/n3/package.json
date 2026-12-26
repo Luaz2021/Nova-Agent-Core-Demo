@@ -4,6 +4,6 @@
   "description": "Dependencias locales del QA nivel 3 (axe-core y lighthouse desde npm oficial)",
   "dependencies": {
     "axe-core": "^4.10.0",
-    "lighthouse": "^12.0.0"
+    "lighthouse": "^13.9.1"
   }
 }
