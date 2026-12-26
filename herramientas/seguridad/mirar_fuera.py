@@ -190,7 +190,7 @@ RE_ERROR = [("la consola de depuracion de Werkzeug/Flask", r"Werkzeug Debugger|_
             ("la pagina de depuracion de Laravel", r"Whoops, looks like|Ignition|laravel-exceptions", "ALTA"),
             ("la pagina de depuracion de Django", r"You're seeing this error because you have <code>DEBUG = True", "ALTA"),
             ("el error interno de Python (traceback)", r"Traceback \(most recent call last\)", "MEDIA"),
-            ("el error interno de Node (stack)", r"(?:^|\n|<br>|\\n)\s*(?:&nbsp;\s*)*at [^\n<]{0,120}\.(?:js|ts|mjs|cjs):\d+", "MEDIA"),
+            ("el error interno de Node (stack)", r"(?:^|\n|<br>|\\n)\s*(?:&nbsp;\s*)*at [^\n<]{0,400}\.(?:js|ts|mjs|cjs):\d+", "MEDIA"),
             ("el error interno de PHP", r"(?:Fatal error|Warning|Stack trace)\b[^\n]{0,200}\.php", "MEDIA"),
             ("el error de la base de datos", r"SQLSTATE\[|You have an error in your SQL syntax|sqlite3\.OperationalError|SQLITE_ERROR", "MEDIA")]
 RE_ENTRADA = re.compile(r"(?i)type=['\"]?password|iniciar sesi|log ?in|sign ?in")

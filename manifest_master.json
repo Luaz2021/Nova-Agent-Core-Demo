@@ -2,7 +2,7 @@
  "Version": "4.0",
  "Formato": 4,
  "Engine": "NovaManifestGuardian v4",
- "GeneratedAt": "2026-12-26 12:31:17",
+ "GeneratedAt": "2026-12-26 13:06:34",
  "TotalComponents": 1906,
  "Components": [
   {"Id": "scripts/actualizar_nova.py", "Name": "actualizar_nova.py", "Type": "Script", "RelativePath": "scripts/actualizar_nova.py", "TargetRelative": "antigravity/scripts/actualizar_nova.py", "SizeBytes": 49507, "SHA256": "384068276CD544749E0B0A4DFA8B7FC0D86DD711E697B9A5AF6806ED7179D9A1"},
@@ -1583,7 +1583,7 @@
   {"Origen": "herramientas/seguridad/REGLAS_PENTEST.md", "Destino": "antigravity/herramientas/seguridad/REGLAS_PENTEST.md", "SHA256": "B598C5B6654689C86997D8DB7730EE6C03939B198DE7938AF2999169836ABE30", "Bytes": 4433},
   {"Origen": "herramientas/seguridad/git_clone_sentinel.ps1", "Destino": "antigravity/herramientas/seguridad/git_clone_sentinel.ps1", "SHA256": "D652DBD0C7255B36196C65D480FD5B73002528C4C52C0B6A7B13E18E76567A37", "Bytes": 831, "Previas": ["64F3DD2831CABDC9", "9FE7866D0848A48C", "C7105EF3398D793E"]},
   {"Origen": "herramientas/seguridad/git_clone_sentinel.py", "Destino": "antigravity/herramientas/seguridad/git_clone_sentinel.py", "SHA256": "7DD807CAC7002136B4619255E5A51C39F6AD78AD9D2D01C9656B40552F4CF3A1", "Bytes": 2512},
-  {"Origen": "herramientas/seguridad/mirar_fuera.py", "Destino": "antigravity/herramientas/seguridad/mirar_fuera.py", "SHA256": "968BF42950AD2E7DD6EBB39CB8989A4EBDF684D0628D897B08C6F09CDF22CF9B", "Bytes": 28101},
+  {"Origen": "herramientas/seguridad/mirar_fuera.py", "Destino": "antigravity/herramientas/seguridad/mirar_fuera.py", "SHA256": "DDEE0C020AAD5DE5AE43A456B3AE146C1AB8FD8BE504BEAC5A3F5C7AF584C78A", "Bytes": 28101, "Previas": ["968BF42950AD2E7D"]},
   {"Origen": "herramientas/seguridad/multilenguaje/comun.py", "Destino": "antigravity/herramientas/seguridad/multilenguaje/comun.py", "SHA256": "1D7189008D8F0D0451FF0F79035CD96D546602097A4845B42E26431DC8FCF0D3", "Bytes": 10297},
   {"Origen": "herramientas/seguridad/multilenguaje/detector_stack.py", "Destino": "antigravity/herramientas/seguridad/multilenguaje/detector_stack.py", "SHA256": "0DF87CBA415A3DA0206B96F08D9800DC437A84D28B20C326D49D2468BCE719A4", "Bytes": 7014},
   {"Origen": "herramientas/seguridad/multilenguaje/herramientas_stack.py", "Destino": "antigravity/herramientas/seguridad/multilenguaje/herramientas_stack.py", "SHA256": "8CB93210345F84F3BD84CB972E5C57284BF466AA0FFCDB8618CBD0F573E0E0F4", "Bytes": 24857},
