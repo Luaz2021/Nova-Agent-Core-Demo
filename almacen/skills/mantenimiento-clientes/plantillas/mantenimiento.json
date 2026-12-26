@@ -1,0 +1,18 @@
+{
+  "_nota": "Copiar a la raiz del proyecto como mantenimiento.json. Niveles de ejemplo (editar con el cliente; son de partida, no tarifas): basico = respuesta {1:8, 2:24, 3:72, 4:120}, resolucion {1:48, 2:120}, disponibilidad_pct 99.0, horas_incluidas 1. estandar = respuesta {1:4, 2:8, 3:24, 4:72}, resolucion {1:24, 2:72}, disponibilidad_pct 99.5, horas_incluidas 2. premium = respuesta {1:2, 2:4, 3:12, 4:48}, resolucion {1:8, 2:24}, disponibilidad_pct 99.9, horas_incluidas 5. Las horas de cada nivel salen en el SLA firmado, no aqui.",
+  "cliente": "Nombre del cliente",
+  "nivel": "estandar",
+  "sla": {
+    "respuesta_horas": {"1": 4, "2": 8, "3": 24, "4": 72},
+    "resolucion_horas": {"1": 24, "2": 72},
+    "disponibilidad_pct": 99.5,
+    "horas_incluidas": 2
+  },
+  "contacto_cliente": "correo o telefono del cliente para avisos",
+  "revisiones": {"seguridad": "2026-12-19", "menores": "2026-12-19", "mayores": "2026-12-19", "stack": "2026-12-19"},
+  "stack": {"php": "8.3", "mariadb": "10.11"},
+  "auditor": null,
+  "horas": [
+    {"fecha": "2026-12-19", "horas": 0.5, "concepto": "Ejemplo: ajuste de formulario"}
+  ]
+}

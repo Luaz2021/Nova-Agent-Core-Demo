@@ -1,0 +1,221 @@
+{
+  "_nota": "Registro de proveedores cloud investigados (20/12/2026). El estado 'aprobado' solo lo cambia el usuario a mano; Nova NO lo toca.",
+  "proveedores": [
+    {
+      "id": "cloudflare", "nombre": "Cloudflare (CDN, WAF, Workers, Pages)", "estado": "investigado",
+      "pentest_propio": "Si, sobre tus activos y con el WAF/OWASP/rate limiting puestos (VERIFICADO)",
+      "aviso_previo": "No para pentest normal; pruebas DDoS: dos paginas se contradicen, leer en vivo antes de nada volumetrico",
+      "contacto_aviso": null,
+      "prohibido": ["objetivos fuera de la lista (*.cloudflare.com solo via bug bounty)", "explotar activamente lo detectado en escaneos", "probar a otros clientes o terceros"],
+      "confianza": "VERIFICADO (bug bounty y terminos de CDN: NO VERIFICADO)",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "vercel", "nombre": "Vercel", "estado": "investigado",
+      "pentest_propio": "Solo planes Pro y Enterprise; en Hobby NO esta permitido (VERIFICADO)",
+      "aviso_previo": "No en pruebas no volumetricas; las volumetricas solo Enterprise y avisando al CSM/AE",
+      "contacto_aviso": "CSM/AE de Vercel (solo Enterprise)",
+      "prohibido": ["pentest en plan Hobby", "atacar la infraestructura o plataforma de Vercel", "uso comercial en Hobby (terminos, NO VERIFICADO)"],
+      "confianza": "VERIFICADO (bug bounty, terminos Hobby y brecha de abril 2026: NO VERIFICADO)",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "netlify", "nombre": "Netlify", "estado": "investigado",
+      "pentest_propio": "Solo con permiso expreso por escrito en todos los planes (procedimiento NO VERIFICADO)",
+      "aviso_previo": "Si: pedir permiso por escrito antes de probar",
+      "contacto_aviso": "soporte o ventas de Netlify (Customer Penetration Testing Policy bajo peticion)",
+      "prohibido": ["probar sin permiso expreso", "atacar la plataforma u otros clientes (por analogia, no confirmado)"],
+      "confianza": "VERIFICADO limites y reparto de responsabilidad; NO VERIFICADO politica de pentest",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "aws-amplify", "nombre": "AWS Amplify (nuevo, 30/11/2026)", "estado": "investigado",
+      "pentest_propio": "No investigado: aplica la politica general de AWS (ver id aws)",
+      "aviso_previo": "No encontrado",
+      "contacto_aviso": "AWS Support",
+      "prohibido": ["no encontrado; aplicar lo de aws"],
+      "confianza": "NO VERIFICADO (solo el lanzamiento esta verificado)",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "aws", "nombre": "Amazon Web Services", "estado": "investigado",
+      "pentest_propio": "Si, sin aprobacion, sobre una lista de servicios (EC2, RDS/Aurora, Lambda, Lightsail, CloudFront, WAF, ELB, ECS/Fargate, Beanstalk...); API Gateway y Bedrock AgentCore no para pruebas salientes (VERIFICADO)",
+      "aviso_previo": "No para esa lista. Si (formulario Simulated Events, 2 semanas o mas) para C2, red/blue/purple team, phishing, malware o pruebas volumetricas; servicios fuera de la lista: AWS Support",
+      "contacto_aviso": "formulario Simulated Events / AWS Support / AWS Security",
+      "prohibido": ["DoS/DDoS y simulaciones", "port, protocol y request flooding", "DNS zone walking y hijacking en Route 53", "toma de buckets S3", "subdomain takeover"],
+      "confianza": "VERIFICADO (cuotas y S3: NO VERIFICADO)",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "azure", "nombre": "Microsoft Azure", "estado": "investigado",
+      "pentest_propio": "Si, en tu propio tenant y activos, sin aprobacion (Rules of Engagement de MSRC, VERIFICADO)",
+      "aviso_previo": "No hace falta; reportar a MSRC si encuentras una vulnerabilidad de Microsoft o accedes por error a datos ajenos",
+      "contacto_aviso": "MSRC",
+      "prohibido": ["DoS/DDoS siempre", "stress/fuzzing con trafico excesivo sobre servidores de Microsoft", "phishing a empleados de Microsoft", "probar tenants ajenos o usar credenciales ajenas", "post-explotacion (pivotar, volcar secretos)"],
+      "confianza": "VERIFICADO (cuotas y precios DDoS: NO VERIFICADO)",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "gcp", "nombre": "Google Cloud", "estado": "investigado",
+      "pentest_propio": "Si, sobre tus propios proyectos; \"you are not required to contact us\" (VERIFICADO)",
+      "aviso_previo": "No",
+      "contacto_aviso": "Cloud Vulnerability Reward Program (fallos de Google)",
+      "prohibido": ["incumplir la AUP", "DoS que perjudique a otros clientes", "malware, phishing, spam", "tocar proyectos de otros"],
+      "confianza": "VERIFICADO (cuotas, spend cap y DDoS simulado: NO VERIFICADO)",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "render", "nombre": "Render", "estado": "investigado",
+      "pentest_propio": "Si, sobre tus servicios, sin aprobacion previa (VERIFICADO)",
+      "aviso_previo": "No requerido; si detectan abuso te contactan y hay que parar",
+      "contacto_aviso": null,
+      "prohibido": ["DoS (expresamente prohibido)", "infraestructura central, APIs o servicios de Render que no sean tuyos", "infraestructura de otros usuarios"],
+      "confianza": "VERIFICADO (TLS de servicios web y 2FA: no leidos)",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "supabase", "nombre": "Supabase", "estado": "investigado",
+      "pentest_propio": "Si, sobre tu proyecto, sin aprobacion segun docs (VERIFICADO)",
+      "aviso_previo": "Docs: no. security.txt: avisar antes de usar un escaner automatizado. Prudente: avisar por correo",
+      "contacto_aviso": "security@supabase.com",
+      "prohibido": ["DoS/DDoS e inundar peticiones", "ataques entre inquilinos o a proyectos de otros", "ir contra el AUP", "alojar herramientas de seguridad que parezcan maliciosas"],
+      "confianza": "VERIFICADO (DDoS y cifrado en reposo: NO VERIFICADO)",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "railway", "nombre": "Railway", "estado": "investigado",
+      "pentest_propio": "No encontrada politica de pentest de clientes (solo: no escanear lo que no es tuyo)",
+      "aviso_previo": "Ante dudas, preguntar antes; recomendado avisar a abuse@railway.com antes de pruebas activas",
+      "contacto_aviso": "abuse@railway.com",
+      "prohibido": ["DDoS, malware, botnets", "escanear o acceder a sistemas que no son tuyos o no estas autorizado a probar"],
+      "confianza": "VERIFICADO limites y seguridad; pentest propio: no encontrado",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "fly", "nombre": "Fly.io", "estado": "investigado",
+      "pentest_propio": "Si segun respuesta informal de personal en el foro (16/11/2022); no hay politica publicada",
+      "aviso_previo": "\"Generally\" no requiere aprobacion previa",
+      "contacto_aviso": "security@fly.io (NO VERIFICADO)",
+      "prohibido": ["pruebas disruptivas (DDoS o equivalentes)", "pruebas contra la infraestructura o servicios de Fly"],
+      "confianza": "VERIFICADO precios y responsabilidad; pentest = fuente informal",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "heroku", "nombre": "Heroku", "estado": "investigado",
+      "pentest_propio": "Si, sin autorizacion para pruebas estandar, de bajo volumen (VERIFICADO)",
+      "aviso_previo": "No requerido; el gran volumen sigue sus load testing guidelines",
+      "contacto_aviso": "security@salesforce.com (reportar vulnerabilidades)",
+      "prohibido": ["nada de alto volumen que parezca denegacion de servicio"],
+      "confianza": "VERIFICADO pentest y precios; proteccion por defecto parcialmente NO VERIFICADO",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "firebase", "nombre": "Firebase (Google)", "estado": "investigado",
+      "pentest_propio": "Si por la politica de Google Cloud (no hay pagina especifica de Firebase: NO VERIFICADO para Firebase)",
+      "aviso_previo": "No (politica de Google Cloud)",
+      "contacto_aviso": null,
+      "prohibido": ["afectar a proyectos de otros", "incumplir la AUP de Google Cloud"],
+      "confianza": "VERIFICADO precios, reglas y politica de Google Cloud; pentest especifico de Firebase NO VERIFICADO",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "neon", "nombre": "Neon (Postgres serverless)", "estado": "investigado",
+      "pentest_propio": "No indicado (consultar)",
+      "aviso_previo": "Prudente: escribir antes (la pagina no lo exige)",
+      "contacto_aviso": "security@databricks.com",
+      "prohibido": ["explotar o extraer/modificar datos de terceros (reglas del bug bounty)"],
+      "confianza": "VERIFICADO planes y reporting; proteccion NO VERIFICADO",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "planetscale", "nombre": "PlanetScale", "estado": "investigado",
+      "pentest_propio": "No encontrada politica",
+      "aviso_previo": "Prudente: preguntar antes de cualquier prueba activa",
+      "contacto_aviso": "security@planetscale.com",
+      "prohibido": ["no encontrado"],
+      "confianza": "precios VERIFICADO; el resto NO VERIFICADO",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "hetzner", "nombre": "Hetzner (Cloud y dedicados)", "estado": "investigado",
+      "pentest_propio": "No dice nada explicito en los T&C (NO VERIFICADO)",
+      "aviso_previo": "No consta",
+      "contacto_aviso": null,
+      "prohibido": ["(d)DoS (T&C 5.2)", "relays abiertos y spam", "mineria (T&C 8.3)"],
+      "confianza": "parcial (T&C y FAQ verificados; el resto NO VERIFICADO)",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "digitalocean", "nombre": "DigitalOcean", "estado": "investigado",
+      "pentest_propio": "Si sobre tus droplets segun personal en foro (NO VERIFICADO como politica oficial)",
+      "aviso_previo": "No consta",
+      "contacto_aviso": null,
+      "prohibido": ["probar o escanear sistemas ajenos o de DO sin permiso (AUP)", "DoS, flooding y pruebas de carga que afecten al hipervisor"],
+      "confianza": "AUP VERIFICADO; interpretacion del pentest propio NO VERIFICADO",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "ovh", "nombre": "OVHcloud", "estado": "investigado",
+      "pentest_propio": "Si, escaneo de vulnerabilidades sobre tu servicio (especificacion de seguridad de dedicados, 2.2, VERIFICADO)",
+      "aviso_previo": "No hace falta",
+      "contacto_aviso": null,
+      "prohibido": ["usar el servicio para escanear otras infraestructuras", "desactivar las protecciones de red de OVH durante la auditoria"],
+      "confianza": "alta para escaneo propio, media para el resto",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "contabo", "nombre": "Contabo", "estado": "investigado",
+      "pentest_propio": "No consta (NO VERIFICADO)",
+      "aviso_previo": "No consta",
+      "contacto_aviso": null,
+      "prohibido": ["spam", "scripts que dañen el servidor o el ancho de banda", "Tor (clausula 9)"],
+      "confianza": "media-baja",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "hostinger", "nombre": "Hostinger (VPS y compartido)", "estado": "investigado",
+      "pentest_propio": "No consta en lo leido (NO VERIFICADO)",
+      "aviso_previo": "No consta",
+      "contacto_aviso": null,
+      "prohibido": ["spam y abuso (guia de abuso)"],
+      "confianza": "baja",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "ionos", "nombre": "IONOS", "estado": "investigado",
+      "pentest_propio": "Si, pero registrado y aprobado antes (VERIFICADO)",
+      "aviso_previo": "Si: solicitud con alcance e IPs al menos 5 dias laborables antes",
+      "contacto_aviso": "security@ionos.com",
+      "prohibido": ["probar la infraestructura de IONOS", "acceder a datos ajenos", "phishing a empleados", "afectar a otros clientes"],
+      "confianza": "alta para pentest",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "linode", "nombre": "Linode (Akamai)", "estado": "investigado",
+      "pentest_propio": "Si sobre tus servidores segun personal en foro (NO VERIFICADO como politica oficial)",
+      "aviso_previo": "Recomendado abrir un ticket antes",
+      "contacto_aviso": "ticket de soporte de Linode",
+      "prohibido": ["probar sistemas de Linode o ajenos sin permiso", "DoS", "escaneos de puertos fuera de alcance (Akamai los lista como actividad maliciosa)"],
+      "confianza": "baja-media",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "vultr", "nombre": "Vultr", "estado": "investigado",
+      "pentest_propio": "NO VERIFICADO (AUP no accesible; un tercero dice que el escaneo no autorizado esta prohibido)",
+      "aviso_previo": "No consta; abrir ticket antes de escanear",
+      "contacto_aviso": "ticket de soporte de Vultr",
+      "prohibido": ["escaneo no autorizado (segun tercero, NO VERIFICADO)"],
+      "confianza": "baja",
+      "fecha": "2026-12-20"
+    },
+    {
+      "id": "plesk-compartido", "nombre": "Hosting compartido con Plesk", "estado": "investigado",
+      "pentest_propio": "Normalmente NO: otros clientes comparten maquina; pedir permiso al hosting (depende de cada hosting)",
+      "aviso_previo": "Si, consultar siempre al hosting",
+      "contacto_aviso": "soporte del hosting concreto",
+      "prohibido": ["escanear o estresar el servidor compartido", "pruebas intrusivas o de carga que afecten a otros clientes"],
+      "confianza": "media (guias generales verificadas; politica del hosting concreto, no)",
+      "fecha": "2026-12-20"
+    }
+  ]
+}

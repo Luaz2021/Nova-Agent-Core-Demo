@@ -65,20 +65,21 @@ Una linea (p. ej. "Practica DAM: gestion de notas con Swing + MySQL").
 - (archivos generados, plantillas del profe, etc.)
 ```
 
-## 5. Tipo de proyecto (decidir ANTES de crear nada; 29/11, el usuario)
+## 5. Tipo de proyecto (decidir ANTES de crear nada)
 | Tipo | Detonante | Que lleva |
 |---|---|---|
 | `uni` | `practica_*`, `entregable_*`, hay enunciado | Lo que pida el enunciado + AGENTS.md corto (punto 4). Trello solo con la fecha del profe |
-| `prueba` | Para el usuario, un amigo o un experimento; carpeta en `scratch\` | KISS (puntos 1-4). Despliegue a 0 EUR (`index-security-deploy`) |
-| `cliente` | Le PAGAN al usuario: presupuesto, pago, cliente con nombre | Seccion 6 completa, con `docs\COSTES.md` |
+| `prueba` | Para el usuario, un amigo o un experimento; carpeta en `scratch/` | KISS (puntos 1-4). Despliegue a 0 EUR (`index-security-deploy`) |
+| `cliente` | Le PAGAN al usuario: presupuesto, pago, cliente con nombre | Seccion 6 completa, con `docs/COSTES.md` |
 | `trabajo` | La empresa que le contrata: repo de una organizacion ajena, "me han mandado en el curro" | Seccion 6 en modo trabajo (manda la empresa) |
 - Manda lo que diga el usuario: `Modo encargo [cliente|trabajo|uni|prueba]: ...`. Sin etiqueta, por las pistas; si no
   cuadran, UNA pregunta con los 4 tipos antes de crear nada.
-- El tipo se escribe en la 1a linea del AGENTS.md (`**Tipo:** ...`) y en la ficha `proyectos\<nombre>\README.md`.
+- El tipo se escribe en la 1a linea del AGENTS.md (`**Tipo:** ...`) y en la ficha `proyectos/<nombre>/README.md`.
 - Puede subir de tipo (la web del amigo pasa a ser de pago -> `cliente`): se anade lo que falte, no se rehace.
 
 ## 6. Proyecto profesional (`cliente` o `trabajo`)
-Plantilla: `<NOVA_HOME>\antigravity\almacen\skills\estructura-proyectos\plantilla_profesional\` (lee su `LEEME_PLANTILLA.md`).
+Plantilla: `<NOVA_HOME>/antigravity/almacen/skills/estructura-proyectos/plantilla_profesional/` (lee su `LEEME_PLANTILLA.md`).
+Plantillas de las 7 capas (15/12), segun el `tamano` del qa.json: capas 01/02 en `plantilla_profesional/docs/` (PRD, aceptacion Gherkin, modelo de datos, contrato API, STRIDE); capa 05 en `plantillas_despliegue/` (Python/Node: Dockerfile, compose, CI, vuelta atras); capas 06/07 en `plantillas_produccion/` (logs JSON, backups con restauracion, runbooks, SLO, postmortem). Proyecto ya empezado: primero `herramientas/proyecto/diagnostico_capas.py <raiz>`.
 Objetivo: cumplir fechas, saber que hace cada zona, desplegar sin ser experto y, si algo falla, saber DONDE y QUIEN
 lo metio (el usuario, Nova, Claude o externo). El usuario pide segunda opinion de todo: Claude entra como jefe/revisor.
 1. **Preguntas (una sola tanda):** cliente/empresa, que hace en 2 frases, FECHA DE ENTREGA REAL, stack, donde se
@@ -88,13 +89,13 @@ lo metio (el usuario, Nova, Claude o externo). El usuario pide segunda opinion d
    les quita el `.plantilla`):
    - `cliente`: todo dentro del repo (sin `LEEME_PLANTILLA.md`). Rellenar los `{{...}}` que se sepan.
    - `trabajo`: NO se sube nada al repo de la empresa. `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` locales y anadidos a
-     `.git\info\exclude`; `docs\` (MAPA, ENTREGAS, specs, adr, incidentes, despliegue) en `proyectos\<nombre>\docs\`.
+     `.git/info/exclude`; `docs/` (MAPA, ENTREGAS, specs, adr, incidentes, despliegue) en `proyectos/<nombre>/docs/`.
      Sin `COSTES.md`. Si la empresa ya tiene sus docs/ADR, se usan los suyos.
 3. **Primeros documentos:** ADR del stack (monolito modular salvo motivo real), ADR de donde se despliega, la spec de
    lo primero que se construye, MAPA con las zonas previstas. `cliente`: `COSTES.md` con el presupuesto aprobado
    (el presupuesto en si sale de `redactar.py`, tipo `presupuesto`).
 4. **Fechas:** desde la entrega real hacia atras, con margen (~20 %, lo decide el usuario). Hito temprano obligatorio:
-   esqueleto DESPLEGADO aunque este vacio. Tarjetas con `herramientas\trello\trello.py crear-tarjeta ... --vence`
+   esqueleto DESPLEGADO aunque este vacio. Tarjetas con `herramientas/trello/trello.py crear-tarjeta ... --vence`
    SOLO tras el OK del usuario; copia de los hitos en `ENTREGAS.md`.
 5. **Mientras se trabaja:** spec antes que codigo; ADR por decision; MAPA en el mismo cambio (columna "Hecha por");
    gasto nuevo -> `COSTES.md` (avisar al 80 % del presupuesto); cambio de fecha -> Trello + `ENTREGAS.md` con motivo.
@@ -103,9 +104,56 @@ lo metio (el usuario, Nova, Claude o externo). El usuario pide segunda opinion d
    dice `**Tipo:** trabajo`). Sus tests y linter en local antes de subir; integrar con la principal como diga la
    empresa; sin `--force`; entrega por pull request; solo archivos de la spec.
 7. **Incidentes (lo mas importante para el usuario):** fallo que cueste mas de unos minutos o llegue al cliente ->
-   ficha en `docs\incidentes\` con la plantilla. **Quien lo metio, sin maquillar: si fue Nova, pone Nova.** Por que
+   ficha en `docs/incidentes/` con la plantilla. **Quien lo metio, sin maquillar: si fue Nova, pone Nova.** Por que
    no lo pillo nada antes y la regla nueva (a `AGENTS.md` + indice y recuento del README de incidentes).
 8. **Cierre de cada sesion:** 2-3 lineas: zonas que cambiaron, incidentes nuevos, fechas frente a `ENTREGAS.md`.
 
+## 7. Proyectos reales: 3 carpetas en la raiz
+- `1_legado/`: branding y material de partida: `marca/` (logo, tipografia, voz, identidad), `material_cliente/`
+  (fotos y videos que da el cliente) y `referencias/` (especificacion, referencias, direccion de arte). Si el cliente
+  no tiene material, se genera con IA y se deja aqui. Solo se anade; el material del cliente no se edita.
+- `2_versiones/`: una carpeta por version (`v1_...`, `v2_...`). Aqui se trabaja. `coordinacion/` guarda los .md y
+  .txt entre IAs y agentes (planes, encargos, traspasos), con fecha. `pruebas/` guarda SEO, legal, seguridad
+  (pentest, solo en un laboratorio local aislado) y accesibilidad, con sus informes y capturas.
+- **REGLA QA (12/12/2026):** las pruebas y el QA de un proyecto (capturas, informes, revisiones) se crean en
+  `2_versiones/pruebas/<AAAAMMDD>_<tema>/` del PROPIO proyecto, **nunca en el scratch**. Cuando Claude lo ha
+  verificado y el usuario lo APRUEBA, esa carpeta de pruebas se aparta (a `_backups/borrados/<fecha>/`): no se acumula.
+  Solo queda el informe final corto si el usuario lo pide.
+- `3_final/`: COPIA de la version que el usuario APRUEBA; es lo que se publica o despliega. **Nunca se edita
+  directamente:** se cambia en `2_versiones/vX`, se aprueba y se vuelve a copiar (sin backups, capturas ni material
+  que no se use). Despues de copiar, se abre en local y se comprueba que hay 0 recursos rotos.
+- `AGENTS.md` en la raiz explica las 3 carpetas y cual es la version oficial.
+- Mover, nunca borrar. Si hay git: `git mv`, o `mv` normal cuando hay cambios sin commit.
+
 ## Definicion de hecho
 - La estructura cabe en una frase, cada archivo tiene un sitio obvio, compila, y el cambio fue el minimo.
+
+## 8. Proyecto real con varios agentes (19/12/2026)
+Problema: en un proyecto real trabajan la Nova del usuario, otras IA y la de un compañero sin estos hooks; un agente
+sin contexto rompió trabajo ya probado. El AGENTS.md solo como documentación no basta: hacen falta plano,
+estado, registro por sesión y una guardia en el repo.
+- **3 archivos en la raíz** (plantillas `PLANO.md`, `ESTADO.md`, `DOCUMENTACION.md` en `plantilla_profesional/`; se copian sin `.plantilla`):
+  `PLANO.md` (IAs: objetivo, fases, tabla rol→modelo→tarea→archivos→comprobación, zonas delicadas y bloque ```nova-zonas```),
+  `ESTADO.md` (IAs: fases, qué está hecho, tests con fecha y número real), `DOCUMENTACION.md` (humanos).
+  `AGENTS.md` queda CORTO e imperativo: manda leer PLANO, ESTADO y las últimas sesiones, no tocar lo delicado y dejar sesión.
+- **Sesiones:** un archivo por sesión en `coordinacion/sesiones/` (`2_versiones/coordinacion` si hay 3 carpetas; si no, `coordinacion/`
+  en la raíz del repo). Sin git notes ni metadatos en el commit: el commit queda limpio. Herramienta
+  `antigravity/herramientas/proyectos/nova_sesion.py`: `iniciar <ruta>` (resumen + CAMBIOS SIN REGISTRAR, los delicados marcados),
+  `cerrar <ruta> --agente --modelo --rol --resumen [--tests] [--pendiente]`, `fase <ruta> --nombre` (resume en ESTADO y archiva
+  en `sesiones/_archivo/<fase>/`) y `revisar <ruta> [--base rama]` (exit 1 si hay delicadas tocadas sin sesión que las declare).
+  Un commit que no sale en ninguna sesión es un "cambio sin registrar" (típico del compañero): se avisa.
+- **Guardia del repo** (plantillas, no se instalan solas): copiar `nova_sesion.py` a `tools/nova_sesion.py` del repo y
+  `.github/workflows/guardia-nova.yml.plantilla` a `.github/workflows/guardia-nova.yml` (tests + `revisar --base`);
+  `CODEOWNERS.plantilla` a `.github/CODEOWNERS` (zonas delicadas y tests → el usuario); opcional `pre-commit.plantilla` a
+  `.git/hooks/pre-commit` (mira solo lo preparado: la sesión se añade con `git add`). **Lo hace el usuario en la web de GitHub:** Settings → Branches → regla sobre la rama principal con
+  "Require a pull request", "Require review from Code Owners" y "Require status checks" (`guardia-nova`); sin eso la guardia avisa pero no bloquea.
+- **`cliente`:** PLANO, ESTADO, DOCUMENTACION y sesiones pueden ir al repo. **`trabajo`:** PLANO, ESTADO y sesiones solo en
+  local (`.git/info/exclude` o la ficha de Nova); `DOCUMENTACION.md` sí puede ir al repo si la empresa lo acepta. Sin repo de la
+  empresa que acepte `.github`, la guardia no se instala (queda `revisar` en local).
+- **Regla para el ORQUESTADOR (Claude/Nova):** escribir el PLANO (rol → modelo → archivos) ANTES de repartir subagentes; ejecutar
+  `nova_sesion.py iniciar` al empezar y `cerrar` al acabar (también los subagentes dejan su sesión); no dar una fase por hecha sin
+  tests reales (comando y número en ESTADO.md); al cerrar una fase, `fase` y lo importante pasa a ESTADO.
+- **Modelos por defecto al repartir (escalera 19/12/2026, a prueba; `invoke_subagent` con `Model` explicito):** orquestador Neon Medium;
+  lector/tester Hydrogen Low (tester Medium si el fallo es de entorno); programador Helium Medium; revisor/zona delicada Helium High;
+  muy delicado o ciberseguridad en proyecto real Neon High; Carbon solo para parcheo en vivo en pentest. Escribe esos modelos en la
+  tabla "Reparto de trabajo" del PLANO. Python: solo el de Nova (`<PYTHON>`, el de `nova_env`) o `uv run --with <pkg>`; si falta un paquete, pide permiso al usuario.

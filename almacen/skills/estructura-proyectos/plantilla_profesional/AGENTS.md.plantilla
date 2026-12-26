@@ -1,54 +1,93 @@
-# {{NOMBRE_PROYECTO}} · reglas para agentes de IA
+# {{NOMBRE_PROYECTO}} · LEE ESTO ANTES DE TOCAR NADA
 
 **Tipo:** {{cliente | trabajo}}
 **Rama asignada:** `{{solo en trabajo: la rama que da la empresa, p. ej. feature/login}}`
 Para: **{{cliente o empresa}}**. Responsable (DRI): **{{tu nombre}}**. Entrega final: **{{FECHA_ENTREGA}}**.
-Ficha de Nova: `<NOVA_HOME>\antigravity\proyectos\{{nombre}}\README.md`
-Idioma de trabajo: español de España (código e identificadores en inglés salvo que el cliente pida otra cosa).
+Ficha de Nova: `<NOVA_HOME>/antigravity/proyectos/{{nombre}}/README.md`
+Idioma: español de España (código e identificadores en inglés salvo que el cliente pida otra cosa).
+
+## ANTES de tocar nada (obligatorio, aunque la tarea parezca pequeña)
+1. Lee `PLANO.md` (qué se construye, quién hace qué, **zonas delicadas**).
+2. Lee `ESTADO.md` (qué está hecho y probado, qué falta, qué está a medias).
+3. Lee las últimas sesiones de `{{coordinacion}}/sesiones/` (qué tocó el agente anterior).
+4. Si tienes la herramienta de Nova: `python nova_sesion.py iniciar .` (resume todo lo anterior y avisa de cambios sin registrar).
+
+## Reglas que no se negocian
+- **NO toques las zonas delicadas** del `PLANO.md` sin preguntar antes al humano. Lo que ESTADO.md da por probado no se reescribe.
+- Trabaja en **tu propia rama** (`nombre-agente/tarea`). Nunca directo a `main`/`master`/`develop`.
+- Cambio mínimo: solo los archivos de tu tarea (los que el PLANO te permite). Nada de "ya que estoy, lo mejoro".
+- Ejecuta los tests de verdad antes de decir "funciona" y apunta el resultado real (comando y número de tests).
+- Nada de secretos en el código ni en git (`.env` fuera; `.env.example` sí).
+- Si el PLANO y el código no encajan, **para y pregunta**; no improvises.
+
+## AL TERMINAR: deja tu archivo de sesión (siempre)
+Con la herramienta de Nova:
+`python nova_sesion.py cerrar . --agente <tu-nombre> --modelo <modelo> --rol <rol> --resumen "<qué hiciste>" --tests "<comando: resultado>" --pendiente "<lo que falta>"`
+
+**A mano** (si no tienes la herramienta): crea `{{coordinacion}}/sesiones/AAAA-MM-DD_HHMM_<agente>.md` con exactamente esto:
+```markdown
+# Sesion AAAA-MM-DD HH:MM - <agente>
+
+- **Agente:** <tu nombre>
+- **Modelo:** <modelo que eres>
+- **Rol:** <programador | tester | revisor | ...>
+- **Fecha:** AAAA-MM-DD HH:MM
+
+## Resumen
+
+<2-4 líneas: qué hiciste y por qué>
+
+## Commits de la sesion
+
+- `<hash corto>` <mensaje del commit>
+
+## Archivos tocados
+
+- `ruta/del/archivo`
+
+## Zonas delicadas tocadas
+
+- Ninguna   (o la lista de rutas, una por línea con comillas invertidas)
+
+## Tests
+
+<comando exacto y resultado real, p. ej. "pytest: 42 passed, 0 failed". Si no los ejecutaste, escribe: TESTS: NO EJECUTADOS>
+
+## Pendiente
+
+<lo que queda a medias o lo que debe mirar el siguiente>
+```
+El commit se queda limpio (qué cambió y una línea); el detalle va en este archivo, no en el mensaje del commit.
+Un commit que no aparezca en ninguna sesión se marca como **cambio sin registrar**.
 
 ## Qué es
 {{UNA_O_DOS_FRASES: qué hace, para quién}}
 
 ## Stack
-- Backend: {{p. ej. Java 21 + Spring Boot + Spring Modulith}}
-- Frontend: {{p. ej. React + Vite, Feature-Sliced Design}}
-- Base de datos: {{...}}
-- Despliegue: {{dónde: ver docs/despliegue/DESPLIEGUE.md}}
+- Backend: {{p. ej. Java 21 + Spring Boot}} · Frontend: {{p. ej. React + Vite}} · BD: {{...}} · Despliegue: {{ver docs/despliegue/DESPLIEGUE.md}}
 
 ## Comandos (los que de verdad funcionan; actualizar si cambian)
 - Arrancar en local: `{{...}}`
 - Tests: `{{...}}`
-- Test de arquitectura / lint: `{{...}}`
+- Lint / arquitectura: `{{...}}`
 - Build de producción: `{{...}}`
 
-## Antes de tocar nada
-1. Lee `docs/MAPA.md` (qué hace cada zona) y la spec de la tarea en `docs/specs/`.
-2. Mira `docs/incidentes/README.md`: las reglas que salieron de fallos anteriores están ahí y **son obligatorias**.
-
-## Reglas
-- **Spec antes que código**: tarea nueva o grande -> `docs/specs/NNNN-titulo.md` primero; no se programa sin ella.
-- **Decisión de arquitectura** (librería, base de datos, hosting, patrón) -> ADR en `docs/adr/`. No se cambia una
-  decisión registrada sin ADR nuevo que la sustituya.
-- **Módulos con frontera**: cada zona expone solo su API; nada de entrar a los `internal` de otra zona.
-- **Tests**: todo cambio con su test; se ejecutan DE VERDAD antes de decir "funciona" (pegar la salida).
-- **Seguridad**: nada de secretos en el código ni en git (`.env` fuera; `.env.example` sí). Validar toda entrada.
-  Consultas SQL parametrizadas. Revisar dependencias nuevas antes de añadirlas.
-- **Commits pequeños** y con mensaje que diga qué y por qué. Nada a `main` sin tests verdes.
-- **Zona nueva o cambiada** -> actualizar `docs/MAPA.md` en el mismo commit.
-- **Algo se rompe** -> ficha en `docs/incidentes/` (plantilla `0000-plantilla.md`), diciendo **quién lo metió**
-  (el usuario / Nova / Claude / externo) sin maquillarlo, y la regla nueva que lo evita (añadirla también aquí abajo).
+## Reglas del proyecto
+- Mira `docs/MAPA.md` (qué hace cada zona) y `docs/incidentes/README.md`: las reglas que salieron de fallos anteriores **son obligatorias**.
+- Spec antes que código en tareas nuevas o grandes (`docs/specs/`); decisiones de arquitectura en `docs/adr/` (no se cambia una registrada sin un ADR nuevo que la sustituya).
+- Cada zona expone solo su API; nada de entrar a los `internal` de otra zona.
+- Zona nueva o cambiada -> actualizar `docs/MAPA.md` en el mismo commit.
+- Algo se rompe -> ficha en `docs/incidentes/` diciendo **quién lo metió** (el usuario / Nova / Claude / externo) y la regla nueva.
+- Todo cambio con su test, ejecutado de verdad. Commits pequeños que digan qué y por qué. Nada a la rama principal sin tests verdes.
+- SQL parametrizado, validar toda entrada, revisar dependencias nuevas.
 
 ## Solo en TRABAJO (repo de la empresa)
-- Este archivo, `CLAUDE.md` y `GEMINI.md` NO se suben: van en `.git/info/exclude` (no en su `.gitignore`).
-  Los docs del usuario (MAPA, specs, ENTREGAS, incidentes) viven en la ficha de Nova, no en el repo.
-- Nova programa en una rama LOCAL `nova/<tarea>` que nunca se sube; el usuario revisa el diff y los tests y lo pasa a la
-  rama asignada. Nunca push a main/master/develop ni a otra rama (el hook lo frena).
-- Antes de subir: sus tests y su linter en local. Integrar con la principal como diga la empresa (rebase o merge).
-- Sin `--force` salvo que la empresa trabaje así. Cada entrega por pull request a su rama de integración.
-- Solo se tocan archivos de la spec asignada.
+- Este archivo, `CLAUDE.md` y `GEMINI.md` NO se suben (van en `.git/info/exclude`); PLANO, ESTADO y sesiones, igual: solo en local.
+- Nova programa en rama LOCAL `nova/<tarea>`; el usuario revisa y lo pasa a la rama asignada. Nunca push a main/master/develop.
+- Sus tests y su linter en local antes de subir; sin `--force`; entrega por pull request; solo archivos de la spec.
 
 ## Qué NO tocar
-- {{rutas o ficheros generados, credenciales, configuración del cliente...}}
+- {{rutas o ficheros generados, credenciales, configuración del cliente... (las delicadas están en PLANO.md)}}
 
 ## Reglas que salieron de incidentes
 <!-- Se añaden aquí al cerrar cada incidente: "- (INC-0003) No usar X porque Y." -->

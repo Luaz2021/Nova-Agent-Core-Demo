@@ -1,0 +1,52 @@
+# PLANO · {{NOMBRE_PROYECTO}}
+
+> Para IAs. Lo escribe el orquestador (o el usuario) ANTES de repartir el trabajo. Es el plano de la casa: sin él, nadie construye.
+> Si algo de aquí no encaja con el código, el agente PARA y pregunta; no lo corrige por su cuenta.
+
+## 1. Objetivo
+{{Qué se construye, para quién, y qué significa "terminado" en 3-5 líneas.}}
+
+## 2. Arquitectura
+{{Piezas y cómo se hablan entre sí. Stack con versiones. Diagrama en texto si ayuda.}}
+- Pieza A: {{qué hace}} -> `{{carpeta}}`
+- Pieza B: {{qué hace}} -> `{{carpeta}}`
+- Contratos que no cambian: {{API, nombres públicos, ids, esquema de BD...}}
+
+## 3. Fases (cada una con su criterio de hecho)
+| Fase | Qué incluye | Criterio de hecho (comprobable) |
+|---|---|---|
+| F1 {{nombre}} | {{...}} | {{p. ej. "pytest: todos en verde, X pantallas abren sin errores"}} |
+| F2 {{nombre}} | {{...}} | {{...}} |
+
+Una fase no se da por hecha sin tests ejecutados de verdad (comando y número en ESTADO.md).
+
+## 4. Reparto de trabajo
+| Rol | Modelo | Tarea al detalle | Archivos que puede tocar | Cómo se comprueba |
+|---|---|---|---|---|
+| orquestador | Neon (Medium) | Reparte, revisa el diff y decide; no escribe el grueso del código | (solo lectura) | diff + tests |
+| lector | Hydrogen (Low) | {{leer, buscar, resumir}} | (solo lectura) | informe con rutas y líneas |
+| programador | Helium (Medium) | {{qué hacer, paso a paso, qué NO hacer}} | `{{src/modulo/**}}` | `{{comando de tests}}` |
+| tester | Hydrogen (Low) (Medium si el fallo es de entorno) | {{...}} | `{{tests/**}}` | `{{...}}` |
+| revisor / zona delicada | Helium (High) | Mira el diff y los tests; no programa | (solo lectura) | diff + tests |
+| muy delicado / ciberseguridad (proyecto real) | Neon (High) | {{...}} | {{...}} | {{...}} |
+
+Modelos por defecto = escalera de Nova (19/12/2026). Carbon solo para parcheo en vivo en pentest. Ajusta la columna si el proyecto pide otra cosa.
+
+## 5. ZONAS DELICADAS (no se tocan sin preguntar al humano)
+| Zona | Por qué es delicada |
+|---|---|
+| `{{ruta o glob}}` | {{p. ej. "ya probada con el cliente; un cambio rompe el login"}} |
+
+## 6. Bloque para la herramienta (formato fijo; `nova_sesion.py revisar` lo lee y la guardia del repo también)
+Una regla por línea. `delicada:` = no tocar sin avisar. `permitido:` = zona de trabajo normal. Globs con `*` y `**`.
+```nova-zonas
+delicada: {{src/auth/**}}
+delicada: {{tests/**}}
+delicada: {{.env*}}
+permitido: {{src/**}}
+permitido: {{docs/**}}
+```
+
+## 7. Reglas de coordinación
+- Cada agente trabaja en su rama y deja su archivo en `{{coordinacion}}/sesiones/` al terminar.
+- Los cambios en zonas delicadas se declaran en la sesión y los revisa el humano antes de fusionar.
