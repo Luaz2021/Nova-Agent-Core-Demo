@@ -6,8 +6,8 @@ description: "Blender 5.x desde Nova y Claude: render sin ventana con estudio_bl
 # Blender 5 Studio
 
 Blender NO viene con Nova. Comprobado con Blender 5.2 LTS en Windows; en macOS y Linux, sin probar.
-`estudio_blender.py` y `blender_gn_builder.py` lo buscan solos (variable `NOVA_BLENDER`, PATH y las carpetas normales de cada
-sistema). Si no aparece: NO rastrees el disco. Para y dile al usuario en una linea que Blender no esta en este equipo y si quiere instalarlo
+`<PYTHON> herramientas/3d/blender_gn_builder.py --donde` dice su ruta (variable `NOVA_BLENDER`, PATH y las carpetas normales de cada
+sistema); con esa ruta se lanza `estudio_blender.py`. Si no aparece: NO rastrees el disco. Para y dile al usuario en una linea que Blender no esta en este equipo y si quiere instalarlo
 (unos 400 MB, con su OK): Windows `winget install --id BlenderFoundation.Blender -e`; macOS `brew install --cask blender`; Linux
 `flatpak install flathub org.blender.Blender` o el paquete de su distribucion. O desde https://www.blender.org/download/.
 
