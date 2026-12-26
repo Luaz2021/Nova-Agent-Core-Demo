@@ -3164,6 +3164,9 @@ def regla_contenido(nombre: str, args: dict, conv: str = "", modo: str = "charla
     if cmd_limpio and re.search(r"(?i)nova_automatizaciones\.py\b.*\b(poner|quitar)\b", cmd_limpio):
         return "force_ask", ("AUTOMATIZACION: esto pone o quita conversaciones de Nova que se abren solas y gastan cuota. Aprueba solo si lo has "
                              "pedido. Al ponerla queda en pausa: la activas tu en el panel de Automatizaciones.")
+    if cmd_limpio and re.search(r"(?i)nova_estructura\.py\b.*--ordenar\b", cmd_limpio):
+        return "force_ask", ("ORDENAR: esto aparta de la carpeta de Nova todo lo que no es suyo ni de Antigravity (a antigravity/backups; "
+                             "no borra). Mira antes la lista (sin --ordenar) y aprueba solo si nada de eso es tuyo.")
     if cmd_limpio and re.search(r"(?i)nova_trabajo\.py\b.*\b(elegir|migra)\b(?!.*--simula\b)", cmd_limpio):
         return "force_ask", ("CARPETA DE TRABAJO: esto cambia donde guarda Nova tu trabajo o lo lleva alli (con copia de lo que habia). "
                              "Aprueba solo si lo has pedido.")

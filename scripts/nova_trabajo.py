@@ -27,7 +27,6 @@ import sys
 from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import nova_comun  # noqa: E402
 import nova_rutas  # noqa: E402
 
 # (carpeta local bajo antigravity, destino en la carpeta elegida)
@@ -429,7 +428,7 @@ SELLO_MEZCLA = ".registros_mezclados.txt"
 
 def _leer_sello(destino: Path) -> set[str]:
     try:
-        return {l.strip() for l in (destino / SELLO_MEZCLA).read_text(encoding="utf-8").splitlines() if l.strip()}
+        return {x.strip() for x in (destino / SELLO_MEZCLA).read_text(encoding="utf-8").splitlines() if x.strip()}
     except OSError:
         return set()
 

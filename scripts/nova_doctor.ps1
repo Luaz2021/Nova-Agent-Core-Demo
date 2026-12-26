@@ -184,8 +184,14 @@ if ($envSano) {
         }
     }
     if (-not (Test-Path -LiteralPath $EnvPy)) {
-        $detalle += (& $uv python install $PyVer 2>&1 | Out-String)
-        $detalle += (& $uv venv $EnvDir --python $PyVer --managed-python --seed 2>&1 | Out-String)
+        # 23/12: Python FUERA de AppData. uv llega a el por un enlace (junction) y, si esta en AppData, cada arranque desde la
+        # app de Claude pierde memoria del nucleo hasta reiniciar (fallo de Windows: bindflt.sys, etiqueta NtFC).
+        $uvDirAntes = $env:UV_PYTHON_INSTALL_DIR
+        $env:UV_PYTHON_INSTALL_DIR = Join-Path $env:USERPROFILE "pythons\uv"
+        try {
+            $detalle += (& $uv python install $PyVer 2>&1 | Out-String)
+            $detalle += (& $uv venv $EnvDir --python $PyVer --managed-python --seed 2>&1 | Out-String)
+        } finally { $env:UV_PYTHON_INSTALL_DIR = $uvDirAntes }
     }
     $rotas = @(Instala-Librerias $uv $EnvPy $Req ([ref]$detalle))
     $faltan = Prueba-Modulos $EnvPy

@@ -562,6 +562,20 @@ def revisar_ollama(reparar: bool) -> None:
         nota("ollama", "ARREGLADO" if encendido else "OK", f"IA local encendida ({len(tiene)} modelos)")
 
 
+# ------------------------------------------------------------------ orden, ficha del equipo y cambios de una vez
+def revisar_orden(reparar: bool) -> None:
+    try:  # instalacion a medias: que falte una pieza de estas no para al Doctor
+        import nova_cambios
+        import nova_estructura
+        nova_cambios.revisar(nota, reparar)
+        nova_estructura.revisar(nota)
+        if WIN:
+            import nova_python_enlaces
+            nova_python_enlaces.revisar(nota)
+    except Exception as e:  # noqa: BLE001
+        nota("orden", "AVISO", f"no se pudo revisar: {e.__class__.__name__}: {e}")
+
+
 # ------------------------------------------------------------------ Windows: Doctor completo
 def doctor_windows() -> None:
     ps = AG / "scripts" / "nova_doctor.ps1"
@@ -571,6 +585,19 @@ def doctor_windows() -> None:
         subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps),
                         "-SinServicios", "-SinAviso"], check=False,
                        **({} if sys.stdout else nova_comun.sin_ventana()))  # lanzado con pythonw: que no salga una consola
+
+
+def sumar_avisos_windows() -> None:
+    """nova_doctor.ps1 escribe su propio estado: se le anade lo que solo se mira aqui, para que Nova lo cuente."""
+    mios = [f"{r['area']}: {r['texto']}" for r in res if r["estado"] == "AVISO" and r["area"] in ("cambios", "rutas", "trabajo", "node_modules", "orden")]
+    if not WIN or not mios:
+        return
+    try:
+        d = json.loads(ESTADO.read_text(encoding="utf-8-sig"))
+        d["avisos"] = [*(d.get("avisos") or []), *(m for m in mios if m not in (d.get("avisos") or []))]
+        ESTADO.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
 
 
 def main() -> int:
@@ -591,6 +618,7 @@ def main() -> int:
     revisar_voz()
     revisar_voz_live()
     revisar_ollama(reparar)
+    revisar_orden(reparar)
     fallos = [r for r in res if r["estado"] == "FALLA"]
     resumen = ("Nova Doctor: todo OK" if not fallos else
                f"Nova Doctor: {len(fallos)} fallo(s) - " + " | ".join(f"{r['area']}: {r['texto']}" for r in fallos))
@@ -609,6 +637,7 @@ def main() -> int:
             pass
     print(resumen)
     doctor_windows()
+    sumar_avisos_windows()
     return 1 if fallos else 0
 
 
