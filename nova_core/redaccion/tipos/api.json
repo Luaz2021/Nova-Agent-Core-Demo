@@ -1,0 +1,58 @@
+{
+  "nombre": "Documentación de API",
+  "descripcion": "Referencia de una API para personas: autenticación, límites, rutas, parámetros y respuestas, con sus errores.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": false,
+  "formatos": [
+    "md",
+    "docx"
+  ],
+  "exige_dado": true,
+  "obligatorio": [
+    "descripcion",
+    "url",
+    "version",
+    "autenticacion",
+    "limites",
+    "endpoints"
+  ],
+  "ejemplo": {
+    "tipo": "api",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. titulo: API de pedidos; descripcion: Permite consultar pedidos desde la tienda.; url: https://www.trigaldorado.example/api; version: 1.0; autenticacion: cabecera Authorization con un token; limites: 60 peticiones por minuto; metodo: GET; ruta: /pedidos/{id}; descripcion: Devuelve un pedido.; nombre: id; en: ruta; tipo_dato: entero; obligatorio: sí; descripcion: Número del pedido; ejemplo_respuesta: {\"id\": 7, \"hora\": \"10:30\"}; codigo: 200; significado: Pedido encontrado; codigo: 404; significado: No existe o no es tuyo.",
+    "titulo": "API de pedidos",
+    "descripcion": "Permite consultar pedidos desde la tienda.",
+    "url": "https://www.trigaldorado.example/api",
+    "version": "1.0",
+    "autenticacion": "cabecera Authorization con un token",
+    "limites": "60 peticiones por minuto",
+    "endpoints": [
+      {
+        "metodo": "GET",
+        "ruta": "/pedidos/{id}",
+        "descripcion": "Devuelve un pedido.",
+        "parametros": [
+          {
+            "nombre": "id",
+            "en": "ruta",
+            "tipo_dato": "entero",
+            "obligatorio": "sí",
+            "descripcion": "Número del pedido"
+          }
+        ],
+        "ejemplo_respuesta": "{\"id\": 7, \"hora\": \"10:30\"}",
+        "respuestas": [
+          {
+            "codigo": "200",
+            "significado": "Pedido encontrado"
+          },
+          {
+            "codigo": "404",
+            "significado": "No existe o no es tuyo"
+          }
+        ]
+      }
+    ]
+  }
+}

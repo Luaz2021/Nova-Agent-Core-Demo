@@ -1,0 +1,14 @@
+name: ci
+on:
+  pull_request:
+    types: [opened]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: saludo
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Titulo: $TITULO"

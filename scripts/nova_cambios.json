@@ -1,0 +1,4 @@
+{
+  "_leeme": "Cambios que cada equipo aplica UNA vez al pasar el Doctor (nova_cambios.py). Tipos: aviso (texto) | parar (pieza de nova_lanzar.py: el guardian la vuelve a abrir con el codigo nuevo) | comando_existe (nombre, si_falta) | limpiar_estado (archivos, contiene) | apartar (ruta: va a antigravity/backups, nunca se borra) | mover (de, a) | copiar (de, a). Rutas relativas a ~/.gemini. Cada cambio: {id, fecha, que, acciones: [...]}. Un cambio que falla se reintenta en el siguiente Doctor.",
+  "cambios": []
+}

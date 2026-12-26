@@ -1,0 +1,171 @@
+{
+ "id": "smoothies_siplab",
+ "nombre": "SIPLAB (smoothies)",
+ "fuente": "https://www.instagram.com/p/DgslcWXyGJO/ (vídeo tutorial, 24 s, 1440x2560 60 fps; la web sale los 11 primeros segundos)",
+ "sector": "bebidas / smoothies de fruta (sirve para café, té, zumos, helados, cualquier bebida con sabores)",
+ "tono": "fresco, pop, saturado, editorial de producto",
+ "nivel": "premium",
+ "una_frase": "Cada smoothie tiñe la pantalla entera de su color cuando se derrama, con su nombre gigante tapado por el vaso",
+ "rejilla": "Escaparate a pantalla completa: texto 4-30 % (nombre, ingredientes, descripción), vaso 35-70 % con chorro, ficha 78-96 % (tamaño, precio, botón); contador 01/06 y flechas abajo; tira de selector en el borde",
+ "jerarquia": [
+  "1º el vaso enorme con el chorro y la fruta en el aire",
+  "2º la palabra gigante del sabor detrás del vaso",
+  "3º nombre del sabor y precio",
+  "resto: nav mínima, contador, flechas"
+ ],
+ "capas": [
+  {
+   "orden": 1,
+   "capa": "fondo de 2 tonos del color del sabor con mancha lechosa",
+   "parallax_px": 0,
+   "nitidez": "borrosa"
+  },
+  {
+   "orden": 2,
+   "capa": "palabra gigante extra-ancha letra a letra",
+   "parallax_px": 12,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 3,
+   "capa": "vaso recortado con sombra de contacto",
+   "parallax_px": 24,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 4,
+   "capa": "fruta/ingredientes sueltos nítidos",
+   "parallax_px": 40,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 5,
+   "capa": "fruta grande en primer plano desenfocada",
+   "parallax_px": 70,
+   "nitidez": "borrosa"
+  }
+ ],
+ "luz": "luz de estudio suave desde arriba-izquierda, brillo de condensación en el vaso, halo radial claro detrás del vaso, sombra de contacto suave",
+ "paleta": {
+  "por_variante": [
+   {
+    "variante": "Fresa",
+    "fondo": "#f1b8c6",
+    "fondo2": "#f6cfd9",
+    "texto": "#7a0f3a",
+    "acento": "#d92a66"
+   },
+   {
+    "variante": "Mango",
+    "fondo": "#f8c66f",
+    "fondo2": "#fbd896",
+    "texto": "#4a2300",
+    "acento": "#c2410c"
+   },
+   {
+    "variante": "Verde",
+    "fondo": "#d3e6a6",
+    "fondo2": "#e3f0c2",
+    "texto": "#1f3d14",
+    "acento": "#2f7a2b"
+   },
+   {
+    "variante": "Arándano",
+    "fondo": "#292a5c",
+    "fondo2": "#3a3b78",
+    "texto": "#ede5d3",
+    "acento": "#ffd15c"
+   },
+   {
+    "variante": "Coco",
+    "fondo": "#ede5d3",
+    "fondo2": "#f6f1e6",
+    "texto": "#3b2a1a",
+    "acento": "#7a4a21"
+   },
+   {
+    "variante": "Cacao",
+    "fondo": "#3b2518",
+    "fondo2": "#52331f",
+    "texto": "#f3e4cf",
+    "acento": "#f4b860"
+   }
+  ]
+ },
+ "tipografias": {
+  "display": "Unbounded, 800-900, extra-ancha, palabra gigante ancho completo; títulos con Unbounded",
+  "ui": "Outfit, 8-11 px en mayúsculas, tracking .14em"
+ },
+ "efectos": [
+  "transicion_tapado",
+  "palabra_fantasma",
+  "producto_flotante_recortado",
+  "parallax_capas",
+  "paleta_por_variante",
+  "degradado_radial_fondo",
+  "profundidad_campo",
+  "sombra_contacto",
+  "particulas",
+  "escalonado",
+  "odometro",
+  "un_gesto_una_variante",
+  "contraste_escala_tipografica",
+  "flotacion_reposo",
+  "movimiento_reducido",
+  "texto_letra_por_letra",
+  "boton_magnetico",
+  "vuelo_al_carrito"
+ ],
+ "tiempos": [
+  {
+   "efecto": "transicion_tapado",
+   "f_ini": 30,
+   "f_fin": 66,
+   "duracion_s": 1.2,
+   "curva": "power3.inOut"
+  },
+  {
+   "efecto": "texto_letra_por_letra",
+   "f_ini": 36,
+   "f_fin": 60,
+   "duracion_s": 0.8,
+   "curva": "expo.out"
+  },
+  {
+   "efecto": "vuelo_al_carrito",
+   "f_ini": 0,
+   "f_fin": 26,
+   "duracion_s": 0.867,
+   "curva": "power2.inOut"
+  }
+ ],
+ "momento_firma": "la cortina líquida de batido del color del sabor nuevo que barra la pantalla y deja la nueva palabra gigante montada detrás del vaso",
+ "interaccion": [
+  "flechas y puntos",
+  "teclado",
+  "deslizar en móvil",
+  "selector de tamaño que cambia el precio con odómetro",
+  "botón magnético «Pedir este»",
+  "el vaso vuela a la bolsa al pedir"
+ ],
+ "reglas_fijas": [
+  "un color de mundo por variante",
+  "palabra gigante por detrás del vaso y por delante de algunas frutas",
+  "cambio de variante con un líquido del mundo del producto (0,9-1,2 s)",
+  "vaso grande y UI mínima",
+  "alternar fondos claros y oscuros"
+ ],
+ "disfraz": {
+  "display": "Unbounded en lugar de grotesca ancha",
+  "efecto_de_transicion": "cortina de batido cremoso (textura de Flow teñida) en lugar de líquido de café",
+  "objetos_flotantes": "fresas, mango, kiwi, arándanos, coco, plátano/cacao",
+  "columna_derecha": "tamaño + precio odómetro + botón en vez de selector de colecciones",
+  "capa_extra": "gotas de canvas que se apartan del puntero"
+ },
+ "que_robar": "Un solo gesto físico del producto (el líquido que tapa la pantalla) cambia todo el mundo de la variante: color, palabra, fruta; y el objeto es siempre lo más grande de la pantalla.",
+ "que_no_copiar": "marca The Pour Club, textos, fotos de los vasos, paleta exacta, orden y nombres de las 8 variantes, cabecera exacta",
+ "captura": "no se incluye: mira el enlace de fuente",
+ "nota_usuario": null,
+ "comentario_usuario": null,
+ "interna_no_publicar": false
+}

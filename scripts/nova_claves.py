@@ -31,6 +31,9 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nova_comun  # noqa: E402
+
 SECRETS = Path.home() / ".gemini" / "config" / "secrets.env"
 TIMEOUT_S = 10
 
@@ -90,6 +93,33 @@ def leer() -> dict:
     return datos
 
 
+def clave(nombre: str, *alias: str) -> str | None:
+    """v4.0: el valor de una clave para las herramientas de Nova: variable de entorno, secrets.env o el cofre del chat. Nunca lo imprime."""
+    nombres = [v for n in (nombre, *alias) for v in dict.fromkeys((n, n.upper()))]
+    for n in nombres:
+        if os.environ.get(n):
+            return os.environ[n]
+    datos = {**cofre_voz(), **leer()}
+    return next((datos[n] for n in nombres if datos.get(n)), None)
+
+
+def cofre_voz() -> dict:
+    """Las claves que el usuario guardo desde el chat (guardian_claves.py). En macOS y Linux no hay variable de usuario donde
+    dejarlas: sin esto, las herramientas no las verian. Solo lectura."""
+    voz = str(nova_comun.ANTIGRAVITY / "herramientas" / "voz")
+    if voz not in sys.path:
+        sys.path.append(voz)
+    try:
+        import guardian_claves
+        return guardian_claves._valores()
+    except (ImportError, OSError, ValueError):
+        return {}
+
+
+def falta(nombre: str) -> str:
+    return f"Falta {nombre}: pidele a Nova 'quiero poner la clave de ...' (se abre la ventana de claves)"
+
+
 def guardar(datos: dict) -> None:
     SECRETS.parent.mkdir(parents=True, exist_ok=True)
     lineas = ["# Claves de Nova (solo en este equipo; nunca se suben). Cambialas con: nova_claves.py"]
@@ -97,7 +127,7 @@ def guardar(datos: dict) -> None:
     SECRETS.write_text("\n".join(lineas) + "\n", encoding="utf-8")
     if os.name != "nt":
         os.chmod(SECRETS, 0o600)
-    elif datos.get("GEMINI_API_KEY"):  # v3.2: Nova Voz Live y el guardian la buscan en las variables de Windows
+    elif datos.get("GEMINI_API_KEY") and not nova_comun.casa_de_pruebas():  # v3.2: Nova Voz Live y el guardian la buscan en las variables de Windows
         import subprocess
         try:  # la clave va por una variable del proceso, nunca en la linea de comandos
             subprocess.run(["powershell.exe", "-NoProfile", "-Command",

@@ -1,0 +1,193 @@
+{
+ "id": "zapatillas_strata",
+ "nombre": "STRATA - sneaker drop",
+ "fuente": "https://www.instagram.com/p/DghzKJ4AO8Z/ (brandmotion); la web sale de 0,0 a 10,9 s",
+ "sector": "zapatillas deportivas (6 modelos de un drop)",
+ "tono": "deportivo, energia",
+ "nivel": "premium",
+ "una_frase": "Seis zapatillas de un drop: la nueva entra volando sobre la vieja y el precio rueda.",
+ "rejilla": "Escritorio 1440: ficha tecnica izquierda x 3-17 % (y 33-60 %); zapatilla centro x 18-68 % (ancho ~45 %); configurador derecha x 84-96 %; miniaturas redondas en el pie.",
+ "jerarquia": [
+  "zapatilla de perfil",
+  "nombre gigante detras",
+  "nombre y precio de la izquierda",
+  "configurador y UI diminuta"
+ ],
+ "capas": [
+  {
+   "orden": 1,
+   "capa": "fondo de color con degradado radial",
+   "parallax_px": 0,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 2,
+   "capa": "palabra fantasma grotesca negra cursiva 260-300 px, acento al 35-45 %, parallax -20",
+   "parallax_px": -24,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 3,
+   "capa": "producto recortado flotante con sombra de contacto",
+   "parallax_px": 12,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 4,
+   "capa": "objetos cercanos: cordones, bolitas de espuma, balones, flores de cerezo o piedras segun el modelo",
+   "parallax_px": 30,
+   "nitidez": "borrosa (blur 4-8 px)"
+  },
+  {
+   "orden": 5,
+   "capa": "textos y UI (columna izquierda, ficha derecha, paginador)",
+   "parallax_px": 0,
+   "nitidez": "nitida"
+  }
+ ],
+ "luz": "Halo radial del color de acento detras de la zapatilla; degradado radial de fondo; sombra eliptica difusa que se encoge cuando la zapatilla sube.",
+ "paleta": {
+  "por_variante": [
+   {
+    "variante": "01 Volt Racer",
+    "fondo": "#1c2408",
+    "fondo2": "#3d5410",
+    "texto": "#ffffff",
+    "acento": "#c8f31d"
+   },
+   {
+    "variante": "02 Ember High",
+    "fondo": "#7a1d0c",
+    "fondo2": "#c2410c",
+    "texto": "#ffffff",
+    "acento": "#ff7a1a"
+   },
+   {
+    "variante": "03 Glacier One",
+    "fondo": "#e3edf2",
+    "fondo2": "#f5f9fb",
+    "texto": null,
+    "acento": "#2f6fd0"
+   },
+   {
+    "variante": "04 Sakura Low",
+    "fondo": "#f3dcdc",
+    "fondo2": "#fbeeee",
+    "texto": null,
+    "acento": "#d0306a"
+   },
+   {
+    "variante": "05 Dusk Trail",
+    "fondo": "#28228a",
+    "fondo2": "#4a3fd0",
+    "texto": "#ffffff",
+    "acento": "#b9a6ff"
+   },
+   {
+    "variante": "06 Onyx Gold",
+    "fondo": "#121110",
+    "fondo2": "#2a2418",
+    "texto": "#ffffff",
+    "acento": "#d4af37"
+   }
+  ]
+ },
+ "tipografias": {
+  "display": "grotesca negra CURSIVA MAYUSCULAS apretada (Archivo Black italic / Anton; ideal Druk / Monument Extended); nombre izquierda 40 px, precio 28 px, nombre gigante 260-300 px",
+  "ui": "sans grotesca (Inter / Archivo 500-800) 7-11 px"
+ },
+ "efectos": [
+  "hero_pantalla_completa",
+  "rejilla_3_columnas_espacio_negativo",
+  "regla_tercios",
+  "producto_flotante_recortado",
+  "sombra_contacto",
+  "ficha_lateral",
+  "palabra_fantasma",
+  "contraste_escala_tipografica",
+  "pareja_serif_sans",
+  "tracking",
+  "ceja",
+  "paleta_por_variante",
+  "degradado_radial_fondo",
+  "halo",
+  "profundidad_campo",
+  "parallax_capas",
+  "mascara_texto",
+  "escalonado",
+  "curvas_animacion",
+  "flotacion_reposo",
+  "odometro",
+  "desenfoque_movimiento",
+  "transicion_tapado",
+  "entrada_superpuesta",
+  "un_gesto_una_variante",
+  "autoplay_que_se_para",
+  "hoja_inferior_movil",
+  "movimiento_reducido"
+ ],
+ "tiempos": [
+  {
+   "efecto": "flotacion_reposo",
+   "f_ini": 4,
+   "f_fin": 10,
+   "duracion_s": 0.2,
+   "curva": "sine.inOut",
+   "nota": "reposo: la zapatilla flota muy poco, objetos con deriva lenta"
+  },
+  {
+   "efecto": "odometro",
+   "f_ini": 11,
+   "f_fin": 20,
+   "duracion_s": 0.3,
+   "curva": "power3.out",
+   "nota": "precio 182,72 a 170,00, un cambio por fotograma, ease-out; empieza ANTES de que se mueva la zapatilla; la ficha estima ~0,6 s en total (continua despues de f20)"
+  },
+  {
+   "efecto": "entrada_superpuesta",
+   "f_ini": 17,
+   "f_fin": 24,
+   "duracion_s": 0.23,
+   "curva": "expo.out",
+   "nota": "zapatilla nueva entra desde la derecha semitransparente (opacidad 0,4 a 1); la ficha estima ~0,25 s"
+  },
+  {
+   "efecto": "mascara_texto",
+   "f_ini": 18,
+   "f_fin": 20,
+   "duracion_s": 0.07,
+   "curva": "power2.in",
+   "nota": "VOLT sale hacia arriba con mascara y entra EMBER HIGH"
+  }
+ ],
+ "momento_firma": "La zapatilla nueva entra volando y tapa a la vieja mientras el precio rueda y el nombre gigante cambia detras, todo en menos de un segundo.",
+ "interaccion": [
+  "miniaturas, flechas, rueda, teclado, swipe/arrastre",
+  "autoplay ~4 s que se para",
+  "parallax: zapatilla +-10 px y +-2 grados, nombre gigante +-20 px opuesto",
+  "configurador: tallas, ancho, extras; las opciones cambian el precio con odometro; ADD TO BAG sube el numero de la pildora con rebote"
+ ],
+ "reglas_fijas": [
+  "Una pantalla (100vh), 6 variantes, contador 01 / 06; como mucho una capa extra.",
+  "3 columnas (texto 4-30 %, producto 35-70 %, ficha 84-96 %) + palabra fantasma + color de variante a pantalla completa.",
+  "Un color por variante que lo tiñe todo; se alternan oscuras y claras.",
+  "Dos voces tipograficas: display enorme + UI de 8-11 px en MAYUSCULAS con tracking; sin tamaños intermedios.",
+  "Producto recortado, grande, girado -4 a -6 grados, flotando con sombra eliptica.",
+  "Minimo 4 capas con parallax de raton y profundidad de campo.",
+  "Transicion de tapado fisico de 0,3-0,55 s: sale texto (0,07 s) > algo del mundo del producto tapa (0,10 s) > corte seco debajo > entra lo nuevo con expo.out; los numeros ruedan antes de que se mueva el producto.",
+  "Muchas formas de avanzar: rueda, flechas, miniaturas, teclado, arrastre, autoplay que se para."
+ ],
+ "disfraz": {
+  "display": "grotesca negra cursiva MAYUSCULAS",
+  "efecto_de_transicion": "el producto nuevo entra semitransparente sobre el viejo + precio que rueda",
+  "objetos_flotantes": "cordones, espuma, balones, flores de cerezo, piedras",
+  "columna_derecha": "configurador PICK YOUR PAIR",
+  "capa_extra": "configurador vivo + precio que rueda"
+ },
+ "que_robar": "Los numeros ruedan ANTES de que se mueva el producto; la entrada superpuesta (el nuevo semitransparente sobre el viejo) como tapado; el halo del color de acento; objetos tematicos del mundo del modelo.",
+ "que_no_copiar": "Nombre STRATA, nombres de modelos (Volt Racer...), fotos de zapatillas, textos, precios, composicion y paleta exactas.",
+ "captura": "no se incluye: mira el enlace de fuente",
+ "nota_usuario": null,
+ "comentario_usuario": null,
+ "interna_no_publicar": false
+}

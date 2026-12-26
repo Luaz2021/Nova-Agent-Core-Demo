@@ -239,7 +239,11 @@ function gastarPase(detalle) {
 // ---------------------------------------------------------------------------
 // v4 · Raton y teclado reales (chrome.debugger -> Chrome DevTools Protocol)
 // ---------------------------------------------------------------------------
-const DBG = { tabId: null, timer: null, soltarMs: 8000 };
+const DBG = { tabId: null, timer: null, soltarMs: 8000, descarga: null };
+
+function esRutaAbsoluta(r) {
+  return typeof r === "string" && /^(?:[a-zA-Z]:[\\/]|\\\\|\/)/.test(r.trim());
+}
 
 async function dbgAttach(tabId) {
   if (DBG.tabId === tabId) { programarSoltar(); return; }
@@ -250,11 +254,23 @@ async function dbgAttach(tabId) {
     if (!/already attached/i.test(String(e && e.message))) throw e;
   }
   DBG.tabId = tabId;
+  if (DBG.descarga && DBG.descarga.tabId === tabId) {
+    try {
+      // biome-ignore lint/correctness/noUndeclaredVariables: chrome es la API global de extensiones
+      await chrome.debugger.sendCommand({ tabId }, "Page.setDownloadBehavior", {
+        behavior: "allow",
+        downloadPath: DBG.descarga.ruta
+      });
+    } catch {
+      DBG.descarga = null;
+    }
+  }
   programarSoltar();
 }
 function programarSoltar() {
   clearTimeout(DBG.timer);
-  DBG.timer = setTimeout(dbgDetach, DBG.soltarMs);
+  const ms = DBG.descarga && DBG.descarga.tabId === DBG.tabId ? 90000 : DBG.soltarMs;
+  DBG.timer = setTimeout(dbgDetach, ms);
 }
 async function dbgDetach() {
   clearTimeout(DBG.timer);
@@ -360,10 +376,28 @@ async function escribirReal(tabId, texto) {
   await cdp(tabId, "Input.insertText", { text: texto });
 }
 
+// 20/12 (Claude): con 'autorizo el pago' activo tambien pasan los pasos del checkout (ASK_USUARIO): el usuario ya
+// autorizo esa compra. El pase solo se gasta en el boton que cobra (data.buy).
+function necesitaPase(r) {
+  return (r.code === "HUMAN_REQUIRED" && r.kind === "payment") || r.code === "ASK_USUARIO";
+}
+
+// 20/12 (Claude, conversacion de Leroy Merlin): Nova probo HELP, GOTO y NAVIGATE (no existian) y target en vez de ref.
+const ALIAS_ACCION = { GOTO: "NAVIGATE_TAB", NAVIGATE: "NAVIGATE_TAB", OPEN_URL: "NAVIGATE_TAB", OPEN: "NAVIGATE_TAB",
+  NAVIGATE_TO: "NAVIGATE_TAB", OPEN_TAB: "NEW_TAB", TABS: "LIST_TABS", GET_TABS: "LIST_TABS", READ: "GET_TEXT",
+  TEXT: "GET_TEXT", CAPTURE: "SCREENSHOT", KEY: "PRESS_KEY", WRITE: "TYPE", FILL: "TYPE" };
+const AYUDA = {
+  formato: 'POST http://127.0.0.1:5005/execute con JSON {"action":"CLICK","args":{"tabId":123,"ref":41},"timeout":20}. TODO lo de la accion va DENTRO de args.',
+  pasos: ["LIST_TABS (o NEW_TAB {url}) -> apunta tabId", "SNAPSHOT {tabId} -> refs", "CLICK/TYPE {tabId, ref}", "SNAPSHOT otra vez tras cada cambio (las refs caducan)"],
+  pestanas: ["LIST_TABS", "NEW_TAB {url, active?}", "NAVIGATE_TAB {tabId, url}", "SWITCH_TAB {tabId}", "CLOSE_TAB {tabId}", "GO_BACK", "GO_FORWARD", "RELOAD_TAB", "SCREENSHOT", "WAIT {ms}"],
+  pagina: ["SNAPSHOT {max?}", "FIND {text}", "GET_TEXT {ref?|selector?}", "GET_MEDIA", "CLICK {ref|selector|text}", "TYPE {ref|selector|text, text, enter?}", "PRESS_KEY {key, ref?}", "HOVER {ref}", "SCROLL {direction|ref}", "CLICK_AT {x, y}", "UPLOAD_FILE {ref, files}"],
+  compras: "Buscar, ver y anadir al carrito: libre. Pasos del checkout o botones que llevan a pagar: ASK_USUARIO -> pregunta y repite con args.preguntado:true. Boton que cobra, pasarela o iframe de pago: HUMAN_REQUIRED payment -> solo con 'autorizo el pago'. Tarjetas y contrasenas: siempre el usuario.",
+};
+
 // Pide al content script donde esta el objetivo (y si esta bloqueado). Con pase de pago activo reintenta permitido.
 async function localizar(tab, accion, args) {
   let r = await enviarPagina(tab, { action: accion, args });
-  if (r && !r.ok && r.code === "HUMAN_REQUIRED" && r.kind === "payment" && paseActivo()) {
+  if (r && !r.ok && necesitaPase(r) && paseActivo()) {
     r = await enviarPagina(tab, { action: accion, args: { ...args, _permitirPago: true } });
     if (r && r.ok) r.data.conPase = true;
   }
@@ -496,12 +530,17 @@ async function accionReal(action, args, tab) {
 // Enrutador de comandos
 // ---------------------------------------------------------------------------
 async function handleCommand(msg) {
-  const action = String(msg.action).toUpperCase();
+  let action = String(msg.action).toUpperCase();  // sin normalizar mas: el puente filtra GRANT_PAYMENT_PASS tal cual
+  if (ALIAS_ACCION[action]) action = ALIAS_ACCION[action];
   // Blindaje: _permitirPago solo lo pone ESTE service worker cuando hay pase. Si viene de fuera (Nova), se borra.
   const args = { ...(msg.args && typeof msg.args === "object" ? msg.args : {}) };
   delete args._permitirPago;
+  if (args.ref === undefined && args.target !== undefined && /^\d+$/.test(String(args.target))) args.ref = Number(args.target);
   try {
     switch (action) {
+      case "HELP":
+        return { ok: true, data: AYUDA };
+
       case "PING_EXTENSION":
         return { ok: true, data: { version: VERSION, raton_real: true, depurando: DBG.tabId,
           pase_pago: paseActivo() ? Math.round((pase.hasta - Date.now()) / 1000) + " s" : "no" } };
@@ -612,6 +651,83 @@ async function handleCommand(msg) {
         return { ok: true, data: { waited: ms } };
       }
 
+      case "DESCARGA_DIRECTA": {
+        if (!esRutaAbsoluta(args.ruta)) {
+          return { ok: false, error: "Falta args.ruta o no es una ruta absoluta (ej. %USERPROFILE%\\Downloads)" };
+        }
+        const tab = await getTargetTab(action, args);
+        if (!tab || !tab.id) return { ok: false, error: "No hay pestaña disponible para DESCARGA_DIRECTA" };
+        const ruta = args.ruta.trim();
+        // T-90 (12/12): Brave no deja fijar la carpeta por CDP; en su lugar armamos el listener de chrome.downloads
+        // (tecnica vista en Flow-Matic): cuando Flow empieza la descarga con SU boton, fijamos el nombre y evitamos «Guardar como».
+        DL.armado = { hasta: Date.now() + 120000, tabId: tab.id };
+        DBG.descarga = { tabId: tab.id, ruta };
+        try {
+          await enCola(async () => {
+            await dbgAttach(tab.id);
+            await cdp(tab.id, "Page.setDownloadBehavior", { behavior: "allow", downloadPath: ruta });
+            programarSoltar();
+          });
+        } catch (e) {
+          DBG.descarga = null;
+          // T-90 (12/12): Brave no deja a las extensiones los comandos de navegador ("Cannot access browser-level
+          // commands"). No es grave: sin_picker.js quita el "Guardar como" de Flow y, si Brave no pregunta donde
+          // guardar, la descarga cae sola en su carpeta por defecto (Downloads), que es donde mira flow_descargas.py.
+          if (/browser-level/i.test(String(e && e.message))) {
+            return {
+              ok: true,
+              data: {
+                tabId: tab.id, ruta, behavior: "default",
+                nota: "Brave no deja fijar la carpeta: la descarga va a la carpeta por defecto de Brave (sin preguntar)"
+              }
+            };
+          }
+          throw e;
+        }
+        return { ok: true, data: { tabId: tab.id, ruta, behavior: "allow" } };
+      }
+
+      case "DESCARGA_NORMAL": {
+        const tab = await getTargetTab(action, args);
+        if (!tab || !tab.id) return { ok: false, error: "No hay pestaña disponible para DESCARGA_NORMAL" };
+        DBG.descarga = null;
+        try {
+          await enCola(async () => {
+            await dbgAttach(tab.id);
+            await cdp(tab.id, "Page.setDownloadBehavior", { behavior: "default" });
+            programarSoltar();
+          });
+        } catch (e) {
+          if (!/browser-level/i.test(String(e && e.message))) throw e;
+        }
+        return { ok: true, data: { tabId: tab.id, behavior: "default" } };
+      }
+
+      case "DESCARGAS_ESTADO":
+        return { ok: true, data: { armado: DL.armado, ultimas: DL.ultimas } };
+
+      case "COMPROBAR_PICKER": {
+        // T-90: dice si la pagina aun tiene showSaveFilePicker (si lo tiene, Flow abrira el "Guardar como").
+        const tab = await getTargetTab(action, args);
+        if (!tab || !tab.id) return { ok: false, error: "No hay pestaña disponible para COMPROBAR_PICKER" };
+        // biome-ignore lint/correctness/noUndeclaredVariables: chrome es la API global de extensiones
+        const rs = await chrome.scripting.executeScript({
+          target: { tabId: tab.id, allFrames: true },
+          world: "MAIN",
+          func: () => ({
+            picker: "showSaveFilePicker" in window,
+            tipo: typeof window.showSaveFilePicker,
+            nativo: /\[native code\]/.test(String(window.showSaveFilePicker)),
+            raros: Object.getOwnPropertyNames(window).filter((n) => /picker|saveas|streamsaver|fsa/i.test(n)).slice(0, 10),
+            url: location.href
+          })
+        });
+        // biome-ignore lint/correctness/noUndeclaredVariables: chrome es la API global de extensiones
+        const reg = await chrome.scripting.getRegisteredContentScripts({ ids: ["nova_sin_picker"] });
+        const r = rs && rs[0];
+        return { ok: true, data: { tabId: tab.id, marcos: (rs || []).map((x) => x.result), sin_picker: reg.length ? reg[0].matches : [] } };
+      }
+
       case "RELOAD_EXTENSION":
         setTimeout(() => chrome.runtime.reload(), 200);
         return { ok: true, data: { status: "reloading" } };
@@ -641,7 +757,7 @@ async function handleCommand(msg) {
     // Modo simulado (v3). Con pase de pago activo, el content script lo respeta igual que en modo real.
     let args2 = args;
     let res = await enviarPagina(tab, { action, args: args2 });
-    if (res && !res.ok && res.code === "HUMAN_REQUIRED" && res.kind === "payment" && paseActivo()) {
+    if (res && !res.ok && necesitaPase(res) && paseActivo()) {
       args2 = { ...args, _permitirPago: true };
       res = await enviarPagina(tab, { action, args: args2 });
       if (res && res.ok && res.data && res.data.pagoUsado) gastarPase(`${action} (simulado)`);
@@ -656,4 +772,64 @@ async function handleCommand(msg) {
   }
 }
 
+// T-90: descargas de Flow con el boton de Flow, sin dialogo. Solo actua mientras DESCARGA_DIRECTA la tenga armada (120 s)
+// y solo sobre descargas que vienen de Flow; el resto del navegador no se toca.
+const DL = { armado: null, ultimas: [] };
+function nombreSeguro(n) {
+  const base = String(n || "flow").split(/[\\/]/).pop().replace(/[<>:"|?*\u0000-\u001f]/g, "_").replace(/^\.+/, "");
+  return base || "flow";
+}
+function esDeFlow(item) {
+  return [item.url, item.finalUrl, item.referrer].some((u) => typeof u === "string" && /flow\.google\.com|labs\.google/.test(u));
+}
+// biome-ignore lint/correctness/noUndeclaredVariables: chrome es la API global de extensiones
+chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+  if (!DL.armado || Date.now() > DL.armado.hasta || !esDeFlow(item)) {
+    suggest();
+    return;
+  }
+  const filename = nombreSeguro(item.filename);
+  DL.ultimas.unshift({ id: item.id, filename, url: String(item.url).slice(0, 60), t: Date.now(), estado: "iniciada" });
+  DL.ultimas.length = Math.min(DL.ultimas.length, 10);
+  suggest({ filename, conflictAction: "uniquify" });
+});
+// biome-ignore lint/correctness/noUndeclaredVariables: chrome es la API global de extensiones
+chrome.downloads.onChanged.addListener((d) => {
+  const r = DL.ultimas.find((x) => x.id === d.id);
+  if (r && d.state && d.state.current) r.estado = d.state.current;
+  if (r && d.error && d.error.current) r.error = d.error.current;
+});
+
+// Evita el dialogo "Guardar como" via File System Access API en Google Flow (flow.google.com; antes labs.google).
+const SIN_PICKER_URLS = ["https://flow.google.com/*", "https://labs.google/*"];
+async function registrarSinPicker() {
+  try {
+    // biome-ignore lint/correctness/noUndeclaredVariables: chrome es la API global de extensiones
+    const existentes = await chrome.scripting.getRegisteredContentScripts({ ids: ["nova_sin_picker"] });
+    if (existentes && existentes.length) {
+      // v2 (12/12): tambien en iframes y about:blank (un marco nuevo trae su propio showSaveFilePicker nativo)
+      if (existentes[0].allFrames && SIN_PICKER_URLS.every((u) => existentes[0].matches.includes(u))) return;
+      // T-90 (12/12): el registro viejo solo cubria labs.google y Flow vive ahora en flow.google.com.
+      // biome-ignore lint/correctness/noUndeclaredVariables: chrome es la API global de extensiones
+      await chrome.scripting.unregisterContentScripts({ ids: ["nova_sin_picker"] });
+    }
+    // biome-ignore lint/correctness/noUndeclaredVariables: chrome es la API global de extensiones
+    await chrome.scripting.registerContentScripts([{
+      id: "nova_sin_picker",
+      js: ["sin_picker.js"],
+      matches: SIN_PICKER_URLS,
+      allFrames: true,
+      matchOriginAsFallback: true,
+      runAt: "document_start",
+      world: "MAIN",
+      persistAcrossSessions: true
+    }]);
+  } catch (e) {
+    if (!/Duplicate script ID/i.test(String(e && e.message))) {
+      console.warn("[Nova] No se pudo registrar nova_sin_picker:", e);
+    }
+  }
+}
+
+registrarSinPicker();
 connect();

@@ -28,7 +28,7 @@ if rol == "PLANOS" and os.environ.get("SIM_V4"):
     assert "CATALOGO DE HERRAMIENTAS" in paquete, "falta el catalogo"
     (d / "spec.md").write_text("# Spec\nR1 CUANDO ... EL SISTEMA DEBE ...\n", encoding="utf-8")
     if "RESPUESTAS DEL USUARIO" not in paquete:  # 1a vez: pregunta
-        (d / "preguntas.json").write_text(json.dumps({"bloqueantes": ["MySQL o SQL Server?"], "supuestos": []}),
+        (d / "preguntas.json").write_text(json.dumps({"bloqueantes": ["MySQL o SQL Server?"], "supuestos": ["En espanol"]}),
                                           encoding="utf-8")
     else:
         (d / "preguntas.json").write_text(json.dumps({"bloqueantes": [], "supuestos": ["MySQL"]}), encoding="utf-8")

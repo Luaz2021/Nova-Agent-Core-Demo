@@ -1981,6 +1981,195 @@
      "ink": "#111111"
     }
    ]
+  },
+  {
+   "id": "ecom-campana-1",
+   "name": "Ecommerce campaña 1",
+   "tags": [
+    "light-neutral",
+    "estilo",
+    "ecommerce"
+   ],
+   "bg": "#ffffff",
+   "surface": "#f5f5f5",
+   "ink": "#111111",
+   "muted": "#6b6b6d",
+   "accent": "#111111",
+   "accentInk": "#ffffff",
+   "fields": [
+    {
+     "bg": "#111111",
+     "ink": "#ffffff"
+    }
+   ]
+  },
+  {
+   "id": "ecom-campana-2",
+   "name": "Ecommerce campaña 2",
+   "tags": [
+    "light-neutral",
+    "estilo",
+    "ecommerce"
+   ],
+   "bg": "#ffffff",
+   "surface": "#f2f2f2",
+   "ink": "#111111",
+   "muted": "#6b6b6b",
+   "accent": "#d0021b",
+   "accentInk": "#ffffff",
+   "fields": [
+    {
+     "bg": "#111111",
+     "ink": "#ffffff"
+    }
+   ]
+  },
+  {
+   "id": "ecom-campana-3",
+   "name": "Ecommerce campaña 3",
+   "tags": [
+    "dark-neutral",
+    "estilo",
+    "ecommerce"
+   ],
+   "bg": "#111111",
+   "surface": "#1e1e1e",
+   "ink": "#fafafa",
+   "muted": "#a3a3a3",
+   "accent": "#fafafa",
+   "accentInk": "#111111",
+   "fields": [
+    {
+     "bg": "#fafafa",
+     "ink": "#111111"
+    }
+   ]
+  },
+  {
+   "id": "ecom-tecnico-1",
+   "name": "Ecommerce técnico 1",
+   "tags": [
+    "light-neutral",
+    "estilo",
+    "ecommerce"
+   ],
+   "bg": "#ffffff",
+   "surface": "#eeeeee",
+   "ink": "#000000",
+   "muted": "#5c5c5c",
+   "accent": "#000000",
+   "accentInk": "#ffffff",
+   "fields": [
+    {
+     "bg": "#000000",
+     "ink": "#ffffff"
+    }
+   ]
+  },
+  {
+   "id": "ecom-tecnico-2",
+   "name": "Ecommerce técnico 2",
+   "tags": [
+    "light-neutral",
+    "estilo",
+    "ecommerce"
+   ],
+   "bg": "#f4f4f2",
+   "surface": "#e6e6e3",
+   "ink": "#0a0a0a",
+   "muted": "#57574f",
+   "accent": "#0a0a0a",
+   "accentInk": "#f4f4f2",
+   "fields": [
+    {
+     "bg": "#0a0a0a",
+     "ink": "#f4f4f2"
+    }
+   ]
+  },
+  {
+   "id": "ecom-tecnico-3",
+   "name": "Ecommerce técnico 3",
+   "tags": [
+    "dark-neutral",
+    "estilo",
+    "ecommerce"
+   ],
+   "bg": "#0b0b0b",
+   "surface": "#1a1a1a",
+   "ink": "#f2f2f2",
+   "muted": "#9a9a9a",
+   "accent": "#f2f2f2",
+   "accentInk": "#0b0b0b",
+   "fields": [
+    {
+     "bg": "#f2f2f2",
+     "ink": "#0b0b0b"
+    }
+   ]
+  },
+  {
+   "id": "ecom-premium-1",
+   "name": "Ecommerce premium 1",
+   "tags": [
+    "light-neutral",
+    "estilo",
+    "ecommerce"
+   ],
+   "bg": "#ffffff",
+   "surface": "#e9e4da",
+   "ink": "#1a1a1a",
+   "muted": "#5f5f5f",
+   "accent": "#1a1a1a",
+   "accentInk": "#ffffff",
+   "fields": [
+    {
+     "bg": "#1a1a1a",
+     "ink": "#ffffff"
+    }
+   ]
+  },
+  {
+   "id": "ecom-premium-2",
+   "name": "Ecommerce premium 2",
+   "tags": [
+    "light-neutral",
+    "estilo",
+    "ecommerce"
+   ],
+   "bg": "#f3f1ec",
+   "surface": "#e4ded2",
+   "ink": "#1a1a1a",
+   "muted": "#5e5a52",
+   "accent": "#1a1a1a",
+   "accentInk": "#f3f1ec",
+   "fields": [
+    {
+     "bg": "#1a1a1a",
+     "ink": "#f3f1ec"
+    }
+   ]
+  },
+  {
+   "id": "ecom-premium-3",
+   "name": "Ecommerce premium 3",
+   "tags": [
+    "dark-neutral",
+    "estilo",
+    "ecommerce"
+   ],
+   "bg": "#1a1a1a",
+   "surface": "#262624",
+   "ink": "#f3f1ec",
+   "muted": "#a9a49a",
+   "accent": "#f3f1ec",
+   "accentInk": "#1a1a1a",
+   "fields": [
+    {
+     "bg": "#f3f1ec",
+     "ink": "#1a1a1a"
+    }
+   ]
   }
  ]
 }

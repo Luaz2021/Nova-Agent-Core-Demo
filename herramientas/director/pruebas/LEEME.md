@@ -19,5 +19,5 @@ export DIRECTOR_SIN_ESCANERES=1
 Variantes (misma variable en las dos shells): `SIM_V4=1` (preguntas -> respuestas.md -> continuar -> pausa de diseno:
 crear estudio.txt -> continuar), `AGY_F2_NUNCA=1` (escalera hasta parar), `DIRECTOR_TELEMETRIA=<jsonl con un freno del
 conv "conv-179">` (pausa por freno del hook en vez de escalar). Quitar las variables al acabar.
-Ojo: el director apunta sus fallos en `memory/registros/director_errores.jsonl`; para no ensuciar tu registro real,
-prueba con otra carpeta de usuario (variable USERPROFILE en Windows o HOME en macOS/Linux).
+Ojo: el director apunta sus fallos en `memory/registros/director_errores.jsonl`; para no ensuciar tu registro real, pon
+`DIRECTOR_REGISTROS=<otra carpeta>`. Las pruebas automáticas están en `../test_director.py`.

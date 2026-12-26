@@ -1,5 +1,11 @@
 """
-Nova Sync v1 (version publica, v3.2) - Nova en varios equipos con Google Drive para escritorio
+Nova Sync - Nova en varios equipos. Es opcional: sin configurarlo, Nova vive en local.
+
+Desde la v4 se usa un repositorio Git PRIVADO del usuario: lo hace nova_sync_git.py, al que este programa le pasa las ordenes
+(configurar, bajar, subir, resolver, estado). Lo que sigue es el sistema anterior, el Espejo de Google Drive: a quien ya lo
+tenga le sigue funcionando igual, y 'configurar' le ofrece el cambio. Para ponerlo de nuevas hay que pedirlo: --carpeta.
+
+El Espejo (v3.2) - Nova en varios equipos con Google Drive para escritorio
 ================================================================================================
 Creado por Saul Alexander Martinez Rivas (@Luaz2021)
 
@@ -584,7 +590,7 @@ def estado() -> int:
 def desconectar() -> int:
     if CONFIG.exists():
         CONFIG.rename(CONFIG.with_name("nova_sync.desconectado.json"))
-    print("[SYNC] Este equipo deja de sincronizar. No se borro nada (ni aqui ni en Drive).")
+    print("[SYNC] Este equipo deja de sincronizar. No se borro nada, ni aqui ni en tu repositorio o tu Drive.")
     return 0
 
 
@@ -596,6 +602,12 @@ def main() -> int:
             pass
     a = sys.argv[1:]
     cmd = a[0].lower() if a else "estado"
+    cfg = leer_json(CONFIG, {})
+    con_git = cfg.get("tipo") == "git"
+    if cmd != "desconectar" and (con_git or not cfg.get("carpeta") or cmd == "configurar") and "--carpeta" not in a:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import nova_sync_git
+        return nova_sync_git.main([cmd, *a[1:]])
     if cmd in ("bajar", "sincroniza", "sincronizar"):
         return sincronizar("bajar", "--simular" in a)
     if cmd in ("subir", "sube"):

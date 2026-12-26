@@ -1,5 +1,5 @@
 {
-  "_que_es": "Carriles por tema (20/11/2026, Claude). nova_core\\nova_carriles.py lee esto: si el mensaje del usuario encaja con 'palabras' (regex, sin mayusculas) o empieza por un 'atajo', el hook de turno activa el carril y manda leer su kit. Si 'obligatorio' es true, nova_hook.py frena UNA vez la primera escritura de un archivo con esas 'extensiones' si el kit no se ha leido. Ajustar aqui las palabras (lo puede hacer /destilar).",
+  "_que_es": "Carriles por tema (20/11/2026). nova_core/nova_carriles.py lee esto: si el mensaje del usuario encaja con 'palabras' (regex, sin mayusculas) o empieza por un 'atajo', el hook de turno activa el carril y manda leer su kit. Si 'obligatorio' es true, nova_hook.py frena UNA vez la primera escritura de un archivo con esas 'extensiones' si el kit no se ha leido. Ajustar aqui las palabras (lo puede hacer /destilar).",
   "carriles": {
     "backend": {
       "kit": "carril_backend.md",
@@ -102,7 +102,9 @@
         "\\bpanel\\b",
         "frontend",
         "tailwind",
-        "react"
+        "react",
+        "(rec[oó]rt|sin (el )?fondo|qu[ií]t\\w* (el |los )?fondos?|fondo (transparente|fuera))[^.\\n]{0,60}\\b(fotos?|im[aá]gen(es)?|productos?|vasos?|botes?|botellas?|smoothies?)\\b",
+        "\\b(fotos?|im[aá]gen(es)?|productos?|vasos?|botes?|botellas?|smoothies?)\\b[^.\\n]{0,60}(rec[oó]rt|sin (el )?fondo|qu[ií]t\\w* (el |los )?fondos?|fondo (transparente|fuera))"
       ],
       "obligatorio": true,
       "extensiones": [
@@ -200,7 +202,7 @@
       "extensiones": []
     },
     "android": {
-      "kit": "<NOVA_HOME>\\config\\skills\\index-mobile-dev\\SKILL.md",
+      "kit": "<NOVA_HOME>/config/skills/index-mobile-dev/SKILL.md",
       "atajos": [
         "/android"
       ],
@@ -238,7 +240,7 @@
       ]
     },
     "java": {
-      "kit": "<NOVA_HOME>\\config\\skills\\index-java\\SKILL.md",
+      "kit": "<NOVA_HOME>/config/skills/index-java/SKILL.md",
       "atajos": [
         "/java"
       ],
@@ -273,7 +275,7 @@
       ]
     },
     "seguridad": {
-      "kit": "<NOVA_HOME>\\config\\skills\\index-security-deploy\\SKILL.md",
+      "kit": "<NOVA_HOME>/config/skills/index-security-deploy/SKILL.md",
       "atajos": [
         "/seguridad",
         "/audita"
@@ -292,7 +294,7 @@
       "obligatorio": false,
       "extensiones": [],
       "oro": [
-        "Auditoria: herramientas\\seguridad\\nova_seguridad.py primero (escaneres gratis); solo lo medio/alto/critico se verifica con el modelo.",
+        "Auditoria: herramientas/seguridad/nova_seguridad.py primero (escaneres gratis); solo lo medio/alto/critico se verifica con el modelo.",
         "Un hallazgo sin prueba (archivo:linea y de donde entra el dato hasta donde hace dano) no cuenta.",
         "Arreglo minimo; nada de probar contra servidores reales ni datos de otros."
       ]
@@ -314,7 +316,39 @@
         "(front|frontend) y (el )?(back|backend)",
         "(back|backend) y (el )?(front|frontend)",
         "varios m[oó]dulos",
-        "con (login|usuarios) y (panel|base de datos|bd)"
+        "con (login|usuarios) y (panel|base de datos|bd)",
+        "^(?!.*(pr[aá]ctica|ejercicio|examen|clase|java|android|kotlin|flet))(.*[\\s,:.¿¡(])?(quiero|necesito|hazme|haz|cr[eé]a(me)?|m[oó]nta(me)?|constr[uú]ye(me)?|prep[aá]ra(me)?|proyecto nuevo)\\b[^.?!\\n]{0,60}\\b(app|aplicaci[oó]n|programa|sistema|herramienta|panel)\\b[^.?!\\n]{0,60}\\b(llevar|gestionar|controlar|organizar|registrar|apuntar|administrar|gesti[oó]n de)\\b"
+      ],
+      "obligatorio": false,
+      "extensiones": []
+    },
+    "marca": {
+      "kit": "carril_marca.md",
+      "atajos": [
+        "/marca",
+        "/branding",
+        "/logo"
+      ],
+      "palabras": [
+        "branding",
+        "rebranding",
+        "identidad (visual|corporativa|de marca)",
+        "imagen corporativa",
+        "\\blogo(tipo)?s?\\b",
+        "isotipo",
+        "imagotipo",
+        "manual de marca",
+        "brand ?book",
+        "plataforma de marca",
+        "\\bnaming\\b",
+        "nombre (para|de) (la|mi|una|su) (marca|empresa|negocio)",
+        "\\b(busca(me)?|dame|piensa|propon(me)?|ponle|ponme|inventa(te)?|necesito|quiero|elige|ideas? de)\\b[^.\\n]{0,25}\\bnombres?\\b[^.\\n]{0,25}\\b(marca|empresa|negocio|tienda|cafeter[ií]a|bar|restaurante|sal[oó]n|estudio|taller|local|cl[ií]nica|producto)\\b",
+        "tarjetas? de (visita|presentaci[oó]n)",
+        "(imagen|colores|paleta|tipograf[ií]as?|estilo|voz|lema|eslogan) (de|para|a) (la|mi|una|su|nuestra) (marca|empresa|negocio)\\b",
+        "paleta[^.\\n]{0,30}\\bmarca\\b",
+        "agencia de (marca|branding|dise[nñ]o|publicidad)",
+        "crear (una|la) marca",
+        "marca (personal|desde cero|de cero)"
       ],
       "obligatorio": false,
       "extensiones": []

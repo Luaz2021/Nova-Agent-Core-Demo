@@ -1,37 +1,27 @@
 r"""
 YouTube Zero-Token API Client
-Ubicacion: <GoogleDrive>\Antigravity\scripts\scrapers\youtube_api_client.py
+Ubicacion: <NOVA_HOME>/antigravity/herramientas/nube/youtube_api_client.py
 Principio API/CLI First: Consultas a YouTube Data API v3 a coste 0 tokens en <250ms.
 """
 
-import os
 import sys
 import json
 import urllib.request
 import urllib.parse
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import nova_claves  # noqa: E402
+
 
 def get_api_key():
-    # 1. Variable de entorno directa
-    key = os.environ.get("YOUTUBE_API_KEY")
-    if key:
-        return key
+    return nova_claves.clave("YOUTUBE_API_KEY")
 
-    # 2. Cofre local del usuario (v3.2: antes buscaba el Drive privado del autor)
-    vault_path = os.path.join(os.path.expanduser("~"), ".gemini", "config", "secrets.env")
-    if os.path.exists(vault_path):
-        try:
-            with open(vault_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    if line.startswith("YOUTUBE_API_KEY="):
-                        return line.split("=", 1)[1].strip()
-        except Exception:
-            pass
-    return None
 
 def search_videos(query, max_results=5):
     api_key = get_api_key()
     if not api_key:
-        print(json.dumps({"error": "No se encontro YOUTUBE_API_KEY en el vault"}))
+        print(json.dumps({"error": nova_claves.falta("YOUTUBE_API_KEY")}))
         return
 
     params = {

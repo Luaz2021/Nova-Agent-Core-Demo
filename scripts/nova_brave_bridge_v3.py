@@ -30,7 +30,14 @@ ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 PINNED_EXTENSION_ID = os.environ.get("NOVA_BRAVE_EXTENSION_ID", "").strip()
 DEFAULT_TIMEOUT = 20.0
 MAX_TIMEOUT = 60.0
-SCREENSHOT_DIR = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".gemini" / "antigravity" / "brave_screenshots"
+SCREENSHOT_DIR = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".gemini" / "antigravity" / "temporal" / "navegador"  # 30/11 (O4): antes brave_screenshots
+try:  # la carpeta temporal la resuelve nova_rutas; plan B: la local de arriba
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import nova_rutas as _nova_rutas_tmp
+    SCREENSHOT_DIR = _nova_rutas_tmp.temporal_dir(crear=False) / "navegador"
+except Exception:
+    pass
 MAX_SCREENSHOTS = 30
 
 CLAVE_PASE = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".gemini" / "nova_core" / ".pase_pago.clave"
@@ -234,7 +241,18 @@ async def execute_handler(request):
         timeout = min(float(payload.get("timeout", DEFAULT_TIMEOUT)), MAX_TIMEOUT)
     except (TypeError, ValueError):
         timeout = DEFAULT_TIMEOUT
-    status, body = await send_command(action, payload.get("args") or {}, timeout)
+    # 20/12 (Claude, conversacion de Leroy Merlin): Nova mandaba tabId, url, ref o target FUERA de args y se perdian
+    # (el clic caia en la pestana activa del usuario, su carrito). Lo suelto se mete en args (lo de args manda).
+    args = payload.get("args") if isinstance(payload.get("args"), dict) else {}
+    sueltos = {k: v for k, v in payload.items() if k not in ("action", "args", "timeout") and not str(k).startswith("_")}
+    if sueltos:
+        args = {**sueltos, **args}
+        body_extra = f"Movido a args: {sorted(sueltos)}. Manda todo DENTRO de args la proxima vez."
+    else:
+        body_extra = ""
+    status, body = await send_command(action, args, timeout)
+    if body_extra and isinstance(body, dict):
+        body.setdefault("aviso", body_extra)
     return web.json_response(body, status=status)
 
 

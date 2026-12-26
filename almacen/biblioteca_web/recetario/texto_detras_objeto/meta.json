@@ -1,0 +1,18 @@
+{
+ "id": "texto_detras_objeto",
+ "nombre": "Texto gigante detrás del objeto",
+ "que_cuenta": "Palabra enorme detrás del producto recortado, capas de hielo a distinta velocidad y cambio de bebida con el scroll.",
+ "sectores": [
+  "bebidas",
+  "calzado",
+  "perfumería",
+  "bicicletas",
+  "tecnología de consumo"
+ ],
+ "coste_rendimiento": "bajo",
+ "dificultad": "media",
+ "necesita_webgl": false,
+ "recursos": "objeto recortado con alfa, elementos sueltos SVG/PNG",
+ "peso_kb": 100,
+ "origen": "codigo propio de Nova, sacado de sus webs de prueba"
+}

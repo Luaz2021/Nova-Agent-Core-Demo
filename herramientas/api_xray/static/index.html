@@ -26,8 +26,22 @@
         </label>
         <button id="toggle-headers-btn" type="button" class="btn btn-ghost">Headers (<span id="headers-count">0</span>)</button>
         <button id="scan-btn" type="submit" class="btn btn-primary">Escanear</button>
+        <button id="toggle-json-btn" type="button" class="btn btn-ghost" title="Analizar un JSON que ya tienes, sin URL">JSON propio</button>
       </form>
     </div>
+
+    <!-- 30/11 (N10): JSON pegado o archivo .json, sin URL -->
+    <section id="json-drawer" class="headers-drawer hidden" aria-label="Analizar un JSON propio">
+      <div class="drawer-head">
+        <span>Pega aquí un JSON o elige un archivo .json (no sale de tu equipo)</span>
+        <span>
+          <input id="json-file" type="file" accept=".json,application/json" hidden>
+          <button id="json-file-btn" type="button" class="btn btn-ghost btn-sm">Abrir archivo…</button>
+          <button id="json-scan-btn" type="button" class="btn btn-primary btn-sm">Analizar JSON</button>
+        </span>
+      </div>
+      <textarea id="json-input" rows="8" spellcheck="false" style="width:100%;box-sizing:border-box;font-family:monospace;font-size:12.5px" placeholder='[{"id": 1, "nombre": "Ana"}, {"id": 2, "nombre": "Luis"}]'></textarea>
+    </section>
 
     <section id="headers-drawer" class="headers-drawer hidden" aria-label="Cabeceras HTTP personalizadas">
       <div class="drawer-head">

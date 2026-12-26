@@ -33,6 +33,6 @@ if errorlevel 2 (
 echo.
 echo ============================================================
 echo  Terminado. Dile a Claude: "ya analice" 
-echo  (los informes estan en pruebas_Qwen\)
+for /f "usebackq delims=" %%W in (`call "%PY%" rutas_clon.py`) do echo  Los informes estan en %%W
 echo ============================================================
 pause

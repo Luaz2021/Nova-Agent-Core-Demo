@@ -46,6 +46,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(BASE))
 import comparar as cmp  # noqa: E402
 import medios  # noqa: E402
+from rutas_clon import WORKSPACE  # noqa: E402
 try:
     import auto_planos  # noqa: E402
 except Exception:
@@ -258,7 +259,7 @@ def escribir_forense(out, carpeta, datos, historial, estado, umbral):
         L[6:6] = ["## Resumen de esta web", ""] + [f"- {k}: {v}" for k, v in sorted(total.items(), key=lambda x: -x[1])] + [""]
     (out / "analisis_fallos_qwen.md").write_text("\n".join(L), encoding="utf-8")
     # acumulado entre webs
-    acum_p = (BASE.parent / "workspace") / "fallos_qwen_acumulado.json"
+    acum_p = WORKSPACE / "fallos_qwen_acumulado.json"
     if not acum_p.exists():
         acum_p.write_text("{}", encoding="utf-8")
     try:
@@ -278,7 +279,7 @@ def escribir_forense(out, carpeta, datos, historial, estado, umbral):
     R = ["# Dónde falla Qwen (todas las webs construidas)", "", f"Webs: {len(acum['webs'])} · " +
          ", ".join(f"{k} ({v['aprobadas']}/{v['secciones']} aprobadas)" for k, v in acum["webs"].items()), "",
          "| Tipo de fallo | Veces | % |", "|---|---|---|"] + [f"| {k} | {v} | {round(100 * v / tot)}% |" for k, v in sorted(suma.items(), key=lambda x: -x[1])]
-    ((BASE.parent / "workspace") / "donde_falla_qwen.md").write_text("\n".join(R) + "\n", encoding="utf-8")
+    (WORKSPACE / "donde_falla_qwen.md").write_text("\n".join(R) + "\n", encoding="utf-8")
 
 
 def vestir_final(out, carpeta):
@@ -301,7 +302,7 @@ def main():
     for a in sys.argv:
         if a.startswith("--umbral="):
             umbral = int(a.split("=")[1])
-    carpeta = Path(args[0]) if args else Path(((BASE.parent / "workspace") / "ultimo_analisis.txt").read_text(encoding="utf-8").strip())
+    carpeta = Path(args[0]) if args else Path((WORKSPACE / "ultimo_analisis.txt").read_text(encoding="utf-8").strip())
     if "--vestir" in sys.argv:                # solo el paso final (p. ej. tras cambiar medios_libres.json o reparar index.html)
         vestir_final(carpeta / "construccion", carpeta)
         return

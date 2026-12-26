@@ -52,6 +52,13 @@ export function renderDiagView(container, scan) {
             </div>
           </div>
           <div class="export-card">
+            <div><strong>Script SQL con DATOS (INSERT)</strong><p class="muted" style="margin:4px 0 0;font-size:12.5px">Esquema y todos los registros, listo para cargar en el motor elegido.</p></div>
+            <div class="toolbar-group">
+              <select id="diag-ins-dialect"><option value="sqlite">SQLite</option><option value="mysql">MySQL</option><option value="postgres">PostgreSQL</option></select>
+              <a id="diag-ins-link" class="btn btn-ghost" href="/api/export/inserts?dialect=sqlite">Descargar .sql</a>
+            </div>
+          </div>
+          <div class="export-card">
             <div><strong>Informe técnico (.md)</strong><p class="muted" style="margin:4px 0 0;font-size:12.5px">Documentación en Markdown con diagnóstico y modelo.</p></div>
             <a class="btn btn-ghost" href="/api/export/report">Descargar .md</a>
           </div>
@@ -82,5 +89,10 @@ export function renderDiagView(container, scan) {
 		const link = qs("#diag-sql-link", container);
 		if (link)
 			link.href = `/api/export/sql?dialect=${encodeURIComponent(e.target.value)}`;
+	});
+	qs("#diag-ins-dialect", container)?.addEventListener("change", (e) => {
+		const link = qs("#diag-ins-link", container);
+		if (link)
+			link.href = `/api/export/inserts?dialect=${encodeURIComponent(e.target.value)}`;
 	});
 }

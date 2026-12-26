@@ -19,5 +19,7 @@ echo ============================================================
 echo  Terminado. Se abre la revision. Dile a Claude: "ya verifique"
 echo  y arregla con codigo lo que quede en rojo.
 echo ============================================================
-for /f "usebackq delims=" %%C in ("pruebas_Qwen\ultimo_analisis.txt") do start "" "%%C\construccion\revision.html"
+set "WS="
+for /f "usebackq delims=" %%W in (`call "%PY%" rutas_clon.py`) do set "WS=%%W"
+if exist "%WS%\ultimo_analisis.txt" for /f "usebackq delims=" %%C in ("%WS%\ultimo_analisis.txt") do start "" "%%C\construccion\revision.html"
 pause

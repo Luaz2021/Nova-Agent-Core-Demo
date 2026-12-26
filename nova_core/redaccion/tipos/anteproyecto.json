@@ -1,0 +1,15 @@
+{
+  "nombre": "Anteproyecto (lógica de negocio, requisitos, arquitectura, datos y diagramas)",
+  "descripcion": "Exporta a Word/PDF el anteproyecto que Nova escribe en docs/ANTEPROYECTO.md (resumen y alcance, lógica de negocio, requisitos, stack, arquitectura, modelo de datos, diagramas, analítica, riesgos y estimación). Sin IA: el programa solo da formato; los diagramas Mermaid salen como imagen si existe diagramas/NN_<tipo>.png y, si no, como código con un aviso. Compruébalo antes con anteproyecto.py comprobar.",
+  "clase": "datos",
+  "formatos": ["docx", "pdf"],
+  "obligatorio": ["archivo"],
+  "ejemplo": {
+    "tipo": "anteproyecto",
+    "titulo": "Anteproyecto · App de reservas",
+    "archivo": "docs/ANTEPROYECTO.md",
+    "autor": "Nova (revisado por el usuario)",
+    "fecha": "19 de diciembre de 2026",
+    "cliente": "Nombre del cliente"
+  }
+}

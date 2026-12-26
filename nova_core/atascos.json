@@ -1,0 +1,348 @@
+{
+ "_nota": "T-91 (09/12/2026, Claude). Patrones de BLOQUEO que lee nova_core/nova_atascos.py en las salidas de las herramientas (transcript). Ampliable sin tocar codigo. nivel: fuerte (frase inequivoca: salta salvo en salidas enormes sin contexto de error), desafio (pagina de desafio: solo si la salida es corta o hay >=2 frases), suelto (palabra suelta tipo captcha: solo si la salida es muy corta), error (solo con contexto de error), estructurado (campo JSON/linea HTTP con 403/429), corto (frase de HTTP: salida corta o con error), timeout (cuenta: salta con 2 seguidos). Ver los umbrales abajo. Un articulo o una pagina de documentacion que solo HABLA de captchas o del 429 no debe saltar.",
+ "version": 1,
+ "umbral_largo": 3000,
+ "umbral_desafio": 1500,
+ "umbral_corto": 400,
+ "umbral_http_corto": 1500,
+ "umbral_timeout": 600,
+ "primeros_chars": 800,
+ "forzar_aviso_en_stop": true,
+ "atasco_frena_toda_escritura": true,
+ "tipos_bloqueantes": ["anti-bot", "captcha", "sandbox", "permiso", "primero_fallido", "puente", "web_pedida", "dependencia"],
+ "tipos_sin_freno_escritura": ["dependencia"],
+ "herramientas_ignoradas": "(?i)^(read_file|view_file|open_file|cat_file|list_dir|list_files|grep_search|find_by_name|edit_file|write_file|replace_file_content|create_file|save_file|update_steps|update_focus|manage_task|schedule|send_message|invoke_subagent|generate_image)$",
+ "herramientas_solo_error": "(?i)^(search_web)$",
+ "comandos_solo_lectura": "(?i)^\\s*(?:&\\s*)?(?:cat|type|get-content|gc|select-string|sls|rg|grep|findstr|head|tail|more|less|ls|dir|get-childitem|echo|write-output|write-host|sed|awk|test-path|get-item|get-command|resolve-path)\\b",
+ "bypass_escritura": "(?i)\\b(?:remove|set|new|move|copy|rename|out|add|clear|invoke|start|stop|restart|install|uninstall|format|expand|compress)-\\w+|>|\\b(?:del|rm|rmdir|mv|cp|erase|ren)\\b",
+ "primero_archivo_fallo": "(?i)does not exist|no existe|not found|cannot find|no such file|encountered error|no se encuentra",
+ "ignorar_si": [
+  "(?i)denied by pre-tool hook",
+  "(?i)tool call denied"
+ ],
+ "contexto_error": [
+  "(?im)^\\s*ERROR\\b",
+  "Traceback \\(most recent call last\\)",
+  "Command exited with code [1-9]",
+  "Encountered error in step execution",
+  "\\\"ok\\\"\\s*:\\s*false",
+  "\\\"error\\\"\\s*:\\s*\\\"",
+  "HTTP Error \\d{3}",
+  "\\b\\w+Error:\\s",
+  "Exception in thread",
+  "(?m)^(?:curl|wget): \\(\\d+\\)"
+ ],
+ "reglas": [
+  {
+   "id": "youtube_antibot",
+   "tipo": "anti-bot",
+   "nivel": "fuerte",
+   "que": "anti-bot de YouTube (pide iniciar sesion para confirmar que no eres un bot)",
+   "patrones": [
+    "sign in to confirm (?:that )?you(?:[\\u2019'`\\u00b4]re| are)? ?not a bot",
+    "inicia(?:r)? sesi[o\\u00f3]n para confirmar que no eres un (?:bot|robot)"
+   ]
+  },
+  {
+   "id": "google_trafico",
+   "tipo": "anti-bot",
+   "nivel": "desafio",
+   "que": "Google detecta trafico inusual (captcha / anti-bot)",
+   "patrones": [
+    "unusual traffic from your computer network",
+    "our systems have detected unusual traffic",
+    "tr[a\\u00e1]fico inusual",
+    "google\\.com/sorry/"
+   ]
+  },
+  {
+   "id": "verificar_humano",
+   "tipo": "captcha",
+   "nivel": "desafio",
+   "que": "verificacion 'eres humano' / captcha",
+   "patrones": [
+    "verify you are (?:a )?human",
+    "verifying you are human",
+    "confirm you are (?:a )?human",
+    "verifica que (?:eres|no eres) (?:un )?(?:humano|robot|bot)",
+    "are you a robot\\?",
+    "i[\\u2019'`\\u00b4]?m not a robot",
+    "complete the security check",
+    "security check to continue",
+    "please complete the captcha",
+    "resuelve el captcha",
+    "verifi(?:ca|cando|que) que (?:eres|es|no eres) (?:un )?(?:ser )?(?:humano|robot|bot)"
+   ]
+  },
+  {
+   "id": "cloudflare",
+   "tipo": "anti-bot",
+   "nivel": "desafio",
+   "que": "desafio anti-bot de Cloudflare ('Just a moment')",
+   "patrones": [
+    "(?im)^\\s*just a moment\\.{2,3}\\s*$",
+    "(?i)<title>\\s*just a moment",
+    "checking your browser before accessing",
+    "attention required! \\| cloudflare",
+    "enable javascript and cookies to continue",
+    "cf-browser-verification",
+    "challenges\\.cloudflare\\.com",
+    "cf_chl_opt",
+    "performing security verification",
+    "(?i)Page Title:\\s*(?:Un momento|Just a moment)",
+    "(?im)^\\s*Un momento(?:\\.{2,3}|\\u2026)\\s*$",
+    "Comprobando si la conexi[o\\u00f3]n es segura",
+    "Widget containing a Cloudflare security challenge",
+    "\\bcf-turnstile\\b",
+    "challenges\\.cloudflare\\.com/turnstile"
+   ]
+  },
+  {
+   "id": "navegador_antibot_titulo",
+   "tipo": "anti-bot",
+   "nivel": "ancla",
+   "herramientas": "(?i)^(browser_|read_browser_page$|webview_browser$|read_url_content$)",
+   "que": "el navegador se ha topado con una pagina de reto anti-bot / captcha (titulo de la pagina)",
+   "patrones": [
+    "(?im)^\\s*[-*]?\\s*Page Title:\\s*(?:just a moment|un momento|attention required|access denied|acceso denegado|are you a robot|security check|verificaci[o\\u00f3]n de seguridad|verificando|ddos-guard|checking your browser|please verify|pardon our interruption|robot check)",
+    "(?im)^\\s*[-*]?\\s*Page Title:.*\\b(?:hcaptcha|captcha)\\b"
+   ]
+  },
+  {
+   "id": "navegador_antibot_url",
+   "tipo": "anti-bot",
+   "nivel": "ancla",
+   "herramientas": "(?i)^(browser_|read_browser_page$|webview_browser$|read_url_content$)",
+   "que": "el navegador ha acabado en una URL de reto anti-bot / captcha",
+   "patrones": [
+    "(?im)^\\s*[-*]?\\s*Page URL:\\s*\\S*?(?:/sorry/|captcha|cdn-cgi/challenge-platform|__cf_chl|/challenge(?:[/?#]|\\s|$)|validate\\.perfdrive|geo\\.captcha-delivery)"
+   ]
+  },
+  {
+   "id": "navegador_antibot_dom",
+   "tipo": "anti-bot",
+   "nivel": "fuerte",
+   "herramientas": "(?i)^(browser_|read_browser_page$|webview_browser$|read_url_content$)",
+   "que": "el navegador muestra un desafio anti-bot (verificacion 'eres humano')",
+   "patrones": [
+    "Widget containing a Cloudflare security challenge",
+    "Please enable JS and disable any ad blocker",
+    "\\bpx-captcha\\b"
+   ]
+  },
+  {
+   "id": "navegador_antibot_dom_suave",
+   "tipo": "anti-bot",
+   "nivel": "desafio",
+   "herramientas": "(?i)^(browser_|read_browser_page$|webview_browser$|read_url_content$)",
+   "que": "el navegador muestra un posible desafio anti-bot / captcha",
+   "patrones": [
+    "verify you are (?:a )?human",
+    "verifica que eres humano",
+    "verifique que es un ser humano",
+    "i[\\u2019'`\\u00b4]?m not a robot",
+    "no soy un robot",
+    "challenges\\.cloudflare\\.com",
+    "unusual traffic",
+    "tr[a\\u00e1]fico inusual",
+    "press and hold",
+    "mant[e\\u00e9]n pulsado"
+   ]
+  },
+  {
+   "id": "captcha_suelto",
+   "tipo": "captcha",
+   "nivel": "suelto",
+   "que": "captcha / anti-bot en la pagina",
+   "patrones": [
+    "\\bcaptcha\\b",
+    "\\brecaptcha\\b",
+    "\\bhcaptcha\\b",
+    "\\bturnstile\\b",
+    "\\banti-?bot\\b"
+   ]
+  },
+  {
+   "id": "permiso",
+   "tipo": "permiso",
+   "nivel": "error",
+   "seguidos": 2,
+   "que": "permiso denegado",
+   "patrones": [
+    "\\bPermissionError\\b",
+    "\\bPermission denied\\b",
+    "\\bAccess to the path .{0,200}? is denied\\b",
+    "\\bAccess is denied\\b",
+    "Acceso denegado",
+    "UnauthorizedAccessException",
+    "\\bEACCES\\b",
+    "\\bEPERM\\b",
+    "permiso denegado"
+   ]
+  },
+  {
+   "id": "http_estructurado",
+   "tipo": "http",
+   "nivel": "estructurado",
+   "que": "HTTP {g1} (acceso prohibido o demasiadas peticiones)",
+   "patrones": [
+    "HTTP Error (403|429)",
+    "\\\"status\\\"\\s*:\\s*(403|429)\\b",
+    "\\bHTTP/\\d(?:\\.\\d)?\\s+(403|429)\\b",
+    "\\bstatus(?: code)?\\s*[:=]\\s*(403|429)\\b",
+    "\\b(403|429) Client Error\\b"
+   ]
+  },
+  {
+   "id": "http_corto",
+   "tipo": "http",
+   "nivel": "corto",
+   "que": "acceso denegado o limite de peticiones (403/429)",
+   "patrones": [
+    "\\b403 Forbidden\\b",
+    "\\b429 Too Many Requests\\b",
+    "\\bToo Many Requests\\b",
+    "rate limit(?:ed| exceeded| reached)",
+    "\\bAccess Denied\\b"
+   ]
+  },
+  {
+   "id": "puente_accion",
+   "tipo": "puente",
+   "nivel": "fuerte",
+   "que": "el puente de Brave no conoce la accion {g1}",
+   "patrones": [
+    "Accion desconocida:\\s*(\\w+)"
+   ]
+  },
+  {
+   "id": "puente_desconectado",
+   "tipo": "puente",
+   "nivel": "fuerte",
+   "que": "la extension de Brave no esta conectada al puente",
+   "patrones": [
+    "La extension de Brave no esta conectada"
+   ]
+  },
+  {
+   "id": "puente_simulado",
+   "tipo": "puente",
+   "nivel": "fuerte",
+   "que": "el puente de Brave va en modo simulado (Brave tapado o minimizado): sin raton real",
+   "patrones": [
+    "rat[o\\u00f3]n real no disponible",
+    "hecho en modo simulado"
+   ]
+  },
+  {
+   "id": "puente_humano",
+   "tipo": "puente",
+   "nivel": "fuerte",
+   "que": "el puente bloquea la accion: la tiene que hacer el usuario a mano (pago o dato sensible)",
+   "patrones": [
+    "\\bHUMAN_REQUIRED\\b",
+    "debe hacerla el usuario manualmente"
+   ]
+  },
+  {
+   "id": "dependencia_falta",
+   "tipo": "dependencia",
+   "nivel": "fuerte",
+   "que": "falta la dependencia {g1} (no se instala a escondidas: hay que pedir permiso al usuario)",
+   "linea": "[ATASCO] PARA: falta la dependencia {g1}. NO la instales a escondidas ni uses otro python u otro entorno: para y pide permiso al usuario para instalarla en nova_env (`& $env:NOVA_PYTHON -m pip install {g1}`; si el hook deniega ese pip, que se anada a nova_core\\requisitos_nova.txt y se pase el Doctor) y espera su OK. Si eres subagente, devuelvelo al orquestador como BLOQUEO que necesita permiso del usuario, no como resultado, y no sigas. Si {g1} es un modulo del propio proyecto y no un paquete, arreglalo tu.",
+   "patrones": [
+    "ModuleNotFoundError:?\\s*(?:No module named\\s*)?['\"]?([\\w\\-]+)",
+    "No module named\\s*['\"]?([\\w\\-]+)",
+    "The term '([^']+)' is not recognized as the name of a cmdlet",
+    "El t.rmino '([^']+)' no se reconoce como nombre de un cmdlet",
+    "'([^']+)' is not recognized as an internal or external command",
+    "'([^']+)' no se reconoce como un comando interno o externo",
+    "([\\w.\\-]+):\\s*command not found"
+   ]
+  },
+  {
+   "id": "timeout",
+   "tipo": "timeout",
+   "nivel": "timeout",
+   "seguidos": 2,
+   "que": "timeout repetido",
+   "patrones": [
+    "\\btimed? ?out\\b",
+    "Timeout \\(\\d+s\\)",
+    "\\bETIMEDOUT\\b",
+    "\\bTimeoutError\\b",
+    "se agot[o\\u00f3] el tiempo",
+    "Timeout esperando",
+    "Timeout esperando al content script"
+   ]
+  }
+ ],
+ "entregables": {
+  "extensiones": [
+   ".docx",
+   ".doc",
+   ".pdf",
+   ".pptx",
+   ".xlsx",
+   ".odt",
+   ".rtf",
+   ".html",
+   ".htm",
+   ".tex"
+  ],
+  "md_nombre": "(?i)(entrega|informe|trabajo|final|apa|memoria|redacci|actividad|ensayo|documento|resumen|presupuesto)",
+  "comandos": [
+   "redactar\\.py\\s+(?:nuevo|exportar|rehacer)",
+   "\\bpandoc\\b",
+   "soffice(?:\\.exe)?\\s+.*--convert-to",
+   "docx\\.Document\\(",
+   "Document\\(\\)\\.save"
+  ],
+  "rutas_excluidas": [
+   "(?i)[\\\\/](?:memory|brain|temporal|_archivo[^\\\\/]*|_backups|\\.nova_respaldo|node_modules|\\.system_generated)[\\\\/]",
+   "(?i)[\\\\/]coordinacion[\\\\/]"
+  ],
+  "herramientas_escritura": "(?i)(write|replace|edit|create_file|save_file)"
+ },
+ "comando_primero": "(?i)destilar\\.py|yt-dlp|yt_dlp|youtube-dl",
+ "pide_ok": [
+  "\u00bf",
+  "\\?(?=\\s|$|[*_)\"'])",
+  "(?i)\\btu ok\\b|\\bsu ok\\b|\\bok\\b para",
+  "(?i)quieres que",
+  "(?i)prefieres",
+  "(?i)dime si",
+  "(?i)alternativa",
+  "(?i)me dices",
+  "(?i)te parece",
+  "(?i)confirma"
+ ],
+ "menciones": [
+  "(?i)bloque",
+  "(?i)anti-?bot",
+  "(?i)captcha",
+  "(?i)no (?:he )?(?:podido|conseguido|logrado)",
+  "(?i)no pude",
+  "(?i)no puedo",
+  "(?i)no me (?:deja|dej[oó]|ha dejado)",
+  "(?i)\\berror\\b",
+  "\\b(?:403|429)\\b",
+  "(?i)atasc",
+  "(?i)sign in",
+  "(?i)inicia(?:r)? sesi",
+  "(?i)permiso",
+  "(?i)time-?out",
+  "(?i)fall[oó]",
+  "(?i)no funciona",
+  "(?i)alternativa",
+  "(?i)no (?:ha )?(?:cargado|carg[oó])",
+  "(?i)me (?:pide|ha pedido|sale)"
+ ],
+ "linea_atasco": "[ATASCO] PARA: {que}. Díselo al usuario con el error y propón 1-2 alternativas; no cambies de tarea ni sigas sin su OK. Nunca intentes saltar un anti-bot/captcha.",
+ "linea_atasco_accesorio": "[ATASCO] aviso: {que}. Si es un recurso de apoyo (una foto, una web de consulta), sustituyelo o saltalo y diselo al usuario al cerrar; si era algo que pidio el usuario o un paso obligatorio, PARA y pregunta. Nunca intentes saltar un anti-bot/captcha.",
+ "linea_atasco_accesorio_corta": "[ATASCO] aviso pendiente: {que}. Menciona el fallo al usuario al cerrar.",
+ "linea_atasco_corta": "[ATASCO] sigue pendiente: {que}. Avisa al usuario antes de seguir.",
+ "deny_atasco": "PARA: {que}. No escribas ni cambies archivos hasta avisar al usuario: dile el error y propón 1-2 alternativas; no cambies de tarea sin su OK.",
+ "deny_bypass": "SANDBOX: el sandbox ha denegado {cmd}. NO te lo saltes por tu cuenta (BypassSandbox). Pregunta al usuario en una frase si lo lanzas fuera del sandbox y PARA; con su OK, en su siguiente mensaje, ya podras.",
+ "deny_primero": "PRIMERO PENDIENTE: {que}. No escribas el entregable hasta cumplirlo; si falla, PARA y avisa al usuario con el error."
+}

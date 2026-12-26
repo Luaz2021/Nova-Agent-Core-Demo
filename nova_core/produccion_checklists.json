@@ -1,0 +1,207 @@
+{
+  "_nota": "16/12 (Claude, kit de produccion). IDs y textos IGUALES a antigravity\\herramientas\\produccion\\PRODUCCION.md: si cambias uno, cambia el otro. Estados: OK, FALLA, 'NO PROBADO: motivo', 'NO APLICA: motivo'.",
+  "comunes": [
+    {
+      "id": "C1",
+      "texto": "Backup reciente y prueba de restauración (backup-verificar) en los últimos 7 días"
+    },
+    {
+      "id": "C2",
+      "texto": "Vuelta atrás escrita y probada (el código no revierte la BD: migración reversible o backup justo antes)"
+    },
+    {
+      "id": "C3",
+      "texto": "QA nivel 1 OK (y nivel 2/3 si el proyecto es M/L) sobre el commit que se publica"
+    },
+    {
+      "id": "C4",
+      "texto": "Auditoría de seguridad reciente y sin secretos en el repo ni en el paquete"
+    },
+    {
+      "id": "C5",
+      "texto": "Configuración de producción revisada: DEBUG apagado, variables puestas, credenciales distintas de desarrollo"
+    },
+    {
+      "id": "C6",
+      "texto": "Vigilancia lista: salud configurado y Telegram probado"
+    },
+    {
+      "id": "C7",
+      "texto": "Ventana y aviso: hora tranquila, el usuario avisado, alguien disponible 1 h después"
+    },
+    {
+      "id": "C8",
+      "texto": "Tras publicar: humo en producción y logs sin errores nuevos durante 15 min (antes: NO PROBADO: se comprueba tras publicar)"
+    },
+    {
+      "id": "C9",
+      "texto": "Dependencias sin CVE conocidos (pip-audit / npm audit / Dependabot) y stack parcheado (PHP, MariaDB, Plesk, SO)"
+    },
+    {
+      "id": "C10",
+      "texto": "MFA en paneles y cuentas de administración (hosting/Plesk, GitHub, correo, consola de la tienda)"
+    },
+    {
+      "id": "C11",
+      "texto": "Si la app lleva un LLM dentro: permisos mínimos, confirmación humana antes de actuar, límite de coste por usuario y entrada validada"
+    }
+  ],
+  "tipos": {
+    "web": [
+      {
+        "id": "W1",
+        "texto": "HTTPS válido con más de 14 días y redirección de http a https"
+      },
+      {
+        "id": "W2",
+        "texto": "Cabeceras de seguridad (CSP, HSTS, X-Content-Type-Options, frame-ancestors) y cookies Secure/HttpOnly/SameSite"
+      },
+      {
+        "id": "W3",
+        "texto": "Páginas 404/500 propias sin trazas; .git y .env no accesibles desde fuera"
+      },
+      {
+        "id": "W4",
+        "texto": "Caché/CDN purgada y assets versionados; probada en móvil y escritorio"
+      },
+      {
+        "id": "W5",
+        "texto": "Formularios con anti-spam/CSRF y textos legales (privacidad, aviso legal, cookies) al día"
+      },
+      {
+        "id": "W6",
+        "texto": "Login, registro y recuperación con límite de intentos (p. ej. 5 fallos por IP y usuario en 15 min) y Turnstile u honeypot validado en el servidor"
+      },
+      {
+        "id": "W7",
+        "texto": "Contraseñas nuevas comprobadas contra Have I Been Pwned (k-anonimato)"
+      }
+    ],
+    "api": [
+      {
+        "id": "A1",
+        "texto": "/health que comprueba la BD y las dependencias (no un 200 fijo)"
+      },
+      {
+        "id": "A2",
+        "texto": "Migraciones con backup previo y compatibles hacia atrás (expand/contract)"
+      },
+      {
+        "id": "A3",
+        "texto": "Límite de peticiones, autenticación en todo lo no público y CORS cerrado a los orígenes reales"
+      },
+      {
+        "id": "A4",
+        "texto": "Logs estructurados sin datos personales ni claves; los 5xx generan alerta"
+      },
+      {
+        "id": "A5",
+        "texto": "Versionado de la API: los clientes existentes no se rompen"
+      },
+      {
+        "id": "A6",
+        "texto": "Login con límite de intentos por IP y por cuenta, y alerta de picos de POST al login"
+      }
+    ],
+    "cliente_servidor": [
+      {
+        "id": "CS1",
+        "texto": "El servidor nuevo acepta clientes viejos (o fuerza la actualización con un mensaje claro)"
+      },
+      {
+        "id": "CS2",
+        "texto": "Orden de despliegue: primero el servidor, luego los clientes"
+      },
+      {
+        "id": "CS3",
+        "texto": "El cliente aguanta caídas del servidor (timeouts, reintentos, mensaje al usuario) sin perder datos"
+      },
+      {
+        "id": "CS4",
+        "texto": "URL del servidor de producción (no localhost) y TLS verificado en el cliente"
+      }
+    ],
+    "movil": [
+      {
+        "id": "M1",
+        "texto": "Firma con la clave de release guardada fuera del repo y con copia (nunca la de debug)"
+      },
+      {
+        "id": "M2",
+        "texto": "versionCode/versionName (build number) subidos respecto a la anterior"
+      },
+      {
+        "id": "M3",
+        "texto": "Build de release probada en un dispositivo real (con minify/R8) contra producción"
+      },
+      {
+        "id": "M4",
+        "texto": "Crash reporting activo y probado con un fallo de prueba"
+      },
+      {
+        "id": "M5",
+        "texto": "Ficha de tienda: permisos justificados, política de privacidad, Data safety / App Privacy"
+      },
+      {
+        "id": "M6",
+        "texto": "Rollout escalonado (5-10 % -> 50 % -> 100 %) vigilando crashes y sabiendo pararlo"
+      },
+      {
+        "id": "M7",
+        "texto": "Lógica sensible solo en el backend, Play Integrity (o App Attest) comprobado en el servidor y límites de API por cuenta"
+      }
+    ],
+    "escritorio": [
+      {
+        "id": "E1",
+        "texto": "Instalador probado en un equipo limpio: instala, arranca y desinstala sin restos"
+      },
+      {
+        "id": "E2",
+        "texto": "Ejecutable e instalador firmados (SmartScreen/Gatekeeper) con certificado vigente"
+      },
+      {
+        "id": "E3",
+        "texto": "Auto-actualización probada de la versión anterior a la nueva y vuelta atrás del canal clara"
+      },
+      {
+        "id": "E4",
+        "texto": "Datos del usuario fuera de la carpeta del programa y migración entre versiones probada"
+      },
+      {
+        "id": "E5",
+        "texto": "Registro de errores / crash reporting"
+      }
+    ],
+    "servidor": [
+      {
+        "id": "S1",
+        "texto": "Disco libre por encima del 20 % y rotación de logs"
+      },
+      {
+        "id": "S2",
+        "texto": "Certificados con más de 14 días y renovación automática comprobada"
+      },
+      {
+        "id": "S3",
+        "texto": "Solo los puertos necesarios abiertos (BD no expuesta a internet); SSH con clave, sin root por contraseña"
+      },
+      {
+        "id": "S4",
+        "texto": "Parches de seguridad aplicados (VPS) o versión de PHP/Python soportada (Plesk/compartido)"
+      },
+      {
+        "id": "S5",
+        "texto": "Backups automáticos fuera del servidor (3-2-1) con su última ejecución OK"
+      },
+      {
+        "id": "S6",
+        "texto": "El servicio arranca solo tras un reinicio y se ha probado"
+      },
+      {
+        "id": "S7",
+        "texto": "Defensa ante bots: proxy (Cloudflare) delante si procede, fail2ban (VPS) y ModSecurity + OWASP CRS en modo detectar antes de bloquear"
+      }
+    ]
+  }
+}

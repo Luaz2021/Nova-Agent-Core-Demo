@@ -23,6 +23,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from rutas_clon import cache  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
 ESCRITORIO = (1920, 1080)
@@ -74,7 +75,7 @@ def _blindar_playwright():
     for nombre in ("evaluate", "add_style_tag", "content"):
         setattr(Page, nombre, envolver(getattr(Page, nombre)))
 
-    # 22/11 (Claude, W1): DOCUMENTO CONGELADO. webstudiomarketing.es enseña 6 proyectos AL AZAR en cada carga (lo elige
+    # 22/11 (W1): DOCUMENTO CONGELADO. webstudiomarketing.es enseña 6 proyectos AL AZAR en cada carga (lo elige
     # el servidor): las fotos de PC, las de móvil y la captura del clon salían de cargas distintas y nunca coincidían
     # (sec. 8: 68 %, lista 26 %). Con CLON_CONGELAR_DIR (lo pone clonar.py para TODO el clon), la 1ª vez que se pide el
     # HTML de una dirección se guarda y las siguientes cargas reciben ESE MISMO HTML (PC y móvil: el clon es un solo
@@ -165,7 +166,7 @@ def esperar_aparecer(page, maximo=1500):
     page.wait_for_timeout(150)
 
 
-# 22/11 (Claude, W1 con el usuario): apple.com en MÓVIL hace aparecer la fila de productos (sec. 3) y el menú del pie (sec. 9)
+# 22/11 (W1 con el usuario): apple.com en MÓVIL hace aparecer la fila de productos (sec. 3) y el menú del pie (sec. 9)
 # con un fundido que ARRANCA ~1-2 s después de entrar en pantalla y dura varios segundos. esperar_aparecer() solo ve
 # animaciones ya empezadas (y con tope 1,5 s): la foto de la ORIGINAL salía vacía y el clon, que sí las tiene, suspendía.
 # Ahora: se recorre la sección con el scroll (dispara cada «aparecer al ver» de dentro) y se espera a que NADA en ella
@@ -212,7 +213,7 @@ def esperar_estable(page, n, maximo=12000, quieto=900):
     return t
 
 
-# 22/11 (Claude, W1): en el Chromium del motor (iPhone emulado) apple.com deja la fila de productos y el menú del pie
+# 22/11 (W1): en el Chromium del motor (iPhone emulado) apple.com deja la fila de productos y el menú del pie
 # ARMADOS (opacity 0 + animation-duration 0.9s, animation-name none) y la animación no se lanza nunca (ni con scroll,
 # ni con rueda: comprobado 12 s). Con «reducir movimiento» aparecen al instante. Antes de la foto, lo armado y sin
 # lanzar se enseña en su estado final (lo que ve una persona un segundo después). Se deshace tras la foto.
@@ -270,6 +271,32 @@ JS_DESHACER_FORZADOS = (
 )
 
 
+# 02/12 (W1, apple sec. 9 móvil): lo que se destapa (plan B o C) suele llevar también un DESPLAZAMIENTO de
+# entrada (Apple: enlaces del pie a opacity 0 + translateY(-4px) hasta que la clase Index_animate los sube a 0). Al
+# enseñarlo "en su estado final" solo se subía la opacidad y la foto de referencia salía 4 px desplazada frente al clon
+# (lo que ve una persona). A lo que estaba oculto antes de destapar y lleva una traslación pura pequeña (<= 40 px, sin
+# escala ni giro) se le quita la traslación. Se deshace tras la foto.
+JS_MARCAR_OCULTOS = r"""(n) => { const s = document.querySelector(`[data-clon-sec="${n}"]`); if (!s) return 0; let k = 0;
+  for (const e of s.querySelectorAll('*')) { const c = getComputedStyle(e);
+    if (+c.opacity < 0.05 && c.display !== 'none') { e.setAttribute('data-clon-oculto', ''); k++; } }
+  return k; }"""
+JS_QUITAR_DESPLAZAMIENTO = r"""(n) => { const s = document.querySelector(`[data-clon-sec="${n}"]`); window.__clonDesplazados = window.__clonDesplazados || [];
+  if (!s) return 0; let k = 0;
+  for (const e of s.querySelectorAll('[data-clon-oculto]')) { const c = getComputedStyle(e);
+    const m = /^matrix\(1, 0, 0, 1, (-?[\d.]+), (-?[\d.]+)\)$/.exec(c.transform);
+    if (!m || ['absolute', 'fixed'].includes(c.position) || +c.opacity < 0.05) continue;
+    const tx = Math.abs(+m[1]), ty = Math.abs(+m[2]);
+    if ((tx < 0.5 && ty < 0.5) || tx > 40 || ty > 40) continue;
+    window.__clonDesplazados.push([e, e.style.getPropertyValue('transform'), e.style.getPropertyPriority('transform')]);
+    e.style.setProperty('transform', 'none', 'important'); k++; }
+  return k; }"""
+JS_DESHACER_DESPLAZADOS = (
+    "() => { for (const [e, v, p] of window.__clonDesplazados || []) { if (v) e.style.setProperty('transform', v, p);"
+    " else e.style.removeProperty('transform'); } window.__clonDesplazados = [];"
+    " for (const e of document.querySelectorAll('[data-clon-oculto]')) e.removeAttribute('data-clon-oculto'); }"
+)
+
+
 def revelar_con_menos_movimiento(page, n):
     """Devuelve True si cambió algo que hay que deshacer tras la foto («reducir movimiento» y/o plan C). Solo en móvil:
     en PC las referencias de apple ya salían bien y aquí no se toca lo que funciona."""
@@ -279,15 +306,19 @@ def revelar_con_menos_movimiento(page, n):
         antes = page.evaluate(JS_CONTENIDO_OCULTO, n)
         if not antes:
             return False
+        page.evaluate(JS_MARCAR_OCULTOS, n)
         page.emulate_media(reduced_motion="reduce")
         page.wait_for_timeout(400)
         esperar_estable(page, n, maximo=3000, quieto=500)
         if page.evaluate(JS_CONTENIDO_OCULTO, n) < antes:
+            page.evaluate(JS_QUITAR_DESPLAZAMIENTO, n)
             return True
         page.emulate_media(reduced_motion="no-preference")
         if page.evaluate(JS_FORZAR_OCULTOS, n):
+            page.evaluate(JS_QUITAR_DESPLAZAMIENTO, n)
             page.wait_for_timeout(200)
             return True
+        page.evaluate(JS_DESHACER_DESPLAZADOS)
     except Exception:
         pass
     return False
@@ -311,7 +342,7 @@ def foto_seccion(page, n, destino, alto_esperado=None):
         for (let i = 0; i < 32 && vs.some(v => !v.ended && !v.paused); i++) await new Promise(r => setTimeout(r, 250)); }""",
         n,
     )
-    # 22/11 (Claude, W1): vídeos EN BUCLE de la sección al segundo 0 y en pausa: el fotograma del clon (capturar,
+    # 22/11 (W1): vídeos EN BUCLE de la sección al segundo 0 y en pausa: el fotograma del clon (capturar,
     # JS_FOTOGRAMA) se saca igual; si no, original y clon enseñaban momentos distintos del vídeo (wsm sec. 2)
     try:
         page.evaluate(
@@ -325,6 +356,7 @@ def foto_seccion(page, n, destino, alto_esperado=None):
         pass
     # lo fijo o pegajoso que NO es de esta sección (la cabecera que el tema fija al bajar) saldría pintado encima en
     # la foto, y en el clon no: se oculta mientras se hace la foto
+    carruseles_primera(page)
     page.evaluate(JS_TAPAR_FIJOS, n)
     menos_mov = revelar_con_menos_movimiento(page, n)
     try:
@@ -334,6 +366,7 @@ def foto_seccion(page, n, destino, alto_esperado=None):
             try:
                 page.emulate_media(reduced_motion="no-preference")
                 page.evaluate(JS_DESHACER_FORZADOS)
+                page.evaluate(JS_DESHACER_DESPLAZADOS)
             except Exception:
                 pass
         page.evaluate(
@@ -680,7 +713,7 @@ JS_MEDIR = (
     // y_caja/alto_caja: la caja propia, con solapes (cabecera transparente encima de la portada). Las fotos de la
     // original se hacen así (captura del elemento): el clon se recorta igual para comparar lo mismo
     const info = { n: +sec.dataset.clonSec, tag: sec.tagName.toLowerCase(), y: Math.round(R.top + sy), alto: Math.round(R.height), ancho: Math.round(R.width),
-      y_caja: Math.round(C.top), alto_caja: Math.round(C.bottom - C.top),
+      y_caja: Math.round(C.top), alto_caja: Math.round(C.bottom - C.top), caja_f: [C.top, C.bottom],
       fondo: fondo(sec) || '#FFFFFF', fondo_dudoso: fondoFijo, imagen_fondo: bgImg ? bgImg[1] : null, textos: [], botones: [], imagenes: [] };
     // textos: elementos con texto propio
     const vistos = new Set();
@@ -763,7 +796,7 @@ JS_MEDIR = (
 )
 
 
-_CACHE_GOOGLE = Path(__file__).resolve().parent / "fuentes_google_cache.json"
+_CACHE_GOOGLE = cache("fuentes_google_cache.json")
 _EN_GOOGLE = None
 
 
@@ -812,11 +845,11 @@ def esta_en_google(nombre):
     return _EN_GOOGLE[nombre]
 
 
-_CACHE_METRICAS = Path(__file__).resolve().parent / "fuentes_metricas_cache.json"
+_CACHE_METRICAS = cache("fuentes_metricas_cache.json")
 
 
 def sustituta_medida(nombre):
-    """29/11 (Claude): la libre que capturar.elegir_sustitutas() MIDIO como la mas parecida (ancho y alturas), si la hay."""
+    """29/11: la libre que capturar.elegir_sustitutas() MIDIO como la mas parecida (ancho y alturas), si la hay."""
     try:
         cache = json.loads(_CACHE_METRICAS.read_text(encoding="utf-8"))
     except Exception:
@@ -824,7 +857,21 @@ def sustituta_medida(nombre):
     return (cache.get((nombre or "").strip().strip("\"'")) or {}).get("elegida")
 
 
+# 03/12: fuentes de SISTEMA que traen Windows, macOS y Chromium en general: se usan TAL CUAL en el clon (la
+# pila original, sin Google Fonts ni letter-spacing). Sustituirlas (Georgia -> Lora) cambiaba el ancho/alto de los textos
+# (la cita de python.org +9 px). Las de pago que no vienen instaladas (Flux, SF Pro...) siguen con sustituta.
+FUENTES_SISTEMA = {"georgia", "arial", "verdana", "times new roman", "tahoma", "trebuchet ms", "segoe ui", "calibri",
+                   "cambria", "candara", "constantia", "corbel", "palatino linotype", "book antiqua", "impact",
+                   "comic sans ms", "arial black", "century gothic", "lucida sans unicode", "courier new", "consolas"}
+
+
+def es_de_sistema(nombre):
+    return (nombre or "").strip().strip("\"'").lower() in FUENTES_SISTEMA
+
+
 def fuente_google(nombre):
+    if es_de_sistema(nombre):
+        return (nombre or "").strip().strip("\"'")  # de sistema: ella misma (capturar.sustituir_fuentes no la toca)
     # si la web ya usa una fuente de Google Fonts, la misma (la mejor sustituta es ella misma)
     if esta_en_google(nombre):
         return (nombre or "").strip().strip("\"'")
@@ -877,6 +924,38 @@ def preparar_pagina(page, url):
             raise
 
 
+# 03/12: CARRUSELES con autoplay en su PRIMERA diapositiva y parados (referencia y clon enseñan lo mismo; si no, la foto
+# de la original sale en la diapositiva 2 o 3 segun cuanto tarde el analisis: python.org, FlexSlider). Patrones: FlexSlider,
+# Slick, Owl, Bootstrap .carousel, Swiper, Splide. Sin carrusel no hace nada. Devuelve cuantos ha tocado.
+JS_CARRUSELES_PRIMERA = r"""
+() => { let n = 0; const $ = window.jQuery;
+  const sel = '.flexslider, .flex-slideshow, .slick-slider, .owl-carousel, .carousel, .swiper, .swiper-container, .splide, [data-ride="carousel"]';
+  for (const el of document.querySelectorAll(sel)) {
+    try {
+      if (el.swiper) { try { el.swiper.autoplay && el.swiper.autoplay.stop(); } catch (e) {} el.swiper.slideTo(0, 0); n++; continue; }
+      if (el.splide) { try { el.splide.Components.Autoplay.pause(); } catch (e) {} el.splide.go(0); n++; continue; }
+      if (!$) continue;
+      const fx = $(el).data('flexslider');
+      if (fx) { const v = fx.vars || fx; try { v.animationSpeed = 0; v.slideshow = false; } catch (e) {} try { fx.pause(); } catch (e) {} fx.flexAnimate(0, true, true); try { fx.stop && fx.stop(); } catch (e) {} n++; continue; }
+      if ($(el).hasClass('slick-slider') && $.fn.slick) { $(el).slick('slickPause'); $(el).slick('slickSetOption', 'autoplay', false, false); $(el).slick('slickGoTo', 0, true); n++; continue; }
+      if ($(el).hasClass('owl-carousel')) { $(el).trigger('stop.owl.autoplay'); $(el).trigger('to.owl.carousel', [0, 0, true]); n++; continue; }
+      if ($.fn.carousel && ($(el).hasClass('carousel') || el.getAttribute('data-ride'))) { $(el).carousel('pause'); $(el).carousel(0); n++; continue; }
+    } catch (e) {}
+  }
+  return n; }
+"""
+
+
+def carruseles_primera(page):
+    try:
+        n = page.evaluate(JS_CARRUSELES_PRIMERA)
+        if n:
+            page.wait_for_timeout(800)
+        return n
+    except Exception:
+        return 0
+
+
 def _preparar(page):
     page.add_style_tag(content=CSS_DESPLEGAR + CSS_PINTAR)
     page.evaluate(JS_DESPLEGAR)
@@ -904,6 +983,7 @@ def _preparar(page):
         page.wait_for_load_state("networkidle", timeout=8000)
     except Exception:
         pass
+    carruseles_primera(page)
     page.add_style_tag(
         content="*{animation:none!important;transition:none!important;caret-color:transparent!important}"
     )

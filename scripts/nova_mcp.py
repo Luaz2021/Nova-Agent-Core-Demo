@@ -32,7 +32,7 @@ CONFIG = Path.home() / ".gemini" / "config" / "mcp_config.json"
 INTERRUPTORES = ("postgres", "codebase", "penpot")  # los que se pueden encender/apagar; el resto no se toca
 # "penpot" = @penpot/mcp (herramientas/penpot_mcp/lanzar.py lo instala/arranca en ~/nova_penpot_mcp; 3 sistemas).
 # Al apagarlo se para tambien su servidor (node, ~200 MB de RAM).
-# 22/11 (Claude, N3): "codebase" = codebase-memory-mcp (radiografia de proyectos de codigo). Viaja por Drive en
+# 22/11 (Claude, N3): "codebase" = codebase-memory-mcp (radiografia de proyectos de codigo). Vive en
 # herramientas/codebase_memory/bin/ (lo instala instalar.py en cada equipo; indices en ../.cache). Si al equipo aun no le
 # ha llegado (o Defender lo aparto), no se enciende; instalar.py lo instala desde GitHub con sumas verificadas.
 LANZADOR_PENPOT = Path.home() / ".gemini" / "antigravity" / "herramientas" / "penpot_mcp" / "lanzar.py"
@@ -47,7 +47,17 @@ def entrada_por_defecto(nombre: str) -> dict | None:
     if nombre == "penpot" and LANZADOR_PENPOT.exists():  # necesita Node.js; lanzar.py instala y arranca el servidor
         return {"command": sys.executable, "args": [str(LANZADOR_PENPOT)]}
     return None
-REGISTRO = Path.home() / ".gemini" / "antigravity" / "memory" / "registros" / "nova_mcp.log"
+
+
+# Registros por equipo (nova_rutas.registros_dir); plan B: la carpeta local de siempre
+try:
+    sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+    import nova_rutas as _nova_rutas_reg
+
+    REG_DIR = _nova_rutas_reg.registros_dir(crear=True)
+except Exception:
+    REG_DIR = Path.home() / ".gemini" / "antigravity" / "memory" / "registros"
+REGISTRO = REG_DIR / "nova_mcp.log"
 
 
 def log(texto: str) -> None:

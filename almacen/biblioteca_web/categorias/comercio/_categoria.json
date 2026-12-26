@@ -32,8 +32,25 @@
    "pie"
   ]
  },
+ "tienda_deportiva": {
+  "descripcion": "tienda deportiva, tienda de deporte, tienda de deportes, tienda de zapatillas, tienda de sneakers, tienda de running, tienda outdoor, tienda de montaña, zapatillas, sneakers, ropa deportiva, material deportivo, articulos deportivos, calzado deportivo, sportswear, ecommerce deportivo",
+  "schema": "SportingGoodsStore",
+  "bloques": [
+   "cabecera",
+   "hero",
+   "destacados",
+   "carta",
+   "reservar",
+   "resenas",
+   "visitanos",
+   "faq",
+   "pie"
+  ],
+  "_guia": "Tienda tipo Nike/On/Arc'teryx: estilos ecom-campana, ecom-tecnico y ecom-premium. Ficha de producto, carrito y listado NO los monta esta biblioteca: ver herramientas/diseno/REFERENCIAS_ECOMMERCE.md"
+ },
  "_fotografica": false,
  "_tipos": [
-  "tienda"
+  "tienda",
+  "tienda_deportiva"
  ]
 }

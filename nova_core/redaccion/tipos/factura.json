@@ -1,0 +1,70 @@
+{
+  "nombre": "Factura",
+  "descripcion": "Factura completa con las menciones del art. 6 del RD 1619/2012: numeración, partes con NIF y domicilio, bases y cuotas por tipo de IVA, retención, exenciones e inversión del sujeto pasivo. Sin IA. No es un programa de facturación adaptado a Verifactu.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": true,
+  "formatos": [
+    "pdf",
+    "docx"
+  ],
+  "exige_dado": true,
+  "legal": true,
+  "obligatorio": [
+    "numero",
+    "fecha",
+    "emisor.nombre",
+    "emisor.documento",
+    "emisor.direccion",
+    "cliente.nombre",
+    "cliente.documento",
+    "cliente.direccion",
+    "partidas",
+    "impuesto.porcentaje",
+    "pago.metodo",
+    "pago.vencimiento"
+  ],
+  "ejemplo": {
+    "tipo": "factura",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. serie: W; numero: 2026-031; fecha: 21 de diciembre de 2026; fecha_operacion: 18 de diciembre de 2026; nombre: Marta Quiroga Sanz; documento: 41728305A; direccion: calle del Olmo 14, 28012 Madrid; contacto: marta@estudioquiroga.example; nombre: Panadería Trigal Dorado S.L.; documento: B82746157; direccion: calle Mayor 31, 28801 Alcalá de Henares; descripcion: Diseño y desarrollo de la web de pedidos; cantidad: 1; precio: 1850; descripcion: Hora de formación al personal; cantidad: 4; precio: 45; descuento: 10; porcentaje: 21; porcentaje: 15; metodo: transferencia bancaria; vencimiento: 20 de enero de 2027.",
+    "serie": "W",
+    "numero": "2026-031",
+    "fecha": "21 de diciembre de 2026",
+    "fecha_operacion": "18 de diciembre de 2026",
+    "emisor": {
+      "nombre": "Marta Quiroga Sanz",
+      "documento": "41728305A",
+      "direccion": "calle del Olmo 14, 28012 Madrid",
+      "contacto": "marta@estudioquiroga.example"
+    },
+    "cliente": {
+      "nombre": "Panadería Trigal Dorado S.L.",
+      "documento": "B82746157",
+      "direccion": "calle Mayor 31, 28801 Alcalá de Henares"
+    },
+    "partidas": [
+      {
+        "descripcion": "Diseño y desarrollo de la web de pedidos",
+        "cantidad": 1,
+        "precio": 1850
+      },
+      {
+        "descripcion": "Hora de formación al personal",
+        "cantidad": 4,
+        "precio": 45,
+        "descuento": 10
+      }
+    ],
+    "impuesto": {
+      "porcentaje": 21
+    },
+    "retencion": {
+      "porcentaje": 15
+    },
+    "pago": {
+      "metodo": "transferencia bancaria",
+      "vencimiento": "20 de enero de 2027"
+    }
+  }
+}

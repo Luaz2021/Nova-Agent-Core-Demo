@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medianoche · Bar de noche — distorsión por velocidad de scroll</title>
+<link rel="icon" href="data:,">
+<!--
+  TÉCNICA: columna de imágenes en planos WebGL (OGL) sincronizados con el DOM. La distorsión no depende de DÓNDE
+  estás, sino de LO RÁPIDO que haces scroll: lenis.velocity -> lerp -> uniform uVel. En reposo, uVel = 0 y la imagen sale limpia.
+  PARÁMETROS (objeto CONFIG en el script):
+    velDiv      -> 40    px/frame de scroll que equivalen a distorsión máxima (más bajo = más sensible)
+    lerpVel     -> 0.09  suavizado de la velocidad (0.03 pesado, 0.3 nervioso)
+    curva       -> 0.55  cuánto se adelanta el centro del plano (curvatura, en px/100)
+    estirar     -> 0.10  estiramiento vertical
+    separaRGB   -> 0.02  separación de canales rojo/azul (fracción de la imagen)
+    dprMax      -> 1.5   resolución máxima (1 en gama baja)
+  ADAPTAR: cambia las <img data-plano> y sus pies; el JS recoge todas las que lleven data-plano.
+  Un solo reloj: gsap.ticker llama a Lenis y luego al render. El render se pausa cuando la columna no está en pantalla.
+  Fallback (sin WebGL o ?nowebgl=1): imágenes DOM con skewY según la velocidad (GSAP). Reduced motion o ?rm=1: todo quieto.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.4/dist/lenis.css">
+<script>
+  (function () {
+    var q = location.search, h = document.documentElement;
+    var rm = /[?&]rm=1/.test(q) || (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (rm) h.classList.add('rm');
+    var gl = !rm && !/[?&]nowebgl=1/.test(q);
+    if (gl) { try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { gl = false; } }
+    h.classList.add(gl ? 'con-gl' : 'sin-gl');
+  })();
+</script>
+<script type="importmap">
+{ "imports": { "ogl": "https://cdn.jsdelivr.net/npm/ogl@1.0.11/src/index.js" } }
+</script>
+<style>
+  :root{--negro:#0B0B0C;--ambar:#F2A541;--hueso:#F1EDE6;--hueso-70:rgba(241,237,230,.72);--linea:rgba(241,237,230,.2);
+    --disp:'Unbounded',system-ui,sans-serif;--txt:'Space Grotesk',system-ui,sans-serif;--m:clamp(18px,4vw,64px)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--negro)}
+  body{background:var(--negro);color:var(--hueso);font-family:var(--txt);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img{display:block}
+
+  #gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none}
+  html.con-gl #gl{display:block}
+  html.con-gl .plano{opacity:0}                 /* el DOM solo mide; el plano WebGL pinta */
+  main,.cab,.vel{position:relative;z-index:2}
+
+  .cab{position:fixed;z-index:5;left:var(--m);right:var(--m);top:18px;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;text-transform:uppercase;mix-blend-mode:difference;color:#fff}
+  .cab b{font-family:var(--disp);font-weight:800;letter-spacing:.02em;font-size:13px}
+  .vel{position:fixed;z-index:5;right:var(--m);bottom:18px;font-size:12px;letter-spacing:.08em;color:var(--hueso-70);text-align:right;font-variant-numeric:tabular-nums;mix-blend-mode:difference;color:#fff}
+  .vel b{color:var(--ambar);font-weight:500;mix-blend-mode:normal}
+  html.rm .vel,html.sin-gl .vel{display:none}
+
+  .hero{min-height:100svh;padding:0 var(--m);display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(24px,6svh,60px)}
+  .hero h1{font-family:var(--disp);font-weight:800;font-size:clamp(3.8rem,15.5vw,14rem);line-height:.82;letter-spacing:-.05em;text-transform:uppercase}
+  .hero h1 span{display:block}
+  .hero h1 span + span{color:var(--ambar);margin-left:clamp(20px,17vw,300px)}
+  .hero__pie{display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px;margin-top:clamp(28px,6svh,64px);border-top:1px solid var(--linea);padding-top:14px;font-size:14px}
+  .hero__pie p{grid-column:span 4}
+  .hero__pie p:last-child{grid-column:9 / span 4;color:var(--ambar)}
+
+  .columna{padding:clamp(60px,12svh,160px) var(--m) clamp(60px,10svh,120px);display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px;row-gap:clamp(70px,16svh,190px)}
+  .item{display:grid;grid-template-columns:subgrid;grid-column:1 / -1}
+  .item figure{position:relative;overflow:visible}
+  .item img{width:100%;height:auto}
+  .ficha{align-self:end;padding-bottom:6px}
+  .ficha .n{font-size:12px;letter-spacing:.14em;color:var(--ambar);font-weight:500}
+  .ficha h2{font-family:var(--disp);font-weight:600;font-size:clamp(1.3rem,2.4vw,2.4rem);line-height:1.05;letter-spacing:-.03em;margin:8px 0 10px}
+  .ficha p{color:var(--hueso-70);font-size:15px;max-width:30ch}
+  .ficha dl{display:flex;gap:22px;margin-top:14px;padding-top:10px;border-top:1px solid var(--linea);font-size:13px}
+  .ficha dt{color:var(--hueso-70);margin-right:6px;display:inline} .ficha dd{display:inline;font-weight:700;font-variant-numeric:tabular-nums}
+
+  /* reparto asimétrico sobre 12 columnas */
+  .i1 figure{grid-column:1 / span 8}   .i1 .ficha{grid-column:9 / span 4}
+  .i2 figure{grid-column:6 / span 4;grid-row:1}  .i2 .ficha{grid-column:2 / span 4;grid-row:1}
+  .i3 figure{grid-column:2 / span 4}   .i3 .ficha{grid-column:7 / span 4}
+  .i4 figure{grid-column:8 / span 4;grid-row:1}  .i4 .ficha{grid-column:3 / span 4;grid-row:1}
+  .i5 figure{grid-column:4 / span 4}   .i5 .ficha{grid-column:9 / span 3}
+
+  .cierre{padding:clamp(60px,12svh,140px) var(--m);border-top:1px solid var(--linea);display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px}
+  .cierre h2{grid-column:1 / span 8;font-family:var(--disp);font-weight:800;font-size:clamp(2rem,6vw,6rem);line-height:.95;letter-spacing:-.04em}
+  .cierre h2 em{font-style:normal;color:var(--ambar)}
+  .cierre p{grid-column:9 / span 4;align-self:end;color:var(--hueso-70);max-width:34ch}
+  .pie{padding:20px var(--m);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--hueso-70);position:relative;z-index:2}
+
+  @media (max-width:760px){
+    .hero h1{font-size:17vw}.hero h1 span + span{margin-left:9vw}
+    .hero__pie{display:block}.hero__pie p+p{margin-top:8px}
+    .columna{display:block}
+    .item{display:block;margin-bottom:64px}
+    .item figure{width:86%}.i2 figure,.i4 figure{margin-left:auto;width:74%}.i3 figure{width:74%}.i5 figure{width:80%;margin-left:auto}
+    .ficha{margin-top:16px;padding:0}
+    .i2 .ficha,.i4 .ficha{text-align:left}
+    .cierre{display:block}.cierre p{margin-top:20px}
+  }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="cab"><b>Medianoche</b><span>Bar · 20:00 – 02:30</span></header>
+<div class="vel" aria-hidden="true">Velocidad de scroll <b id="velOut">0,00</b></div>
+
+<main>
+  <section class="hero">
+    <h1><span>Media</span><span>noche</span></h1>
+    <div class="hero__pie">
+      <p>Bar de copas y café de noche. Calle del Relámpago 9, de martes a domingo.</p>
+      <p>Despacio, todo está quieto.</p>
+      <p>Baja deprisa y el cristal se dobla.</p>
+    </div>
+  </section>
+
+  <section class="columna" aria-label="La carta de la noche">
+    <article class="item i1">
+      <figure><img class="plano" data-plano src="assets/barra.webp" width="1200" height="670" alt="La barra de Medianoche con la máquina de espresso y las lámparas encendidas" ></figure>
+      <div class="ficha"><span class="n">01</span><h2>La barra</h2><p>Doce taburetes, una máquina de dos grupos y luz baja.</p><dl><div><dt>Abre</dt><dd>20:00</dd></div><div><dt>Cierra</dt><dd>02:30</dd></div></dl></div>
+    </article>
+    <article class="item i2">
+      <figure><img class="plano" data-plano src="assets/espresso.webp" width="640" height="800" alt="Espresso cayendo en un vaso de cristal"></figure>
+      <div class="ficha"><span class="n">02</span><h2>Espresso doble</h2><p>Se sirve en vaso, con la crema aún moviéndose.</p><dl><div><dt>Precio</dt><dd>2,20 €</dd></div><div><dt>Tueste</dt><dd>Huila</dd></div></dl></div>
+    </article>
+    <article class="item i3">
+      <figure><img class="plano" data-plano src="assets/coldbrew.webp" width="640" height="800" alt="Vaso de cold brew con hielo sobre una mesa de madera oscura"></figure>
+      <div class="ficha"><span class="n">03</span><h2>Cold brew con hielo</h2><p>Veinte horas en frío y un solo cubo grande.</p><dl><div><dt>Precio</dt><dd>4,50 €</dd></div><div><dt>Vaso</dt><dd>300 ml</dd></div></dl></div>
+    </article>
+    <article class="item i4">
+      <figure><img class="plano" data-plano src="assets/flatwhite.webp" width="640" height="800" alt="Flat white con arte latte en taza negra"></figure>
+      <div class="ficha"><span class="n">04</span><h2>Flat white</h2><p>Doble ristretto y leche entera, sin azúcar encima.</p><dl><div><dt>Precio</dt><dd>3,40 €</dd></div><div><dt>Taza</dt><dd>160 ml</dd></div></dl></div>
+    </article>
+    <article class="item i5">
+      <figure><img class="plano" data-plano src="assets/v60.webp" width="640" height="800" alt="Café de filtro V60 goteando sobre una jarra de cristal"></figure>
+      <div class="ficha"><span class="n">05</span><h2>V60 de la casa</h2><p>Se prepara en la barra, a tres minutos y medio.</p><dl><div><dt>Precio</dt><dd>4,80 €</dd></div><div><dt>Hasta</dt><dd>01:30</dd></div></dl></div>
+    </article>
+  </section>
+
+  <section class="cierre">
+    <h2>La última ronda es <em>a las 02:15.</em></h2>
+    <p>Reservas para grupos de seis o más en la barra, de martes a jueves.</p>
+  </section>
+</main>
+<footer class="pie"><span>Medianoche · Bar de noche</span><span>Negocio ficticio para el recetario de momentos de firma</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+<script type="module">
+  import { Renderer, Camera, Transform, Plane, Program, Mesh, Texture } from 'ogl';
+
+  const CONFIG = { velDiv: 40, lerpVel: 0.09, curva: 0.55, estirar: 0.10, separaRGB: 0.02, dprMax: 1.5, skewGrados: 7 };
+
+  const root = document.documentElement;
+  const rm = root.classList.contains('rm');
+  const imgs = [...document.querySelectorAll('img[data-plano]')];
+  const velOut = document.getElementById('velOut');
+  const columna = document.querySelector('.columna');
+
+  // ---- un solo reloj ----
+  let lenis = null;
+  if (!rm) {
+    gsap.registerPlugin(ScrollTrigger);
+    lenis = new Lenis({ lerp: 0.1 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  // ---- velocidad suavizada (compartida por WebGL y fallback) ----
+  let vel = 0, ultimoY = scrollY;
+  function leerVelocidad() {
+    const dy = scrollY - ultimoY; ultimoY = scrollY;
+    const bruta = lenis && Math.abs(lenis.velocity) > Math.abs(dy) ? lenis.velocity : dy;   // lenis.velocity (px/frame)
+    const objetivo = Math.max(-1, Math.min(1, bruta / CONFIG.velDiv));
+    vel += (objetivo - vel) * CONFIG.lerpVel;                                               // lerp: suaviza picos y frenada
+    if (Math.abs(vel) < 0.0005) vel = 0;
+    if (velOut) velOut.textContent = (vel * 10).toFixed(2).replace('.', ',').replace('-0,00', '0,00');
+    return vel;
+  }
+
+  let visible = true;
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; }, { rootMargin: '200px' }).observe(columna);
+
+  /* ================= WebGL (OGL) ================= */
+  if (root.classList.contains('con-gl')) {
+    const canvas = document.getElementById('gl');
+    let renderer;
+    try {
+      const lento = (navigator.hardwareConcurrency || 8) <= 4;
+      renderer = new Renderer({ canvas, alpha: true, antialias: false, dpr: lento ? 1 : Math.min(devicePixelRatio, CONFIG.dprMax) });
+    } catch (e) { renderer = null; }
+    if (!renderer || !renderer.gl) { root.classList.replace('con-gl', 'sin-gl'); iniciarFallback(); }
+    else {
+      const gl = renderer.gl; gl.clearColor(0, 0, 0, 0);
+      const camera = new Camera(gl, { fov: 45, near: 1, far: 5000 });
+      const scene = new Transform();
+      let W = innerWidth, H = innerHeight;
+
+      const vertex = /* glsl */`
+        attribute vec3 position; attribute vec2 uv;
+        uniform mat4 modelViewMatrix; uniform mat4 projectionMatrix;
+        uniform float uVel; uniform float uCurva; uniform float uEstirar;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 p = position;                                   // plano 1x1, la escala la pone el Mesh
+          float arco = sin(uv.x * 3.14159) * sin(uv.y * 3.14159);
+          p.z += arco * abs(uVel) * uCurva * 100.0;            // el centro se adelanta (curvatura)
+          p.y += uVel * sin(uv.x * 3.14159) * 0.06;            // y se arquea en la dirección del scroll
+          p.y *= 1.0 + abs(uVel) * uEstirar;                   // estiramiento vertical
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }`;
+      const fragment = /* glsl */`
+        precision highp float;
+        uniform sampler2D tMap; uniform float uVel; uniform float uSepara;
+        varying vec2 vUv;
+        void main() {
+          vec2 uv = vUv;
+          uv.y = (uv.y - 0.5) * (1.0 - abs(uVel) * 0.06) + 0.5;
+          float s = uVel * uSepara;                            // separación RGB: 0 en reposo
+          float r = texture2D(tMap, uv + vec2(s * 0.35,  s)).r;
+          float g = texture2D(tMap, uv).g;
+          float b = texture2D(tMap, uv - vec2(s * 0.35,  s)).b;
+          gl_FragColor = vec4(r, g, b, 1.0);
+        }`;
+
+      const geometry = new Plane(gl, { widthSegments: 24, heightSegments: 24 });
+      const planos = imgs.map((img) => {
+        const texture = new Texture(gl, { generateMipmaps: false, minFilter: gl.LINEAR, magFilter: gl.LINEAR, wrapS: gl.CLAMP_TO_EDGE, wrapT: gl.CLAMP_TO_EDGE });
+        const marcar = () => { texture.image = img; };
+        img.complete && img.naturalWidth ? marcar() : img.addEventListener('load', marcar, { once: true });
+        const program = new Program(gl, { vertex, fragment, uniforms: {
+          tMap: { value: texture }, uVel: { value: 0 }, uCurva: { value: CONFIG.curva }, uEstirar: { value: CONFIG.estirar }, uSepara: { value: CONFIG.separaRGB } } });
+        const mesh = new Mesh(gl, { geometry, program });
+        mesh.setParent(scene);
+        return { img, mesh, program };
+      });
+
+      function medir() {
+        W = innerWidth; H = innerHeight;
+        renderer.setSize(W, H);
+        camera.perspective({ aspect: W / H });
+        camera.position.z = (H / 2) / Math.tan((camera.fov * Math.PI / 180) / 2);   // 1 unidad = 1 px a z=0
+      }
+      addEventListener('resize', medir); medir();
+
+      gsap.ticker.add(() => {
+        const v = leerVelocidad();
+        if (!visible) return;                                                         // pausa fuera de pantalla
+        for (const p of planos) {
+          const r = p.img.getBoundingClientRect();
+          p.mesh.visible = r.bottom > -200 && r.top < H + 200;
+          p.mesh.scale.set(r.width, r.height, 1);
+          p.mesh.position.set(r.left + r.width / 2 - W / 2, -(r.top + r.height / 2 - H / 2), 0);   // sincroniza con el DOM
+          p.program.uniforms.uVel.value = v;
+        }
+        renderer.render({ scene, camera });
+      });
+    }
+  } else if (!rm) iniciarFallback();
+
+  /* ============ Fallback: skewY por velocidad con GSAP ============ */
+  function iniciarFallback() {
+    const skews = imgs.map((img) => gsap.quickSetter(img, 'skewY', 'deg'));
+    gsap.ticker.add(() => {
+      const v = leerVelocidad();
+      if (!visible) return;
+      skews.forEach((s) => s(-v * CONFIG.skewGrados));
+    });
+  }
+</script>
+</body>
+</html>

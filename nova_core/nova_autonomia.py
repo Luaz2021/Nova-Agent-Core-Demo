@@ -12,7 +12,18 @@ NO es excusa (pasa sin frenar):
   - la respuesta pide algo que solo el usuario da: permiso, clave/contrasena, pago, iniciar sesion, captcha, 2FA
   - El usuario quiere hacerlo EL ("lo hago yo", "explicame", "ensename", "paso a paso", practicas de clase)
   - ya lo intento: tras el primer fallo hizo 2+ llamadas mas (probo soluciones) antes de rendirse
+  - (15/12) el "no pude..." va DENTRO de una declaracion "NO PROBADO visual" / "NO PROBADO:" (regla nova-026) y Nova
+    hizo alguna llamada en el turno: ver sin_no_probado()
 El hook frena como mucho UNA vez por mensaje del usuario (nunca un bucle). Telemetria: autonomia_continue / autonomia_ok_*.
+
+19/12 (Claude, caso real 12:46-12:53: el orquestador lanzo subagentes, el tester se rindio con "No module named pytest" y
+el orquestador cerro con "FALLO DE ENTORNO" -> ok_error_ajeno; nadie pidio permiso al usuario para instalar pytest):
+  - Si en el turno hubo invoke_subagent, los fallos de los hijos cuentan como PROPIOS: un cierre tipo "error"/"no_puedo"
+    ya no sale por ok_error_ajeno ni ok_ofrece_alternativas. Frena (tipo "fallo_hijos", 1 vez por mensaje) pidiendo
+    resolver la causa o, si hace falta algo que solo da el usuario (instalar un paquete, permiso, clave), pedirselo y esperar.
+    Si el cierre YA le pide algo al usuario (permiso/clave... con pregunta o "necesito"), pasa (ok_pide_al_usuario).
+  - Un SUBAGENTE no tiene USER_INPUT: su "turno" es toda su conversacion (analizar_turno acumula desde el principio) y
+    queda marcado info["subagente"] = True (el hook lo apunta en telemetria).
 """
 
 import json
@@ -95,7 +106,8 @@ RE_OFRECE_ALTERNATIVAS = re.compile(r"(?i)\b(pero|alternativa|opciones|formas\s+
 
 def analizar_turno(transcript: str) -> dict:
     """Del ultimo mensaje del usuario al final: llamadas, fallos, bloqueos reales y la respuesta final."""
-    info = {"id": "", "llamadas": 0, "fallos": 0, "bloqueos": 0, "tras_fallo": 0, "final": ""}
+    info = {"id": "", "llamadas": 0, "fallos": 0, "bloqueos": 0, "tras_fallo": 0, "final": "", "subagentes": 0,
+            "subagente": True}  # subagente = sin USER_INPUT en toda la conversacion (se pone a False al ver uno)
     aprende = False  # en ESTA conversacion el usuario dijo que lo hace el / quiere aprender (practicas): se recuerda
     encargo = False  # en ESTA conversacion el usuario le dio el encargo ("hazlo tu", "tienes mi permiso"): se recuerda
     try:
@@ -112,10 +124,13 @@ def analizar_turno(transcript: str) -> dict:
                     aprende = aprende or bool(RE_LO_HACE_EL.search(pedido))
                     encargo = encargo or bool(RE_ENCARGO_EL.search(pedido))
                     info = {"id": str(o.get("step_index", "")), "llamadas": 0, "fallos": 0, "bloqueos": 0,
-                            "tras_fallo": 0, "final": "", "aprende": aprende, "encargo": encargo}
+                            "tras_fallo": 0, "final": "", "aprende": aprende, "encargo": encargo, "subagentes": 0,
+                            "subagente": False}
                 elif tipo == "PLANNER_RESPONSE":
                     n = len(o.get("tool_calls") or [])
                     info["llamadas"] += n
+                    info["subagentes"] += sum(1 for tc in (o.get("tool_calls") or [])
+                                              if isinstance(tc, dict) and tc.get("name") == "invoke_subagent")
                     if info["fallos"]:
                         info["tras_fallo"] += n
                     contenido = str(o.get("content") or "")
@@ -135,15 +150,75 @@ def analizar_turno(transcript: str) -> dict:
     return info
 
 
+RE_PIDE_AL_USUARIO = re.compile(
+    r"(?i)\b(necesito|necesita|requiere|requieren|me\s+(das|dejas|autorizas)|dame|puedes\s+(darme|autorizar|instalar)|"
+    r"autor[ií]zame|confirma(me)?|dime\s+si|si\s+me\s+(das|autorizas)|con\s+tu\s+(permiso|ok|visto\s+bueno))\b")
+
+
+RE_AUTORIZACION = re.compile(r"(?i)\bautorizaci[oó]n|\bautorizar\b|\bvisto\s+bueno\b|\bsu\s+ok\b|\btu\s+ok\b")
+
+
+def pide_al_usuario(final: str) -> bool:
+    """19/12: el cierre YA le pide al usuario algo que solo el da (permiso, clave, instalar...): una frase con esa palabra
+    (RE_SOLO_USUARIO) que es pregunta o dice 'necesito/dame/me das...'. 'hace falta instalar X' a secas NO cuenta."""
+    return any((RE_SOLO_USUARIO.search(f) or RE_AUTORIZACION.search(f)) and ("?" in f or RE_PIDE_AL_USUARIO.search(f))
+               for f in _frases(final or ""))
+
+
+def es_subagente(transcript: str) -> bool:
+    """19/12: un subagente (invoke_subagent) no tiene ningun USER_INPUT: arranca con el SYSTEM_MESSAGE del padre. Para el
+    en el primer USER_INPUT (un chat normal lo trae en las primeras lineas). Transcript ilegible/vacio = False."""
+    visto = False
+    try:
+        with open(transcript, encoding="utf-8", errors="replace") as f:
+            for linea in f:
+                visto = True
+                if '"USER_INPUT"' in linea:
+                    return False
+    except OSError:
+        return False
+    return visto
+
+
 def _frases(texto: str) -> list[str]:
     texto = re.sub(r"```.*?```", " ", texto, flags=re.S)  # el codigo no cuenta
     return [f for f in re.split(r"(?<=[.!?¿¡])\s+|\n+", texto) if f.strip()]
 
 
-def tipo_excusa(final: str) -> tuple[str, str]:
-    """('devuelve'|'no_puedo'|'error'|'', frase) para la respuesta final de Nova."""
+# 15/12 (Claude): choque con la regla nova-026. Esa regla pide que, si Nova no pudo probar algo (no vio la pantalla...),
+# lo DECLARE con "NO PROBADO visual" / "NO PROBADO: <motivo>" y explique por que; ese motivo ("no pude abrir el
+# emulador...") lo tomaba este freno por excusa y no la dejaba cerrar. Dentro de la declaracion (desde "NO PROBADO" hasta
+# el final de su parrafo; si la linea no trae motivo, tambien el parrafo siguiente) no cuentan "no_puedo" ni "error".
+# Fuera de ella el freno sigue igual, y "devuelve" (hazlo tu, tendras que...) cuenta tambien dentro. Para que no sea la
+# nueva forma de rendirse, solo vale si Nova hizo alguna llamada en el turno (lo intento): ver decidir().
+RE_DECL_NO_PROBADO = re.compile(r"NO PROBADO(?:\s+visual\b|\s*:)")  # en MAYUSCULAS, como lo pide la regla
+
+
+def sin_no_probado(texto: str) -> str:
+    """El texto sin las declaraciones NO PROBADO (desde la marca hasta el final de su parrafo)."""
+    texto = re.sub(r"```.*?```", " ", texto or "", flags=re.S)  # antes de cortar, para no partir un bloque de codigo
+    parrafos = re.split(r"\n\s*\n", texto)
+    salida, saltar_siguiente = [], False
+    for p in parrafos:
+        if saltar_siguiente:
+            saltar_siguiente = False
+            continue
+        m = RE_DECL_NO_PROBADO.search(p)
+        if not m:
+            salida.append(p)
+            continue
+        salida.append(p[:m.start()])
+        if not re.sub(r"[\s:*_`\-–—]", "", p[m.end():]):  # "NO PROBADO visual:" sin motivo: va debajo
+            saltar_siguiente = True
+    return "\n\n".join(salida)
+
+
+def tipo_excusa(final: str, exento_no_probado: bool = False) -> tuple[str, str]:
+    """('devuelve'|'no_puedo'|'error'|'', frase) para la respuesta final de Nova. exento_no_probado: lo que va dentro de
+    una declaracion NO PROBADO no cuenta como 'no_puedo' ni 'error' (regla nova-026)."""
+    recortado = sin_no_probado(final) if exento_no_probado else final
     for tipo, rx in (("devuelve", RE_DEVUELVE), ("no_puedo", RE_NO_PUEDO), ("error", RE_ERROR)):
-        for frase in _frases(final):
+        for frase in _frases(final if tipo == "devuelve" else recortado):
             if rx.search(frase) and not RE_ARREGLADO.search(frase) and "?" not in frase:
                 return tipo, frase.strip()[:200]
     return "", ""
@@ -151,7 +226,9 @@ def tipo_excusa(final: str) -> tuple[str, str]:
 
 def decidir(info: dict, pedido: str) -> tuple[str, str]:
     """('' si no hay que frenar | motivo para la telemetria, tipo)."""
-    tipo, frase = tipo_excusa(info.get("final", ""))
+    final = info.get("final", "")
+    tipo, frase = tipo_excusa(final, exento_no_probado=bool(info.get("llamadas")))
+    nota = "ok_no_probado" if not tipo and tipo_excusa(final)[0] else ""  # solo la declaracion lo salvo: telemetria
     if not tipo and (info.get("encargo") or RE_ENCARGO_EL.search(pedido or "")) and not info.get("aprende"):
         for f in _frases(info.get("final", "")):
             if RE_PIDE_SIGUE.search(f):
@@ -161,7 +238,7 @@ def decidir(info: dict, pedido: str) -> tuple[str, str]:
                     return "", "ok_solo_usuario"
                 return "pide_confirmacion", f.strip()[:200]
     if not tipo:
-        return "", ""
+        return "", nota
     if info.get("bloqueos"):
         return "", "ok_bloqueo_real"
     if RE_SOLO_USUARIO.search(frase):
@@ -174,6 +251,11 @@ def decidir(info: dict, pedido: str) -> tuple[str, str]:
         return "", "ok_charla"  # charla o explicacion sin trabajo pedido: no se vigila
     if info.get("fallos") and info.get("tras_fallo", 0) >= 2:
         return "", "ok_ya_lo_intento"
+    if info.get("subagentes") and tipo in ("error", "no_puedo"):
+        # 19/12: con subagentes en el turno, sus fallos son MIOS (no hay "error ajeno" ni "ofrece alternativas")
+        if pide_al_usuario(info.get("final", "")):
+            return "", "ok_pide_al_usuario"
+        return "fallo_hijos", frase
     if tipo == "error" and not info.get("fallos"):
         return "", "ok_error_ajeno"  # habla de un error del codigo del usuario, no de su trabajo
     if tipo == "no_puedo" and not info.get("fallos") and RE_OFRECE_ALTERNATIVAS.search(info.get("final", "")):
@@ -188,4 +270,15 @@ MSG_CONTINUE = (
     "(otra via, el Doctor si es de Nova, la skill o el kit del tema); 3) si funciona, di en 1-2 lineas que lo "
     "arreglaste y como. Solo si las 2 fallan, responde en 3 lineas: QUE FALLA, QUE PROBASTE, QUE NECESITAS de "
     "el usuario. No le pases el trabajo a el salvo que sea algo que solo el puede dar (permiso, clave, pago, login)."
+)
+
+
+MSG_HIJOS = (
+    "[HOOK NOVA · AUTONOMIA] Has lanzado subagentes en este turno y vas a cerrar dando un fallo suyo como resultado "
+    "({tipo}: \"{frase}\"). Los fallos de tus subagentes cuentan como TUYOS: no se cierra con \"fallo de entorno\" ni con "
+    "\"pendiente\". Ahora: 1) resuelve la causa con lo que tienes (mira el error completo, otra via, relanza al subagente "
+    "con el arreglo); 2) si hace falta algo que SOLO da el usuario (instalar un paquete, un permiso, una clave), pideselo a "
+    "el usuario de forma explicita, en una frase con pregunta (por ejemplo \"necesito tu permiso para instalar X en nova_env: "
+    "me das el OK?\") y ESPERA su respuesta; no lo dejes como \"pendiente\" ni lo instales a escondidas. Un resumen "
+    "final que diga \"FALLO DE ENTORNO\" sin esa peticion no vale."
 )

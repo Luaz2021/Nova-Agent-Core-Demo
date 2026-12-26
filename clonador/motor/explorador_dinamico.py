@@ -38,9 +38,10 @@ from urllib.parse import urlparse
 
 from extraer import (ESCRITORIO, JS_SECCIONES, LOCALE, MAX_SECCIONES, MOVIL, NAV_ARGS, marcar_secciones, nombre_web,
                      opciones_movil, preparar_pagina)
+from rutas_clon import WORKSPACE  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
-SALIDA = Path(__file__).resolve().parent.parent / "workspace"  # 22/11: sale de la carpeta del motor (PC y laptop)
+SALIDA = WORKSPACE
 MAX_MODALES = 60
 MAX_HOVER = 60
 

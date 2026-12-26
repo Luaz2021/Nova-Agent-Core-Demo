@@ -1,0 +1,24 @@
+{
+ "detectar": "deportiv|zapatill|sneaker|running|outdoor|monta[nñ]a|trail|sportswear|ropa de deporte|calzado deportivo|material deportivo",
+ "fotos": "sneakers?\\b|running shoes?\\b|sportswear\\b|athletes?\\b|runners?\\b|running\\b|trail run|trail\\b|hiking\\b|sport shoes?\\b|jogging\\b|marathon\\b",
+ "no_fotos": "tractor|farm|trailer|hay\\b|gym interior|dumbbell|weights?\\b",
+ "buscar": [
+  "running shoes studio",
+  "sneakers product white background",
+  "trail runner mountain",
+  "athlete running street",
+  "sportswear model studio"
+ ],
+ "paletas": [
+  "ecom-campana-1",
+  "ecom-campana-2",
+  "ecom-campana-3",
+  "ecom-tecnico-1",
+  "ecom-tecnico-2",
+  "ecom-tecnico-3",
+  "ecom-premium-1",
+  "ecom-premium-2",
+  "ecom-premium-3"
+ ],
+ "_guia": "Diseño y formas (botones, tallas, ficha de producto): herramientas\\diseno\\REFERENCIAS_ECOMMERCE.md"
+}

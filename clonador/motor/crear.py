@@ -30,6 +30,7 @@ sys.path.insert(0, str(BASE))
 from capturar import capturar_web  # noqa: E402
 from convertir import convertir  # noqa: E402
 import puente_interactividad  # noqa: E402
+from rutas_clon import WORKSPACE  # noqa: E402
 
 
 def marcar_medios(html):
@@ -71,7 +72,7 @@ def main():
         Path(args[0])
         if args
         else Path(
-            ((BASE.parent / "workspace") / "ultimo_analisis.txt")
+            (WORKSPACE / "ultimo_analisis.txt")
             .read_text(encoding="utf-8")
             .strip()
         )
@@ -101,7 +102,7 @@ def main():
     html = puente_interactividad.inyectar(
         html, carpeta
     )  # pestañas, colores, modales, hover (clon-interacciones.js)
-    # 22/11 (Claude, W1): las fotos de vídeos/canvas/iframes van en base/assets/ y el HTML (escrito para base/) las pide
+    # 22/11 (W1): las fotos de vídeos/canvas/iframes van en base/assets/ y el HTML (escrito para base/) las pide
     # como "assets/...". Copiado a construccion/ no las encontraba: el vídeo de portada de webstudiomarketing.es salía
     # NEGRO. Solo rutas relativas (comillas, paréntesis, espacio o coma delante), nunca https://.../assets/...
     html = re.sub(r'(?<=["\'(\s,])assets/', "base/assets/", html)

@@ -1,4 +1,4 @@
-// Nova Agent para Brave - Content Script (v4.0, 09/11/2026)
+// Nova Agent para Brave - Content Script (v4.1, 20/12/2026: solo frena el pago; los pasos de compra se preguntan)
 // Modelo PULL: no envia nada por su cuenta, solo responde a comandos.
 // Reglas fijas (no configurables desde Nova): no escribe en campos de contraseña ni de tarjeta.
 // Botones de compra/pago y paginas de checkout: bloqueados SALVO que el service worker mande _permitirPago,
@@ -15,27 +15,81 @@
   // -------------------------------------------------------------------------
   // Tokens largos: en cualquier parte (creditCard, cardnumber...). Tokens cortos: solo como palabra suelta.
   const PAYMENT_FIELD_RE = /(cc-|ccnum|card|tarjeta|cvv|cvc|security.?code|codigo.?de.?seguridad|expir|caducidad|vencimiento|iban|routing|account.?number|numero.?de.?cuenta|sort.?code|(^|[^a-z])(csc|cid|bic|swift)([^a-z]|$))/i;
-  const BUY_LABEL_RE = /\b(buy now|buy it now|place (your )?order|complete (your )?(purchase|order)|confirm (purchase|order|payment|and pay)|pay now|pay with|proceed to (checkout|payment)|checkout|subscribe and pay|add payment|comprar( ya| ahora)?|pagar|realizar (el )?pedido|tramitar (el )?pedido|finalizar (la )?(compra|pedido)|confirmar (la )?(compra|pedido|pago)|proceder al pago|ir a pagar|ir a caja|suscribirse y pagar|anadir (metodo|tarjeta)|agregar (metodo|tarjeta))\b/i;
-  const PAYMENT_URL_RE = /(\/checkout|\/payment|\/payments|\/pago|\/pagos|\/billing|\/order[-_/]?review|\/finalizar|\/buy\/|paypal\.com|pay\.google\.com|checkout\.stripe\.com|\.stripe\.com\/pay|js\.stripe\.com|mercadopago\.|mercadolibre\.com\/checkout|niubiz|culqi|izipay|payu\.|adyen\.com|braintree|apple\.com\/shop\/checkout|yape\.com\.pe|plin)/i;
+  // 20/12/2026 (Claude, el usuario: "lo unico que debe frenar es el pago, nada mas; el resto no frenarlo sino preguntar
+  // antes"). Tres niveles:
+  //   PAGO (HUMAN_REQUIRED kind payment, solo con 'autorizo el pago'): el boton que cobra, pasarelas, iframes de pago.
+  //   PREGUNTAR (ASK_USUARIO): pasos de checkout (envio, datos, "Continuar") y botones ambiguos fuera del checkout
+  //     ("Realizar pedido" del carrito de PcComponentes, "Pagar" del carrito de Shopify, "Comprar" en una ficha).
+  //     Nova repite la llamada con args.preguntado:true y el hook de Nova le pide el OK al usuario (force_ask).
+  //   LIBRE: buscar, ver, anadir al carrito, cambiar cantidades o quitar en el carrito.
+  // Los campos de tarjeta y contrasena siguen con su bloqueo fijo (sensitiveKind), aparte de esto.
+  const PASARELA_RE = /(paypal\.com|pay\.google\.com|checkout\.stripe\.com|\.stripe\.com\/pay|js\.stripe\.com|hooks\.stripe\.com|mercadopago\.|niubiz|culqi|izipay|payu\.|adyen\.com|braintree|redsys\.es|payments\.amazon\.|klarna\.com|sequra\.|aplazame\.|apple\.com\/shop\/checkout|mercadolibre\.com\/checkout|yape\.com\.pe|plin)/i;
+  const CHECKOUT_URL_RE = /(\/checkout|\/checkouts\/|\/payment|\/payments|\/pago|\/pagos|\/billing|\/order[-_/]?review|\/finalizar|\/buy\/|\/gp\/buy)/i;
+  // Carrito: un segmento cart/carrito/cesta/basket/bolsa y ninguno de pago (Leroy Merlin y Magento: /checkout/cart).
+  const CART_SEG_RE = /^(cart|carrito|cesta|basket|bolsa|shopping-?cart|shoppingcart|cesta-de-la-compra|mi-cesta|mi-carrito)(\.[a-z]+)?$/i;
+  const PAGO_SEG_RE = /(pay|pago|billing|review|finalizar|confirm|shipping|envio|delivery|entrega|address|direccion)/i;
+  // Siempre cobra (o compra con 1 clic: en Amazon "Comprar ya" puede ser 1-Clic): freno en cualquier pagina.
+  const PAGO_FINAL_RE = /\b(pay now|comprar ya|comprar ahora|buy( it)? now|pagar ahora|pagar y finalizar|pagar ahora y finalizar|pagar compra|pagar (el )?pedido|confirmar y pagar|comprar y pagar|finalizar y pagar|realizar (el )?pedido y pagar|tramitar y pagar|realizar (el )?pago|efectuar (el )?pago|place (your |the )?order|complete (your |the )?(purchase|order|payment)|confirm (and pay|purchase|payment)|pedido con obligacion de pago|compra con obligacion de pago|order with obligation to pay|1-?clic|1-?click|one-?click|subscribe and pay|suscribirse y pagar|pay with|pagar con|anadir (metodo|tarjeta)|agregar (metodo|tarjeta)|add payment)\b/i;
+  // Ambiguos: cobran en el checkout y solo llevan al checkout desde el carrito o la ficha.
+  const PAGO_AMBIGUO_RE = /\b(pagar|pay|comprar|realizar (mi |el )?pedido|hacer (el )?pedido|tramitar (el |mi )?(pedido|compra)|finalizar (la |el |mi )?(compra|pedido)|confirmar (el |la |mi )?(pedido|compra|pago)|confirm (order|purchase)|submit order|enviar pedido|checkout|check out|proceed to (checkout|payment)|proceder al pago|ir a pagar|ir a caja|pasar por caja|continuar (al|con el) pago|continue to payment|realizar (la )?compra)\b/i;
+  // Lo que lleva al carrito no es pagar aunque diga "comprar" ("Comprar - anadir a la cesta").
+  const A_CARRITO_RE = /\b(carrito|cesta|bolsa|cart|basket|lista de la compra|wishlist|favoritos)\b/i;
 
   function norm(s) {
     return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   }
+
+  function partesUrl(u) {
+    try { const x = new URL(String(u || ""), location.href); return { host: x.hostname, ruta: x.pathname, todo: x.hostname + x.pathname }; }
+    catch { return { host: "", ruta: String(u || ""), todo: String(u || "") }; }
+  }
+  function esPasarela(u) { return PASARELA_RE.test(partesUrl(u).todo); }
+  function esCarritoUrl(u) {
+    const segs = partesUrl(u).ruta.split("/").filter(Boolean);
+    return segs.some((s) => CART_SEG_RE.test(s)) && !segs.some((s) => PAGO_SEG_RE.test(s));
+  }
+  function esCheckoutUrl(u) {
+    if (esCarritoUrl(u)) return false;
+    return CHECKOUT_URL_RE.test(partesUrl(u).ruta) || esPasarela(u);
+  }
+  // Para formularios e iframes (compatibilidad con el nombre antiguo)
+  function esUrlPago(u) { return esCheckoutUrl(u); }
 
   // kind "payment": se puede desbloquear con el permiso de un solo uso del usuario. Sin kind: bloqueo fijo.
   function humanRequired(reason, kind) {
     const extra = kind === "payment" ? " Si el usuario quiere que lo hagas tu, tiene que decirte 'autorizo el pago' (vale para un solo pago)." : "";
     return { ok: false, code: "HUMAN_REQUIRED", kind: kind || "fixed", error: `Bloqueado: ${reason}. Esta accion debe hacerla el usuario manualmente.${extra}` };
   }
-
-  function isPaymentPage() {
-    return PAYMENT_URL_RE.test(location.href);
+  // Paso de compra: no se frena, se pregunta. El hook de Nova convierte "preguntado" en un OK del usuario.
+  function askUsuario(reason) {
+    return { ok: false, code: "ASK_USUARIO", kind: "checkout",
+      error: `Pregunta antes al usuario: ${reason}. Dile en una frase que vas a pulsar y por que, y repite la MISMA llamada con "preguntado": true dentro de args (el hook le pedira el OK). No es un pago: no hace falta 'autorizo el pago'.` };
   }
 
-  // iframe de pasarela (Stripe, PayPal, Niubiz...) o elemento dentro de uno
+  // Pagina de checkout (envio, datos, pago). El carrito NO cuenta aunque viva en /checkout/cart.
+  function isPaymentPage() {
+    return esCheckoutUrl(location.href);
+  }
+  // Pagina de pasarela (PayPal, Stripe Checkout, Redsys...): la pagina entera es el pago.
+  function enPasarela() {
+    return esPasarela(location.href);
+  }
+  // Checkout que no se reconoce por la URL: hay campos de tarjeta, iframe de pasarela o "metodo de pago" a la vista.
+  function pareceCheckout() {
+    if (isPaymentPage()) return true;
+    if (esCarritoUrl(location.href)) return false;
+    try {
+      if ([...document.querySelectorAll("iframe")].some((f) => esPasarela(f.src || ""))) return true;
+      if ([...document.querySelectorAll("input, select")].some((i) => sensitiveKind(i) === "payment" && isVisible(i))) return true;
+      const titulos = [...document.querySelectorAll("h1, h2, h3, legend")].map((h) => norm(h.innerText)).join(" | ");
+      return /(metodo de pago|forma de pago|datos de pago|payment method|payment details|resumen del pedido|revisa tu pedido|revisar pedido|review your order|order summary)/.test(titulos);
+    } catch { return false; }
+  }
+
+  // iframe de pasarela (Stripe, PayPal, Redsys...) o elemento dentro de uno
   function esMarcoPago(el) {
     const f = el && el.closest ? el.closest("iframe, frame") : null;
-    return !!(f && PAYMENT_URL_RE.test(f.src || f.getAttribute("src") || ""));
+    return !!(f && esPasarela(f.src || f.getAttribute("src") || ""));
   }
 
   // Devuelve "password", "payment" o null.
@@ -52,18 +106,53 @@
 
   const CONTROLES = "button, a, [role=button], [role=link], [role=menuitem], input[type=submit], input[type=button], input[type=image], summary";
 
-  function isBuyControl(el) {
-    if (!el || !el.closest) return false;
+  // "pago" (cobra: freno), "paso" (lleva a comprar: preguntar) o null (libre).
+  function claseControl(el) {
+    if (!el || !el.closest) return null;
     const control = el.closest(CONTROLES);
     const target = control || el;
     // Un contenedor grande (body, una seccion...) no es "un boton de pagar" aunque dentro ponga "Pagar"
-    if (!control && (target.innerText || "").length > 80) return false;
+    if (!control && (target.innerText || "").length > 80) return null;
     const text = norm(accessibleName(target) || target.value || "");
-    if (BUY_LABEL_RE.test(text)) return true;
+    if (PAGO_FINAL_RE.test(text)) return "pago";
+    if (PAGO_AMBIGUO_RE.test(text) && !A_CARRITO_RE.test(text)) return pareceCheckout() ? "pago" : "paso";
     const form = target.form || target.closest("form");
-    if (form && form.action && PAYMENT_URL_RE.test(form.action) && (target.type === "submit" || target.tagName === "BUTTON")) return true;
-    return false;
+    const envia = target.type === "submit" || target.tagName === "BUTTON";
+    if (form && form.action && envia) {
+      if (esPasarela(form.action)) return "pago";
+      if (esCheckoutUrl(form.action)) return "paso";
+    }
+    return null;
   }
+  function isBuyControl(el) { return claseControl(el) === "pago"; }
+
+  // Un solo sitio para decidir clic / Enter / escribir. Devuelve null (adelante) o la respuesta de freno o pregunta.
+  // "que": click | enter | type. Con pase de pago (_permitirPago) pasa todo; con preguntado:true pasan los pasos.
+  function barrera(el, args, que, encima) {
+    const conPase = permitido(args);
+    const preguntado = conPase || args.preguntado === true;
+    const els = [el, encima].filter((x, i, a) => x && a.indexOf(x) === i);
+    if (que !== "type") {
+      if (!conPase) {
+        if (enPasarela()) return humanRequired("pagina de la pasarela de pago", "payment");
+        for (const x of els) {
+          if (esMarcoPago(x)) return humanRequired("formulario de pago incrustado", "payment");
+          if (claseControl(x) === "pago") return humanRequired(`boton que cobra ("${accessibleName(x)}")`, "payment");
+        }
+        if (que === "enter" && el.form && el.form.action && esPasarela(el.form.action)) return humanRequired("formulario de pago", "payment");
+      }
+      if (!preguntado) {
+        for (const x of els) {
+          if (claseControl(x) === "paso") return askUsuario(`boton de compra ("${accessibleName(x)}"), lleva al checkout`);
+        }
+        if (isPaymentPage()) return askUsuario(`paso del checkout ("${accessibleName(el) || el.tagName.toLowerCase()}")`);
+      }
+    } else if (!preguntado && (isPaymentPage() || enPasarela())) {
+      return askUsuario("escribir datos en el checkout (envio, contacto)");
+    }
+    return null;
+  }
+
 
   // -------------------------------------------------------------------------
   // Mensajeria
@@ -95,7 +184,7 @@
       case "SCROLL": return scroll(args);
       case "YOUTUBE_CONTROL": return youtube(args);
       case "WHATSAPP": return whatsapp(args);
-      default: return { ok: false, error: `Accion desconocida: ${action}` };
+      default: return { ok: false, error: `Accion desconocida: ${action}. Usa HELP para ver la lista y el formato {"action":"CLICK","args":{"tabId":123,"ref":41}}.` };
     }
   }
 
@@ -345,6 +434,11 @@
   async function locate(args) {
     const proposito = args.purpose || "click";
     const tieneObjetivo = args.ref !== undefined || args.selector || args.text;
+    // 20/12 (Claude): un CLIC/HOVER/subida sin ref, selector ni text pulsaba el elemento activo o el <body> y respondia
+    // "clicked" (hoy Nova mando target=41 fuera de args y creyo que habia pulsado). Ahora es un error que lo explica.
+    if (!tieneObjetivo && (proposito === "click" || proposito === "hover" || proposito === "upload")) {
+      return { ok: false, error: `Falta el objetivo: pon ref, selector o text DENTRO de args. Recibido: ${JSON.stringify(args).slice(0, 120)}. Ejemplo: {"action":"CLICK","args":{"tabId":123,"ref":41}}` };
+    }
     const el = tieneObjetivo ? resolve(args) : (document.activeElement || document.body);
     if (!el) return notFound(args);
     if (proposito === "type") {
@@ -352,11 +446,7 @@
       if (kind === "password") return humanRequired("campo de contraseña (las rellena el usuario o el autocompletado de Brave)");
       if (kind === "payment") return humanRequired("campo de tarjeta o cuenta bancaria (los datos de pago los pone el usuario)");
     }
-    const pago = isPaymentPage();
     const activa = proposito === "click" || proposito === "enter";
-    let compra = activa && isBuyControl(el);
-    const formPago = proposito === "enter" && !!(el.form && el.form.action && PAYMENT_URL_RE.test(el.form.action));
-    let marcoPago = activa && esMarcoPago(el); // pasar el raton por encima no paga nada; clic/Enter si
     if (tieneObjetivo) {
       el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
       await sleep(80);
@@ -365,17 +455,14 @@
     // Lo que de verdad recibira el clic en ese punto (una capa encima, un iframe de pasarela...). Si el elemento no
     // tiene tamaño (oculto) no hay punto que mirar: ira por el modo simulado sobre el propio elemento.
     const visible0 = r0.width >= 1 && r0.height >= 1;
-    const encima = activa && visible0 ? document.elementFromPoint(r0.left + r0.width / 2, r0.top + r0.height / 2) : null;
-    if (encima && encima !== el && !el.contains(encima)) {
-      if (isBuyControl(encima)) compra = true;
-      if (esMarcoPago(encima)) marcoPago = true;
+    let encima = activa && visible0 ? document.elementFromPoint(r0.left + r0.width / 2, r0.top + r0.height / 2) : null;
+    if (encima && (encima === el || el.contains(encima))) encima = null;
+    if (proposito !== "hover") {
+      const freno = barrera(el, args, activa ? (proposito === "enter" ? "enter" : "click") : "type", encima);
+      if (freno) return freno;
     }
-    if ((pago || compra || formPago || marcoPago) && !permitido(args)) {
-      const motivo = compra ? `boton de compra o pago ("${accessibleName(encima && isBuyControl(encima) ? encima : el)}")`
-        : marcoPago ? "formulario de pago incrustado" : formPago ? "formulario de pago" : "pagina de pago/checkout";
-      return humanRequired(motivo, "payment");
-    }
-    compra = compra || formPago || marcoPago;
+    const compra = activa && (isBuyControl(el) || esMarcoPago(el) || (encima && (isBuyControl(encima) || esMarcoPago(encima))) || enPasarela());
+    const pago = isPaymentPage() || enPasarela();
     const data = { name: accessibleName(el), role: roleOf(el), gated: pago || compra, buy: compra, url: location.href };
     if (proposito === "type" && el.tagName === "SELECT") return { ok: true, data: { ...data, select: true } };
     if (proposito === "upload") {
@@ -399,23 +486,21 @@
     if (vacio(args.x) || vacio(args.y) || !Number.isFinite(x) || !Number.isFinite(y)) return { ok: false, error: "Faltan args.x y args.y (px del viewport)" };
     const el = document.elementFromPoint(x, y);
     if (!el) return { ok: false, error: `No hay nada en (${x}, ${y}): fuera de la pagina visible` };
-    const pago = isPaymentPage();
-    const compra = isBuyControl(el);
+    const freno = barrera(el, args, "click");
+    if (freno) return freno;
+    const pago = isPaymentPage() || enPasarela();
+    const compra = isBuyControl(el) || enPasarela();
     const marco = esMarcoPago(el);
-    if ((pago || compra || marco) && !permitido(args)) {
-      return humanRequired(marco ? "formulario de pago incrustado" : compra ? `boton de compra o pago ("${accessibleName(el)}")` : "pagina de pago/checkout", "payment");
-    }
     return { ok: true, data: { name: accessibleName(el) || el.tagName.toLowerCase(), tag: el.tagName.toLowerCase(), iframe: el.tagName === "IFRAME", gated: pago || compra || marco, buy: compra || marco, url: location.href } };
   }
 
   async function click(args) {
     const el = resolve(args);
     if (!el) return notFound(args);
-    if (isPaymentPage() && !permitido(args)) return humanRequired("pagina de pago/checkout", "payment");
-    if (isBuyControl(el) && !permitido(args)) return humanRequired(`boton de compra o pago ("${accessibleName(el)}")`, "payment");
-    if (esMarcoPago(el) && !permitido(args)) return humanRequired("formulario de pago incrustado", "payment");
+    const freno = barrera(el, args, "click");
+    if (freno) return freno;
     // El pase solo se gasta si lo que se pulsa ES el pago (no "Continuar" en la pagina de checkout)
-    const pagoUsado = permitido(args) && (isBuyControl(el) || esMarcoPago(el));
+    const pagoUsado = permitido(args) && (isBuyControl(el) || esMarcoPago(el) || enPasarela());
     el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
     await sleep(50);
     mouseSequence(el);
@@ -468,7 +553,8 @@
     const kind = sensitiveKind(el);
     if (kind === "password") return humanRequired("campo de contraseña");
     if (kind === "payment") return humanRequired("campo de pago o tarjeta");
-    if (isPaymentPage() && !permitido(args)) return humanRequired("pagina de pago/checkout", "payment");
+    const frenoT = barrera(el, args, "type");
+    if (frenoT) return frenoT;
 
     const text = args.text !== undefined ? String(args.text) : "";
     const clear = args.clear !== false;
@@ -521,7 +607,7 @@
     const handled = dispatchKey(el, "Enter");
     // Formularios clasicos: si nadie gestiono el Enter, enviar el formulario de verdad.
     if (!handled && el.form && el.tagName === "INPUT") {
-      if ((isPaymentPage() || (el.form.action && PAYMENT_URL_RE.test(el.form.action))) && !permitido(args)) return humanRequired("formulario de pago", "payment");
+      if (!permitido(args) && (enPasarela() || (el.form.action && esPasarela(el.form.action)))) return humanRequired("formulario de pago", "payment");
       try { el.form.requestSubmit(); } catch {}
     }
     return null;
@@ -532,9 +618,9 @@
     const el = args.ref !== undefined || args.selector ? resolve(args) : (document.activeElement || document.body);
     if (!el) return notFound(args);
     // Enter y Espacio activan el boton enfocado: mismo control que un clic
-    if ((key === "Enter" || key === "Space" || key === " ") && !permitido(args)) {
-      if (isPaymentPage()) return humanRequired("pagina de pago/checkout", "payment");
-      if (isBuyControl(el) || esMarcoPago(el)) return humanRequired(`boton de compra o pago ("${accessibleName(el)}")`, "payment");
+    if (key === "Enter" || key === "Space" || key === " ") {
+      const frenoK = barrera(el, args, "enter");
+      if (frenoK) return frenoK;
     }
     const pagoUsado = permitido(args) && (key === "Enter" || key === "Space" || key === " ") && (isBuyControl(el) || esMarcoPago(el));
     if (key === "Enter") {

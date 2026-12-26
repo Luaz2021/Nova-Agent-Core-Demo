@@ -1,0 +1,79 @@
+{
+  "nombre": "Acta de entrega y aceptación",
+  "descripcion": "El cliente acepta (o no) un entregable: qué se entrega, criterios revisados, observaciones y comienzo de la garantía. Modelo orientativo: que lo revise un profesional antes de usarlo.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": true,
+  "formatos": [
+    "pdf",
+    "docx"
+  ],
+  "exige_dado": true,
+  "legal": true,
+  "obligatorio": [
+    "proyecto",
+    "contrato_ref",
+    "fecha_entrega",
+    "entregables",
+    "criterios",
+    "resultado",
+    "garantia_dias",
+    "garantia_inicio"
+  ],
+  "ejemplo": {
+    "tipo": "acta_aceptacion",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. proyecto: Web de pedidos de Trigal Dorado; contrato_ref: C-2026-009; fecha_entrega: 18 de diciembre de 2026; nombre: Marta Quiroga Sanz; documento: 41728305A; direccion: calle del Olmo 14, 28012 Madrid; contacto: marta@estudioquiroga.example; nombre: Panadería Trigal Dorado S.L.; documento: B82746157; direccion: calle Mayor 31, 28801 Alcalá de Henares; firmante: Lucía Ferrer Mora; nombre: Web de pedidos; version: 1.0.0; ubicacion: www.trigaldorado.example; nombre: Manual de uso; version: 1.0; ubicacion: PDF por correo; criterio: Se puede hacer un pedido desde el móvil; resultado: Cumple; evidencia: Pedido de prueba 0007; criterio: Llega el correo de confirmación; resultado: Cumple; evidencia: Correo recibido el 18 de diciembre de 2026; resultado: aceptado_con_observaciones; descripcion: Cambiar la foto de portada; responsable: Marta Quiroga Sanz; fecha: 8 de enero de 2027; garantia_dias: 90; garantia_inicio: 21 de diciembre de 2026; lugar: Alcalá de Henares; fecha: 21 de diciembre de 2026.",
+    "proyecto": "Web de pedidos de Trigal Dorado",
+    "contrato_ref": "C-2026-009",
+    "fecha_entrega": "18 de diciembre de 2026",
+    "prestador": {
+      "nombre": "Marta Quiroga Sanz",
+      "documento": "41728305A",
+      "direccion": "calle del Olmo 14, 28012 Madrid",
+      "contacto": "marta@estudioquiroga.example"
+    },
+    "cliente": {
+      "nombre": "Panadería Trigal Dorado S.L.",
+      "documento": "B82746157",
+      "direccion": "calle Mayor 31, 28801 Alcalá de Henares",
+      "firmante": "Lucía Ferrer Mora"
+    },
+    "entregables": [
+      {
+        "nombre": "Web de pedidos",
+        "version": "1.0.0",
+        "ubicacion": "www.trigaldorado.example"
+      },
+      {
+        "nombre": "Manual de uso",
+        "version": "1.0",
+        "ubicacion": "PDF por correo"
+      }
+    ],
+    "criterios": [
+      {
+        "criterio": "Se puede hacer un pedido desde el móvil",
+        "resultado": "Cumple",
+        "evidencia": "Pedido de prueba 0007"
+      },
+      {
+        "criterio": "Llega el correo de confirmación",
+        "resultado": "Cumple",
+        "evidencia": "Correo recibido el 18 de diciembre de 2026"
+      }
+    ],
+    "resultado": "aceptado_con_observaciones",
+    "observaciones": [
+      {
+        "descripcion": "Cambiar la foto de portada",
+        "responsable": "Marta Quiroga Sanz",
+        "fecha": "8 de enero de 2027"
+      }
+    ],
+    "garantia_dias": 90,
+    "garantia_inicio": "21 de diciembre de 2026",
+    "lugar": "Alcalá de Henares",
+    "fecha": "21 de diciembre de 2026"
+  }
+}

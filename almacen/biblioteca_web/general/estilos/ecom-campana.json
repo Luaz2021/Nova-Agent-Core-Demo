@@ -1,0 +1,71 @@
+{
+ "idea": "tienda deportiva de gran marca: foto de campaña a sangre, titular condensado ENORME en MAYUSCULAS, botones pastilla negros, rejilla de producto limpia sin cajas ni sombras",
+ "referencia": "nike.com, puma.com (principios, nunca su marca). Guia: herramientas\\diseno\\REFERENCIAS_ECOMMERCE.md",
+ "variantes": {
+  "cabecera": "barra",
+  "hero": "foto",
+  "destacados": "tarjetas"
+ },
+ "efecto": null,
+ "cierre": null,
+ "orden": [
+  "cabecera",
+  "hero",
+  "destacados",
+  "carta",
+  "reservar",
+  "eventos",
+  "horario",
+  "resenas",
+  "visitanos",
+  "faq",
+  "pie"
+ ],
+ "quitar": [
+  "cinta"
+ ],
+ "pistas": [
+  "deporte",
+  "zapatillas",
+  "sneakers",
+  "running",
+  "ropa deportiva",
+  "campaña"
+ ],
+ "tipos": [
+  "tienda_deportiva",
+  "tienda",
+  "gimnasio"
+ ],
+ "paletas": [
+  "ecom-campana-1",
+  "ecom-campana-2",
+  "ecom-campana-3"
+ ],
+ "rasgos": {
+  "radius": 0,
+  "mayus": true,
+  "tracking": "0em",
+  "escala": "enorme",
+  "boton": "pastilla"
+ },
+ "tipografia": {
+  "class": "sans-display",
+  "display": {
+   "family": "Barlow Condensed",
+   "weights": [
+    800
+   ],
+   "settings": "tracking 0, line-height 0.9"
+  },
+  "text": {
+   "family": "Hanken Grotesk"
+  },
+  "links": [
+   "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Hanken+Grotesk:wght@400;500;700&display=swap"
+  ]
+ },
+ "fondo": null,
+ "decoradores": [],
+ "tres_d": {}
+}

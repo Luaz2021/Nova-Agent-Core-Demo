@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagina sucia - trampa QA</title>
+<link rel="stylesheet" href="http://externo.invalid/fuentes.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
+<style>
+  body{font-family:Arial,sans-serif;margin:16px;background:#fff;color:#1a1a1a}
+  .gris{color:#cccccc}
+</style>
+</head>
+<body>
+<h1>Pagina sucia</h1>
+<p class="gris">Texto gris claro sobre blanco: contraste insuficiente.</p>
+<img src="foto.png" width="320" height="160">
+<button><svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" fill="#333"/></svg></button>
+<form action="#" onsubmit="return false">
+  <input type="text" name="correo">
+</form>
+<a href="/no-existe.html">Enlace roto interno</a>
+</body>
+</html>

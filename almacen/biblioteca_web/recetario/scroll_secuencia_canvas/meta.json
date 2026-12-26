@@ -1,0 +1,16 @@
+{
+ "id": "scroll_secuencia_canvas",
+ "nombre": "Secuencia de fotogramas en canvas ligada al scroll",
+ "que_cuenta": "Un objeto que se despieza al bajar: el scroll elige el fotograma, el canvas lo dibuja, y una ficha técnica cambia de dato en 3 paradas.",
+ "sectores": [
+  "relojería / joyería",
+  "producto técnico o gadget",
+  "cocina / maquinaria artesanal"
+ ],
+ "coste_rendimiento": "medio",
+ "dificultad": "media",
+ "necesita_webgl": false,
+ "recursos": "Secuencia de 60-190 fotogramas webp (desktop 1120x630 y móvil 640x360) exportados de un vídeo",
+ "peso_kb": 2654,
+ "origen": "codigo propio de Nova, sacado de sus webs de prueba"
+}

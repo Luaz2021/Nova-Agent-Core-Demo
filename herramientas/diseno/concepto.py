@@ -1,12 +1,12 @@
 r"""
-NOVA · CONCEPTO (28/11/2026, Claude). La capa que faltaba: la IDEA que hace que una web sea ESA web.
+NOVA · CONCEPTO (28/11/2026. La capa que faltaba: la IDEA que hace que una web sea ESA web.
 Con el brief y los datos del negocio, Qwen (en local, 0 tokens de nube) escribe:
   - idea: una frase que solo vale para este negocio (no un eslogan generico);
   - publico: barrio | joven | familia | premium | profesional, y que le importa;
   - manifiesto: 1-2 frases grandes para la seccion "idea" (respiro entre secciones pesadas);
   - titulos propios de cada seccion (adios a "Te guardamos sitio" en todas las webs).
 Filtra las frases de plantilla de reglas.json. Escribe <carpeta>/diseno/concepto.json.
-Uso: & $env:NOVA_PYTHON "<NOVA_HOME>\antigravity\herramientas\diseno\concepto.py" <carpeta>
+Uso: <PYTHON> "<NOVA_HOME>/antigravity/herramientas/diseno/concepto.py" <carpeta>
 """
 
 from __future__ import annotations

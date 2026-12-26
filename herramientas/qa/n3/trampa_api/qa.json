@@ -1,0 +1,31 @@
+{
+ "nombre": "trampa_api",
+ "plataformas": ["backend"],
+ "listas": ["api_backend"],
+ "rutas_codigo": ["."],
+ "entorno": {"APP_ENV": "qa"},
+ "cuentas": {
+  "usuario": {"usuario_env": "TRAMPA_USUARIO_USUARIO", "clave_env": "TRAMPA_CLAVE_USUARIO", "token_env": "TRAMPA_TOKEN_USUARIO"},
+  "admin": {"usuario_env": "TRAMPA_USUARIO_ADMIN", "clave_env": "TRAMPA_CLAVE_ADMIN", "token_env": "TRAMPA_TOKEN_ADMIN"}
+ },
+ "backend": {
+  "arranque": ["{python}", "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", "{puerto}"],
+  "cwd": ".",
+  "health": "/health",
+  "openapi": "/openapi.json",
+  "login": {"ruta": "/login", "cuerpo": {"usuario": "{usuario}", "clave": "{clave}"}, "campo_token": "token"},
+  "privadas": ["/perfil", "/reservas", "/informes/resumen", "/admin/usuarios"],
+  "carga": {"usuarios": 5, "segundos": 15, "p95_ms": 500},
+  "endpoints": [
+   {"metodo": "GET", "ruta": "/pistas", "roles": ["anonimo", "usuario", "admin"], "espera": 200},
+   {"metodo": "GET", "ruta": "/pistas/1", "roles": ["anonimo", "usuario", "admin"], "espera": 200},
+   {"metodo": "GET", "ruta": "/perfil", "roles": ["usuario", "admin"], "espera": 200},
+   {"metodo": "PUT", "ruta": "/perfil", "roles": ["usuario", "admin"], "espera": 200,
+    "cuerpo": {"nombre": "Ana QA", "telefono": "600000000"}},
+   {"metodo": "POST", "ruta": "/reservas", "roles": ["usuario", "admin"], "espera": 201,
+    "cuerpo": {"pista_id": 1, "fecha": "2030-01-15", "nota": "hola"}},
+   {"metodo": "GET", "ruta": "/informes/resumen", "roles": ["usuario", "admin"], "espera": 200},
+   {"metodo": "GET", "ruta": "/admin/usuarios", "roles": ["admin"], "espera": 200}
+  ]
+ }
+}

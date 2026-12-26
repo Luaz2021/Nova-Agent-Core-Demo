@@ -15,6 +15,41 @@ def _sql_cell(val: Any) -> Any:
     return val
 
 
+def _sql_literal(val: Any, dialect: str) -> str:
+    """Valor -> literal SQL seguro (comillas escapadas). 30/11 (N10)."""
+    if isinstance(val, bool):  # antes que _sql_cell (que lo pasa a 1/0): PostgreSQL quiere TRUE/FALSE
+        return ("TRUE" if val else "FALSE") if dialect == "postgres" else ("1" if val else "0")
+    val = _sql_cell(val)
+    if val is None:
+        return "NULL"
+    if isinstance(val, int | float):
+        return repr(val)
+    texto = str(val).replace("'", "''")
+    if dialect == "mysql":
+        texto = texto.replace("\\", "\\\\")
+    return f"'{texto}'"
+
+
+def build_inserts_sql(model: dict[str, Any], dialect: str = "sqlite", lote: int = 200) -> str:
+    """30/11 (N10): CREATE TABLE + INSERT con TODOS los datos, para SQLite, MySQL o PostgreSQL.
+    Tablas en el orden del modelo (padres antes que hijas), en lotes de `lote` filas por INSERT."""
+    dialect = dialect if dialect in ("sqlite", "mysql", "postgres") else "sqlite"
+    partes = [f"-- API X-Ray: esquema y datos ({dialect})", generate_schema_ddl(model, dialect), ""]
+    for tbl in model["tables"]:
+        rows = model["table_rows"].get(tbl["name"], [])
+        if not rows:
+            continue
+        cols = [c["name"] for c in tbl["columns"]]
+        columnas = ", ".join(quote_id(c, dialect) for c in cols)
+        cabecera = f"INSERT INTO {quote_id(tbl['name'], dialect)} ({columnas}) VALUES"
+        for i in range(0, len(rows), lote):
+            valores = ",\n".join(
+                "(" + ", ".join(_sql_literal(row.get(c), dialect) for c in cols) + ")" for row in rows[i:i + lote]
+            )
+            partes.append(f"{cabecera}\n{valores};")
+    return "\n".join(partes) + "\n"
+
+
 def build_sqlite_bytes(model: dict[str, Any]) -> bytes:
     ddl = generate_schema_ddl(model, "sqlite")
     with tempfile.TemporaryDirectory() as tmpdir:

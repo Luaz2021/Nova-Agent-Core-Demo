@@ -1,0 +1,19 @@
+{
+  "_nota": "Copiar a la raiz del proyecto como vigilancia.json. Solo 'urls' es obligatoria; borra lo que no uses. Las claves no van aqui.",
+  "urls": [
+    {"url": "https://ejemplo.es/", "esperado": 200, "max_ms": 2000, "debe_contener": "Texto que siempre sale en la portada"}
+  ],
+  "tls_dias": 21,
+  "dominios": [
+    {"dominio": "ejemplo.es", "dias_aviso": 30}
+  ],
+  "disco": [
+    {"ruta": "D:/copias", "min_libre_pct": 15}
+  ],
+  "estado_url": "https://ejemplo.es/estado.json",
+  "copias": [
+    {"carpeta": "D:/copias/ejemplo", "patron": "*.sql.gz*", "max_horas": 26, "min_bytes": 1024}
+  ],
+  "logs": {"rutas": ["D:/copias/logs/access.log"], "u5xx": 10},
+  "latido": {"archivo": "D:/copias/ejemplo/ultimo_ok.txt", "max_horas": 26}
+}

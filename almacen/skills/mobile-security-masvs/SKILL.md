@@ -31,6 +31,13 @@ description: "Estandar Ciberseguridad Movil OWASP MASVS v2: Keystore/Keychain, S
 - **Ciclo de Vida de Tokens:**
   - Access tokens con expiracion corta (15 a 60 minutos) y Refresh tokens con rotacion obligatoria almacenados en hardware seguro.
 
+## 3b. Plataforma: enlaces, pantallas y WebView (MASVS-PLATFORM, 22/12/2026)
+- **Deep links:** son entrada no confiable. Comparar el host exacto con `Uri.parse`, nunca con `startsWith` o `contains`; una accion
+  sensible siempre pide sesion y confirmacion.
+- **Componentes:** `android:exported="false"` salvo los necesarios; no lanzar un `Intent` que venga de fuera (`Intent.parseUri`).
+- **WebView:** solo hosts propios; sin `addJavascriptInterface` con contenido ajeno ni acceso a archivos.
+- **Pantallas superpuestas:** en login y pago, `filterTouchesWhenObscured` y `FLAG_SECURE`. No para un movil ya infectado: es una capa mas.
+
 ## 4. Resiliencia & Proteccion de Codigo (MASVS-CODE & RESILIENCE)
 - **Ofuscacion & Minificacion (Android):**
   - Activar R8 en modo release con ofuscacion de clases y metodos para dificultar la ingenieria inversa con herramientas como JADX o Apktool.

@@ -1,0 +1,19 @@
+{
+  "_que_es": "Fase 4 · el sistema visual de la ruta ELEGIDA en tokens. Lo leen el estudio web, Canva y el manual.",
+  "ruta": "",
+  "paleta": [
+    {"nombre": "", "hex": "", "rgb": "", "cmyk": "", "uso": "60 | 30 | 10", "porque": ""}
+  ],
+  "fuentes": {"titulares": {"familia": "", "porque": ""}, "texto": {"familia": "", "porque": ""}},
+  "fotografia": {"luz": "", "encuadre": "", "que_se_ve": "", "coletilla_prompt": ""},
+  "logo": {
+    "principal": "logo/logo.svg",
+    "reducido": "logo/logo_reducido.svg",
+    "monograma": "logo/monograma.svg",
+    "una_tinta": "logo/logo_1tinta.svg",
+    "negativo": "logo/logo_negativo.svg",
+    "zona_respeto": "",
+    "tamano_minimo_px": 32
+  },
+  "movimiento": ""
+}

@@ -1,4 +1,4 @@
-// KIT PREMIUM 3D · escena Three.js reutilizable (28/11/2026, Claude) · sale de la web "Altura".
+// KIT PREMIUM 3D · escena Three.js reutilizable (28/11/2026) · sale de la web "Altura".
 // El 3D ES la pantalla: <canvas id="lienzo"> fijo a sangre detras de todo, sin caja. La camara cuenta 2-3 PLANOS con el scroll.
 // Se configura SIN tocar este archivo, con un bloque JSON en el HTML:
 //

@@ -1,0 +1,78 @@
+# Instalar y actualizar Nova en los tres sistemas, con un HOME temporal. Solo lee el repositorio: no publica nada.
+name: Instalador
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: instalador-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    name: ${{ matrix.sistema }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [windows-latest, macos-latest, ubuntu-latest]
+        python: ["3.13"]
+        include:
+          - sistema: ubuntu-latest
+            python: "3.10"  # la minima que admite Nova
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0  # hace falta la etiqueta v3.4.4 para probar el salto
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Scripts de shell sin errores de sintaxis
+        if: runner.os != 'Windows'
+        run: for f in instalar_nova.sh adapters/*/install.sh; do sh -n "$f"; done
+      - name: Pruebas del instalador
+        run: python pruebas/instalador/correr.py
+  nucleo:
+    name: Hooks y nucleo (${{ matrix.sistema }})
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [macos-latest, ubuntu-latest]  # en Windows los pasa el autor: tardan mucho mas
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - name: Librerias de Nova (las que no existan en este sistema se saltan, como en el instalador)
+        run: |
+          python -m pip install pytest psutil
+          grep -v '^[[:space:]]*#' nova_core/requisitos_nova.txt | sed 's/[=<>].*//' | while read -r lib; do
+            [ -n "$lib" ] && { python -m pip install -q "$lib" || echo "sin $lib"; }
+          done
+      - name: Navegador para los tests que abren una web
+        run: python -m playwright install --with-deps chromium
+      - name: Tests de los hooks y del nucleo
+        run: python nova_core/probar.py
+  manifiesto:
+    # Rojo = falta regenerarlo: python herramientas_autor/generar_manifest.py --version X.Y
+    name: Manifiesto al dia (${{ matrix.sistema }})
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - run: python herramientas_autor/generar_manifest.py --comprobar

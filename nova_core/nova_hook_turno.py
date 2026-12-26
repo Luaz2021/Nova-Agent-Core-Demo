@@ -2,8 +2,12 @@
 NOVA HOOK DE TURNO (Antigravity: PreInvocation + Stop). Complementa a nova_hook.py (PreToolUse), que solo ve herramientas.
 
 Problema que arregla: Nova pegaba 75-100 lineas de codigo EN EL CHAT (sin herramienta), y eso no lo ve PreToolUse.
-  - PreInvocation: si el usuario pide codigo, antes de cada llamada al modelo se inyecta un recordatorio efimero
-    (no se acumula en el historial) con la regla: codigo de mas de 150 lineas -> Qwen por secciones (nova_secciones.py).
+  - PreInvocation: si el usuario pide codigo, antes de cada llamada al modelo se inyecta un recordatorio con la regla:
+    el codigo va en ARCHIVOS (lo escribe Hydrogen; 30/11 ya no Qwen), nunca pegado en el chat.
+    # 03/12 (Claude, T-68): ese recordatorio NO es efimero: los pasos {"systemMessage": ...} de PreInvocation PERSISTEN
+    # en la trayectoria entre turnos (hooks.md:327-329). Por eso los avisos largos (modo, carril, practicas) se dan
+    # completos UNA vez por conversacion (y cada 20 mensajes, por si hubo compactacion) y despues solo una linea corta,
+    # y todos los avisos de un mismo pre() salen en UN unico paso. Los frenos de seguridad no cambian.
   - Stop: al terminar el turno, si la respuesta trae mas de MAX_LINEAS lineas de codigo y el usuario no dijo
     "escribelo tu", obliga a Nova a seguir UNA vez (por mensaje del usuario) para corregirlo y avisarle.
 
@@ -17,6 +21,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -33,9 +38,41 @@ def _w(x) -> str:
 SIN_VENTANA = 0x08000000 if os.name == "nt" else 0
 
 AQUI = Path(__file__).resolve().parent
+try:
+    sys.path.insert(0, str(AQUI))
+    import nova_sistema
+except ImportError:  # actualizacion a medias: el hook nunca puede dejar de arrancar (si falla, Antigravity deja pasar todo)
+    class nova_sistema:  # noqa: N801
+        @staticmethod
+        def de_uri(x):
+            return re.sub(r"^/(?=[A-Za-z]:)", "", re.sub(r"^file://", "", str(x or "")))
+
+        @staticmethod
+        def ajuste(nombre, defecto=None):
+            return defecto
+
+        @staticmethod
+        def mis_cuentas():
+            return ()
 ESTADO = AQUI / ".nova_turno_estado.json"
-REGISTRO = Path.home() / ".gemini" / "antigravity" / "memory" / "registros" / "telemetria_hooks.jsonl"
+# registros: nova_rutas.registros_dir (NOVA_TRABAJO, si el usuario la puso); si no, la carpeta local
+try:
+    sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+    import nova_rutas as _nova_rutas_reg
+
+    _REG_DIR = _nova_rutas_reg.registros_dir(crear=True)
+except Exception:
+    _REG_DIR = Path.home() / ".gemini" / "antigravity" / "memory" / "registros"
+REGISTRO = _REG_DIR / "telemetria_hooks.jsonl"
 MAX_LINEAS = 150
+# La ruta real del scratch sale de nova_rutas (el usuario puede cambiarla con NOVA_TRABAJO). Se calcula al importar.
+try:
+    sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+    import nova_rutas as _nova_rutas
+    SCRATCH_REAL = str(_nova_rutas.scratch_dir(crear=False))
+except Exception:  # sin nova_rutas: la carpeta local vieja
+    SCRATCH_REAL = str(Path.home() / ".gemini" / "antigravity" / "scratch")
+REINYECTAR_CADA = 20  # 03/12 (Claude, T-68): cada cuantos mensajes del usuario se repite un aviso largo completo
 
 # 26/11 (Claude, auditoria de Carbon): antes bastaba UNA palabra suelta ("tengo clase", "en funcion de", "que programa
 # usas") y saltaba en cada ronda de herramientas (36 veces en una conversacion). Ahora hace falta VERBO de construir o
@@ -50,18 +87,28 @@ RE_PIDE_CODIGO = re.compile(rf"(?i)\b({_VERBO_CODIGO})\b.{{0,60}}?\b({_COSA_CODI
 RE_AUTORIZA = re.compile(r"(?i)escr[ií]be(lo|melo)\s+t[uú]|hazlo\s+t[uú]|p[eé]ga(lo|melo)\s+(aqu[ií]|en el chat)|en el chat")
 
 RECORDATORIO = (
-    "REGLA DE NOVA (ley 14, la vigila un hook): El usuario pide codigo. Hasta 150 lineas en 1-2 archivos: escribelo TU con "
-    "edit_file/write_file (no en el chat). Una WEB: empieza con `<PYTHON> <NOVA_HOME>\\antigravity\\herramientas\\estudio_web\\"
-    "estudio.py ficha <carpeta> \"<pedido>\"` y sigue sus pasos (tu diriges y escribes estilos/portada en trozos <= 150 lineas; "
-    "Qwen pica el resto con 'estudio.py picar'). Otra pieza grande: secciones.json MASTICADO + "
-    "`<PYTHON> <NOVA_HOME>\\antigravity\\scripts\\nova_secciones.py --carpeta <ruta>` (Qwen en local). "
-    "Si dice 'escribelo tu', lo escribes. No leas el codigo de los scripts de Nova: solo ejecutalos."
+    "REGLA DE NOVA (ley 14, la vigila un hook): el usuario pide codigo. Lo escribes TU (Hydrogen) con "
+    "edit_file/write_file, nunca pegado en el chat, partido en archivos de <= 400 lineas. Una WEB: empieza con "
+    "`<PYTHON> <NOVA_HOME>\\antigravity\\herramientas\\diseno\\web.py diseno <carpeta> \"<pedido>\"` (estudio de "
+    "diseno) y sigue sus pasos; estudio.py ficha solo se usa dentro del estudio, para los datos del negocio. "
+    "Si dice 'escribelo tu', lo escribes como pida. No leas el codigo de los scripts de Nova: solo ejecutalos."
 )
+
+
+def _registro_para(d: dict) -> Path:
+    """13/12: las pruebas van a telemetria_hooks_pruebas.jsonl (NOVA_TELEMETRIA_PRUEBAS=1 o conv de prueba), igual que
+    en nova_hook.py. Si una suite apunta REGISTRO a un temporal, se respeta."""
+    if REGISTRO.name != "telemetria_hooks.jsonl":
+        return REGISTRO
+    if os.environ.get("NOVA_TELEMETRIA_PRUEBAS") == "1" or re.match(
+            r"(?i)^(prueba|zz-|sonda|t9\d+-|test|doctor)", str(d.get("conv") or "")):
+        return REGISTRO.with_name("telemetria_hooks_pruebas.jsonl")
+    return REGISTRO
 
 
 def apuntar(d: dict) -> None:
     try:
-        with REGISTRO.open("a", encoding="utf-8") as f:
+        with _registro_para(d).open("a", encoding="utf-8") as f:
             f.write(json.dumps({"t": time.strftime("%Y-%m-%d %H:%M:%S"), **d}, ensure_ascii=False) + "\n")
     except OSError:
         pass
@@ -110,6 +157,12 @@ def leer_estado() -> dict:
 # Antigravity no lo permite; si Antigravity lee el archivo al llamar al modelo, como el puente ya lo movio, no lo sube.)
 DIR_BRAIN = Path.home() / ".gemini" / "antigravity" / "brain"
 DIR_TEMPORAL = Path.home() / ".gemini" / "antigravity" / "temporal"
+try:  # con NOVA_TRABAJO, la de alli; si no, la local de arriba
+    sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+    import nova_rutas as _nr_tmp
+    DIR_TEMPORAL = _nr_tmp.temporal_dir(crear=False)
+except Exception:
+    pass
 ESPERA_MAX_S = 45  # InternVL tarda ~15 s por imagen; un PDF corto ~2 s
 MAX_CHARS_ADJUNTO = 12000  # ~3k tokens por adjunto como mucho (el puente ya resume con Qwen lo largo)
 
@@ -236,7 +289,7 @@ PIDE_MCP = {  # 09/11 tarde: playwright va FIJO encendido (carga bajo demanda, n
                            r"explica(me)?) (todo )?(el|mi|este|ese) (proyecto|c[oó]digo)|estructura del (proyecto|c[oó]digo)|"
                            r"arquitectura del (proyecto|c[oó]digo)|qui[eé]n (llama|usa) a|d[oó]nde se (usa|llama)|"
                            r"refactoriz\w*|codebase|radiograf[ií]a del (proyecto|c[oó]digo))\b"),
-    # 22/11 (Claude, el usuario usa Penpot para los mockups de AutoCheck): @penpot/mcp (herramientas\penpot_mcp)
+    # 22/11 (Claude, el usuario usa Penpot para los mockups): @penpot/mcp (herramientas\penpot_mcp)
     "penpot": re.compile(r"(?i)\bpen\s?pot\b"),
 }
 # 22/11: al encender penpot, lo que tiene que hacer el usuario en el navegador (Nova no puede tocar Brave Shields)
@@ -247,6 +300,16 @@ AVISO_PENPOT = (
     "args.tabId); si no, dile al usuario esos pasos en 2 lineas. Si no conecta, pidele que permita localhost para "
     "design.penpot.app en su navegador (escudos / red privada). Si falta Node.js, diselo (nodejs.org). "
     "Empieza SIEMPRE leyendo high_level_overview."
+)
+# 13/12 (T-43): "revisa el proyecto <ruta>" -> radiografia por CLI ya, sin reabrir Antigravity
+AVISO_CODEBASE_CLI = (
+    "Se ha activado el MCP codebase en la configuracion (sus herramientas solo llegan al reabrir Antigravity), pero NO "
+    "lo necesitas para revisar un proyecto: usa YA la radiografia por linea de comandos, que funciona sin reabrir nada "
+    "(~10 s): & $env:NOVA_PYTHON \"<NOVA_HOME>\\antigravity\\herramientas\\codebase_memory\\radiografia.py\" analizar "
+    "\"<carpeta del proyecto>\" y lee el RADIOGRAFIA.md que deja (tambien: impacto <proyecto> <funcion>, cambios "
+    "<proyecto>). No pares ni pidas reabrir. Solo si necesitas una consulta que la radiografia no da (herramientas del "
+    "MCP), dile al usuario en una linea que cierre y abra Antigravity. No investigues el MCP (docker, puertos, "
+    "list_resources) y NUNCA pidas contraseñas en el chat."
 )
 PIDE_BRAVE = re.compile(r"(?i)\b(en )?(mi |el )?brave\b|\bmi (navegador|sesi[oó]n)\b")
 
@@ -283,6 +346,10 @@ def interruptor_mcp(datos: dict) -> str:
                 avisos.append(f"Se ha ENCENDIDO el MCP {nombre} ({salida}). Si sus herramientas aun no te aparecen en esta "
                               "llamada, apareceran en la siguiente; si tampoco, dile al usuario que repita el pedido y PARA "
                               "(no investigues). Nunca pidas contraseñas en el chat. Se apaga solo al cerrar Antigravity.")
+            elif nombre == "codebase" and "ya estaba" not in salida:
+                # 13/12 (T-43, el usuario): la radiografia va por CLI (radiografia.py usa el binario, no el MCP) en ~10 s:
+                # nada de parar ni de pedir que reabra Antigravity salvo que de verdad haga falta el MCP.
+                avisos.append(AVISO_CODEBASE_CLI)
             elif "ya estaba" not in salida:
                 # 09/11 P4: sin recarga en caliente Nova creia que las herramientas llegarian y se puso a investigar
                 # (list_resources, leer archivos, docker ps -> abrio Docker; ~95k tokens) y acabo pidiendo la contraseña.
@@ -359,6 +426,12 @@ AVISOS_BUFER = (200_000, 350_000, 500_000)
 TOPE_BUFER = AVISOS_BUFER[0]
 GUARDIAN = Path.home() / ".gemini" / "antigravity" / "scripts" / "nova_buffer_guardian.py"
 CHAT_LOGS = Path.home() / ".gemini" / "antigravity" / "memory" / "chat_logs"
+try:  # con NOVA_TRABAJO, la de alli; si no, la local de arriba
+    sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+    import nova_rutas as _nr_mem
+    CHAT_LOGS = _nr_mem.memoria_viva_dir(crear=False) / "chat_logs"
+except Exception:
+    pass
 
 
 def medir_bufer(transcript: str) -> tuple[int, int]:
@@ -687,7 +760,7 @@ def revisar_leccion(datos: dict, texto_turno: str) -> dict:
     return salida
 
 
-# 09/11 tarde (Claude, a pedido del usuario): nova_hook.py BLOQUEA webs de >150 lineas escritas desde la nube salvo que
+# 09/11 tarde (Claude, a pedido del usuario): nova_hook.py BLOQUEA webs de >400 lineas (30/11) escritas de golpe salvo que
 # el usuario lo autorice en SU mensaje ("escribelo tu", "hazlo tu"). Este hook ve el mensaje; nova_hook.py no. Se apunta
 # aqui (por conversacion, se renueva con cada mensaje del usuario) y nova_hook.py lo lee.
 AUTORIZA_CODIGO = AQUI / ".autoriza_codigo.json"
@@ -725,7 +798,7 @@ def permiso_protegido(msg: str) -> bool:
 
 
 MSG_PERMISO = ("PERMISO DEL USUARIO (lo vigila un hook): en ESTE mensaje te autoriza a editar la zona protegida (skills, "
-               "config, scripts del Doctor/sync) sin preguntar; el hook guarda copia antes en respaldos_nova. Los hooks, "
+               "config, scripts del Doctor/sync) sin preguntar (sin copias: git guarda la historia). Los hooks, "
                "hooks.json y GEMINI.md los confirma el con un clic (GEMINI.md tiene tope de 23.784 caracteres: no lo "
                "pases). Ni con permiso: estados de los hooks, claves/cofre, copias de seguridad y nova_env. El permiso "
                "acaba con su siguiente mensaje: haz SOLO lo que te ha pedido.")
@@ -765,6 +838,13 @@ def apuntar_autorizacion(datos: dict) -> None:
 # ------------------------------------------------------------------------------------------------------------------
 MODO_NOVA = AQUI / ".nova_modo.json"
 RE_MODO_TOTAL = re.compile(r"(?i)\b(permiso|confianza|control)\s+total\b")
+# 21/12 (el usuario: "un comando general para desbloquear al 100 los hooks"): LIBERTAD ABSOLUTA. "Nova, tienes libertad
+# absoluta" (o "libertad total", "desbloquea todo/los hooks"): el hook no pregunta ni frena NADA en esta conversacion
+# (borrar y salir de zona incluidos) hasta "Nova, para" / "modo charla" o el tiempo si lo dice ("... 2 horas").
+# Solo quedan 4 frenos duros (nova_hook.freno_absoluto): pago de Brave, claves en git, hooks/config/Doctor y alcance
+# del pentest. Los avisos del Stop (QA, autonomia) siguen: no preguntan nada al usuario.
+RE_MODO_ABSOLUTO = re.compile(r"(?i)\blibertad\s+(absoluta|total)\b|\bdesbloque\w*\s+(todo|todos\s+los\s+hooks|"
+                              r"el\s+hook|los\s+hooks)\b")
 RE_TIEMPO = re.compile(r"(?i)(\d+|una|un|media)\s*(h|hora|horas|min|minuto|minutos)\b")
 RE_MODO_CHARLA = re.compile(r"(?i)\b(nova,?\s+para\b|para\s+nova\b|modo\s+charla|quita(r|le)?\s+(el\s+)?permiso|"
                             r"sin\s+permisos|ya\s+no\s+tienes\s+permiso)")
@@ -847,46 +927,71 @@ def actualizar_modo(datos: dict) -> dict:
     e = todo.get(conv) or {"modo": "charla", "zonas": [], "total_hasta": 0}
     if e.get("modo") == "total" and time.time() > float(e.get("total_hasta") or 0):
         e["modo"] = "encargo"  # se acabo el tiempo de confianza total: sigue el encargo, ya sin carta blanca
+    if e.get("modo") == "absoluto" and float(e.get("total_hasta") or 0) and time.time() > float(e["total_hasta"]):
+        e["modo"] = "encargo"  # 21/12: libertad absoluta con tiempo ("... 2 horas") que ya acabo
     if conv and int(datos.get("invocationNum") or 0) == 0:
         msg = RE_ADJUNTO_LOCAL.sub("", str(datos.get("lastUserInput") or ""))
+        # 03/12 (Claude, T-68): contadores para no repetir el aviso de modo completo (n = mensajes del usuario;
+        # modo_vis = ultimo modo que se dio completo; modo_n = en que mensaje; pract = carpeta de practicas -> mensaje)
+        conta = {k: e[k] for k in ("n", "modo_vis", "modo_n", "pract") if k in e}
         if RE_MODO_CHARLA.search(msg):
-            e = {"modo": "charla", "zonas": [], "total_hasta": 0}
+            e = {"modo": "charla", "zonas": [], "total_hasta": 0, **conta}
+        elif RE_MODO_ABSOLUTO.search(msg):  # 21/12 (el usuario): sin tiempo dura toda la conversacion
+            e["modo"] = "absoluto"
+            e["total_hasta"] = time.time() + _tiempo_total(msg) if RE_TIEMPO.search(msg) else 0
         elif RE_MODO_TOTAL.search(msg):
             e["modo"], e["total_hasta"] = "total", time.time() + _tiempo_total(msg)
-        elif RE_MODO_ENCARGO.search(msg) and e.get("modo") != "total":
+        elif RE_MODO_ENCARGO.search(msg) and e.get("modo") not in ("total", "absoluto"):
             e["modo"] = "encargo"
         nuevas = carpetas_del_mensaje(msg)
         if nuevas:
             e["zonas"] = list(dict.fromkeys(list(e.get("zonas") or []) + nuevas))[-10:]
             if e.get("modo") == "charla":
                 e["modo"] = "encargo"  # darle una carpeta para trabajar ya es un encargo
+        e["n"] = int(e.get("n") or 0) + 1
+        clave = f"{e.get('modo')}|{e.get('total_hasta') if e.get('modo') == 'total' else ''}|{'; '.join(e.get('zonas') or [])}"
+        completo = (e.get("n") == 1 or clave != e.get("modo_vis")
+                    or e["n"] - int(e.get("modo_n") or 0) >= REINYECTAR_CADA)
+        if completo:
+            e["modo_vis"], e["modo_n"] = clave, e["n"]
         todo[conv] = e
         try:
             MODO_NOVA.write_text(json.dumps(dict(list(todo.items())[-100:]), ensure_ascii=False), encoding="utf-8")
         except OSError:
             pass
+        e = {**e, "_completo": completo}  # copia con la marca (no se guarda en disco)
     return e
 
 
 def aviso_modo(e: dict) -> str:
-    """Una linea al empezar cada mensaje: Nova SABE que puede hacer sin chocarse con el hook."""
+    """Una linea al empezar cada mensaje: Nova SABE que puede hacer sin chocarse con el hook.
+    03/12 (Claude, T-68): el texto completo solo en el primer mensaje, al cambiar de modo/zonas o cada
+    REINYECTAR_CADA mensajes (actualizar_modo pone e["_completo"]); en los demas, una linea corta."""
+    if not e.get("_completo", True):
+        return f"Modo: {e.get('modo', 'charla')} (sin cambios)."
     zonas = "; ".join(e.get("zonas") or [])
     extra = f" + {zonas}" if zonas else ""
-    freno = "Nunca toques los hooks, config\\ ni el Doctor (son tu zona blindada: el sistema lo impide)."
+    freno = "Nunca toques hooks, config\\ ni el Doctor (zona blindada: el sistema lo impide)."
+    if e.get("modo") == "absoluto":
+        hasta = (" hasta las " + time.strftime("%H:%M", time.localtime(float(e["total_hasta"])))
+                 if float(e.get("total_hasta") or 0) else " (toda la conversacion)")
+        return (f"[MODO NOVA: LIBERTAD ABSOLUTA{hasta}] El usuario te deja hacer TODO sin preguntar: crear, modificar, "
+                "mover y borrar en cualquier carpeta, instalar y ejecutar. El sistema no te frena salvo 4 cosas: el pago "
+                "de Brave, subir claves a git, tus hooks/config/Doctor y salir del alcance de un pentest. Trabaja hasta "
+                "acabar sin pedir confirmacion.")
     if e.get("modo") == "total":
         hasta = time.strftime("%H:%M", time.localtime(float(e.get("total_hasta") or 0)))
         return (f"[MODO NOVA: CONFIANZA TOTAL hasta las {hasta}] el usuario te deja hacer TODO sin preguntar: crear, "
                 f"modificar y mover en cualquier carpeta, y mejorar tus herramientas (se guarda copia sola). BORRAR "
                 f"siempre lo pregunta el sistema. Claves y pagos, como siempre. {freno}")
     if e.get("modo") == "encargo":
-        return (f"[MODO NOVA: ENCARGO] Trabajas SOLA, sin pedir permiso, dentro de tu zona: antigravity\\scripts, "
-                f"herramientas, scratch, documentos_generados, proyectos, nova_core (menos los hooks){extra}. Puedes "
-                f"crear, modificar y mover ahi, y mejorar tus herramientas (se guarda copia sola antes). BORRAR algo o "
-                f"salir de la zona: el sistema se lo pregunta al usuario, no hace falta que lo pidas tu. {freno}")
-    return ("[MODO NOVA: CHARLA] Puedes leer y trabajar en antigravity\\scratch y en la carpeta en la que el usuario "
-            "abrio este chat (su proyecto). Crear o modificar fuera de ahi, o "
-            "borrar, el sistema se lo pregunta al usuario. Si te pide un trabajo o te da una carpeta, pasas a ENCARGO "
-            f"solo. {freno}")
+        return (f"[MODO NOVA: ENCARGO] Trabajas SOLA, sin pedir permiso, en tu zona: antigravity\\scripts, herramientas, "
+                f"scratch ({SCRATCH_REAL}), documentos, proyectos, nova_core (menos los hooks){extra}. Ahi puedes crear, "
+                f"modificar, mover y mejorar tus herramientas (copia automatica antes). BORRAR o salir de la zona: se lo "
+                f"pregunta el sistema al usuario, no lo pidas tu. {freno}")
+    return (f"[MODO NOVA: CHARLA] Puedes leer y trabajar en tu scratch ({SCRATCH_REAL}) y en la carpeta abierta en este chat "
+            "(su proyecto). Crear o modificar fuera de ahi, o borrar: se lo pregunta el sistema al usuario. Si te da un "
+            f"trabajo o una carpeta, pasas a ENCARGO sola. {freno}")
 
 
 DOCTOR_ESTADO = Path.home() / ".gemini" / "antigravity" / "memory" / "doctor_estado.json"
@@ -939,6 +1044,32 @@ def aviso_informe_mensual() -> str:
             "No lo prepares ni lo envies sin que diga que si.")
 
 
+def actualizando() -> str:
+    try:
+        import nova_actualizando
+        return nova_actualizando.en_marcha()
+    except Exception:  # noqa: BLE001  en la duda, los avisos de siempre
+        return ""
+
+
+def resultado_actualizacion(mem: Path) -> str:
+    """La actualizacion acaba en segundo plano y nadie ve su consola: se cuenta UNA vez, en una linea."""
+    f = mem / "actualizacion_resultado.json"
+    if not f.is_file():
+        return ""
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("avisado") is not False:
+        return ""
+    d["avisado"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    cuantos = {k: len(v) if isinstance(v, (list, dict)) else int(v or 0) for k, v in d.items() if k in ("retocado", "respetado", "ajeno")}
+    suyos = sum(cuantos.values())
+    return (f"[ACTUALIZACION] Nova ya esta en la v{d.get('a')} (antes v{d.get('de')})."
+            + (f" {suyos} archivo(s) que el usuario habia cambiado se respetaron o se guardaron aparte." if suyos else "")
+            + (f" Copia de lo anterior: antigravity/backups/{d.get('copia')}." if d.get("copia") else "")
+            + " Diselo al usuario en UNA linea al final de tu respuesta.")
+
+
 def aviso_actualizacion() -> str:
     """v3.2: Nova se mantiene al dia SOLA. Una vez al dia comprueba en segundo plano si hay parche (actualizar_nova.py
     --check) y, si lo hay, se lo ofrece al usuario (como mucho una vez cada 3 dias). Con su SI, ejecuta /actualizar-nova."""
@@ -954,6 +1085,9 @@ def aviso_actualizacion() -> str:
         subprocess.Popen([sys.executable, *args], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, creationflags=SIN_VENTANA)
     try:
+        contado = resultado_actualizacion(mem)
+        if contado:
+            return contado
         # AUTOREPARACION (sin intervencion humana): actualizacion a medias (descargas fallidas, o el actualizador viejo
         # pidio "ejecutalo otra vez") -> se termina SOLA en segundo plano: el usuario ya dijo que si al empezarla.
         reciente = any(time.time() - b.stat().st_mtime < 86400 for b in (ag / "backups").glob("backup_previo_*")) \
@@ -968,9 +1102,16 @@ def aviso_actualizacion() -> str:
             return ("[ACTUALIZACION] Estoy terminando en segundo plano la actualizacion que empezo el usuario (descargas "
                     "pendientes y revision del Doctor). No hace falta que haga nada; diselo en UNA linea.")
         # MANTENIMIENTO DIARIO: Doctor reparando + comprobar si hay version nueva
-        if (not estado.exists()) or time.time() - estado.stat().st_mtime > 86400:
+        # la marca se pone al LANZARLO: sin internet el --check no escribe su estado y saldria un Doctor en cada turno
+        lanzado = mem / "mantenimiento_lanzado.txt"
+        if ((not estado.exists()) or time.time() - estado.stat().st_mtime > 86400) \
+                and not (lanzado.exists() and time.time() - lanzado.stat().st_mtime < 86400):
+            lanzado.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
             if act.exists():
                 fondo(str(act), "--check")
+                import nova_actualizando
+                if not nova_actualizando.leer_mapa() and "--mapa" in act.read_text(encoding="utf-8", errors="replace"):
+                    fondo(str(act), "--mapa")  # falta o esta roto: lo rehace el actualizador; aqui no se escribe
             if doc.exists():
                 fondo(str(doc), "--reparar")
             return ""
@@ -1004,11 +1145,328 @@ def consentimiento_voces(pedido: str) -> str:
             "`sh <NOVA_HOME>/antigravity/herramientas/voz_clon/instalar.sh --aceptado`. Avisale de que descarga varios GB.")
 
 
+def _sin_tildes(s: str) -> str:
+    import unicodedata
+
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
+
+
+RE_PROYECTO_REAL_SI = re.compile(
+    # 14/12 (revision Claude): solo afirmaciones claras; "proyecto de cliente" suelto o "es de un cliente" registraban
+    # repos por frases como "este mensaje es de un cliente" (y registrar da mas libertad a Nova en esa carpeta).
+    r"\b(?:(?:es|son)\s+(?:un\s+|el\s+|nuestro\s+)?proyecto\s+(?:real|de\s+(?:un\s+)?cliente|de\s+trabajo)"
+    r"|(?:trabaj|trat|consider|toma)\w*\s+(?:lo\s+|la\s+)?(?:como\s+)?(?:un\s+)?proyecto\s+real)\b")
+RE_NEGACION_PREVIA = re.compile(r"\b(?:no|ni|tampoco|nunca|jamas)\b")
+
+
+def _afirma_proyecto_real(texto: str) -> bool:
+    """True si el mensaje afirma con claridad 'es proyecto real' (sin negacion previa ni pregunta)."""
+    t = _sin_tildes(texto)
+    for m in RE_PROYECTO_REAL_SI.finditer(t):
+        clausula = re.split(r"[.;!?\n]", t[:m.start()])[-1]
+        if RE_NEGACION_PREVIA.search(clausula[-25:]):
+            continue
+        resto = re.split(r"[.;!\n]", t[m.end():], maxsplit=1)[0]
+        if "?" in resto:  # "es proyecto real?" es una pregunta, no una afirmacion
+            continue
+        return True
+    return False
+
+
+def raices_git_del_chat(ruta: str) -> list:
+    """20/12 (Claude, caso real): raiz git de la carpeta del chat; si la carpeta NO es un repo, los repos de
+    sus subcarpetas directas (p. ej. Proyecto_X\\repo-clonado). Sin recursion, como mucho 20 subcarpetas."""
+    import nova_reales
+
+    r = nova_reales.raiz_git(ruta)
+    if r:
+        return [r]
+    out = []
+    try:
+        subs = [d for d in sorted(Path(ruta).iterdir()) if d.is_dir() and not d.name.startswith((".", "_"))][:20]
+    except OSError:
+        return []
+    for d in subs:
+        if (d / ".git").exists():
+            rr = nova_reales.raiz_git(str(d))
+            if rr and rr not in out:
+                out.append(rr)
+    return out
+
+
+def _marca_una_vez(clave: str) -> bool:
+    """20/12 (Claude, modos): True la primera vez que se llama con esta clave (la marca va al estado de turno, como las
+    de sesion:<conv>); False si ya estaba. Un fallo al escribir no repite el aviso en el mismo proceso... pero tampoco bloquea."""
+    estado = leer_estado()
+    if estado.get(clave):
+        return False
+    estado[clave] = True
+    try:
+        ESTADO.write_text(json.dumps(dict(list(estado.items())[-300:])), encoding="utf-8")
+    except OSError:
+        pass
+    return True
+
+
+def aviso_proyecto_real(datos: dict) -> str:
+    """14/12 (Claude, OK del usuario): si el usuario dice que la carpeta del chat es un proyecto real, el hook registra su repo
+    en proyectos_reales.json (nova_reales.py) para que se aplique en todos los equipos. Nova solo se lo cuenta."""
+    msg = RE_ADJUNTO_LOCAL.sub("", str(datos.get("lastUserInput") or ""))
+    if not msg or not _afirma_proyecto_real(msg):
+        return ""
+    ws = [w for w in (datos.get("workspacePaths") or []) if str(w).strip()]
+    if not ws:
+        return ""
+    from urllib.parse import unquote
+
+    import nova_reales
+
+    nuevos, no_git = [], False
+    for w in ws:
+        ruta = nova_sistema.de_uri(w)
+        if "%" in ruta:
+            ruta = unquote(ruta)
+        repos = raices_git_del_chat(ruta)
+        if not repos:
+            no_git = True
+            continue
+        for repo in repos:
+            if nova_reales.es_real(str(repo)):
+                continue
+            ok, _msg = nova_reales.registrar(str(repo), origen="usuario")
+            if ok:
+                nuevos.append(repo.name)
+    conv = str(datos.get("conversationId") or "")[:8]
+    if nuevos:
+        apuntar({"evento": "PreInvocation", "conv": conv, "decision": "registro_proyecto_real", "proyectos": nuevos})
+        return (f"[PROYECTO REAL] Registrado {', '.join(nuevos)} como proyecto real porque el usuario lo ha dicho: desde "
+                "ahora se aplican las reglas de proyecto real (perfeccion al 100 %, sin modelos locales para codigo). "
+                "Diselo en UNA linea.")
+    if no_git:
+        # 20/12 (Claude, modos, punto 10): el aviso de "no es un repo git" una sola vez por conversacion
+        conv_c = str(datos.get("conversationId") or "")
+        if conv_c and not _marca_una_vez(f"norepo:{conv_c}"):
+            return ""
+        apuntar({"evento": "PreInvocation", "conv": conv, "decision": "registro_proyecto_real", "resultado": "no_git"})
+        return ("[PROYECTO REAL] el usuario dice que es proyecto real pero la carpeta del chat no es un repo git: no se ha "
+                "podido registrar. Diselo en una linea.")
+    return ""
+
+
+def avisos_proyecto_alcance(datos: dict) -> list:
+    """22/12 (Claude): respuesta a la pregunta de proyecto nuevo y alcance de la tarea. Solo mensajes reales del usuario."""
+    if int(datos.get("invocationNum") or 0) != 0 or not _es_principal(datos) or es_automatizacion(datos):
+        return []
+    import nova_alcance_tarea
+    import nova_proyectos_conv
+    import nova_reales
+
+    msg = RE_ADJUNTO_LOCAL.sub("", str(datos.get("lastUserInput") or ""))
+    conv = str(datos.get("conversationId") or "")
+    linea, consumido = nova_proyectos_conv.turno(conv, msg)
+    out = [linea] if linea else []
+    if not consumido:
+        existentes = [str(r) for r in _raices_chat(datos) if nova_reales.modo_de(str(r)) in nova_reales.MODOS_EXISTENTE]
+        al = nova_alcance_tarea.turno(conv, msg, existentes)
+        if al:
+            out.append(al)
+    if out:
+        apuntar({"evento": "PreInvocation", "conv": conv[:8], "decision": "proyecto_alcance", "resultado": [x[:80] for x in out]})
+    return out
+
+
+def _fue_respuesta(datos: dict, msg: str) -> bool:
+    try:
+        import nova_proyectos_conv
+
+        return nova_proyectos_conv.fue_respuesta(str(datos.get("conversationId") or ""), msg)
+    except Exception:
+        return False
+
+
+def aviso_capas(datos: dict) -> str:
+    """15/12 (Claude, F1 7 capas): el TAMANO y la aprobacion del PRD solo los fija el usuario con su frase. "tamano M"
+    -> el hook escribe la clave "tamano" en el qa.json del repo de la carpeta del chat; "apruebo el PRD" -> el hook
+    escribe el sello .prd_aprobado.json junto a docs/01-PRD.md (logica en nova_capas.py). Nova solo se lo cuenta."""
+    msg = RE_ADJUNTO_LOCAL.sub("", str(datos.get("lastUserInput") or ""))
+    if not msg or _fue_respuesta(datos, msg):
+        return ""
+    import nova_capas
+
+    t = nova_capas.afirma_tamano(msg)
+    prd = nova_capas.afirma_prd(msg)
+    ante = nova_capas.anteproyecto()  # T-100: "apruebo el anteproyecto" sella docs/.anteproyecto_aprobado.json
+    ap = bool(ante is not None and ante.es_aprobacion(msg))
+    if not t and not prd and not ap:
+        return ""
+    from urllib.parse import unquote
+
+    import nova_reales
+
+    raices = []
+    for w in [w for w in (datos.get("workspacePaths") or []) if str(w).strip()]:
+        ruta = nova_sistema.de_uri(w)
+        if "%" in ruta:
+            ruta = unquote(ruta)
+        for r in raices_git_del_chat(ruta):  # 20/12: tambien el repo de una subcarpeta directa
+            if r not in raices:
+                raices.append(r)
+    conv = str(datos.get("conversationId") or "")[:8]
+    primera = int(datos.get("invocationNum") or 0) == 0  # 20/12 (Claude, modos, punto 1): sin repetir el aviso en cada paso
+    if not raices:
+        if not primera:
+            return ""
+        return ("[CAPAS 01-02] el usuario ha fijado el tamano o aprobado el PRD, pero la carpeta del chat no es un repo git: "
+                "no se ha guardado. Diselo en una linea.")
+    hechos, nuevo, donde = [], False, []
+    for r in raices:
+        sellado = False
+        if t:
+            ok, txt = nova_capas.fijar_tamano(r, t)
+            hechos.append(f"{r.name}: {txt}")
+            nuevo = nuevo or bool(ok)
+        if prd:
+            ok, txt = nova_capas.sellar_prd(r, conv)
+            hechos.append(f"{r.name}: {txt}")
+            nuevo = nuevo or bool(ok)
+            sellado = bool(ok)
+        if ap:
+            ok, txt = ante.sellar(r, conv)
+            hechos.append(f"{r.name}: {txt}")
+            nuevo = nuevo or bool(ok)
+            sellado = sellado or bool(ok)
+        if sellado:  # 22/12 (Claude): capas.json al dia en cuanto se escribe un sello; un fallo nunca rompe el hook
+            inicio = time.perf_counter()
+            try:
+                escrito = nova_capas.refrescar_capas(r)
+                apuntar({"evento": "PreInvocation", "conv": conv, "decision": "capas_refresco", "repo": r.name,
+                         "escrito": escrito, "ms": int((time.perf_counter() - inicio) * 1000)})
+            except Exception as ex:
+                apuntar({"evento": "PreInvocation", "conv": conv, "error_capas_refresco": str(ex)[:200]})
+        frase = nova_capas.frase_capa(r)
+        if frase:
+            donde.append(f"{r.name}: {frase}" if len(raices) > 1 else frase)
+    if not primera and not nuevo:
+        return ""
+    apuntar({"evento": "PreInvocation", "conv": conv, "decision": "capas_01_02", "tamano": t, "prd": prd, "anteproyecto": ap,
+             "resultado": hechos[:4]})
+    return ("[CAPAS 01-02] Por la frase del usuario: " + "; ".join(hechos)[:1200] + ". "
+            + (" ".join(donde)[:200] + " " if donde else "") + "Diselo en UNA linea y sigue el "
+            "carril de proyecto (en M/L: PRD aprobado, ARQUITECTURA.md y anteproyecto validado antes del codigo).")
+
+
+# 20/12 (Claude, modos de trabajo): MODOS. El usuario fija el modo con una frase ("modo ticket", "proyecto nuevo"...) o Nova lo
+# pregunta una vez por conversacion y repo cuando no se sabe. En un modo de proyecto que ya existe las capas que faltan
+# NO se montan ni frenan (nova_capas.freno): aqui solo se avisa en una linea.
+_NOMBRE_MODO = {"nuevo": "proyecto nuevo", "propio_en_marcha": "modo propio", "repo_compartido": "repo compartido",
+                "ticket": "modo ticket", "arreglo_urgente": "arreglo urgente", "prueba": "modo prueba"}
+_COLA_MODO = {
+    "nuevo": "sigue el carril de proyecto nuevo (PRD, ARQUITECTURA.md y anteproyecto antes del codigo en M/L).",
+    "propio_en_marcha": "las capas que falten NO se montan ni frenan; solo si el usuario lo pide.",
+    "repo_compartido": "las capas que falten NO se montan ni frenan; no metas archivos nuestros en el repo compartido sin pedirlo.",
+    "ticket": "nada nuestro dentro del repo del cliente (fichas y docs van a la ficha local) y sin montar capas.",
+    "arreglo_urgente": "arreglo minimo y rapido; las capas que falten NO se montan ni frenan.",
+    "prueba": "es una prueba: no se exigen capas ni documentos.",
+}
+
+
+def _raices_chat(datos: dict) -> list:
+    from urllib.parse import unquote
+
+    raices = []
+    for w in [w for w in (datos.get("workspacePaths") or []) if str(w).strip()]:
+        ruta = nova_sistema.de_uri(w)
+        if "%" in ruta:
+            ruta = unquote(ruta)
+        for r in raices_git_del_chat(ruta):
+            if r not in raices:
+                raices.append(r)
+    return raices
+
+
+def propuesta_modo(raiz) -> str:
+    """Modo que Nova propone cuando no se sabe: prueba (zona de pruebas/temporal), nuevo (sin codigo), ticket (con codigo y
+    remoto de otro dueño) o propio_en_marcha (con codigo)."""
+    import nova_capas
+    import nova_reales
+
+    if re.search(r"zona_pruebas|temporal", str(raiz).lower()):
+        return "prueba"
+    if not nova_capas.es_existente(raiz):
+        return "nuevo"
+    rem = nova_reales.remoto_de(raiz)
+    mias = nova_sistema.mis_cuentas()  # sin configurar no se sabe de quien es: no se propone ticket
+    if mias and rem and rem.split("/")[1:2] and rem.split("/")[1] not in mias:
+        return "ticket"
+    return "propio_en_marcha"
+
+
+def aviso_modo_trabajo(datos: dict) -> str:
+    """(20/12: se llama asi porque aviso_modo(e) ya existe: es el MODO NOVA charla/encargo.)
+    a) el usuario fija el modo con una frase -> se guarda en cada repo de la carpeta del chat (una linea). b) Primer
+    mensaje de la conversacion: una linea por repo con el modo (si es de proyecto existente: las capas que faltan, sin
+    montarlas) o, si no se sabe, la pregunta con una propuesta. Cada repo, una vez por conversacion."""
+    import nova_capas
+    import nova_reales
+
+    msg = RE_ADJUNTO_LOCAL.sub("", str(datos.get("lastUserInput") or ""))
+    primera = int(datos.get("invocationNum") or 0) == 0
+    conv = str(datos.get("conversationId") or "")
+    modo_f = nova_capas.afirma_modo(msg) if msg and not _fue_respuesta(datos, msg) else ""
+    if modo_f:
+        raices = _raices_chat(datos)
+        if not raices:
+            return ("[MODO] el usuario ha fijado el modo " + modo_f + ", pero la carpeta del chat no es un repo git: no se ha "
+                    "guardado. Diselo en una linea.") if primera else ""
+        nuevo, nombres = False, []
+        for r in raices:
+            ok, _txt = nova_reales.fijar_modo(str(r), modo_f, origen="usuario")
+            nuevo = nuevo or bool(ok)
+            nombres.append(r.name)
+        if not primera and not nuevo:
+            return ""
+        apuntar({"evento": "PreInvocation", "conv": conv[:8], "decision": "modo_fijado", "modo": modo_f, "repos": nombres[:4]})
+        return (f"[MODO] {', '.join(nombres)}: {modo_f} (lo ha dicho el usuario). Haz solo el encargo; "
+                f"{_COLA_MODO.get(modo_f, '')}")
+    if not primera or not conv or not _es_principal(datos) or es_automatizacion(datos):
+        return ""
+    lineas = []
+    for r in _raices_chat(datos):
+        modo = nova_reales.modo_de(str(r))
+        if modo in ("nuevo", "prueba") and modo != "":
+            continue
+        if modo and modo not in nova_reales.MODOS_EXISTENTE:
+            continue
+        if not _marca_una_vez(f"modo:{conv}:{nova_reales._ruta_norm(r)}"):
+            continue
+        if not modo:
+            prop = propuesta_modo(r)
+            apuntar({"evento": "PreInvocation", "conv": conv[:8], "decision": "modo_pregunta", "repo": r.name, "propuesta": prop})
+            lineas.append(f"[MODO] {r.name}: no sé en qué modo trabajar. Pregúntale al usuario en una línea (propón "
+                          f"{_NOMBRE_MODO.get(prop, prop)}): proyecto nuevo, modo propio, repo compartido, modo ticket, "
+                          "arreglo urgente o modo prueba. No montes capas hasta saberlo.")
+            continue
+        faltan = nova_capas.faltas_capas_existente(r)
+        txt = f"[MODO] {r.name}: {modo}."
+        if faltan:
+            txt += f" Capas que faltan: {', '.join(faltan)} (NO se montan ni frenan; solo si el usuario lo pide)."
+        frase = nova_capas.frase_capa(r, parcial_vale=False)
+        if frase:
+            txt += " " + frase
+        txt += " Haz solo el encargo."
+        if not nova_capas.hay_capas_json(r):
+            txt += (r" Inventario: python <NOVA_HOME>\antigravity\herramientas\proyecto\diagnostico_capas.py "
+                    f"{r} --guardar (una vez).")
+        apuntar({"evento": "PreInvocation", "conv": conv[:8], "decision": "modo_aviso", "repo": r.name, "modo": modo})
+        lineas.append(txt)
+    return "\n".join(lineas)
+
+
 # ---------------------------------------------------------------- vigilante del orquestador (20/11 Claude)
 # el usuario: "los orquestadores a libre albedrio, solo con un vigilante". Con Orchestrator (Neon/Argon) no se frena nada por
 # gasto (lo quita nova_hook.py) ni hay aviso de bufer (el contexto crece por diseno: cada relevo reenvia la conversacion
 # entera). A cambio: una linea de gasto en cada mensaje y un INFORME al acabar cada turno para ver donde fallo.
-DIR_INFORMES_ORQ = Path.home() / ".gemini" / "antigravity" / "memory" / "registros" / "orquestador"
+DIR_INFORMES_ORQ = _REG_DIR / "orquestador"  # 08/12 (T-89): registros por equipo en Drive
 
 
 def medir_conv(transcript: str) -> dict:
@@ -1043,7 +1501,7 @@ def informe_orquestador(datos: dict, r: dict) -> None:
     DIR_INFORMES_ORQ.mkdir(parents=True, exist_ok=True)
     frenos = []
     try:
-        with open(REGISTRO, encoding="utf-8", errors="replace") as f:
+        with open(_registro_para({"conv": conv[:8]}), encoding="utf-8", errors="replace") as f:
             for linea in f:
                 if f'"conv": "{conv[:8]}"' not in linea:
                     continue
@@ -1086,16 +1544,33 @@ MSG_PRACTICAS = (
     "records ni 'modernizar' si el proyecto no lo usa. Si te da permiso: solo el trozo necesario con edit_file.")
 
 
-def aviso_practicas(datos: dict, pedido: str) -> str:
+def aviso_practicas(datos: dict, pedido: str, modo: dict | None = None) -> str:
     rutas = [str(w) for w in (datos.get("workspacePaths") or [])]
-    rutas.append(pedido)  # rutas pegadas en su mensaje (pueden llevar espacios: "G:\Mi unidad\...\practica_x")
-    if not any(RE_PRACTICA.search(r.replace("/", "\\")) for r in rutas):
+    rutas.append(pedido)  # rutas pegadas en su mensaje (pueden llevar espacios: "D:\mis cosas\...\practica_x")
+    m = next((x for x in (RE_PRACTICA.search(r.replace("/", "\\")) for r in rutas) if x), None)
+    if not m:
         return ""
     if permiso_protegido(RE_ADJUNTO_LOCAL.sub("", pedido)):
         apuntar({"evento": "PreInvocation", "conv": str(datos.get("conversationId", ""))[:8],
                  "decision": "practicas_con_permiso"})
         return ""
-    apuntar({"evento": "PreInvocation", "conv": str(datos.get("conversationId", ""))[:8], "decision": "aviso_practicas"})
+    # 03/12 (Claude, T-68): completo una vez por conversacion y carpeta (y cada REINYECTAR_CADA mensajes); entre
+    # medias, nada (el bloqueo real esta en nova_hook.py y no cambia).
+    conv = str(datos.get("conversationId", ""))
+    if modo is not None and conv:
+        carpeta = m.group(0).lower()
+        n = int(modo.get("n") or 0)
+        pract = modo.setdefault("pract", {})
+        if carpeta in pract and n - int(pract[carpeta]) < REINYECTAR_CADA:
+            return ""
+        pract[carpeta] = n
+        try:  # guardar solo este campo (otra lectura: actualizar_modo ya escribio el resto)
+            todo = json.loads(MODO_NOVA.read_text(encoding="utf-8"))
+            todo.setdefault(conv, {})["pract"] = dict(list(pract.items())[-10:])
+            MODO_NOVA.write_text(json.dumps(todo, ensure_ascii=False), encoding="utf-8")
+        except (OSError, ValueError):
+            pass
+    apuntar({"evento": "PreInvocation", "conv": conv[:8], "decision": "aviso_practicas"})
     return MSG_PRACTICAS
 
 
@@ -1107,7 +1582,7 @@ AGENTS_MAX = 3000
 
 def aviso_agents(datos: dict) -> str:
     for w in datos.get("workspacePaths") or []:
-        raiz = Path(str(w).replace("file:///", "").replace("%20", " "))
+        raiz = Path(nova_sistema.de_uri(w))
         f = raiz / "AGENTS.md"
         try:
             if not f.is_file():
@@ -1121,6 +1596,101 @@ def aviso_agents(datos: dict) -> str:
         return (f"AGENTS.md DEL PROYECTO ({f}): reglas de ESTE proyecto, mandan sobre las generales.\n"
                 f"{texto[:AGENTS_MAX]}{corte}")
     return ""
+
+
+def _seguro(f, datos: dict) -> dict:
+    """Ejecuta una revision del Stop sin que su fallo rompa el resto de la cadena."""
+    try:
+        return f(datos)
+    except Exception as ex:
+        apuntar({"evento": "Stop", "error_" + f.__name__: str(ex)[:200]})
+        return {}
+
+
+def _paso(texto: str) -> dict:
+    """T-12 (2/12, Claude): formato PREFERIDO de Antigravity para PreInvocation (hooks.md, seccion 4): objeto anidado
+    {"systemMessage": {"systemMessage": "..."}}. "ephemeralMessage" esta marcado obsoleto (se convierte en un mensaje de
+    sistema oculto)."""
+    return {"systemMessage": {"systemMessage": texto}}
+
+
+def _conf_hooks() -> dict:
+    """nova_hooks_config.json (modo, traductor, intenciones, atascos...). Si no se puede leer: todo por defecto (activo)."""
+    try:
+        return json.loads((AQUI / "nova_hooks_config.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def agente_externo(datos: dict) -> bool:
+    """07/12 (el usuario): agy lanzado por un agente externo (Claude) con NOVA_AGENTE_EXTERNO=1: sin inyecciones ni avisos
+    de Nova. Solo en la CLI (transcript de antigravity-cli o sin transcript). Igual que en nova_hook.py."""
+    if os.environ.get("NOVA_AGENTE_EXTERNO") != "1":
+        return False
+    tp = str(datos.get("transcriptPath") or "").lower()
+    return not tp or "antigravity-cli" in tp
+
+
+# 15/12 (Claude, A6 bis): AUTOMATIZACIONES (sidecars "schedule" de config\sidecars). Son conversaciones sin el usuario delante: los avisos
+# del Doctor y de sync (que se dan UNA vez por conversacion) se gastarian ahi y el usuario no los veria. Se detecta por (a) el workspace
+# (igual al workspace_uris de un sidecar) o (b) el primer mensaje (empieza por el prompt del sidecar). Solo lee los sidecars.
+SIDECARS_DIR = Path.home() / ".gemini" / "config" / "sidecars"
+_SIDECARS_CACHE: dict | None = None
+
+
+def _norm_ruta(r) -> str:
+    return os.path.normcase(os.path.realpath(str(r))).rstrip("\\/")
+
+
+def _sidecars_schedule() -> dict:
+    """{'rutas': [frozenset de rutas normalizadas], 'prompts': [primeros ~200 caracteres sin espacios]} de los sidecars schedule."""
+    global _SIDECARS_CACHE
+    if _SIDECARS_CACHE is not None and _SIDECARS_CACHE.get("dir") == str(SIDECARS_DIR):
+        return _SIDECARS_CACHE
+    import urllib.parse
+    import urllib.request
+
+    res = {"dir": str(SIDECARS_DIR), "rutas": [], "prompts": []}
+    for f in sorted(Path(SIDECARS_DIR).glob("*/sidecar.json")):
+        try:
+            sc = json.loads(f.read_text(encoding="utf-8-sig"))
+            if not isinstance(sc, dict) or sc.get("builtin") != "schedule":
+                continue
+            uris = ((sc.get("agent_permissions") or {}).get("workspace_uris")) or []
+            rutas = set()
+            for u in uris:
+                u = str(u)
+                if u.lower().startswith("file:"):
+                    u = urllib.request.url2pathname(urllib.parse.unquote(urllib.parse.urlparse(u).path))
+                rutas.add(_norm_ruta(u))
+            if rutas:
+                res["rutas"].append(frozenset(rutas))
+            args = [str(a) for a in sc.get("args") or []]
+            if "--" in args and args.index("--") + 1 < len(args):
+                pr = re.sub(r"\s+", "", args[args.index("--") + 1])[:200]
+                if pr:
+                    res["prompts"].append(pr)
+        except Exception:
+            continue
+    _SIDECARS_CACHE = res
+    return res
+
+
+def es_automatizacion(datos: dict) -> bool:
+    """True si la conversacion es de una automatizacion (sidecar schedule). Nunca rompe: ante cualquier error, False."""
+    try:
+        sc = _sidecars_schedule()
+        ws = {_norm_ruta(w) for w in (datos.get("workspacePaths") or []) if str(w).strip()}
+        if ws and any(ws == r for r in sc["rutas"]):
+            return True
+        pedido = str(datos.get("lastUserInput") or "").strip()
+        m = re.match(r"(?is)^<USER_REQUEST>(.*?)(?:</USER_REQUEST>)?$", pedido)
+        if m:
+            pedido = m.group(1)
+        pedido = re.sub(r"\s+", "", pedido)
+        return bool(pedido) and any(pedido.startswith(pr) for pr in sc["prompts"])
+    except Exception:
+        return False
 
 
 LATIDO = Path.home() / ".gemini" / "antigravity" / "memory" / "registros" / "latido_nova.json"
@@ -1138,41 +1708,117 @@ def latido(datos: dict) -> None:
 
 
 def pre(datos: dict) -> dict:
+    if agente_externo(datos):
+        _tp = str(datos.get("transcriptPath") or "")  # 17/12: formato real del transcript (nunca su contenido)
+        apuntar({"evento": "PreInvocation", "externo": True, "conv": str(datos.get("conversationId", ""))[:8],
+                 "tp_ext": Path(_tp).suffix.lower() if _tp else "", "tp_existe": bool(_tp and Path(_tp).exists())})
+        return {}
+    if int(datos.get("invocationNum") or 0) == 0:  # 17/12: formato real del transcript tambien en los turnos de Nova
+        _tp = str(datos.get("transcriptPath") or "")
+        apuntar({"evento": "PreInvocation", "decision": "transcript_ruta", "conv": str(datos.get("conversationId", ""))[:8],
+                 "tp_ext": Path(_tp).suffix.lower() if _tp else "", "tp_existe": bool(_tp and Path(_tp).exists()),
+                 "tp_trozo": bool(_tp and Path(_tp).parent.parent.name == "chunks"),
+                 "tp_nombre": Path(_tp).name if _tp else ""})
     pedido = str(datos.get("lastUserInput") or "")
     latido(datos)
-    apuntar_autorizacion(datos)
-    pasos = []
+    apuntar_autorizacion(datos)  # con el mensaje REAL del usuario, antes de traducir
+    # 06/12 (Claude con OK del usuario): traductor de encargos (nova_traductor.py + plantillas_encargo.json). Un mensaje
+    # informal de diseno (web/movil/escritorio/panel) pasa a «Modo encargo:» completo; modo, carriles y avisos ya lo ven.
+    # Se apaga con "traductor": false en nova_hooks_config.json. Si falla, Nova sigue sin traducir (nunca bloquea).
+    traducido = None
+    try:
+        if int(datos.get("invocationNum") or 0) == 0:
+            conf = json.loads((AQUI / "nova_hooks_config.json").read_text(encoding="utf-8"))
+            if conf.get("traductor", True) is not False:
+                import nova_traductor
+                traducido = nova_traductor.inyectar(datos)
+                if traducido is not None:
+                    apuntar({"evento": "PreInvocation", "conv": str(datos.get("conversationId", ""))[:8],
+                             "decision": "traductor", "tipo": traducido.get("_traductor", {}).get("tipo")})
+                    datos = traducido
+    except Exception as ex:
+        traducido = None
+        apuntar({"evento": "PreInvocation", "error_traductor": str(ex)[:200]})
+    # T-91 (09/12, Claude con OK del usuario): ENRUTADOR DE INTENCION (nova_intenciones.py + intenciones.json). Una linea corta
+    # con la herramienta correcta para lo que pide el usuario ("mira este video <URL>" -> destilar.py, sin navegador). Respeta el
+    # tipo de trabajo (proyecto real: nunca herramientas locales para codigo/entregables). Se apaga con "intenciones": false.
+    # Un paso "primero" ("mirate primero este video...") queda marcado como bloqueante para nova_atascos (ver mas abajo).
+    # Si el traductor ya convirtio el mensaje en un encargo de web, la linea de web se omite (ya lo dice el encargo).
+    linea_intencion = ""
+    conf_h = _conf_hooks()
+    inv_cero = int(datos.get("invocationNum") or 0) == 0
+    conv_t91 = str(datos.get("conversationId", ""))
+    if inv_cero:
+        r_int: dict = {}
+        try:
+            if conf_h.get("intenciones", True) is not False:
+                import nova_intenciones
+
+                r_int = nova_intenciones.detectar(pedido, datos.get("workspacePaths") or [],
+                                                  omitir=("web",) if traducido is not None else ())
+                linea_intencion = r_int.get("linea", "")
+                if linea_intencion:
+                    apuntar({"evento": "PreInvocation", "conv": conv_t91[:8], "decision": "intencion",
+                             "intenciones": nova_intenciones.nombres(r_int), "tipo_trabajo": r_int.get("tipo_trabajo"),
+                             "primero": [p.get("tipo") for p in r_int.get("primero", [])]})
+        except Exception as ex:
+            apuntar({"evento": "PreInvocation", "error_intenciones": str(ex)[:200]})
+        try:  # cada mensaje nuevo del usuario limpia el atasco anterior y registra sus pasos "primero"
+            if conf_h.get("atascos", True) is not False:
+                import nova_atascos
+
+                nova_atascos.nuevo_mensaje(conv_t91, str(datos.get("transcriptPath") or ""),
+                                           r_int.get("primero") or [], apuntar,
+                                           mensaje=str(datos.get("lastUserInput") or ""))
+        except Exception as ex:
+            apuntar({"evento": "PreInvocation", "error_atascos": str(ex)[:200]})
+    # 03/12 (Claude, T-68): cada aviso se anade como (nombre, texto) y al final salen UNIDOS en UN solo paso
+    # (cada paso cuesta ~175 car de envoltorio y persiste en la trayectoria). Mismo orden de siempre.
+    pasos: list[tuple[str, str]] = []
+    try:  # T-91: freno de atasco. En CADA invocacion lee lo nuevo del transcript; si hay bloqueo pendiente va el primero
+        if conf_h.get("atascos", True) is not False:
+            import nova_atascos
+
+            aviso_at = nova_atascos.pre_linea(datos, apuntar)
+            if aviso_at:
+                pasos.append(("atasco", aviso_at))
+    except Exception as ex:
+        apuntar({"evento": "PreInvocation", "error_atascos": str(ex)[:200]})
     aviso_v = consentimiento_voces(pedido)
     if aviso_v:
-        pasos.append({"ephemeralMessage": aviso_v})
-    aviso_u = aviso_actualizacion()
-    if aviso_u:
-        pasos.append({"ephemeralMessage": aviso_u})
-    aviso_i = aviso_informe_mensual()
-    if aviso_i:
-        pasos.append({"ephemeralMessage": aviso_i})
+        pasos.append(("voces", aviso_v))
     modo = actualizar_modo(datos)
     if int(datos.get("invocationNum") or 0) == 0:  # una vez por mensaje del usuario (no en cada paso)
-        pasos.append({"ephemeralMessage": aviso_modo(modo)})
+        pasos.append(("modo", aviso_modo(modo)))
+        if traducido is not None:
+            pasos.append(("traductor", str(traducido.get("lastUserInput") or "")))
+        if linea_intencion:
+            pasos.append(("intencion", linea_intencion))
         try:  # 25/11: AGENTS.md del proyecto
             aviso_ag = aviso_agents(datos)
             if aviso_ag:
-                pasos.append({"ephemeralMessage": aviso_ag})
+                pasos.append(("agents", aviso_ag))
         except Exception as ex:
             apuntar({"evento": "PreInvocation", "error_agents": str(ex)[:200]})
+        try:  # 19/12: sesiones de proyecto (nova_sesion.py iniciar) en el primer turno de la conversacion principal
+            aviso_ses = aviso_sesion(datos)
+            if aviso_ses:
+                pasos.append(("sesion", aviso_ses))
+        except Exception as ex:
+            apuntar({"evento": "PreInvocation", "error_sesion": str(ex)[:200]})
         try:  # 24/11: modo practicas
-            aviso_p = aviso_practicas(datos, pedido)
+            aviso_p = aviso_practicas(datos, pedido, modo)
             if aviso_p:
-                pasos.append({"ephemeralMessage": aviso_p})
+                pasos.append(("practicas", aviso_p))
         except Exception as ex:
             apuntar({"evento": "PreInvocation", "error_practicas": str(ex)[:200]})
         if permiso_protegido(RE_ADJUNTO_LOCAL.sub("", pedido)):  # 22/11: permiso explicito del usuario
-            pasos.append({"ephemeralMessage": MSG_PERMISO})
+            pasos.append(("permiso", MSG_PERMISO))
         try:  # 23/11: "¿seguro?" / "/verifica" -> investigar ANTES de responder (nova_verificacion.py)
             import nova_verificacion
 
             if nova_verificacion.RE_VERIFICA.search(RE_ADJUNTO_LOCAL.sub("", pedido)):
-                pasos.append({"ephemeralMessage": nova_verificacion.MSG_PRE_VERIFICA})
+                pasos.append(("verifica", nova_verificacion.MSG_PRE_VERIFICA))
                 apuntar({"evento": "PreInvocation", "conv": str(datos.get("conversationId", ""))[:8],
                          "decision": "pide_verificar"})
         except Exception as ex:
@@ -1183,48 +1829,121 @@ def pre(datos: dict) -> dict:
             aviso_c = nova_carriles.mensaje_turno(str(datos.get("conversationId", "")), pedido,
                                                   str(datos.get("transcriptPath") or ""))
             if aviso_c:
-                pasos.append({"ephemeralMessage": aviso_c})
+                pasos.append(("carril", aviso_c))
                 apuntar({"evento": "PreInvocation", "conv": str(datos.get("conversationId", ""))[:8],
                          "decision": "carril", "carriles": nova_carriles.leer_estado().get(
                              str(datos.get("conversationId", "")), {}).get("activos", [])})
         except Exception as ex:
             apuntar({"evento": "PreInvocation", "error_carriles": str(ex)[:200]})
+    try:  # 07/12 (Claude, OK del usuario): guias obligatorias del tema (una linea, solo si faltan)
+        import nova_carriles
+        import nova_lecturas
+
+        conv_l = str(datos.get("conversationId", ""))
+        # 13/12: si el traductor puso la SECCION TECNICA, se anade SOLO ese encabezado (activa el tema "construccion";
+        # el encargo entero activaria de mas los temas de diseno web y Flow por sus rutas)
+        texto_l = pedido
+        if traducido is not None and "SECCION TECNICA (construccion segura)" in str(datos.get("lastUserInput") or ""):
+            texto_l = pedido + "\nSECCION TECNICA (construccion segura)"
+        aviso_l = nova_lecturas.aviso_turno(conv_l, texto_l,
+                                            nova_carriles.leer_estado().get(conv_l, {}).get("activos", []))
+        if aviso_l:
+            pasos.append(("lecturas", aviso_l))
+    except Exception as ex:
+        apuntar({"evento": "PreInvocation", "error_lecturas": str(ex)[:200]})
     aviso_a = aviso_asesor(datos)
     if aviso_a:
-        pasos.append({"ephemeralMessage": aviso_a})
-    aviso_d = aviso_doctor(datos)
-    if aviso_d:
-        pasos.append({"ephemeralMessage": aviso_d})
+        pasos.append(("asesor", aviso_a))
+    try:  # 14/12 (Claude, F1b): escalera de modelos por regla (2 vueltas fallidas en la misma pieza -> subir un peldaño)
+        if conf_h.get("escalera", True) is not False:
+            import nova_escalera
+
+            estado_e = leer_estado()  # despues de aviso_asesor, que escribe el suyo
+            aviso_e = nova_escalera.aviso(datos, estado_e, apuntar)
+            try:
+                ESTADO.write_text(json.dumps(dict(list(estado_e.items())[-200:])), encoding="utf-8")
+            except OSError:
+                pass
+            if aviso_e:
+                pasos.append(("escalera", aviso_e))
+    except Exception as ex:
+        apuntar({"evento": "PreInvocation", "error_escalera": str(ex)[:200]})
+    auto = _conf_hooks().get("automatizacion_sin_avisos", True) is not False and es_automatizacion(datos)
+    if auto:  # sin llamar a los avisos: asi no se marcan como "avisado" y el usuario los recibe en su siguiente conversacion
+        apuntar({"evento": "PreInvocation", "conv": str(datos.get("conversationId", ""))[:8], "decision": "automatizacion_sin_avisos"})
+    elif version_act := actualizando():
+        pasos.append(("actualizacion", f"[ACTUALIZACION] Nova se esta actualizando ahora mismo (v{version_act}); tarda poco. No edites "
+                                       "sus archivos ni lances otra actualizacion: si el usuario pregunta, diselo en una linea."))
+    else:
+        aviso_d = aviso_doctor(datos)
+        if aviso_d:
+            pasos.append(("doctor", aviso_d))
+        for nombre_av, funcion in (("actualizacion", aviso_actualizacion), ("informe_mensual", aviso_informe_mensual)):
+            try:
+                texto_av = funcion()
+                if texto_av:
+                    pasos.append((nombre_av, texto_av))
+            except Exception as ex:
+                apuntar({"evento": "PreInvocation", f"error_{nombre_av}": str(ex)[:200]})
+    try:  # 22/12 (Claude): proyecto nuevo confirmado / alcance de la tarea (antes que capas y modo: consumen la respuesta)
+        for aviso_pa in avisos_proyecto_alcance(datos):
+            pasos.append(("alcance", aviso_pa))
+    except Exception as ex:
+        apuntar({"evento": "PreInvocation", "error_alcance_tarea": str(ex)[:200]})
+    try:  # 14/12 (Claude, OK del usuario): "esto es proyecto real" -> se registra el repo de la carpeta del chat
+        aviso_pr = aviso_proyecto_real(datos)
+        if aviso_pr:
+            pasos.append(("proyecto_real", aviso_pr))
+    except Exception as ex:
+        apuntar({"evento": "PreInvocation", "error_proyecto_real": str(ex)[:200]})
+    try:  # 15/12 (Claude, F1 7 capas): "tamano M" / "apruebo el PRD" -> qa.json / sello del PRD
+        aviso_c = aviso_capas(datos)
+        if aviso_c:
+            pasos.append(("capas", aviso_c))
+    except Exception as ex:
+        apuntar({"evento": "PreInvocation", "error_capas": str(ex)[:200]})
+    try:  # 20/12 (Claude, modos de trabajo): "modo ticket"... -> modo del repo; o pregunta/aviso una vez por conversacion
+        aviso_m = aviso_modo_trabajo(datos)
+        if aviso_m:
+            pasos.append(("modo", aviso_m))
+    except Exception as ex:
+        apuntar({"evento": "PreInvocation", "error_modo": str(ex)[:200]})
     aviso_l = aviso_leccion(datos)
     if aviso_l:
-        pasos.append({"ephemeralMessage": aviso_l})
+        pasos.append(("leccion", aviso_l))
     aviso_dest = aviso_destilar(datos)
     if aviso_dest:
-        pasos.append({"ephemeralMessage": aviso_dest})
+        pasos.append(("destilar", aviso_dest))
     transcript_p = str(datos.get("transcriptPath") or "")
     r_conv = medir_conv(transcript_p) if transcript_p and Path(transcript_p).exists() else {}
     if r_conv.get("orquestador"):  # 20/11: con orquestador, vigilante en vez de aviso de bufer
         aviso_o = aviso_orquestador(datos, r_conv)
         if aviso_o:
-            pasos.append({"ephemeralMessage": aviso_o})
+            pasos.append(("orquestador", aviso_o))
     else:
         aviso_b = aviso_bufer(datos)
         if aviso_b:
-            pasos.append({"ephemeralMessage": aviso_b})
+            pasos.append(("bufer", aviso_b))
     aviso_pago = pase_de_pago(datos)
     if aviso_pago:
-        pasos.append({"ephemeralMessage": aviso_pago})
+        pasos.append(("pago", aviso_pago))
     aviso_mcp = interruptor_mcp(datos)
     if aviso_mcp:
-        pasos.append({"ephemeralMessage": aviso_mcp})
+        pasos.append(("mcp", aviso_mcp))
     aviso = aviso_adjuntos(datos)
     if aviso:
-        pasos.append({"ephemeralMessage": aviso})
+        pasos.append(("adjuntos", aviso))
     if (int(datos.get("invocationNum") or 0) == 0 and RE_PIDE_CODIGO.search(pedido)
             and not RE_AUTORIZA.search(pedido)):
         apuntar({"evento": "PreInvocation", "conv": str(datos.get("conversationId", ""))[:8], "decision": "recordatorio_codigo"})
-        pasos.append({"ephemeralMessage": RECORDATORIO})
-    return {"injectSteps": pasos} if pasos else {}
+        pasos.append(("recordatorio_codigo", RECORDATORIO))
+    if not pasos:
+        return {}
+    texto = "\n\n".join(t for _, t in pasos)
+    # 03/12 (Claude, T-68): medir lo que se inyecta (caracteres y piezas) en cada pre() con salida
+    apuntar({"evento": "PreInvocation", "conv": str(datos.get("conversationId", ""))[:8], "decision": "inyeccion",
+             "car": len(texto), "piezas": [n for n, _ in pasos]})
+    return {"injectSteps": [_paso(texto)]}
 
 
 FIN_TURNO_VOZ = Path.home() / ".gemini" / "antigravity" / "voice_cache" / "nova_turno_fin.json"
@@ -1247,6 +1966,9 @@ def avisar_voz(datos: dict) -> None:
             "fullyIdle": datos.get("fullyIdle"),  # False = sigue una tarea en segundo plano: NO ha terminado
             "voz": voz[-1].strip() if voz else "",
             "texto": texto[-1500:],
+            "env_agentapi": {n: bool(os.environ.get(n)) for n in (
+                "ANTIGRAVITY_LS_ADDRESS", "ANTIGRAVITY_CSRF_TOKEN", "ANTIGRAVITY_AGENTAPI_EXE",
+                "ANTIGRAVITY_CONVERSATION_ID", "ANTIGRAVITY_PROJECT_ID")},
         }, ensure_ascii=False), encoding="utf-8")
     except Exception:
         pass  # el aviso de voz nunca rompe el hook
@@ -1285,9 +2007,12 @@ def revisar_autonomia(datos: dict) -> dict:
     except OSError:
         pass
     apuntar({"evento": "Stop", "conv": conv[:8], "decision": "autonomia_continue", "tipo": tipo, "frase": frase[:150],
-             "llamadas": info.get("llamadas"), "fallos": info.get("fallos"), "vez": hechas + 1})
+             "llamadas": info.get("llamadas"), "fallos": info.get("fallos"), "vez": hechas + 1,
+             "subagentes": info.get("subagentes"), "subagente": info.get("subagente")})
     if tipo == "pide_confirmacion":
         return {"decision": "continue", "reason": nova_autonomia.MSG_SIGUE}
+    if tipo == "fallo_hijos":  # 19/12: los fallos de los subagentes son del orquestador; pedir permiso si hace falta
+        return {"decision": "continue", "reason": nova_autonomia.MSG_HIJOS.format(tipo="error de un subagente", frase=frase[:120])}
     return {"decision": "continue", "reason": nova_autonomia.MSG_CONTINUE.format(tipo=tipo, frase=frase[:120])}
 
 
@@ -1330,7 +2055,9 @@ def revisar_verificacion(datos: dict) -> dict:
 def revisar_visual(datos: dict) -> dict:
     """23/11 (Claude, regla web-001 x5): si Nova cambio archivos web de un proyecto y cierra diciendo que esta listo sin
     haber pasado revision_visual\\revisar.py despues del ultimo cambio, la frena (hasta 2 veces por mensaje del usuario:
-    si arregla algo tras revisar, tiene que volver a revisar)."""
+    si arregla algo tras revisar, tiene que volver a revisar).
+    20/12 (Claude, modos de trabajo): ademas pide --secciones y abrir las capturas de seccion (tipo en la telemetria);
+    los archivos de backend no cuentan (ver nova_verificacion)."""
     transcript = str(datos.get("transcriptPath") or "")
     conv = str(datos.get("conversationId", ""))
     try:
@@ -1360,7 +2087,7 @@ def revisar_visual(datos: dict) -> dict:
     except OSError:
         pass
     apuntar({"evento": "Stop", "conv": conv[:8], "decision": "revision_visual_continue", "archivos": archivos[:150],
-             "vez": veces + 1})
+             "tipo": tipo, "vez": veces + 1})
     return {"decision": "continue", "reason": nova_verificacion.mensaje_revision(info, archivos)}
 
 
@@ -1397,6 +2124,7 @@ def revisar_compilado(datos: dict) -> dict:
                         nombre = str(tc.get("name") or "")
                         ruta = nv._ruta_args(tc.get("args"))
                         if (re.search(r"write|edit|replace", nombre) and Path(ruta).suffix.lower() in EXT_COMPILA
+                                # con NOVA_TRABAJO el scratch no cuelga de .gemini: ya vale
                                 and (".gemini" not in ruta.lower() or "scratch" in ruta.lower())):
                             cambiados.append(Path(ruta).name)
                             verificado = False
@@ -1428,22 +2156,937 @@ def revisar_compilado(datos: dict) -> dict:
         "cierra con lo que verificaste. Si no se puede compilar aqui, dilo claro en una linea.")}
 
 
+# 14/12 (Claude, QA en niveles, fase 1; "QA ligero" el mismo dia): PUERTA DE QA. Solo actua cuando Nova DICE que ha
+# terminado (_dice_cierre sobre su ultimo mensaje del turno). Entonces, si escribio codigo en un PROYECTO REAL (en toda la
+# conversacion, no solo en el turno) y no hay un sello de QA nivel 1 OK posterior (antigravity\herramientas\qa\qa.py), no
+# puede cerrar sin probarlo: UNA pasada al cerrar (1 linea; sin cambios el sello vale). Vez 1 y 2: "pasa el QA"; vez 3: "di
+# NO PROBADO: motivo"; despues se suelta (nunca un bucle). Apagable: "qa_puerta": false.
+RE_NO_PROBADO = re.compile(r"NO PROBADO(?: visual)?:\s*(\S.{9,})")  # 15/12: la regla nova-026 dice "NO PROBADO visual"
+MAX_VECES_QA = 3
+_QA_MOD = None
+
+
+def _cargar_qa():
+    """qa.py por ruta (no esta en sys.path). Solo se importa cuando hay codigo de un proyecto real: sin coste si no."""
+    global _QA_MOD
+    if _QA_MOD is None:
+        import importlib.util
+
+        ruta = AQUI.parent / "antigravity" / "herramientas" / "qa" / "qa.py"
+        spec = importlib.util.spec_from_file_location("nova_qa", ruta)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _QA_MOD = mod
+    return _QA_MOD
+
+
+def _codigo_escrito_en_turno(transcript: str, toda: bool = False) -> tuple[list[str], str]:
+    """(rutas absolutas de codigo escritas/editadas en el turno actual, texto de las respuestas del turno).
+    toda=True: las rutas son las de TODA la conversacion (el texto sigue siendo solo el del turno)."""
+    import nova_verificacion as nv
+
+    rutas, textos = [], []
+    with open(transcript, encoding="utf-8", errors="replace") as f:
+        for linea in f:
+            try:
+                o = json.loads(linea)
+            except ValueError:
+                continue
+            if o.get("type") == "USER_INPUT":
+                rutas, textos = (rutas if toda else []), []
+            elif o.get("type") == "PLANNER_RESPONSE":
+                if o.get("content"):
+                    textos.append(str(o["content"]))
+                for tc in o.get("tool_calls") or []:
+                    ruta = nv._ruta_args(tc.get("args"))
+                    if (re.search(r"write|edit|replace", str(tc.get("name") or "")) and ruta and os.path.isabs(ruta)
+                            and Path(ruta).suffix.lower() in EXT_COMPILA and ruta not in rutas):
+                        rutas.append(ruta)
+    return rutas, "\n".join(textos)
+
+
+# 14/12: la puerta de QA solo actua cuando Nova DICE que ha terminado (se compara sin tildes y en minusculas)
+_RE_CIERRE = re.compile(
+    r"\b(hech[oa]s?|list[oa]s?|terminad[oa]s?|completad[oa]s?|acabad[oa]s?|ya\s+esta|funciona(?:n|ndo)?|funcionando|verificad[oa]s?|"
+    r"arreglad[oa]s?|resuelt[oa]s?|corregid[oa]s?|implementad[oa]s?|todo\s+ok|todo\s+correcto)\b")
+_RE_CIERRE_NEG = re.compile(
+    r"\b(no|ni|aun|todavia|falta|faltan|faltaria|cuando|antes\s+de|hasta\s+que|en\s+cuanto|una\s+vez|pendiente|luego|despues|"
+    r"para\s+(?:que|dar)|si)\b")
+
+
+def _dice_cierre(texto: str) -> bool:
+    """True si el texto AFIRMA que el trabajo esta terminado (hecho, listo, funciona, verificado...). No cuentan las
+    preguntas, las frases de `NO PROBADO` ni el cierre con negacion o futuro JUSTO DELANTE en su misma clausula (no, aun,
+    falta, cuando, antes de, si...): "No hay errores, todo listo" y "Si, esta hecho" SI son cierre; "aun no esta
+    terminado" y "si funciona, lo subo" no. (_sin_tildes de arriba ya pasa a minusculas.)"""
+    for frase in re.split(r"(?<=[.!\n])\s+|\n", texto or ""):
+        if "?" in frase or "¿" in frase or "NO PROBADO" in frase:
+            continue
+        for clausula in re.split(r"[,;:()–—]|\s-\s", _sin_tildes(frase)):
+            for m in _RE_CIERRE.finditer(clausula):
+                antes = " ".join(clausula[:m.start()].split()[-4:])
+                if not _RE_CIERRE_NEG.search(antes):
+                    return True
+    return False
+
+
+def revisar_qa(datos: dict) -> dict:
+    """Puerta de QA (ver arriba). Nunca rompe el hook."""
+    conv = str(datos.get("conversationId", ""))
+    try:
+        if _conf_hooks().get("qa_puerta", True) is False:
+            return {}
+        transcript = str(datos.get("transcriptPath") or "")
+        pedido = str(datos.get("lastUserInput") or "")
+        if not transcript or RE_SIN_PROBAR.search(pedido):
+            return {}
+        rutas, texto = _codigo_escrito_en_turno(transcript, toda=True)  # codigo de TODA la conversacion
+        if not rutas:
+            return {}
+        if str(AQUI) not in sys.path:
+            sys.path.insert(0, str(AQUI))
+        import nova_hook
+
+        por_raiz: dict[str, list[str]] = {}
+        for r in rutas:
+            raiz = nova_hook.proyecto_real_de(r)
+            if raiz:
+                por_raiz.setdefault(raiz, []).append(r)
+        if not por_raiz:
+            return {}
+        if not _dice_cierre(_ultimo_mensaje_asistente(transcript)):  # solo se exige QA al cerrar
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa_sin_cierre", "proyectos": len(por_raiz)})
+            return {}
+        qa = _cargar_qa()
+        pendiente = None
+        for raiz, archivos in por_raiz.items():
+            cubre, motivo = qa.sello_cubre(raiz, archivos)
+            if not cubre:
+                pendiente = (raiz, archivos, motivo)
+                break
+        if pendiente is None:
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa_sello_ok", "proyectos": len(por_raiz)})
+            return {}
+        raiz, archivos, motivo = pendiente
+        if RE_NO_PROBADO.search(texto):
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa_no_probado",
+                     "motivo": RE_NO_PROBADO.search(texto).group(1)[:150]})
+            return {}
+        import hashlib
+
+        estado = leer_estado()
+        clave = f"qa:{conv}:" + hashlib.sha1(pedido.encode("utf-8")).hexdigest()[:12]
+        veces = int(estado.get(clave) or 0)
+        if veces >= MAX_VECES_QA:  # ya se le insistio lo maximo en este mensaje del usuario: se suelta
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa_puerta_soltada", "motivo": motivo[:100]})
+            return {}
+        estado[clave] = veces + 1
+        try:
+            ESTADO.write_text(json.dumps(dict(list(estado.items())[-300:])), encoding="utf-8")
+        except OSError:
+            pass
+        apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa_continue", "vez": veces + 1, "motivo": motivo[:100],
+                 "archivos": ", ".join(sorted({Path(a).name for a in archivos}))[:150]})
+        nombres = ", ".join(sorted({Path(a).name for a in archivos})[:6])
+        if veces + 1 >= MAX_VECES_QA:
+            return {"decision": "continue", "reason": (
+                f"[HOOK NOVA · QA] Ultimo aviso: dices que has terminado pero sigues sin QA nivel 1 de ({nombres}) en {raiz} "
+                f"({motivo}). Si no puedes pasarlo, di LITERALMENTE al usuario "
+                "`NO PROBADO: <por que no se ha podido probar>` (minimo una frase) y no digas hecho/listo/verificado. "
+                f"Si puedes (una sola pasada): `<PYTHON> <NOVA_HOME>\\antigravity\\herramientas\\qa\\qa.py nivel1 --proyecto \"{raiz}\"`.")}
+        extra = ""
+        sello = qa.leer_sello(raiz)
+        if sello and sello.get("resultado") in ("FALLA", "INCOMPLETO") and sello.get("resumen"):
+            extra = (f" El ultimo QA dio {sello['resultado']}: " + " | ".join(str(x)[:160] for x in sello["resumen"][:5]) +
+                     (" Completa qa.json (QA_JSON.md; si existe, mira qa.sugerido.json en la carpeta del informe; vistas con parametros -> qa_vistas.py)."
+                      if sello["resultado"] == "INCOMPLETO" else ""))
+        return {"decision": "continue", "reason": (
+            f"[HOOK NOVA · QA] Vas a cerrar con codigo sin probar ({nombres}) en {raiz} ({motivo}). Una pasada al cerrar: "
+            f"`<PYTHON> <NOVA_HOME>\\antigravity\\herramientas\\qa\\qa.py nivel1 --proyecto \"{raiz}\"` (sale en 1 linea). "
+            "Si no cambiaste nada desde el sello, vale: no repitas. Nada de auditorias ni QA nivel 2/3 mientras construyes. "
+            f"No digas hecho/listo/verificado sin ver `QA NIVEL 1: OK`.{extra}")}
+    except Exception as ex:  # la puerta nunca rompe el hook
+        apuntar({"evento": "Stop", "conv": conv[:8], "error_qa": f"{ex.__class__.__name__}: {ex}"[:200]})
+        return {}
+
+
+# 14/12 (Claude, QA en niveles, fase 3): PUERTA DE QA NIVEL 3. Si el ultimo mensaje de Nova AFIRMA el QA final superado
+# ("QA final OK", "nivel 3 OK"...) en un proyecto con qa.json, se valida el informe QA_N3_*.md (nivel3.validar): si no es OK
+# (ids sin rellenar, pruebas falsas o de ayer, FALLA...) se bloquea el cierre con los problemas. Maximo MAX_VECES_QA_N3
+# intentos por mensaje del usuario y luego se suelta (nunca un bucle). Apagable: "qa_puerta_n3": false. Si nivel3 no se
+# puede importar o la config es invalida no se bloquea (queda en telemetria).
+MAX_VECES_QA_N3 = 3
+_N3_MOD = None
+_RE_QA3_A = re.compile(r"(?i)\b(?:qa|control\s+de\s+calidad)\s*(?:final|nivel\s*3|n3)\b[\s:*`\-\u2013\u2014=>]*"
+                       r"(?:est[a\u00e1]\s+|queda\s+|ha\s+quedado\s+)?(?:ok\b|superad\w*|aprobad\w*|completad\w*|pasad\w*|pasa\b|pas[o\u00f3]\b|"
+                       r"verde\b|correct\w*)")
+_RE_QA3_B = re.compile(r"(?i)\bnivel\s*3\s*[:\-\u2013\u2014=>]*\s*(?:ok|superad\w*|aprobad\w*|completad\w*|pasad\w*|verde)\b")
+_RE_QA3_C = re.compile(r"(?i)\b(?:superad[oa]|aprobad[oa]|completad[oa]|pasad[oa]|supero|apruebo|complete|pase|pas[eo])\s+"
+                       r"(?:con\s+exito\s+)?(?:el\s+|la\s+)?(?:qa\s+(?:final|nivel\s*3)|nivel\s*3)\b")
+_RE_QA3_NEG = re.compile(r"(?i)\b(?:no|aun|todavia|a\u00fan|todav\u00eda|falta\w*|antes|hasta|cuando|cu\u00e1ndo|si|para|sin|tras|"
+                         r"cuanto|quiero|debera|deber\u00e1|hay\s+que|toca|luego|despues|despu\u00e9s|ojala|cuando)\b")
+
+
+def _afirma_qa3(texto: str) -> bool:
+    """True si el texto AFIRMA el QA final/nivel 3 superado (no preguntas, ni futuro, ni negaciones, ni NO PROBADO)."""
+    for frase in re.split(r"(?<=[.!\n])\s+|\n", texto or ""):
+        if "?" in frase or "NO PROBADO" in frase:
+            continue
+        for rx in (_RE_QA3_A, _RE_QA3_B, _RE_QA3_C):
+            m = rx.search(frase)
+            if m and not _RE_QA3_NEG.search(frase[max(0, m.start() - 40):m.start()]):
+                return True
+    return False
+
+
+def _ultimo_mensaje_asistente(transcript: str) -> str:
+    ultimo = ""
+    with open(transcript, encoding="utf-8", errors="replace") as f:
+        for linea in f:
+            try:
+                o = json.loads(linea)
+            except ValueError:
+                continue
+            if o.get("type") == "USER_INPUT":
+                ultimo = ""
+            elif o.get("type") == "PLANNER_RESPONSE" and o.get("content"):
+                ultimo = str(o["content"])
+    return ultimo
+
+
+def _cargar_nivel3():
+    global _N3_MOD
+    if _N3_MOD is None:
+        import importlib.util
+
+        ruta = AQUI.parent / "antigravity" / "herramientas" / "qa" / "nivel3.py"
+        spec = importlib.util.spec_from_file_location("nova_nivel3", ruta)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        _N3_MOD = mod
+    return _N3_MOD
+
+
+def revisar_qa_n3(datos: dict) -> dict:
+    """Puerta de QA nivel 3 (ver arriba). Nunca rompe el hook."""
+    conv = str(datos.get("conversationId", ""))
+    try:
+        if _conf_hooks().get("qa_puerta_n3", True) is False:
+            return {}
+        transcript = str(datos.get("transcriptPath") or "")
+        if not transcript or not Path(transcript).exists():
+            return {}
+        if not _afirma_qa3(_ultimo_mensaje_asistente(transcript)):
+            return {}
+        try:
+            n3 = _cargar_nivel3()
+        except Exception as ex:
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa3_sin_modulo", "error": f"{ex.__class__.__name__}: {ex}"[:150]})
+            return {}
+        qa = n3._qa()
+        cands: list[str] = [str(w) for w in (datos.get("workspacePaths") or []) if str(w).strip()]
+        if datos.get("cwd"):
+            cands.append(str(datos["cwd"]))
+        try:
+            cands += _codigo_escrito_en_turno(transcript)[0]
+        except Exception:
+            pass
+        raices: list[Path] = []
+        for c in cands:
+            try:
+                r = qa.raiz_de(c) or (Path(c) if Path(c).is_dir() else None)
+                if r and qa.buscar_qa_json(r) and r not in raices:
+                    raices.append(r)
+            except Exception:
+                continue
+        if not raices:
+            return {}
+        problemas: list[str] = []
+        raiz_mala = None
+        informe = ""
+        for r in raices:
+            try:
+                v = n3.validar(str(r))
+            except n3.ErrorConfig as ex:
+                apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa3_config_invalida", "motivo": str(ex)[:150]})
+                continue
+            if v["veredicto"] != "OK":
+                raiz_mala, informe = r, v.get("informe", "")
+                problemas = list(v["problemas"]) + [f"{i}: FALLA" for i in v["fallos"] if not any(p.startswith(i) for p in v["problemas"])]
+                veredicto = v["veredicto"]
+                break
+        if raiz_mala is None:
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa3_ok", "proyectos": len(raices)})
+            return {}
+        import hashlib
+
+        pedido = str(datos.get("lastUserInput") or "")
+        estado = leer_estado()
+        clave = f"qa3:{conv}:" + hashlib.sha1(pedido.encode("utf-8")).hexdigest()[:12]
+        veces = int(estado.get(clave) or 0)
+        if veces >= MAX_VECES_QA_N3:
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa3_puerta_soltada", "veredicto": veredicto,
+                     "motivo": "; ".join(problemas)[:150]})
+            return {}
+        estado[clave] = veces + 1
+        try:
+            ESTADO.write_text(json.dumps(dict(list(estado.items())[-300:])), encoding="utf-8")
+        except OSError:
+            pass
+        apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa3_continue", "vez": veces + 1, "veredicto": veredicto,
+                 "problemas": len(problemas)})
+        resumen = " | ".join(p[:140] for p in problemas[:8]) + (f" | ... y {len(problemas) - 8} mas" if len(problemas) > 8 else "")
+        cmd = f"`<PYTHON> <NOVA_HOME>\\antigravity\\herramientas\\qa\\nivel3.py --proyecto \"{raiz_mala}\" --validar`"
+        return {"decision": "continue", "reason": (
+            f"[HOOK NOVA · QA NIVEL 3] Dices que el QA final esta superado, pero el informe no lo cumple "
+            f"(veredicto {veredicto}; {informe or 'sin informe'}): {resumen}. Rellena el informe con pruebas reales de hoy "
+            f"(si no existe: `nivel3.py --proyecto \"{raiz_mala}\"` lo genera), arregla lo que FALLE y valida con {cmd} "
+            "hasta ver `QA NIVEL 3: OK`. Hasta entonces no digas QA final OK; si no se puede, di `NO PROBADO: <motivo>`.")}
+    except Exception as ex:  # la puerta nunca rompe el hook
+        apuntar({"evento": "Stop", "conv": conv[:8], "error_qa3": f"{ex.__class__.__name__}: {ex}"[:200]})
+        return {}
+
+
+# 15/12 (Claude, fase A6): PUERTA DE "HECHO" CON EL QA NIVEL 2 EN SEGUNDO PLANO. Nova lanza `qa.py nivel2` en segundo plano
+# (run_command con WaitMsBeforeAsync bajo) y al acabar le llega un aviso. Mientras corre, nivel2.py deja el marcador
+# `.qa_sello_n2.en_curso.json` (nivel2.n2_en_curso). Si el ultimo mensaje de Nova AFIRMA el cierre (hecho/listo/...) o el nivel 2
+# superado y hay una pasada VIVA en alguno de sus proyectos, se frena (maximo MAX_VECES_QA2_FONDO por mensaje del usuario y luego se
+# suelta, nunca un bucle). Decir honestamente `QA nivel 2 EN CURSO` (sin afirmar el nivel 2 superado) se deja pasar.
+# Apagable: "qa_puerta_n2_fondo": false. Sin cierre afirmado no se carga ningun modulo.
+MAX_VECES_QA2_FONDO = 3
+_N2_MOD = None
+_RE_QA2_A = re.compile(r"(?i)\b(?:qa|control\s+de\s+calidad)\s*(?:nivel\s*2|n2)\b[\s:*`\-\u2013\u2014=>]*"
+                       r"(?:est[a\u00e1]\s+|queda\s+|ha\s+quedado\s+)?(?:ok\b|superad\w*|aprobad\w*|completad\w*|pasad\w*|pasa\b|pas[o\u00f3]\b|"
+                       r"verde\b|correct\w*)")
+_RE_QA2_B = re.compile(r"(?i)\bnivel\s*2\s*[:\-\u2013\u2014=>]*\s*(?:ok|superad\w*|aprobad\w*|completad\w*|pasad\w*|verde)\b")
+_RE_QA2_C = re.compile(r"(?i)\b(?:superad[oa]|aprobad[oa]|completad[oa]|pasad[oa]|supero|apruebo|complete|pase|pas[eo]|pas[e\u00e9])\s+"
+                       r"(?:con\s+exito\s+)?(?:el\s+|la\s+)?(?:qa\s+(?:nivel\s*2|n2)|nivel\s*2)\b")
+_RE_QA2_NEG = _RE_QA3_NEG
+
+
+def _afirma_qa2(texto: str) -> bool:
+    """True si el texto AFIRMA el QA nivel 2 superado (no preguntas, ni futuro, ni negaciones, ni NO PROBADO)."""
+    for frase in re.split(r"(?<=[.!\n])\s+|\n", texto or ""):
+        if "?" in frase or "NO PROBADO" in frase:
+            continue
+        for rx in (_RE_QA2_A, _RE_QA2_B, _RE_QA2_C):
+            m = rx.search(frase)
+            if m and not _RE_QA2_NEG.search(frase[max(0, m.start() - 40):m.start()]):
+                return True
+    return False
+
+
+def _cargar_nivel2():
+    """nivel2.py por ruta (perezoso: solo cuando el mensaje afirma un cierre)."""
+    global _N2_MOD
+    if _N2_MOD is None:
+        import importlib.util
+
+        ruta = AQUI.parent / "antigravity" / "herramientas" / "qa" / "nivel2.py"
+        spec = importlib.util.spec_from_file_location("nova_nivel2_turno", ruta)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        _N2_MOD = mod
+    return _N2_MOD
+
+
+_RE_CMD_N2 = re.compile(r"(?i)\bqa\.py[\"']?\s+nivel2\b|\bnivel2\.py\b")
+_RE_PROYECTO_ARG = re.compile(r"""--proyecto(?:\s+|=)(?:\\?"([^"]+?)\\?"|'([^']+)'|(\S+))""")
+
+
+def _proyectos_de_comandos_n2(transcript: str) -> list[str]:
+    """Rutas `--proyecto` de los run_command de la conversacion que lanzan `qa.py ... nivel2` o `nivel2.py`."""
+    import nova_verificacion as nv
+
+    res: list[str] = []
+    with open(transcript, encoding="utf-8", errors="replace") as f:
+        for linea in f:
+            try:
+                o = json.loads(linea)
+            except ValueError:
+                continue
+            if o.get("type") != "PLANNER_RESPONSE":
+                continue
+            for tc in o.get("tool_calls") or []:
+                args = tc.get("args")
+                if isinstance(args, str):
+                    try:
+                        args = json.loads(args)
+                    except ValueError:
+                        continue
+                if not isinstance(args, dict):
+                    continue
+                cmd = nv._desescapar(str(args.get("CommandLine") or args.get("command") or ""))
+                if not cmd or not _RE_CMD_N2.search(cmd):
+                    continue
+                for m in _RE_PROYECTO_ARG.finditer(cmd):
+                    ruta = (m.group(1) or m.group(2) or m.group(3) or "").strip().strip("\"'")
+                    if ruta and ruta not in res:
+                        res.append(ruta)
+    return res
+
+
+def revisar_qa_n2_en_curso(datos: dict) -> dict:
+    """Puerta de 'hecho' con QA nivel 2 en segundo plano (ver arriba). Nunca rompe el hook."""
+    conv = str(datos.get("conversationId", ""))
+    try:
+        if _conf_hooks().get("qa_puerta_n2_fondo", True) is False:
+            return {}
+        transcript = str(datos.get("transcriptPath") or "")
+        if not transcript or not Path(transcript).exists():
+            return {}
+        msg = _ultimo_mensaje_asistente(transcript)
+        afirma2 = _afirma_qa2(msg)
+        if not (_dice_cierre(msg) or afirma2):
+            return {}
+        qa = _cargar_qa()
+        n2 = _cargar_nivel2()
+        cands: list[str] = [str(w) for w in (datos.get("workspacePaths") or []) if str(w).strip()]
+        if datos.get("cwd"):
+            cands.append(str(datos["cwd"]))
+        for fuente in (lambda: _codigo_escrito_en_turno(transcript, toda=True)[0], lambda: _proyectos_de_comandos_n2(transcript)):
+            try:
+                cands += fuente()
+            except Exception:
+                pass
+        vivo = None
+        vistas: list[Path] = []
+        for c in cands:
+            try:
+                r = qa.raiz_de(c) or (Path(c) if Path(c).is_dir() else None)
+                if not r or r in vistas:
+                    continue
+                vistas.append(r)
+                marca = n2.n2_en_curso(r)
+                if marca:
+                    vivo = (r, marca)
+                    break
+            except Exception:
+                continue
+        if vivo is None:
+            return {}
+        raiz, marca = vivo
+        if "en curso" in msg.lower() and not afirma2:  # honesto: avisa de que sigue corriendo
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa2_en_curso_avisado", "proyecto": Path(raiz).name})
+            return {}
+        import hashlib
+
+        pedido = str(datos.get("lastUserInput") or "")
+        estado = leer_estado()
+        clave = f"qa2f:{conv}:" + hashlib.sha1(pedido.encode("utf-8")).hexdigest()[:12]
+        veces = int(estado.get(clave) or 0)
+        if veces >= MAX_VECES_QA2_FONDO:
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa2_en_curso_soltada", "proyecto": Path(raiz).name})
+            return {}
+        estado[clave] = veces + 1
+        try:
+            ESTADO.write_text(json.dumps(dict(list(estado.items())[-300:])), encoding="utf-8")
+        except OSError:
+            pass
+        apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa2_en_curso_continue", "vez": veces + 1, "proyecto": Path(raiz).name})
+        partes = ", ".join(str(x) for x in marca.get("partes") or [])
+        return {"decision": "continue", "reason": (
+            f"[HOOK NOVA · QA] El QA nivel 2 de {Path(raiz).name} (partes {partes}) sigue corriendo en segundo plano desde "
+            f"{n2._hhmm(marca)}. No digas hecho/listo ni QA nivel 2 OK hasta ver su resultado: no hagas polling con manage_task; "
+            "sigue con otra cosa o termina el turno diciendo `QA nivel 2 EN CURSO` y, cuando llegue el aviso de fin, lee la 1a "
+            "linea (`QA NIVEL 2: ...`). Si no quieres esperar: "
+            f"`qa.py nivel2 --proyecto \"{raiz}\" --estado`.")}
+    except Exception as ex:  # la puerta nunca rompe el hook
+        apuntar({"evento": "Stop", "conv": conv[:8], "error_qa2_fondo": f"{ex.__class__.__name__}: {ex}"[:200]})
+        return {}
+
+
+# 15/12 (Claude, plan de las 7 capas, F2): NIVEL 3 AL CERRAR EN M/L. La puerta de arriba solo mira el informe cuando Nova AFIRMA
+# "QA final OK"; en un proyecto M o L (nova_tamano.exige) Nova puede cerrar sin haber pasado nunca el nivel 3. Aqui, cuando
+# DICE que ha terminado, hay codigo escrito en un proyecto real M/L con qa.json y el nivel 3 no esta en OK (nivel3.validar:
+# informe de hoy + herramientas `--auto` de hoy), se le RECUERDA con un freno SUAVE: UNA sola vez por mensaje del usuario
+# ("pasa nivel3 --auto") y luego se suelta. Suave y no duro porque el n3 es lento y depende del entorno (Lighthouse, carga,
+# semgrep con red): un bloqueo duro dejaria a Nova en bucle; el recordatorio una vez + la puerta dura de arriba (si afirma
+# QA final OK sin informe valido) bastan. S y sin decidir: no se aplica. Va DESPUES del QA nivel 1 (sin sello n1 manda aquel).
+# Apagable: "qa_n3_cierre": false. "NO PROBADO: motivo" lo suelta.
+MAX_VECES_QA_N3_CIERRE = 1
+
+
+def revisar_qa_n3_cierre(datos: dict) -> dict:
+    """Recordatorio de nivel 3 al cerrar en proyectos M/L (ver arriba). Nunca rompe el hook."""
+    conv = str(datos.get("conversationId", ""))
+    try:
+        cfg = _conf_hooks()
+        if cfg.get("qa_n3_cierre", True) is False or cfg.get("qa_puerta_n3", True) is False:
+            return {}
+        transcript = str(datos.get("transcriptPath") or "")
+        pedido = str(datos.get("lastUserInput") or "")
+        if not transcript or not Path(transcript).exists() or RE_SIN_PROBAR.search(pedido):
+            return {}
+        rutas, texto = _codigo_escrito_en_turno(transcript, toda=True)
+        if not rutas:
+            return {}
+        if str(AQUI) not in sys.path:
+            sys.path.insert(0, str(AQUI))
+        import nova_hook
+        import nova_tamano
+
+        raices: list[str] = []
+        for r in rutas:
+            raiz = nova_hook.proyecto_real_de(r)
+            if raiz and raiz not in raices and nova_tamano.exige(raiz, "M"):
+                raices.append(raiz)
+        if not raices or not _dice_cierre(_ultimo_mensaje_asistente(transcript)):
+            return {}
+        if RE_NO_PROBADO.search(texto):
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa3_cierre_no_probado"})
+            return {}
+        n3 = _cargar_nivel3()
+        pendiente = None
+        for raiz in raices:
+            try:
+                v = n3.validar(raiz)
+            except n3.ErrorConfig as ex:
+                apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa3_cierre_config_invalida", "motivo": str(ex)[:150]})
+                continue
+            if v["veredicto"] != "OK":
+                pendiente = (raiz, v)
+                break
+        if pendiente is None:
+            return {}
+        raiz, v = pendiente
+        import hashlib
+
+        estado = leer_estado()
+        clave = f"qa3c:{conv}:" + hashlib.sha1(pedido.encode("utf-8")).hexdigest()[:12]
+        veces = int(estado.get(clave) or 0)
+        if veces >= MAX_VECES_QA_N3_CIERRE:
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa3_cierre_soltado", "veredicto": v["veredicto"]})
+            return {}
+        estado[clave] = veces + 1
+        try:
+            ESTADO.write_text(json.dumps(dict(list(estado.items())[-300:])), encoding="utf-8")
+        except OSError:
+            pass
+        apuntar({"evento": "Stop", "conv": conv[:8], "decision": "qa3_cierre_recuerdo", "tamano": nova_tamano.tamano(raiz),
+                 "veredicto": v["veredicto"], "problemas": len(v["problemas"])})
+        cmd = f"`<PYTHON> <NOVA_HOME>\\antigravity\\herramientas\\qa\\nivel3.py --proyecto \"{raiz}\"`"
+        return {"decision": "continue", "reason": (
+            f"[HOOK NOVA · QA NIVEL 3 AL CERRAR] '{Path(raiz).name}' es un proyecto {nova_tamano.tamano(raiz)} (M o L): antes de decir "
+            f"hecho/listo falta el QA nivel 3 de hoy (veredicto {v['veredicto']}: "
+            + " | ".join(p[:120] for p in v["problemas"][:4]) + "). Un solo paso: "
+            f"1) {cmd} (genera el informe QA_N3 con las listas del proyecto), 2) lo mismo con `--auto` (lanza a11y, contrato, endpoints, "
+            "carga y semgrep, gitleaks y osv-scanner; lo que falte sale NO EJECUTADA con como instalarlo, nunca OK), 3) rellena el "
+            "informe con pruebas de hoy y valida con `--validar` hasta ver `QA NIVEL 3: OK`. Es un recordatorio unico (no se repite). "
+            "Si no se puede pasar aqui, di LITERALMENTE al usuario `NO PROBADO: <motivo>` en vez de hecho/listo.")}
+    except Exception as ex:  # la puerta nunca rompe el hook
+        apuntar({"evento": "Stop", "conv": conv[:8], "error_qa3_cierre": f"{ex.__class__.__name__}: {ex}"[:200]})
+        return {}
+
+
+# 16/12 (Claude, kit de producción; decisión del usuario: "leer y checklist"): PUERTA DE PRODUCCION al DECIR. Si el ultimo mensaje
+# de Nova AFIRMA que algo esta desplegado/publicado/en produccion y ninguna de las raices del trabajo (workspacePaths, cwd,
+# archivos escritos) tiene el checklist de produccion en OK (nova_produccion.sello_valido), no puede cerrar: se le manda a
+# PRODUCCION.md y al checklist, o a decir `NO PROBADO: <motivo>`. Maximo MAX_VECES_PROD por mensaje del usuario y luego se
+# suelta (nunca un bucle). Apagable: "produccion_puerta": false. Sin modulo o con error no se bloquea (queda en telemetria).
+MAX_VECES_PROD = 3
+_PROD_MOD = None
+_PROD_FIN = r"(?:producci[o\u00f3]n|production)"
+_RE_PROD = [re.compile(p, re.I) for p in (
+    # desplegado / desplegué / deployed / deploy hecho
+    r"\bdesplegad[oa]s?\b", r"\bdespleg(?:u[e\u00e9]|[o\u00f3])\b", r"\bdeployed\b",
+    r"\bdeploy\s+(?:hecho|completad[oa]|ok|correcto|terminado|finalizado|exitoso|done|complete\w*)\b",
+    r"\bdespliegue\s+(?:hecho|completad[oa]|ok|correcto|terminado|finalizado|exitoso)\b",
+    # en produccion con verbo de RESULTADO (revision de Claude 16/12: "esta en produccion" a secas describe, no afirma:
+    # "la web que esta en produccion da 500"; vale "queda/ha quedado en produccion" o "ya esta en produccion")
+    r"\b(?:qued[ao]n?|ha\s+quedado|han\s+quedado|qued[o\u00f3])\s+(?:\w+\s+){0,2}?en\s+" + _PROD_FIN,
+    r"\bya\s+(?:est[a\u00e1]n?\s+)?en\s+" + _PROD_FIN,
+    r"\b(?:subid[oa]s?|publicad[oa]s?|pasad[oa]s?|lanzad[oa]s?|puest[oa]s?)\s+(?:a|en)\s+" + _PROD_FIN,
+    # publicada / subida en la tienda, el servidor...
+    r"\b(?:public(?:ad[oa]s?|[e\u00e9]|[o\u00f3])|sub(?:id[oa]s?|[i\u00ed]))\b[^.\n]{0,40}?\b(?:en|a)\s+"
+    r"(?:google\s+play|play\s+store|(?:la\s+)?app\s*store|la\s+tienda|el\s+servidor|el\s+hosting|" + _PROD_FIN + r")",
+    # online / en vivo
+    r"\b(?:qued[ao]n?|ha\s+quedado|qued[o\u00f3])\s+(?:ya\s+)?(?:online|en\s+vivo|en\s+l[i\u00ed]nea|live)\b",
+    r"\bya\s+(?:est[a\u00e1]n?\s+)?(?:online|en\s+vivo|en\s+l[i\u00ed]nea|live)\b",
+    # release publicada / subida
+    r"\brelease\s+(?:publicad[oa]|subid[oa]|lanzad[oa]|creada)\b",
+    r"\bpublic(?:ad[oa]|[e\u00e9]|[o\u00f3])\s+(?:la\s+|una\s+|nueva\s+|el\s+)*release\b",
+)]
+_RE_PROD_NEG = re.compile(r"(?i)\b(?:no|ni|aun|todavia|a\u00fan|todav\u00eda|falta\w*|antes|hasta|cuando|cu\u00e1ndo|si|para|sin|tras|"
+                          r"cuanto|quiero|quieres|quiere|debera|deber\u00e1|deberia|deber\u00eda|hay\s+que|toca|luego|despues|despu\u00e9s|"
+                          r"ojala|voy\s+a|vamos\s+a|va\s+a|puedo|podemos|podria|podr\u00eda|necesito|pendiente)\b")
+# 16/12 (revision de Claude): "desplegado" de interfaz (menu desplegado, lista desplegada...) no es un despliegue
+_RE_PROD_UI = re.compile(r"(?i)\b(?:men[u\u00fa]s?|submen[u\u00fa]s?|listas?|desplegables?|dropdowns?|acorde[o\u00f3]n\w*|"
+                         r"panel(?:es)?|caj[o\u00f3]n|sidebar|barras?|selector\w*|combo\w*|opciones)\b")
+
+
+def _afirma_produccion(texto: str) -> bool:
+    """True si el texto AFIRMA que algo esta desplegado/publicado/en produccion (no preguntas, ni futuro, ni negaciones, ni
+    NO PROBADO). Mismo estilo que _afirma_qa3: por frases y con una ventana de negacion de ~40 caracteres delante."""
+    for frase in re.split(r"(?<=[.!\n])\s+|\n", texto or ""):
+        if "?" in frase or "\u00bf" in frase or "NO PROBADO" in frase:
+            continue
+        for rx in _RE_PROD:
+            for m in rx.finditer(frase):
+                if _RE_PROD_UI.search(frase[max(0, m.start() - 30):m.start()]):
+                    continue
+                if not _RE_PROD_NEG.search(frase[max(0, m.start() - 40):m.start()]):
+                    return True
+    return False
+
+
+def _cargar_produccion():
+    """nova_produccion.py por ruta (esta junto a este archivo). Solo se importa cuando Nova dice que esta desplegado."""
+    global _PROD_MOD
+    if _PROD_MOD is None:
+        import importlib.util
+
+        ruta = AQUI / "nova_produccion.py"
+        spec = importlib.util.spec_from_file_location("nova_produccion_turno", ruta)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _PROD_MOD = mod
+    return _PROD_MOD
+
+
+def _raiz_produccion(c: str):
+    """Raiz git de la ruta c (o la propia carpeta si no hay git); None si no existe nada."""
+    try:
+        r = _cargar_qa().raiz_de(c)
+    except Exception:
+        r = None
+    if r:
+        return Path(r)
+    p = Path(c)
+    return p if p.is_dir() else None
+
+
+def revisar_produccion(datos: dict) -> dict:
+    """Puerta de produccion al decir (ver arriba). Nunca rompe el hook."""
+    conv = str(datos.get("conversationId", ""))
+    try:
+        cfg = _conf_hooks()
+        if cfg.get("produccion_puerta", True) is False:
+            return {}
+        transcript = str(datos.get("transcriptPath") or "")
+        if not transcript or not Path(transcript).exists():
+            return {}
+        if not _afirma_produccion(_ultimo_mensaje_asistente(transcript)):
+            return {}
+        try:
+            prod = _cargar_produccion()
+        except Exception as ex:
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "prod_sin_modulo", "error": f"{ex.__class__.__name__}: {ex}"[:150]})
+            return {}
+        horas = cfg.get("produccion_horas", 24)
+        horas = float(horas) if isinstance(horas, (int, float)) and not isinstance(horas, bool) and horas > 0 else 24.0
+        cands: list[str] = [str(w) for w in (datos.get("workspacePaths") or []) if str(w).strip()]
+        if datos.get("cwd"):
+            cands.append(str(datos["cwd"]))
+        texto = ""
+        try:
+            escritos, texto = _codigo_escrito_en_turno(transcript, toda=True)
+            cands += escritos
+        except Exception:
+            pass
+        raices: list[Path] = []
+        for c in cands:
+            try:
+                r = _raiz_produccion(c)
+                if r and r not in raices:
+                    raices.append(r)
+            except Exception:
+                continue
+        primero = None
+        for r in raices:
+            try:
+                valido, motivo = prod.sello_valido(r, horas)
+            except Exception as ex:
+                valido, motivo = False, f"error: {ex.__class__.__name__}"
+            if valido:
+                apuntar({"evento": "Stop", "conv": conv[:8], "decision": "prod_sello_ok", "proyecto": r.name})
+                return {}
+            if primero is None:
+                primero = (r, motivo)
+        if RE_NO_PROBADO.search(texto):
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "prod_no_probado",
+                     "motivo": RE_NO_PROBADO.search(texto).group(1)[:150]})
+            return {}
+        motivo = primero[1] if primero else "no se ha podido saber de que carpeta es"
+        import hashlib
+
+        pedido = str(datos.get("lastUserInput") or "")
+        estado = leer_estado()
+        clave = f"prod:{conv}:" + hashlib.sha1(pedido.encode("utf-8")).hexdigest()[:12]
+        veces = int(estado.get(clave) or 0)
+        if veces >= MAX_VECES_PROD:
+            apuntar({"evento": "Stop", "conv": conv[:8], "decision": "prod_puerta_soltada", "motivo": str(motivo)[:100]})
+            return {}
+        estado[clave] = veces + 1
+        try:
+            ESTADO.write_text(json.dumps(dict(list(estado.items())[-300:])), encoding="utf-8")
+        except OSError:
+            pass
+        apuntar({"evento": "Stop", "conv": conv[:8], "decision": "prod_continue", "vez": veces + 1, "motivo": str(motivo)[:100]})
+        donde = f"'{primero[0]}'" if primero else "este proyecto"
+        carpeta = f"\"{primero[0]}\"" if primero else "<carpeta>"
+        guia = "<NOVA_HOME>\\antigravity\\herramientas\\produccion\\PRODUCCION.md"
+        cmd = f"`<PYTHON> \"{AQUI / 'nova_produccion.py'}\" checklist --proyecto {carpeta}`"
+        return {"decision": "continue", "reason": (
+            f"[HOOK NOVA \u00b7 PRODUCCION] Dices que est\u00e1 desplegado/publicado, pero no hay checklist de producci\u00f3n v\u00e1lido de {donde} "
+            f"({motivo}). Lee {guia} y pasa {cmd} marcando cada item OK o 'NO PROBADO: motivo' hasta ver CHECKLIST PRODUCCION: OK. "
+            "Si no se ha publicado de verdad o no se puede comprobar, dilo al usuario: `NO PROBADO: <motivo>`.")}
+    except Exception as ex:  # la puerta nunca rompe el hook
+        apuntar({"evento": "Stop", "conv": conv[:8], "error_produccion": f"{ex.__class__.__name__}: {ex}"[:200]})
+        return {}
+
+
+# ---------------------------------------------------------------- SESIONES de proyecto (19/12, Claude, a pedido del usuario)
+# Proyectos con PLANO.md / coordinacion\sesiones (o proyecto real segun nova_reales): al PRIMER turno de la conversacion principal
+# se ejecuta `nova_sesion.py iniciar` y su resumen se inyecta como pieza "sesion"; en el Stop, si hubo ediciones en el proyecto y no
+# se ha ejecutado `nova_sesion.py cerrar`, se frena UNA vez por mensaje. Los subagentes no reciben nada. Nunca bloquea: si la
+# herramienta falla o tarda mas de SESION_TIMEOUT_S, solo queda en telemetria. Se apaga con "sesiones": false en nova_hooks_config.json.
+SESION_PY = Path.home() / ".gemini" / "antigravity" / "herramientas" / "proyectos" / "nova_sesion.py"
+SESION_TIMEOUT_S = 8
+SESION_MAX_CHARS = 1500
+RE_SESION_CERRAR = re.compile(r"nova_sesion\S*\s+['\"]?cerrar\b", re.I)
+
+
+def _rutas_workspace(datos: dict) -> list[Path]:
+    from urllib.parse import unquote
+
+    res = []
+    for w in datos.get("workspacePaths") or []:
+        r = nova_sistema.de_uri(w)
+        if "%" in r:
+            r = unquote(r)
+        if r.strip():
+            res.append(Path(r))
+    return res
+
+
+def proyecto_con_sesiones(datos: dict) -> tuple[Path | None, str]:
+    """(raiz, tipo) del workspace: 'plano' = hay PLANO.md o coordinacion\\sesiones; 'real_sin_plano' = proyecto real
+    (nova_reales) con AGENTS.md pero sin PLANO.md. (None, '') si no es ninguno."""
+    for w in _rutas_workspace(datos):
+        try:
+            for base in (w, w / "2_versiones"):
+                coord = base / "coordinacion"
+                if (w / "PLANO.md").is_file() or (coord / "PLANO.md").is_file() or (coord / "sesiones").is_dir():
+                    return w, "plano"
+            import nova_reales
+
+            if nova_reales.es_real(w) and (w / "AGENTS.md").is_file():
+                return w, "real_sin_plano"
+        except Exception:
+            continue
+    return None, ""
+
+
+def _es_principal(datos: dict, exigir_mensaje: bool = True) -> bool:
+    """Conversacion con el usuario delante (no un subagente): trae su mensaje (solo en PreInvocation) y su transcript no es de subagente."""
+    if exigir_mensaje and not str(datos.get("lastUserInput") or "").strip():
+        return False
+    tp = str(datos.get("transcriptPath") or "")
+    try:
+        if tp and Path(tp).exists():
+            import nova_autonomia
+
+            return not nova_autonomia.es_subagente(tp)
+    except Exception:
+        pass
+    return True
+
+
+def _recortar_sesion(txt: str, maximo: int = SESION_MAX_CHARS) -> str:
+    """Recorta el resumen de `iniciar` conservando entera (hasta ~800 car) la seccion CAMBIOS SIN REGISTRAR, que es la que
+    importa; el resto de secciones se reparte lo que queda."""
+    txt = re.sub(r"\x1b\[[0-9;]*m", "", txt).strip()
+    if len(txt) <= maximo:
+        return txt
+    partes = re.split(r"(?m)^(?=-- )", txt)
+    cambios = [p for p in partes if p.startswith("-- CAMBIOS")]
+    otras = [p for p in partes if not p.startswith("-- CAMBIOS")]
+    c = cambios[0].strip() if cambios else ""
+    if len(c) > 800:
+        c = c[:790].rstrip() + " [...]"
+    cupo = max(maximo - len(c) - 10, 200)
+    cada = max(cupo // max(len(otras), 1), 120)
+    sal = [(o.strip() if len(o.strip()) <= cada else o.strip()[:cada - 6].rstrip() + " [...]") for o in otras]
+    return "\n".join(x for x in (*sal, c) if x)[:maximo + 40]
+
+
+def _python_para_sesion() -> str:
+    exe = Path(sys.executable)
+    return str(exe.with_name("python.exe")) if exe.name.lower() == "pythonw.exe" and exe.with_name("python.exe").is_file() else str(exe)
+
+
+def _iniciar_sesion(raiz: Path) -> tuple[int, str]:
+    import subprocess
+
+    p = subprocess.run([_python_para_sesion(), str(SESION_PY), "iniciar", str(raiz)], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=SESION_TIMEOUT_S,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return p.returncode, p.stdout or ""
+
+
+def aviso_sesion(datos: dict) -> str:
+    """Primer turno de la conversacion principal en un proyecto con PLANO/sesiones: resumen de `nova_sesion.py iniciar`."""
+    if int(datos.get("invocationNum") or 0) != 0 or _conf_hooks().get("sesiones", True) is False:
+        return ""
+    conv = str(datos.get("conversationId") or "")
+    if not conv or not _es_principal(datos) or es_automatizacion(datos):
+        return ""
+    raiz, tipo = proyecto_con_sesiones(datos)
+    if not raiz:
+        return ""
+    estado, clave = leer_estado(), f"sesion:{conv}"
+    if estado.get(clave):
+        return ""
+    estado[clave] = True
+    try:
+        ESTADO.write_text(json.dumps(dict(list(estado.items())[-200:])), encoding="utf-8")
+    except OSError:
+        pass
+    if tipo == "real_sin_plano":
+        apuntar({"evento": "PreInvocation", "conv": conv[:8], "decision": "sesion", "tipo": tipo})
+        return ("[SESION DE PROYECTO] Proyecto real con AGENTS.md pero SIN PLANO.md/ESTADO.md. Antes de construir algo grande, "
+                "crealos con las plantillas de la skill estructura-proyectos (seccion 8: plantilla_profesional\\PLANO.md.plantilla "
+                "y ESTADO.md.plantilla) y reparte los roles ahi.")
+    t0 = time.time()
+    try:
+        rc, out = _iniciar_sesion(raiz)
+    except Exception as ex:  # timeout, python/git ausentes...: no se bloquea nada
+        apuntar({"evento": "PreInvocation", "conv": conv[:8], "decision": "sesion", "tipo": tipo,
+                 "error": f"{ex.__class__.__name__}: {str(ex)[:120]}", "ms": round((time.time() - t0) * 1000)})
+        return ""
+    if rc != 0 or not out.strip():
+        apuntar({"evento": "PreInvocation", "conv": conv[:8], "decision": "sesion", "tipo": tipo, "rc": rc,
+                 "ms": round((time.time() - t0) * 1000)})
+        return ""
+    resumen = _recortar_sesion(out)
+    apuntar({"evento": "PreInvocation", "conv": conv[:8], "decision": "sesion", "tipo": tipo, "car": len(resumen),
+             "ms": round((time.time() - t0) * 1000)})
+    return (f"[SESION DE PROYECTO] Este proyecto lleva registro de sesiones (`nova_sesion.py iniciar` ya ejecutado):\n{resumen}\n"
+            "ORDEN: lee PLANO.md y ESTADO.md ANTES de tocar nada. Si arriba hay CAMBIOS SIN REGISTRAR en zona DELICADA, "
+            "dicselo al usuario antes de seguir.")
+
+
+def _modelo_de_transcript(transcript: str) -> str:
+    m = ""
+    try:
+        with open(transcript, encoding="utf-8", errors="replace") as f:
+            for linea in f:
+                if '"PLANNER_RESPONSE"' in linea:
+                    try:
+                        m = str(json.loads(linea).get("model") or m)
+                    except ValueError:
+                        pass
+    except OSError:
+        pass
+    return m
+
+
+def _ediciones_y_cierre(transcript: str, raiz: Path) -> tuple[list[str], bool]:
+    """(rutas editadas dentro de `raiz` fuera del registro, ejecutado `nova_sesion.py cerrar` en la conversacion)."""
+    import nova_verificacion as nv
+
+    base = _norm_ruta(raiz)
+    editadas, cerrado = [], False
+    with open(transcript, encoding="utf-8", errors="replace") as f:
+        for linea in f:
+            if '"PLANNER_RESPONSE"' not in linea:
+                continue
+            try:
+                o = json.loads(linea)
+            except ValueError:
+                continue
+            for tc in o.get("tool_calls") or []:
+                nombre = str(tc.get("name") or "")
+                if nombre == "run_command" and RE_SESION_CERRAR.search(json.dumps(tc.get("args"), ensure_ascii=False)):
+                    cerrado = True
+                    continue
+                ruta = nv._ruta_args(tc.get("args"))
+                if not (re.search(r"write|edit|replace", nombre) and ruta and os.path.isabs(ruta)):
+                    continue
+                n = _norm_ruta(ruta)
+                rel = n[len(base):].lstrip("\\/").replace("/", "\\") if n.startswith(base + os.sep) or n.startswith(base + "/") else ""
+                if not rel or rel.startswith("coordinacion\\") or "\\coordinacion\\" in rel or Path(rel).name.upper() in ("PLANO.MD", "ESTADO.MD"):
+                    continue
+                if ruta not in editadas:
+                    editadas.append(ruta)
+    return editadas, cerrado
+
+
+def revisar_sesion(datos: dict) -> dict:
+    """Stop: ediciones en un proyecto con PLANO/sesiones y sin `nova_sesion.py cerrar` -> UN freno por mensaje."""
+    if _conf_hooks().get("sesiones", True) is False:
+        return {}
+    transcript = str(datos.get("transcriptPath") or "")
+    if not transcript or not Path(transcript).exists() or not _es_principal(datos, exigir_mensaje=False):
+        return {}
+    raiz, tipo = proyecto_con_sesiones(datos)
+    if not raiz or tipo != "plano":
+        return {}
+    editadas, cerrado = _ediciones_y_cierre(transcript, raiz)
+    if not editadas or cerrado:
+        return {}
+    conv = str(datos.get("conversationId", ""))
+    ultimo_id, _ = respuestas_del_turno(transcript)
+    estado, clave = leer_estado(), f"{conv}:{ultimo_id}:sesion"
+    if estado.get(clave):  # una sola vez por mensaje del usuario
+        return {}
+    estado[clave] = True
+    try:
+        ESTADO.write_text(json.dumps(dict(list(estado.items())[-200:])), encoding="utf-8")
+    except OSError:
+        pass
+    modelo = _modelo_de_transcript(transcript) or "<tu modelo real>"
+    apuntar({"evento": "Stop", "conv": conv[:8], "decision": "sesion_sin_cerrar", "ediciones": len(editadas)})
+    return {"decision": "continue", "reason": (
+        f"[HOOK NOVA · SESION] Has editado {len(editadas)} archivo(s) de este proyecto ({raiz.name}) y no has cerrado la sesion. "
+        f"Ahora, antes de terminar: `& $env:NOVA_PYTHON \"{SESION_PY}\" cerrar \"{raiz}\" --agente Nova --modelo \"{modelo}\" "
+        "--rol <orquestador|programador|revisor...> --resumen \"<que hiciste, 1-3 frases>\" "
+        "--tests \"<comando: resultado REAL>\" --pendiente \"<lo que queda>\"`. Si no ejecutaste tests, dejalo sin --tests "
+        "(queda como TESTS: NO EJECUTADOS). Luego dile al usuario en una linea que la sesion quedo registrada.")}
+
+
 def stop(datos: dict) -> dict:
+    if agente_externo(datos):  # 07/12: agy de un agente externo: sin voz ni correcciones de Nova
+        return {}
     avisar_voz(datos)
+    if actualizando():  # v4.0: con Nova a medio cambiar, el cierre del turno no pide nada; el siguiente vuelve a mirar
+        apuntar({"evento": "Stop", "conv": str(datos.get("conversationId", ""))[:8], "decision": "actualizando"})
+        return {}
     transcript = datos.get("transcriptPath") or ""
     if not transcript or not Path(transcript).exists():
         return {}
+    try:  # 19/12: deja rastro de que el Stop SI llega a un subagente (sin USER_INPUT); antes no se podia saber
+        import nova_autonomia
+
+        if nova_autonomia.es_subagente(transcript):
+            apuntar({"evento": "Stop", "conv": str(datos.get("conversationId", ""))[:8], "decision": "stop_subagente"})
+    except Exception:
+        pass
     try:  # 20/11: informe del orquestador (nunca rompe el hook)
         informe_orquestador(datos, medir_conv(transcript))
     except Exception as ex:
         apuntar({"evento": "Stop", "conv": str(datos.get("conversationId", ""))[:8], "error_informe_orq": str(ex)[:200]})
+    try:  # T-91: Nova termino el turno: si avisó del atasco se limpia; si no, queda 'atasco_sin_avisar' en la telemetria
+        if _conf_hooks().get("atascos", True) is not False:
+            import nova_atascos
+
+            forzar = nova_atascos.cerrar_en_stop(datos, apuntar)
+            if forzar:
+                return forzar
+    except Exception as ex:
+        apuntar({"evento": "Stop", "conv": str(datos.get("conversationId", ""))[:8], "error_atascos": str(ex)[:200]})
     conv = str(datos.get("conversationId", ""))
     ultimo_id, texto = respuestas_del_turno(transcript)
     n = lineas_de_codigo(texto)
     pedido = str(datos.get("lastUserInput") or "")
     if n <= MAX_LINEAS or RE_AUTORIZA.search(pedido):
         return (revisar_leccion(datos, texto) or revisar_bufer(datos, texto) or revisar_autonomia(datos)
-                or revisar_visual(datos) or revisar_compilado(datos) or revisar_verificacion(datos))
+                or revisar_visual(datos) or revisar_qa(datos) or revisar_qa_n2_en_curso(datos) or revisar_qa_n3(datos) or revisar_qa_n3_cierre(datos)
+                or revisar_produccion(datos) or revisar_compilado(datos) or revisar_verificacion(datos)
+                or _seguro(revisar_sesion, datos))
     estado = leer_estado()
     clave = f"{conv}:{ultimo_id}"
     if estado.get(clave):  # una sola correccion por mensaje del usuario (nunca un bucle)
@@ -1456,9 +3099,26 @@ def stop(datos: dict) -> dict:
     apuntar({"evento": "Stop", "conv": conv[:8], "lineas_codigo_chat": n, "decision": "continue"})
     return {"decision": "continue", "reason": (
         f"[HOOK NOVA] Has escrito unas {n} lineas de codigo en el chat desde la nube: eso incumple la ley 14 (el codigo va "
-        "en archivos, y mas de 150 lineas las pica Qwen por secciones). Ahora, en un mensaje corto: 1) dile al usuario que te has saltado la regla, "
-        "2) ofrecele lanzarlo con `<PYTHON> <NOVA_HOME>\\antigravity\\scripts\\nova_tarea.py \"<pedido>\" --carpeta <ruta>` "
-        "(pregunta la carpeta si no la sabes). NO vuelvas a pegar el codigo.")}
+        "en archivos, no en el chat). Ahora, en un mensaje corto: 1) dile al usuario que te has saltado la regla, "
+        "2) ofrecele escribirlo en sus archivos con edit_file/write_file (pregunta la carpeta si no la sabes). "
+        "NO vuelvas a pegar el codigo.")}
+
+
+STOP_LENTO_S, STOP_CASI_CORTADO_S = 1.0, 8.0  # hooks.json corta el Stop a los 10 s
+
+
+def _stop_medido(datos: dict, t0: float) -> dict:
+    """22/12 (P-20): apunta los Stop de mas de 1 s; a los 8 s deja rastro ANTES de que Antigravity lo corte."""
+    base = {"evento": "Stop", "conv": str(datos.get("conversationId", ""))[:8]}
+    reloj = threading.Timer(STOP_CASI_CORTADO_S, apuntar, [{**base, "decision": "stop_casi_cortado"}])
+    reloj.daemon = True
+    reloj.start()
+    try:
+        return stop(datos)
+    finally:
+        reloj.cancel()
+        if time.time() - t0 >= STOP_LENTO_S:
+            apuntar({**base, "decision": "stop_lento", "ms": round((time.time() - t0) * 1000)})
 
 
 def main() -> None:
@@ -1466,7 +3126,8 @@ def main() -> None:
     modo = sys.argv[1] if len(sys.argv) > 1 else ""
     try:
         datos = json.loads(sys.stdin.buffer.read().decode("utf-8-sig", errors="replace") or "{}")
-        salida = pre(datos) if modo == "pre" else stop(datos) if modo == "stop" else {}
+        # la llamada de prueba del Doctor solo comprueba que arranca: no gasta avisos ni cuenta como mensaje recibido
+        salida = {} if datos.get("conversationId") == "doctor" else pre(datos) if modo == "pre" else _stop_medido(datos, t0) if modo == "stop" else {}
     except Exception as ex:  # un hook roto nunca deja a Nova sin trabajar
         apuntar({"evento": modo, "error_hook": f"{ex.__class__.__name__}: {ex}", "ms": round((time.time() - t0) * 1000)})
         salida = {}

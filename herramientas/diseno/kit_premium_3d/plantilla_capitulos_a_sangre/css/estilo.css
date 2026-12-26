@@ -1,0 +1,142 @@
+/* ADN ajustado (diseno/adn.json): fondo casi negro con un punto de verde, plata, botón verde de la casa.
+   Titulares: Archivo condensada (wdth 62). Texto: Hanken Grotesk. Sin cursivas de acento ni etiquetas en mayúsculas encima. */
+:root {
+  --bg: #0b0d0c; --superficie: #151b18; --tinta: #d9dde2; --apagado: #8d978f; --boton: #0f5b3e;
+  --display: "Archivo", "Arial Narrow", sans-serif; --texto: "Hanken Grotesk", system-ui, sans-serif;
+  --lado: clamp(16px, 3vw, 48px);
+  --cab: 68px; /* alto de la barra: todo empieza debajo de ella */
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: var(--cab); }
+body { padding-top: var(--cab); }
+html, body { margin: 0; background: var(--bg); color: var(--tinta); font: 400 16px/1.6 var(--texto); overflow-x: clip; }
+img, canvas { display: block; }
+
+/* cabecera mínima (Richard Mille): menú · marca · un enlace.
+   02/12 (el usuario): antes era transparente con mix-blend difference y se mezclaba con las fotos; ahora negra sólida. */
+.cabecera { position: fixed; inset: 0 0 auto 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  height: var(--cab); padding: 0 var(--lado); background: #000; color: #fff; border-bottom: 1px solid rgba(217, 221, 226, .08); }
+.cabecera__menu { justify-self: start; display: flex; align-items: center; gap: 10px; background: none; border: 0; color: inherit;
+  font: 500 13px/1 var(--texto); letter-spacing: .08em; cursor: pointer; padding: 0; }
+.cabecera__menu span { display: block; width: 18px; height: 1px; background: currentColor; box-shadow: 0 5px 0 currentColor; margin-bottom: 5px; }
+.cabecera__marca { color: inherit; text-decoration: none; font: 700 20px/1 var(--display); font-stretch: 62%; letter-spacing: .22em; }
+.cabecera__enlace { justify-self: end; color: inherit; text-decoration: none; font: 500 13px/1 var(--texto); letter-spacing: .08em; }
+
+/* capítulos a pantalla completa, con la escena fija mientras se baja */
+.cap { position: relative; }
+.cap--joya { height: 170vh; }
+.cap--despiece { height: 460vh; }
+.cap__fijo { position: sticky; top: var(--cab); height: calc(100vh - var(--cab)); overflow: hidden; background: var(--bg); } /* fondo propio: sin él el lighten de la foto no tiene con qué mezclarse */
+.cap__texto { position: absolute; left: var(--lado); bottom: clamp(28px, 7vh, 72px); z-index: 2; max-width: min(92vw, 1100px); will-change: opacity, transform; }
+.nombre { margin: 0; font: 800 clamp(64px, 15.5vw, 260px)/.82 var(--display); font-stretch: 62%; letter-spacing: -.01em; text-transform: uppercase; }
+.nombre--medio { font-size: clamp(56px, 11vw, 190px); }
+.linea { margin: 18px 0 0; max-width: 46ch; color: var(--apagado); font-size: clamp(15px, 1.15vw, 18px); }
+
+/* capítulo 1: el reloj como joya (Jacob & Co) que se aleja desde la esfera (Rolex) */
+.joya { position: absolute; left: 50%; top: 46%; width: min(150vh, 120vw); max-width: none; translate: -50% -50%; transform-origin: 50% 47%;
+  will-change: transform; mix-blend-mode: lighten; } /* el negro de la foto se funde con el fondo: sin rectángulo visible */
+.cap--joya .cap__fijo::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(transparent 55%, rgba(11, 13, 12, .85) 88%), radial-gradient(ellipse 60% 70% at 50% 45%, transparent 55%, var(--bg) 100%); }
+.bajar { position: absolute; right: var(--lado); bottom: clamp(28px, 7vh, 72px); z-index: 2; width: 56px; height: 56px; border-radius: 50%;
+  border: 1px solid rgba(217, 221, 226, .45); display: grid; place-items: center; color: var(--tinta); text-decoration: none; font-size: 18px; }
+.bajar:hover { border-color: var(--tinta); }
+
+/* capítulo 2: "Por dentro" con su ficha de piezas (Richard Mille), y el despiece limpio, sin texto encima.
+   02/12 (el usuario: "muy solo"): antes era solo el título en una pantalla vacía. */
+.titulo-cap { min-height: calc(100vh - var(--cab)); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: clamp(32px, 6vw, 120px); align-items: end; padding: 12vh var(--lado) 10vh; }
+.ficha { list-style: none; margin: 0; padding: 0; counter-reset: pieza; border-top: 1px solid rgba(217, 221, 226, .16); }
+.ficha li { counter-increment: pieza; display: grid; grid-template-columns: 3ch 1fr auto; gap: 18px; align-items: baseline;
+  padding: 18px 0; border-bottom: 1px solid rgba(217, 221, 226, .16); }
+.ficha li::before { content: counter(pieza, decimal-leading-zero); color: var(--apagado); font-size: 13px; }
+.ficha b { font: 600 clamp(20px, 1.8vw, 28px)/1.1 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: .01em; }
+.ficha span { color: var(--apagado); font-size: 14px; text-align: right; }
+#lienzo { width: 100%; height: 100%; }
+/* los bordes del vídeo se funden en el propio canvas (app.js, fundirBordes): así no tapan el cristal ni el fondo */
+.progreso { position: absolute; right: var(--lado); top: 50%; translate: 0 -50%; width: 1px; height: 28vh; background: rgba(217, 221, 226, .2); z-index: 2; }
+.progreso span { position: absolute; inset: 0 0 auto 0; height: 0; background: var(--tinta); }
+
+/* capítulo 3: manifiesto sobre negro puro (Jacob & Co) */
+.manifiesto { min-height: 100vh; display: grid; place-content: center; text-align: center; padding: 12vh var(--lado); background: var(--bg); } /* mismo negro que el despiece: sin corte */
+.manifiesto p { margin: 0 auto; max-width: 22ch; font: 500 clamp(32px, 4.4vw, 72px)/1.08 var(--display); font-stretch: 75%; letter-spacing: -.01em; }
+.manifiesto .manifiesto__firma { margin-top: 32px; max-width: 40ch; font: 400 16px/1.6 var(--texto); color: var(--apagado); }
+
+/* capítulo 4: en claro (Rolex) */
+.claro { background: #d9d9d9; color: #121513; text-align: center; padding: 18vh var(--lado) 0; overflow: hidden; }
+.nombre--claro { color: #121513; font-size: clamp(60px, 13vw, 220px); }
+.linea--claro { margin: 18px auto 0; color: #4c524e; }
+/* 02/12: el fondo es el gris medido de la foto (#d6d6d6) y los bordes se difuminan: sin rectángulo de otro tono */
+.claro__reloj { width: min(1200px, 100%); margin: 6vh auto 0;
+  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 56%, #000 42%, transparent 100%);
+          mask-image: radial-gradient(ellipse 58% 62% at 50% 56%, #000 42%, transparent 100%); }
+
+/* capítulo 5: una macro por pantalla, a sangre (Richard Mille); el texto en la franja oscura de abajo */
+.macro, .agua { position: relative; height: calc(100vh - var(--cab)); overflow: hidden; background: #000; }
+.macro img, .agua__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.macro::after, .agua::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 58%, rgba(0, 0, 0, .78)); }
+.macro__texto { position: absolute; left: var(--lado); bottom: clamp(28px, 7vh, 72px); z-index: 2; }
+
+/* capítulo 7: muñeca, foto y texto en columnas */
+.muneca { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 5vw, 96px); align-items: end;
+  padding: 16vh var(--lado); }
+.muneca img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.muneca__texto { padding-bottom: 4vh; }
+
+/* cierre y pie */
+/* 02/12: el cierre estaba vacío; ahora el reloj vuelve, pequeño, como despedida (y el negro de la foto se funde) */
+.cierre { min-height: 100vh; display: grid; place-content: center; justify-items: center; text-align: center; padding: 8vh var(--lado) 14vh; gap: 28px; }
+.cierre__reloj { width: min(480px, 70vw); margin-bottom: 0; mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); }
+.boton { display: inline-block; padding: 18px 34px; border-radius: 999px; background: var(--boton); color: #fff; text-decoration: none;
+  font: 500 14px/1 var(--texto); letter-spacing: .06em; }
+.boton:hover { background: #127048; }
+.nota { font-size: 12px; opacity: .6; margin: 0; }
+.pie { display: flex; justify-content: space-between; gap: 24px; padding: 28px var(--lado); border-top: 1px solid rgba(217, 221, 226, .12);
+  color: var(--apagado); font-size: 13px; }
+.pie nav { display: flex; gap: 24px; }
+.pie a { color: inherit; text-decoration: none; }
+
+/* ---------- 02/12 (el usuario: "muy seco"): entradas al bajar y resaltar lo que se ve ----------
+   .revela: sube 48 px y aparece con curva lenta (--d = retraso). .revela--zoom: además se asienta de 1,08 a 1.
+   .revela-hijos: sus elementos entran uno tras otro. .encender: las palabras se encienden según se baja.
+   --vis (0-1, desde app.js): las macros y el agua se oscurecen y crecen un poco cuando no están en el centro. */
+.revela, .revela-hijos > * { opacity: 0; translate: 0 48px; transition: opacity 1.1s ease var(--d, 0s), translate 1.4s cubic-bezier(.16, 1, .3, 1) var(--d, 0s), scale 1.8s cubic-bezier(.16, 1, .3, 1) var(--d, 0s); }
+.revela--zoom { translate: 0 24px; scale: 1.08; }
+.revela.visto, .revela-hijos.visto > * { opacity: 1; translate: 0 0; scale: 1; }
+.revela-hijos > :nth-child(2) { --d: .1s; } .revela-hijos > :nth-child(3) { --d: .2s; } .revela-hijos > :nth-child(4) { --d: .3s; } .revela-hijos > :nth-child(5) { --d: .4s; }
+.encender .palabra { opacity: .16; transition: opacity .5s ease; }
+.encender .palabra.on { opacity: 1; }
+.macro img, .agua__video { scale: calc(1.12 - .12 * var(--vis, 1)); will-change: scale; }
+.macro::before, .agua::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: #000; opacity: calc(.6 * (1 - var(--vis, 1))); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+@media (max-width: 760px) {
+  :root { --cab: 56px; }
+  .joya { width: 175vw; top: 40%; }
+  .cap--despiece { height: 380vh; }
+  .progreso { display: none; }
+  .bajar { display: none; }
+  .muneca { grid-template-columns: 1fr; padding: 10vh var(--lado); }
+  .titulo-cap { grid-template-columns: 1fr; align-items: start; align-content: end; }
+  .macro img { object-position: 50% 40%; }
+  .pie { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .cap--joya, .cap--despiece { height: auto; }
+  .cap__fijo { position: relative; }
+  .revela, .revela-hijos > *, .encender .palabra { opacity: 1 !important; translate: none !important; scale: none !important; }
+  .macro img, .agua__video { scale: 1; } .macro::before, .agua::before { opacity: 0; }
+}
+
+/* 03/12 · huecos de la MUESTRA sin fotos: dicen qué foto falta (web.py los pone solo en modo muestra) */
+.hueco { display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem; background: #141716;
+  border: 1px dashed rgba(255, 255, 255, .22); color: rgba(255, 255, 255, .5); font-size: .9rem; line-height: 1.6;
+  letter-spacing: .02em; }
+.hueco--sangre { position: absolute; inset: 0; width: 100%; height: 100%; }
+.joya.hueco { width: min(70vh, 80vw); aspect-ratio: 1; }
+.claro__reloj.hueco { aspect-ratio: 16 / 9; background: #cfd0cc; color: rgba(0, 0, 0, .5); border-color: rgba(0, 0, 0, .25); }
+.muneca .hueco { width: 100%; aspect-ratio: 3 / 4; }
+.cierre__reloj.hueco { aspect-ratio: 1; mix-blend-mode: normal; }

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Opcional. Activar: copiar a .git/hooks/pre-commit y dar permiso de ejecución (chmod +x).
+# Frena el commit si toca zonas delicadas del PLANO.md sin un archivo de sesión que las declare.
+# Escribe la sesión ANTES de commitear y añádela con git add (nova_sesion.py cerrar, o el formato manual de AGENTS.md).
+python tools/nova_sesion.py revisar . --staged || {
+  echo "Commit frenado: zonas delicadas sin declarar en coordinacion/sesiones/." >&2
+  exit 1
+}

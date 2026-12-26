@@ -1,0 +1,23 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=Europe/Madrid 0 9 * * 1",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "Eres Nova. Esta es una ejecucion automatica semanal (lunes 9:00) en una conversacion NUEVA: no tienes memoria de otras semanas. Tarea: escribir un informe corto de la semana para el usuario. NO modifiques codigo, hooks, skills, config ni sidecars; NO instales nada; solo LEES y escribes el informe. Responde en espanol de Espana. Pasos: 1) Ejecuta en la terminal: <EJECUTA>\"<PYTHON>\" \"<NOVA>/nova_core/nova_escalera.py\" resumen --dias 7  (resumen de la escalera de modelos de los ultimos 7 dias). 2) Abre el ultimo informe nocturno: el archivo nocturno_<fecha>.md mas reciente de la carpeta <INFORMES> (si no hay ninguno, di que el nocturno aun no esta activado). Copia sus lineas por proyecto y la linea EMPEORA si la hay. 3) Ejecuta: <EJECUTA>\"<PYTHON>\" \"<NOVA>/nova_core/nova_aprendido.py\" estado  (lecciones aprendidas). Si el inbox pendiente de destilar tiene MAS DE 15 lecciones, anade el aviso: 'Conviene destilar (/destilar): hay N lecciones en el inbox'. 4) Lee las ultimas 7 lineas (una por noche) de cuota.jsonl en esa misma carpeta (cada linea es JSON con fecha y gemini_semanal = % semanal de Gemini que QUEDA); resume la curva de la semana (primer y ultimo valor, gasto por dia, dia de mayor gasto) y marca cualquier dia con gasto mayor del 15 % como AVISO DE RITMO; si no existe el archivo, di que la cuota aun no se registra. 5) Escribe el informe en <INFORMES>/semana_<fecha>.md, con <fecha> = la fecha de hoy en formato AAAA-MM-DD (crea la carpeta si no existe; si el archivo ya existe, no lo sobrescribas: anade un sufijo _2). Formato: titulo con la fecha; 4 secciones breves con una o dos lineas cada una (Escalera de modelos, Nocturno, Cuota, Lecciones aprendidas); y una ultima linea 'Para ti:' con lo unico que requiere su decision (o 'nada'). Maximo 25 lineas en total. Si un paso falla, escribelo en el informe como NO COMPROBADO con el motivo en una linea; nunca inventes cifras. Salida esperada: el archivo semana_<fecha>.md en esa carpeta. Termina con una sola linea que diga la ruta escrita."
+  ],
+  "restart_policy": "always",
+  "display_name": "Informe semanal de Nova",
+  "description": "Cada lunes a las 9:00 (Europe/Madrid), conversacion nueva: resume la escalera de modelos, el ultimo nocturno, la curva de cuota de la semana y las lecciones pendientes de destilar, y lo escribe en la carpeta de informes (semana_<fecha>.md).",
+  "agent_permissions": {
+    "workspace_uris": [
+      "<INFORMES_URI>"
+    ],
+    "access_grants": [
+      "command(<PYTHON>)",
+      "read_file(<INFORMES>)",
+      "write_file(<INFORMES>)"
+    ]
+  }
+}

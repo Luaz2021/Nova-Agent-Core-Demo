@@ -20,7 +20,7 @@ Se activa automáticamente cuando el usuario dice:
 
 ### Pilar 1: Metadatos y Social Cards (Open Graph / Twitter)
 En cada página (`<head>` en HTML o `metadata` en Next.js):
-1. **Title Tag:** Entre 50 y 60 caracteres. Fórmula: `[Palabra Clave Principal] | [Nombre de Marca]` (ej. `Alquiler Dúplex Miraflores | Bolívar 1209`).
+1. **Title Tag:** Entre 50 y 60 caracteres. Fórmula: `[Palabra Clave Principal] | [Nombre de Marca]` (ej. `Alquiler de barcos en Vigo | Náutica Ría`).
 2. **Meta Description:** Entre 130 y 155 caracteres con gancho persuasivo y llamada a la acción (CTA).
 3. **Canonical Tag:** `<link rel="canonical" href="https://dominio.com/pagina" />` para evitar duplicados.
 4. **Open Graph & Twitter Cards:** `og:title`, `og:description`, `og:image` (1200x630px) para que al compartir por WhatsApp o Instagram se vea una miniatura profesional.

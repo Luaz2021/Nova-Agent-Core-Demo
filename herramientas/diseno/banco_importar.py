@@ -5,7 +5,7 @@ Uso:
   python banco_importar.py foto  <archivo.webp|png|jpg> "<que es>" [--tema ...]
   python banco_importar.py galeria          (solo rehace la galeria)
 Los videos se guardan en banco_medios/videos/ (original) + version web ligera (H.264 sin audio) + poster.
-29/11 (Claude, el usuario: "dime donde descargar todo para usarlo como galeria para otras cosas")."""
+29/11 (el usuario: "dime donde descargar todo para usarlo como galeria para otras cosas")."""
 import html
 import json
 import shutil
@@ -39,7 +39,7 @@ def importar(tipo: str, archivo: Path, que: str, tema: str, licencia: str) -> di
         w, h = G.a_webp(archivo.read_bytes(), dst)
         extra, arch = {}, f"fotos/{fid}.webp"
     item = {"id": fid, "tipo": tipo, "archivo": arch, "ancho": w, "alto": h, "que": que, "prompt": que,
-            "temas": [t for t in [tema] if t], "etiquetas": G.etiquetas(f"{que} {tema}"), "origen": "Google Flow (generado por el autor)",
+            "temas": [t for t in [tema] if t], "etiquetas": G.etiquetas(f"{que} {tema}"), "origen": "Google Flow (generado por el usuario)",
             "licencia": licencia, "fecha": time.strftime("%Y-%m-%d %H:%M"), "usos": [], **extra}
     item["hash_origen"] = hash_archivo(archivo)
     item = G.registrar(item)
@@ -85,6 +85,6 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     op = lambda k, d: a[a.index(k) + 1] if k in a else d  # noqa: E731
     if a and a[0] in ("video", "foto"):
-        it = importar(a[0], Path(a[1]), a[2], op("--tema", ""), op("--licencia", "generado con la suscripcion Google AI Pro del autor"))
+        it = importar(a[0], Path(a[1]), a[2], op("--tema", ""), op("--licencia", "generado con la suscripcion Google AI Pro del usuario"))
         print(f"[banco] {it['id']} {it['archivo']}")
     print(f"[galeria] {galeria()}")

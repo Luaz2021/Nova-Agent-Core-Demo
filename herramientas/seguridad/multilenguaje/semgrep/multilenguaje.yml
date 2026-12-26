@@ -1,0 +1,184 @@
+# Reglas de Semgrep LOCALES (sin red, nada de p/...) del arnes multilenguaje de Nova.
+# Cada regla lleva metadata.regla = ID de las reglas propias (reglas_*.py), nivel 0-10 y grado (BLOQUEA/AVISA/NOTA).
+# Mismo ID que la regla propia equivalente: si ambas saltan en la misma linea el orquestador solo cuenta una.
+# Validar:  semgrep --validate --config multilenguaje.yml --metrics off
+# Probar:   semgrep --test --config multilenguaje.yml pruebas/      (archivos pruebas/multilenguaje.<ext> con ruleid:/ok:)
+rules:
+  # ------------------------------------------------------------------------------------------ Go
+  - id: nova-go-tls-insecure
+    languages: [go]
+    severity: ERROR
+    message: "InsecureSkipVerify: true desactiva la verificacion TLS: quitalo y confia en la CA del sistema o en una propia."
+    metadata: {regla: GO_TLS_INSEGURO, nivel: 6, grado: BLOQUEA}
+    pattern: "tls.Config{..., InsecureSkipVerify: true, ...}"
+
+  - id: nova-go-exec-shell
+    languages: [go]
+    severity: ERROR
+    message: "Shell -c con un comando que no es literal: pasa programa y argumentos por separado."
+    metadata: {regla: GO_EXEC_SHELL, nivel: 3, grado: BLOQUEA}
+    patterns:
+      - pattern-either:
+          - pattern: exec.Command("sh", "-c", $X)
+          - pattern: exec.Command("bash", "-c", $X)
+          - pattern: exec.CommandContext($CTX, "sh", "-c", $X)
+          - pattern: exec.CommandContext($CTX, "bash", "-c", $X)
+      - pattern-not: exec.Command("sh", "-c", "...")
+      - pattern-not: exec.Command("bash", "-c", "...")
+      - pattern-not: exec.CommandContext($CTX, "sh", "-c", "...")
+      - pattern-not: exec.CommandContext($CTX, "bash", "-c", "...")
+
+  - id: nova-go-sql-sprintf
+    languages: [go]
+    severity: ERROR
+    message: "SQL armado con fmt.Sprintf: usa parametros ($1, ?)."
+    metadata: {regla: GO_SQL_CONCATENADO, nivel: 2, grado: BLOQUEA}
+    pattern-either:
+      - pattern: $DB.Query(fmt.Sprintf(...), ...)
+      - pattern: $DB.QueryRow(fmt.Sprintf(...), ...)
+      - pattern: $DB.Exec(fmt.Sprintf(...), ...)
+
+  # ------------------------------------------------------------------------------------------ Java
+  - id: nova-java-sql-concat
+    languages: [java]
+    severity: ERROR
+    message: "SQL armado con +: usa PreparedStatement con parametros."
+    metadata: {regla: JAVA_SQL_CONCATENADO, nivel: 2, grado: BLOQUEA}
+    patterns:
+      - pattern-either:
+          - pattern: $S.executeQuery($A + $B)
+          - pattern: $S.executeUpdate($A + $B)
+          - pattern: $S.execute($A + $B)
+      - pattern-not: $S.executeQuery("..." + "...")
+      - pattern-not: $S.executeUpdate("..." + "...")
+      - pattern-not: $S.execute("..." + "...")
+
+  - id: nova-java-objectinputstream
+    languages: [java]
+    severity: WARNING
+    message: "ObjectInputStream deserializa objetos Java: usa JSON o filtra las clases permitidas (ObjectInputFilter)."
+    metadata: {regla: JAVA_DESERIALIZACION, nivel: 3, grado: AVISA}
+    pattern: new ObjectInputStream(...)
+
+  - id: nova-java-runtime-exec
+    languages: [java]
+    severity: ERROR
+    message: "Runtime.exec con un valor que no es literal: usa ProcessBuilder con lista fija de argumentos."
+    metadata: {regla: JAVA_EXEC, nivel: 3, grado: BLOQUEA}
+    patterns:
+      - pattern: Runtime.getRuntime().exec($X)
+      - pattern-not: Runtime.getRuntime().exec("...")
+
+  # ------------------------------------------------------------------------------------------ Kotlin
+  - id: nova-kotlin-runtime-exec
+    languages: [kotlin]
+    severity: ERROR
+    message: "Runtime.exec con un valor que no es literal: usa ProcessBuilder con lista fija de argumentos."
+    metadata: {regla: KOTLIN_EXEC, nivel: 3, grado: BLOQUEA}
+    patterns:
+      - pattern: Runtime.getRuntime().exec($X)
+      - pattern-not: Runtime.getRuntime().exec("...")
+
+  - id: nova-kotlin-objectinputstream
+    languages: [kotlin]
+    severity: WARNING
+    message: "ObjectInputStream deserializa objetos Java: usa JSON o filtra las clases permitidas."
+    metadata: {regla: KOTLIN_DESERIALIZACION, nivel: 3, grado: AVISA}
+    pattern: ObjectInputStream(...)
+
+  # ------------------------------------------------------------------------------------------ C#
+  - id: nova-cs-binaryformatter
+    languages: [csharp]
+    severity: ERROR
+    message: "BinaryFormatter es inseguro y esta obsoleto: usa System.Text.Json."
+    metadata: {regla: CS_BINARYFORMATTER, nivel: 3, grado: BLOQUEA}
+    pattern: new BinaryFormatter(...)
+
+  - id: nova-cs-sqlcommand-concat
+    languages: [csharp]
+    severity: ERROR
+    message: "SqlCommand con SQL armado con +: usa parametros (@nombre)."
+    metadata: {regla: CS_SQL_CONCATENADO, nivel: 2, grado: BLOQUEA}
+    patterns:
+      - pattern: new SqlCommand($A + $B, ...)
+      - pattern-not: new SqlCommand("..." + "...", ...)
+
+  - id: nova-cs-tls-callback
+    languages: [csharp]
+    severity: ERROR
+    message: "Se aceptan todos los certificados: quita el callback o valida de verdad."
+    metadata: {regla: CS_TLS_INSEGURO, nivel: 6, grado: BLOQUEA}
+    pattern-either:
+      - pattern: ServicePointManager.ServerCertificateValidationCallback += ($A, $B, $C, $D) => true
+      - pattern: ServicePointManager.ServerCertificateValidationCallback = ($A, $B, $C, $D) => true
+
+  # ------------------------------------------------------------------------------------------ Rust
+  - id: nova-rust-invalid-certs
+    languages: [rust]
+    severity: ERROR
+    message: "danger_accept_invalid_certs(true) desactiva la verificacion de certificados."
+    metadata: {regla: RUST_TLS_INSEGURO, nivel: 6, grado: BLOQUEA}
+    pattern: $B.danger_accept_invalid_certs(true)
+
+  - id: nova-rust-shell-command
+    languages: [rust]
+    severity: ERROR
+    message: "Command::new(\"sh\").arg(\"-c\") con un comando que no es literal: pasa los argumentos por separado."
+    metadata: {regla: RUST_EXEC_SHELL, nivel: 3, grado: BLOQUEA}
+    patterns:
+      - pattern-either:
+          - pattern: Command::new("sh").arg("-c").arg($X)
+          - pattern: Command::new("bash").arg("-c").arg($X)
+      - pattern-not: Command::new("sh").arg("-c").arg("...")
+      - pattern-not: Command::new("bash").arg("-c").arg("...")
+
+  # ------------------------------------------------------------------------------------------ JavaScript / TypeScript
+  - id: nova-js-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "eval con un valor que no es un literal fijo."
+    metadata: {regla: NODE_EVAL_DINAMICO, nivel: 3, grado: BLOQUEA}
+    patterns:
+      - pattern: eval($X)
+      - pattern-not: eval("...")
+
+  - id: nova-js-tls-off
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "rejectUnauthorized: false desactiva la verificacion TLS."
+    metadata: {regla: NODE_TLS_DESACTIVADO, nivel: 6, grado: BLOQUEA}
+    pattern: "{..., rejectUnauthorized: false, ...}"
+
+  - id: nova-js-electron-nodeintegration
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "nodeIntegration: true da a la pagina acceso a Node (un XSS pasa a ser ejecucion de codigo)."
+    metadata: {regla: ELECTRON_NODE_INTEGRATION, nivel: 3, grado: BLOQUEA}
+    pattern: "{..., nodeIntegration: true, ...}"
+
+  # ------------------------------------------------------------------------------------------ Python
+  - id: nova-py-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "subprocess con shell=True y un comando que no es literal: usa lista de argumentos sin shell."
+    metadata: {regla: PY_SUBPROCESS_SHELL, nivel: 3, grado: BLOQUEA}
+    patterns:
+      - pattern: subprocess.$F($CMD, ..., shell=True, ...)
+      - pattern-not: subprocess.$F("...", ..., shell=True, ...)
+
+  - id: nova-py-requests-verify-false
+    languages: [python]
+    severity: ERROR
+    message: "verify=False desactiva la verificacion TLS."
+    metadata: {regla: PY_TLS_DESACTIVADO, nivel: 6, grado: BLOQUEA}
+    pattern: requests.$F(..., verify=False, ...)
+
+  - id: nova-py-yaml-load
+    languages: [python]
+    severity: ERROR
+    message: "yaml.load sin SafeLoader puede ejecutar codigo: usa yaml.safe_load."
+    metadata: {regla: PY_PICKLE_INSEGURO, nivel: 3, grado: BLOQUEA}
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)

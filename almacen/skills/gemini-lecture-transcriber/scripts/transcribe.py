@@ -53,13 +53,20 @@ def clean_vtt(file_path):
             clean_lines.append(line)
     return " ".join(clean_lines)
 
+def carpeta_por_defecto():
+    """documentos_generados/transcripts de Nova: sirve igual en Windows, macOS y Linux."""
+    casa = os.environ.get("NOVA_HOME") or os.path.join(os.path.expanduser("~"), ".gemini")
+    return os.path.join(casa, "antigravity", "documentos_generados", "transcripts")
+
+
 if __name__ == '__main__':
     if len(sys.argv) < 2:
         print(json.dumps({"error": "No URL provided"}))
         sys.exit(1)
         
     url = sys.argv[1]
-    out_dir = sys.argv[2] if len(sys.argv) > 2 else "G:\\Mi unidad\\Antigravity\\transcripts"
+    out_dir = sys.argv[2] if len(sys.argv) > 2 else carpeta_por_defecto()
+    os.makedirs(out_dir, exist_ok=True)
     
     # 1. Intentar por YouTube Transcript API si es de YouTube
     yt_id = get_youtube_id(url)

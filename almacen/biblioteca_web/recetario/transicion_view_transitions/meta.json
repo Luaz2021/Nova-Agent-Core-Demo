@@ -1,0 +1,18 @@
+{
+ "id": "transicion_view_transitions",
+ "nombre": "Transición lista-detalle con View Transitions",
+ "que_cuenta": "La foto de una bebida viaja de la rejilla al detalle con view-transition-name, con historial, teclado y fallback GSAP Flip.",
+ "sectores": [
+  "cafetería/carta",
+  "cerámica y menaje",
+  "inmobiliaria",
+  "librería",
+  "moda"
+ ],
+ "coste_rendimiento": "bajo",
+ "dificultad": "media",
+ "necesita_webgl": false,
+ "recursos": "1 recorte con alfa por pieza",
+ "peso_kb": 156,
+ "origen": "codigo propio de Nova, sacado de sus webs de prueba"
+}

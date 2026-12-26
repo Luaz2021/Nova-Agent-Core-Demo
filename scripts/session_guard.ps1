@@ -4,7 +4,7 @@
     - Con Antigravity abierto mantiene vivos el Buffer Guardian, el Puente de adjuntos y Nova Voz (si esta).
     - Al abrir Antigravity: Nova Doctor en segundo plano y, si Nova Sync esta configurado, "sincroniza" (baja).
     - Mientras esta abierto: atiende los pedidos de sync de Nova (memory\pedir_sync.json), porque Antigravity no
-      deja a Nova escribir en la unidad de Google Drive. Solo ejecuta nova_sync.py con modos permitidos.
+      deja a Nova escribir en una unidad de red o de la nube. Solo ejecuta nova_sync.py con modos permitidos.
     - Al cerrar Antigravity: apaga los servicios y, si Nova Sync esta configurado, "sube los cambios".
     - v3.2: Nova Voz Live (si hay GEMINI_API_KEY) o la voz clasica, las dos con el MONITO FLOTANTE fuera de
       Antigravity. Al cerrar apaga tambien el monito y los paneles sidecar huerfanos.
@@ -121,6 +121,8 @@ while ($true) {
     $sinVentana = 0
     while ($sinVentana -lt 3) {   # 3 revisiones seguidas sin ventana (~9 s) = cerrado
         if (Test-AntigravityAbierto) { $sinVentana = 0 } else { $sinVentana++; Start-Sleep -Seconds 3; continue }
+        # 09/11: el puente de adjuntos va PRIMERO (si el usuario sube algo nada mas abrir, que ya este escuchando) y con el
+        # Python directo (el pythonw de WindowsApps es un lanzador intermedio y tarda mas en arrancar).
         if (Test-Path $puenteScript) {
             $runningPte = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^pythonw?(\.exe)?$' -and $_.CommandLine -like "*nova_puente_capturas.py*--daemon*" }
             if (-not $runningPte) {
@@ -129,8 +131,12 @@ while ($true) {
             }
         }
         if (Test-Path $bufferScript) {
+            # solo procesos de Python con el script en modo daemon (antes contaba cualquier proceso que nombrara el
+            # script, p. ej. una consola que lo mencionaba, y entonces no lo relanzaba: 08/11 el puente estuvo parado)
             $runningBuf = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^pythonw?(\.exe)?$' -and $_.CommandLine -like "*nova_buffer_guardian.py*--daemon*" }
             if (-not $runningBuf) {
+                # 09/11: con el atajo pythonw de WindowsApps NO arrancaba desde el guardian (hoy 4 de 8 conversaciones
+                # sin copia en memory\chat_logs). Python directo, como el puente de adjuntos.
                 $bufPyw = if ($vozPyw) { $vozPyw } else { $pywCmd }
                 Start-Process -FilePath $bufPyw -ArgumentList "`"$bufferScript`" --daemon" -WindowStyle Hidden
             }
@@ -166,10 +172,10 @@ while ($true) {
     if ($vozPyw -and (Test-Path $mcpScript)) {
         Start-Process -FilePath $vozPyw -ArgumentList "`"$mcpScript`" apagar" -WindowStyle Hidden -Wait
     }
-    # v3.3: revisor semanal (recoge la telemetria y escribe el informe si el ultimo tiene 7+ dias)
-    $revisorScript = "$scriptDir\nova_revisor.py"
-    if ($vozPyw -and (Test-Path $revisorScript)) {
-        Start-Process -FilePath $vozPyw -ArgumentList "`"$revisorScript`" --recolectar --si-toca" -WindowStyle Hidden -Wait
+    # v4: puente de contexto, revisor semanal (informe si el ultimo tiene 7+ dias) y copia de la ultima conversacion
+    $sesionScript = "$scriptDir\nova_sesion.py"
+    if ($vozPyw -and (Test-Path $sesionScript)) {
+        Start-Process -FilePath $vozPyw -ArgumentList "`"$sesionScript`" --guardar" -WindowStyle Hidden -Wait
     }
 
     # 5. "Sube los cambios" al cerrar (solo si Nova Sync esta configurado)

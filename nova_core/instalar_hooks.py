@@ -25,6 +25,7 @@ HOOKS = Path.home() / ".gemini" / "config" / "hooks.json"
 
 
 def _corta(p: str) -> str | None:
+    """Ruta corta 8.3 (solo Windows: la llama ruta_para_comando con os.name == "nt")."""
     try:
         import ctypes
 
@@ -61,7 +62,8 @@ def entradas_nova() -> dict:
                 {
                     "matcher": "*",
                     "hooks": [
-                        {"type": "command", "command": f"{py} {hook}", "timeout": 10}
+                        # 30 s: si el hook de herramientas se pasa de tiempo, Antigravity DEJA PASAR la orden
+                        {"type": "command", "command": f"{py} {hook}", "timeout": 30}
                     ],
                 }
             ],

@@ -1,0 +1,11 @@
+{
+  "id": "texto_letra_por_letra",
+  "nombre_es": "Texto letra por letra",
+  "nombre_en": "split text, per-letter stagger",
+  "categoria": "movimiento",
+  "que_es": "Cada letra de un titular entra por separado con un retardo muy corto, dando sensacion de maquina de escribir elegante.",
+  "como_se_reconoce": "En fotogramas seguidos cada letra aparece uno o dos fotogramas despues de la anterior; la palabra no entra de golpe.",
+  "como_se_hace": "Dividir el texto en span por caracter (el espacio como espacio no separable); variable --i = indice; animacion CSS con animation-delay: calc(var(--i) * 22ms). Opcional: overflow:hidden en la linea.",
+  "ejemplo": "Titular del cafe en el video Capa Zero (22 ms de stagger). Usar solo en titulares cortos.",
+  "recetario": null
+}

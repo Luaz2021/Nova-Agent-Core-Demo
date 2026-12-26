@@ -58,7 +58,16 @@ if not exist "!NOVA_NUEVO!\adapters\windows\install.ps1" (
     exit /b 1
 )
 REM Solo ahora, con la descarga completa, se reemplaza la version anterior (las notas viven en .gemini, no aqui)
-if exist "!NOVA_ROOT!" rmdir /s /q "!NOVA_ROOT!"
+REM La anterior se aparta (no se borra): instalaciones viejas enlazaban sus skills aqui y podia haber cambios tuyos
+if exist "!NOVA_ROOT!" (
+    if exist "!NOVA_ROOT!-anterior" rmdir /s /q "!NOVA_ROOT!-anterior"
+    move "!NOVA_ROOT!" "!NOVA_ROOT!-anterior" >nul
+)
+if exist "!NOVA_ROOT!" (
+    echo [ERROR] No se pudo apartar la carpeta !NOVA_ROOT! ^(cierra Antigravity y repite^).
+    pause
+    exit /b 1
+)
 move "!NOVA_NUEVO!" "!NOVA_ROOT!" >nul
 set "INSTALL_SCRIPT=!NOVA_ROOT!\adapters\windows\install.ps1"
 
@@ -66,7 +75,9 @@ set "INSTALL_SCRIPT=!NOVA_ROOT!\adapters\windows\install.ps1"
 echo.
 echo [INFO] Iniciando configuracion interactiva de Nova Agent...
 powershell -NoProfile -ExecutionPolicy Bypass -File "!INSTALL_SCRIPT!"
+set "RESULTADO=!errorlevel!"
 
 echo.
 echo Presiona cualquier tecla para salir...
 pause >nul
+exit /b !RESULTADO!

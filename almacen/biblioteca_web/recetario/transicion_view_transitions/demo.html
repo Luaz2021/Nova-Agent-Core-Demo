@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiosko Norte · Carta de bebidas</title>
+<link rel="icon" href="data:,">
+<!--
+  TÉCNICA: View Transitions API same-document (document.startViewTransition). PROGRAMADA DE CERO.
+  Lista de 5 piezas -> detalle: la imagen (view-transition-name: pieza) y su placa de color (placa) viajan de una vista a la otra;
+  el resto hace un fundido corto y el texto del detalle entra escalonado. Volver = la misma transición a la inversa.
+  Reglas que hacen que funcione:
+    1. Un nombre de transición solo puede estar en UN elemento a la vez: se pone en el elemento "viejo" antes de llamar a
+       startViewTransition y se mueve al "nuevo" dentro del callback (función cambia -> ponNombres).
+    2. Historial: history.pushState({id}) al abrir; popstate (atrás/adelante del navegador) hace la transición correspondiente.
+    3. Teclado: las piezas son <a href="?pieza=..."> reales (Enter), Esc vuelve, y el foco pasa al título del detalle y regresa a la pieza.
+  PARÁMETROS: variables CSS --dur (duración del viaje) y --curva (easing) en :root; PIEZAS (datos); en JS: FORZAR_FLIP (?novt=1) para probar el fallback.
+  Fallback sin API (Firefox <144, etc.): GSAP Flip (se carga solo si hace falta, cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js).
+  Si tampoco carga, corte limpio. Reduced motion (o ?rm=1): cambio instantáneo.
+  Para capturas: ?detalle=1 abre el detalle de la pieza 1 al cargar (?detalle=N, de 1 a 5).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#1C1B22;--menta:#BFE3C9;--naranja:#F26B38;--blanco:#FAFAF7;--dur:.85s;--curva:cubic-bezier(.76,0,.24,1);
+  --ancho:"Archivo",system-ui,sans-serif;--mono:"Fragment Mono",ui-monospace,monospace;--pad:clamp(18px,3vw,44px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--tinta);color:var(--blanco)}
+body{font:400 clamp(15px,1.05vw,17px)/1.5 var(--ancho);font-stretch:100%;overflow-x:clip;min-height:100svh}
+body[data-vista="detalle"]{background:var(--blanco);color:var(--tinta)}
+html:has(body[data-vista="detalle"]){background:var(--blanco)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:4px}
+.ancho{font-stretch:125%}
+.mono{font-family:var(--mono);font-size:.82em;letter-spacing:.02em}
+
+/* ---------- LISTA ---------- */
+.barra{display:flex;justify-content:space-between;align-items:baseline;padding:20px var(--pad);border-bottom:1px solid rgba(250,250,247,.18);font:400 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.barra b{font:900 18px var(--ancho);font-stretch:125%;letter-spacing:-.01em;text-transform:none}
+.barra b i{font-style:normal;color:var(--naranja)}
+.titular{padding:clamp(24px,3.4vw,56px) var(--pad) clamp(20px,2.6vw,40px);display:grid;grid-template-columns:repeat(12,1fr);gap:16px 0}
+.titular h1{grid-column:1/11;font:900 clamp(34px,5.2vw,92px)/.94 var(--ancho);font-stretch:125%;letter-spacing:-.04em;text-transform:uppercase}
+.titular h1 em{font-style:normal;color:var(--menta)}
+.titular p{grid-column:10/13;align-self:end;font:400 13px/1.5 var(--mono);opacity:.8;max-width:28ch}
+.rejilla{display:grid;grid-template-columns:repeat(5,1fr);margin:0 var(--pad);border-top:1px solid rgba(250,250,247,.18);list-style:none}
+.rejilla li{border-left:1px solid rgba(250,250,247,.18);padding:0 clamp(10px,1.2vw,20px) 24px;display:flex;flex-direction:column}
+.rejilla li:last-child{border-right:1px solid rgba(250,250,247,.18)}
+.rejilla li:nth-child(even){padding-top:clamp(24px,6vw,90px)}
+.item{display:flex;flex-direction:column;height:100%}
+.num{font:400 12px var(--mono);letter-spacing:.08em;color:var(--menta);padding:14px 0}
+.vis{position:relative;height:clamp(240px,40vh,400px);margin-top:auto}
+.placa{position:absolute;inset:auto 0 0 0;height:74%;background:var(--menta)}
+.vis img,.pieza-img{position:absolute;left:50%;bottom:5%;height:100%;width:auto;translate:-50% 0;filter:drop-shadow(0 18px 18px rgba(28,27,34,.35))}
+.item .nombre{margin-top:16px;font:800 clamp(17px,1.5vw,24px)/1.05 var(--ancho);font-stretch:125%;letter-spacing:-.02em;text-transform:uppercase;min-height:2.2em}
+.item .precio{margin-top:6px;color:var(--naranja);font:400 15px var(--mono)}
+.item:hover .placa{background:#d4eedb}
+.item:hover .vis img{translate:-50% -6px}
+.vis img{transition:translate .35s cubic-bezier(.2,.8,.2,1)}
+.pie{padding:28px var(--pad) 36px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:400 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+
+/* ---------- DETALLE ---------- */
+.d{min-height:100svh;display:grid;grid-template-columns:repeat(12,1fr);column-gap:0;padding:0 var(--pad)}
+.d .barra-d{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid rgba(28,27,34,.2)}
+.volver{font:400 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;display:inline-flex;gap:10px;align-items:center;padding:10px 0}
+.volver span{display:inline-block;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.volver:hover span{transform:translateX(-5px)}
+.d .cuenta{font:400 13px var(--mono);color:#6b6975}
+.d .texto{grid-column:1/7;padding:clamp(24px,4vw,64px) clamp(0px,3vw,48px) 40px 0;align-self:center}
+.d h1{font:900 clamp(40px,6vw,104px)/.92 var(--ancho);font-stretch:125%;letter-spacing:-.04em;text-transform:uppercase;outline:none}
+.d .desc{margin-top:22px;max-width:36ch;font-size:clamp(16px,1.25vw,20px)}
+.specs{margin-top:30px;border-top:1px solid var(--tinta);list-style:none;max-width:420px}
+.specs li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(28,27,34,.2);font:400 14px var(--mono)}
+.d .precio-d{margin-top:28px;font:900 clamp(34px,4vw,64px)/1 var(--ancho);font-stretch:125%;letter-spacing:-.03em;color:#C9441A}
+.d .precio-d small{font:400 13px var(--mono);color:#6b6975;margin-left:10px;letter-spacing:0}
+.d .escena{grid-column:7/13;position:relative;margin:clamp(16px,3vw,40px) 0;min-height:70svh}
+.d .escena .placa{inset:0;height:auto;background:var(--menta)}
+.d .escena .pieza-img{bottom:4%;height:106%}
+.ent{animation:ent .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 380ms)}
+@keyframes ent{from{opacity:0;transform:translateY(22px)}}
+body[data-ir="atras"] .ent{animation:none}
+
+/* ---------- VIEW TRANSITIONS ---------- */
+::view-transition-group(pieza),::view-transition-group(placa){animation-duration:var(--dur);animation-timing-function:var(--curva)}
+::view-transition-old(pieza),::view-transition-new(pieza){height:100%;width:100%;object-fit:contain;animation-duration:var(--dur)}
+::view-transition-old(placa),::view-transition-new(placa){height:100%;width:100%;object-fit:fill;animation:none;mix-blend-mode:normal}
+::view-transition-old(root){animation:fuera .25s ease both}
+::view-transition-new(root){animation:dentro .45s .2s ease both}
+@keyframes fuera{to{opacity:0}}
+@keyframes dentro{from{opacity:0}}
+
+@media (max-width:760px){
+  .titular h1{grid-column:1/-1}.titular p{grid-column:1/-1}
+  .rejilla{grid-template-columns:1fr;margin:0}
+  .rejilla li{border:0;border-top:1px solid rgba(250,250,247,.18);padding:0 var(--pad);display:block}
+  .rejilla li:last-child{border:0;border-top:1px solid rgba(250,250,247,.18)}
+  .rejilla li:nth-child(even){padding-top:0}
+  .item{display:grid;grid-template-columns:34% 1fr;column-gap:18px;align-items:center;padding:14px 0}
+  .num{grid-column:2;grid-row:1;padding:0}
+  .vis{grid-column:1;grid-row:1/4;height:170px;margin:0}
+  .item .nombre{grid-column:2;grid-row:2;min-height:0;font-size:19px;margin-top:4px}
+  .item .precio{grid-column:2;grid-row:3}
+  .d{display:block}
+  .d .escena{min-height:0;height:46svh;margin:16px 0 0}
+  .d .texto{padding:24px 0 40px}
+}
+@media (prefers-reduced-motion:reduce){.ent{animation:none}.vis img{transition:none}}
+</style>
+</head>
+<body data-vista="lista">
+<main id="app">
+  <section id="lista" aria-labelledby="t-lista">
+    <div class="barra"><b>Kiosko <i>Norte</i></b><span>Carta de bebidas · 5 piezas</span></div>
+    <div class="titular"><h1 id="t-lista">Cinco bebidas. <em>Sin carta de veinte páginas.</em></h1>
+      <p>Abierto de 7:30 a 20:00. Pides en la ventanilla y te la damos por el lado de la sombra.</p></div>
+    <ol class="rejilla" id="rejilla"></ol>
+    <div class="pie"><span>Paseo de los Plátanos, s/n · Gijón</span><span>Efectivo o tarjeta</span></div>
+  </section>
+  <section id="detalle" hidden></section>
+</main>
+
+<script>
+const PIEZAS = [
+  { id: "latte-caramelo", n: "Latte de caramelo frío", p: "4,40 €", img: "assets/latte_caramelo_frio.webp",
+    d: "Doble espresso sobre leche fría y un hilo de caramelo que baja despacio por el vaso.",
+    s: [["Espresso", "36 g"], ["Leche", "180 ml"], ["Caramelo", "15 g"], ["Energía", "250 kcal"]] },
+  { id: "matcha-frio", n: "Matcha frío", p: "4,60 €", img: "assets/matcha_frio.webp",
+    d: "Matcha de Uji batido a mano con leche de avena y mucho hielo. Se separa: remuévelo.",
+    s: [["Matcha", "3 g"], ["Avena", "200 ml"], ["Hielo", "6 cubos"], ["Energía", "190 kcal"]] },
+  { id: "cold-brew", n: "Cold brew con nata", p: "4,20 €", img: "assets/cold_brew_nata.webp",
+    d: "Veinte horas en frío, sin prisa. La nata se queda arriba un rato y luego se funde.",
+    s: [["Infusión", "20 h"], ["Café", "70 g / l"], ["Nata", "30 ml"], ["Energía", "110 kcal"]] },
+  { id: "frappe-moca", n: "Frappé de moca", p: "4,90 €", img: "assets/frappe.webp",
+    d: "Café, cacao negro, hielo picado y nata. La bebida de agosto, tres meses antes.",
+    s: [["Cacao", "20 g"], ["Café", "40 ml"], ["Hielo", "180 g"], ["Energía", "410 kcal"]] },
+  { id: "latte", n: "Latte de siempre", p: "3,30 €", img: "assets/latte_caliente.webp",
+    d: "Doble espresso y leche vaporizada a 62 grados. La del primero de la mañana.",
+    s: [["Espresso", "36 g"], ["Leche", "220 ml"], ["Temperatura", "62 °C"], ["Energía", "180 kcal"]] }
+];
+const $ = (s, r = document) => r.querySelector(s);
+const rm = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]rm=1/.test(location.search);
+const FORZAR_FLIP = /[?&]novt=1/.test(location.search);
+const hayVT = !!document.startViewTransition && !FORZAR_FLIP;
+const lista = $("#lista"), det = $("#detalle"), rejilla = $("#rejilla");
+let actual = null, scrollLista = 0;
+const por = (id) => PIEZAS.find((p) => p.id === id);
+const num = (i) => String(i + 1).padStart(2, "0");
+
+// ---- vista de lista (se pinta una sola vez) ----
+rejilla.innerHTML = PIEZAS.map((p, i) => `<li><a class="item" href="?pieza=${p.id}" data-id="${p.id}" aria-label="${p.n}, ${p.p}. Ver detalle">
+  <span class="num">${num(i)}</span>
+  <div class="vis"><div class="placa"></div><img src="${p.img}" alt="" width="400" height="700"></div>
+  <span class="nombre">${p.n}</span><span class="precio">${p.p}</span></a></li>`).join("");
+
+// ---- vista de detalle ----
+function pintaDetalle(p) {
+  const i = PIEZAS.indexOf(p);
+  det.innerHTML = `<div class="d">
+    <div class="barra-d"><button class="volver" id="volver" type="button"><span aria-hidden="true">←</span> Volver a la carta</button><span class="cuenta">${num(i)} / ${num(PIEZAS.length - 1)}</span></div>
+    <div class="texto">
+      <h1 id="t-det" tabindex="-1" class="ent" style="--i:0">${p.n}</h1>
+      <p class="desc ent" style="--i:1">${p.d}</p>
+      <ul class="specs">${p.s.map((r, k) => `<li class="ent" style="--i:${2 + k}"><span>${r[0]}</span><span>${r[1]}</span></li>`).join("")}</ul>
+      <p class="precio-d ent" style="--i:6">${p.p}<small>IVA incluido</small></p>
+    </div>
+    <div class="escena"><div class="placa" data-flip-id="placa"></div><img class="pieza-img" data-flip-id="pieza" src="${p.img}" alt="${p.n}" width="400" height="700"></div>
+  </div>`;
+  $("#volver").addEventListener("click", volver);
+}
+
+// ---- nombres de transición: solo uno de cada a la vez ----
+function quitaNombres() {
+  document.querySelectorAll("[style*='view-transition-name']").forEach((e) => (e.style.viewTransitionName = ""));
+}
+function elementos(id) {                         // imagen y placa de una pieza, en la vista que esté visible
+  if (!id) return [];
+  if (actual === id && !det.hidden) return [$(".pieza-img", det), $(".placa", det)];
+  const it = $(`[data-id="${id}"]`, lista);
+  return [$("img", it), $(".placa", it)];
+}
+function ponNombres([img, placa]) {
+  if (!img) return;
+  img.style.viewTransitionName = "pieza"; placa.style.viewTransitionName = "placa";
+  img.dataset.flipId = "pieza"; placa.dataset.flipId = "placa";
+}
+
+// ---- el cambio de DOM (se llama dentro de la transición) ----
+function aplica(id, previo) {
+  if (id) { const p = por(id); pintaDetalle(p); lista.hidden = true; det.hidden = false; document.body.dataset.vista = "detalle"; document.title = p.n + " · Kiosko Norte"; }
+  else { det.hidden = true; det.innerHTML = ""; lista.hidden = false; document.body.dataset.vista = "lista"; document.title = "Kiosko Norte · Carta de bebidas"; }
+  actual = id;
+  scrollTo(0, id ? 0 : scrollLista);
+}
+function foco(id, previo) {
+  if (id) $("#t-det")?.focus({ preventScroll: true });
+  else if (previo) $(`[data-id="${previo}"]`, lista)?.focus({ preventScroll: true });
+}
+
+async function cargaFlip() {
+  const carga = (src) => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.append(s); });
+  if (!window.gsap) await carga("https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js");
+  if (!window.Flip) await carga("https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js");
+  gsap.registerPlugin(Flip);
+}
+
+async function ir(id, modo = "push") {
+  if (id === actual) return;
+  const previo = actual;
+  if (!previo) scrollLista = scrollY;
+  document.body.dataset.ir = id ? "adelante" : "atras";
+  if (modo === "push") history.pushState({ id, desdeLista: true }, "", id ? `?pieza=${id}` : location.pathname);
+  if (modo === "replace") history.replaceState({ id }, "", id ? `?pieza=${id}` : location.pathname);
+
+  const viejo = elementos(previo || id);          // al abrir: la pieza de la lista; al volver: la del detalle
+  const termina = () => { quitaNombres(); foco(id, previo); };
+
+  if (rm) { aplica(id, previo); termina(); return; }
+
+  if (hayVT) {
+    ponNombres(viejo);
+    const t = document.startViewTransition(() => {
+      quitaNombres(); aplica(id, previo);
+      ponNombres(elementos(id || previo));        // el elemento nuevo recoge el nombre
+    });
+    t.finished.finally(termina);
+    return;
+  }
+
+  // Fallback: GSAP Flip, y si no carga, corte limpio
+  try {
+    await cargaFlip();
+    ponNombres(viejo);
+    const estado = Flip.getState(viejo);
+    aplica(id, previo);
+    const nuevo = elementos(id || previo); ponNombres(nuevo);
+    Flip.from(estado, { targets: nuevo, duration: 0.8, ease: "power3.inOut", scale: true, onComplete: termina });
+  } catch (e) { aplica(id, previo); termina(); }
+}
+
+function volver() {
+  if (history.state && history.state.desdeLista) history.back();
+  else ir(null, "replace");
+}
+
+// ---- eventos ----
+rejilla.addEventListener("click", (e) => {
+  const a = e.target.closest("a.item"); if (!a) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault(); ir(a.dataset.id, "push");
+});
+addEventListener("popstate", (e) => ir((e.state && e.state.id) || idDeURL(), "pop"));
+addEventListener("keydown", (e) => { if (e.key === "Escape" && actual) volver(); });
+
+function idDeURL() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("pieza") && por(q.get("pieza"))) return q.get("pieza");
+  const n = parseInt(q.get("detalle"), 10);
+  return n >= 1 && n <= PIEZAS.length ? PIEZAS[n - 1].id : null;
+}
+// carga directa (?pieza=... o ?detalle=N): sin transición, y el historial queda en la lista si se vuelve
+const inicial = idDeURL();
+if (inicial) { aplica(inicial, null); history.replaceState({ id: inicial }, "", location.href); }
+else history.replaceState({ id: null }, "", location.href);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Guardia del repo (plantilla). Activar: copiar a .github/workflows/guardia-nova.yml, quitar .plantilla,
+# copiar nova_sesion.py a tools/nova_sesion.py y rellenar {{COMANDO_TESTS}} / la instalación.
+name: guardia-nova
+on:
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  guardia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # necesario para comparar con la rama base
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Instala aquí lo que necesiten los tests del proyecto (pip install -r requirements.txt, npm ci, mvn...)
+      - name: Tests del proyecto
+        run: {{COMANDO_TESTS}}
+      - name: Zonas delicadas sin declarar en una sesión
+        run: python tools/nova_sesion.py revisar . --base origin/${{ github.base_ref }}

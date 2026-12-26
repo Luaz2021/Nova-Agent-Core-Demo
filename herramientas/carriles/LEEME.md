@@ -1,4 +1,4 @@
-# Carriles por tema (20/11/2026, Claude)
+# Carriles por tema (20/11/2026)
 
 **Para qué:** que Nova (Hydrogen) use las skills correctas SOLA, sin que el usuario le diga cuáles. El código decide, Nova ejecuta.
 

@@ -1,0 +1,8 @@
+# Plantilla. Activar: copiar a .github/CODEOWNERS (sin .plantilla) y cambiar el usuario.
+# Con "Require review from Code Owners" en la rama principal, estos cambios no se fusionan sin su OK.
+# Mismas rutas que las `delicada:` del bloque nova-zonas de PLANO.md.
+/PLANO.md                    @{{TU_USUARIO}}
+/tests/                      @{{TU_USUARIO}}
+/tools/nova_sesion.py        @{{TU_USUARIO}}
+/.github/                    @{{TU_USUARIO}}
+/{{src/zona-delicada}}/      @{{TU_USUARIO}}

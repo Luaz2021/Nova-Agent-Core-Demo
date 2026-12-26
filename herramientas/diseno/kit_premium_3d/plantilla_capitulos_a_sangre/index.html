@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abisal 41 · Velamar</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..800&family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=13">
+</head>
+<body data-fotogramas="188">
+<header class="cabecera">
+  <button class="cabecera__menu" type="button" aria-label="Abrir menú"><span></span>Menú</button>
+  <a class="cabecera__marca" href="#portada">VELAMAR</a>
+  <a class="cabecera__enlace" href="#cierre">Encuéntralo</a>
+</header>
+
+<main>
+  <!-- Capítulo 1 · el producto como joya: empieza en el detalle y se aleja al bajar -->
+  <section class="cap cap--joya" id="portada">
+    <div class="cap__fijo">
+      <img class="joya" id="joya" src="medios/montado_1.webp" alt="Reloj de buceo de acero con bisel negro, de frente sobre fondo negro">
+      <div class="cap__texto">
+        <h1 class="nombre">Abisal 41</h1>
+        <p class="linea">Automático, 41 mm. Hermético hasta 200 metros.</p>
+      </div>
+      <a class="bajar" href="#despiece" aria-label="Bajar al siguiente capítulo"><span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+
+  <!-- Capítulo 2 · el título va en SU pantalla (nada de letra encima del despiece) -->
+  <section class="titulo-cap" id="despiece">
+    <div class="revela">
+      <h2 class="nombre nombre--medio">Por dentro</h2>
+      <p class="linea">Baja despacio: el reloj se abre pieza a pieza, en el orden en que se monta al revés.</p>
+    </div>
+    <ol class="ficha revela-hijos">
+      <li><b>Cristal</b><span>Zafiro, antirreflejo</span></li>
+      <li><b>Bisel</b><span>Cerámica, 120 muescas</span></li>
+      <li><b>Agujas y esfera</b><span>Pintura luminiscente</span></li>
+      <li><b>Calibre</b><span>Automático, 60 h de reserva</span></li>
+      <li><b>Caja y fondo</b><span>Acero 316L, roscado</span></li>
+    </ol>
+  </section>
+  <!-- el despiece, limpio: solo el producto y una línea de progreso fina -->
+  <section class="cap cap--despiece">
+    <div class="cap__fijo">
+      <canvas id="lienzo" aria-label="El producto se desmonta pieza a pieza al bajar"></canvas>
+      <div class="progreso" aria-hidden="true"><span id="progreso"></span></div>
+    </div>
+  </section>
+
+  <!-- Capítulo 3 · manifiesto sobre negro puro: solo texto -->
+  <section class="manifiesto">
+    <p class="encender">Un reloj de buceo no se diseña para gustar.<br>Se diseña para volver a la superficie.</p>
+    <p class="manifiesto__firma revela">Con un solo encargo: que el agua se quede fuera.</p>
+  </section>
+
+  <!-- Capítulo 4 · en claro: rompe el negro a mitad de la página -->
+  <section class="claro" id="acero">
+    <h2 class="nombre nombre--claro revela">Acero 316L</h2>
+    <p class="linea linea--claro revela" style="--d:.15s">El acero que resiste la sal, el golpe y los años. Pulido a mano, cepillado a mano.</p>
+    <img class="claro__reloj revela revela--zoom" style="--d:.25s" src="medios/estudio_claro.webp" alt="El reloj de acero con el brazalete abierto, sobre fondo gris claro de estudio" loading="lazy">
+  </section>
+
+  <!-- Capítulo 5 · detalles: una macro por pantalla, a sangre -->
+  <section class="macro">
+    <img src="medios/macro_1.webp" alt="Bisel cerámico negro en macro" loading="lazy">
+    <div class="macro__texto revela"><h2 class="nombre nombre--medio">Bisel cerámico</h2><p class="linea">Cerámica de 120 muescas. Gira en un solo sentido.</p></div>
+  </section>
+  <section class="macro">
+    <img src="medios/macro_2.webp" alt="Esfera luminiscente brillando en la oscuridad" loading="lazy">
+    <div class="macro__texto revela"><h2 class="nombre nombre--medio">Esfera luminiscente</h2><p class="linea">Luz propia hasta ocho horas a oscuras.</p></div>
+  </section>
+  <section class="macro">
+    <img src="medios/macro_3.webp" alt="Corona roscada con sus protectores en macro" loading="lazy">
+    <div class="macro__texto revela"><h2 class="nombre nombre--medio">Corona roscada</h2><p class="linea">Triple junta en la corona. El mar no entra.</p></div>
+  </section>
+
+  <!-- ambiente -->
+  <section class="agua" id="agua">
+    <video class="agua__video" src="medios/video_agua_1.mp4" poster="medios/montado_1.webp" muted loop playsinline preload="none"></video>
+    <div class="macro__texto revela"><h2 class="nombre">200 metros</h2><p class="linea">Hermético hasta 200 metros. Cada caja se prueba bajo presión antes de salir.</p></div>
+  </section>
+
+  <!-- Capítulo 7 · en uso: foto a un lado, texto al otro (sin pisarse) -->
+  <section class="muneca">
+    <img class="revela revela--zoom" src="medios/muneca_1.webp" alt="El reloj en la muñeca, apoyada en la borda de un velero al atardecer" loading="lazy">
+    <div class="muneca__texto revela" style="--d:.2s">
+      <h2 class="nombre nombre--medio">Para quien venga después</h2>
+      <p class="linea">No se compra para uno. Se guarda, se usa cada día y se hereda.</p>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="cierre" id="cierre">
+    <img class="cierre__reloj revela revela--zoom" src="medios/montado_1.webp" alt="" loading="lazy">
+    <h2 class="nombre nombre--medio revela" style="--d:.1s">Encuentra el tuyo</h2>
+    <a class="boton revela" style="--d:.25s" href="#">Pedir cita en la tienda</a>
+    <p class="nota">Página de muestra. No es una web oficial.</p>
+  </section>
+</main>
+<footer class="pie">
+  <span>Abisal 41 · Velamar</span>
+  <nav><a href="#portada">Arriba</a><a href="#despiece">Por dentro</a><a href="#agua">200 metros</a></nav>
+</footer>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/app.js?v=7"></script>
+</body>
+</html>

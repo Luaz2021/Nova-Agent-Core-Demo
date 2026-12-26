@@ -1,0 +1,28 @@
+# ESTADO · {{NOMBRE_PROYECTO}}
+
+> Para IAs. Foto de cómo está el proyecto AHORA. Se actualiza al cerrar cada fase (`nova_sesion.py fase`) o a mano.
+> Regla: nunca escribir "pasa" sin la fecha, el comando y el número real de tests.
+
+Última actualización: {{AAAA-MM-DD}}
+
+## Fases
+<!-- [x] hecha · [~] en curso · [ ] pendiente. La herramienta lee estas líneas. -->
+- [ ] F1 {{nombre}}
+- [ ] F2 {{nombre}}
+
+## Qué está construido
+- {{pieza}}: {{qué funciona}} (probado: {{fecha}})
+
+## Qué falta
+- {{pieza o tarea}}
+
+## Tests (con fecha y número real)
+| Fecha | Comando | Resultado real |
+|---|---|---|
+| {{AAAA-MM-DD}} | `{{comando}}` | {{p. ej. 42 passed, 0 failed}} |
+
+## A medias (no confiar en ello todavía)
+- {{qué está empezado y en qué punto se quedó}}
+
+## Resumen de sesiones archivadas
+<!-- `nova_sesion.py fase --nombre "..."` añade aquí un bloque por fase, con su commit-fase. -->

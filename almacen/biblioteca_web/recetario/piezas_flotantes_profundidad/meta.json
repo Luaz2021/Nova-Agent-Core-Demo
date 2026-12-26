@@ -1,0 +1,16 @@
+{
+ "id": "piezas_flotantes_profundidad",
+ "nombre": "Piezas flotantes con profundidad, ratón y montaje por scroll",
+ "que_cuenta": "El producto en el centro y sus piezas recortadas alrededor en 3 planos de profundidad (CSS 3D); parallax con el ratón con inercia y, al bajar, las piezas se juntan hasta montar el producto.",
+ "sectores": [
+  "confitería / chocolatería",
+  "cosmética o perfumería (frasco + ingredientes)",
+  "cafetería (taza + granos y leche)"
+ ],
+ "coste_rendimiento": "bajo",
+ "dificultad": "media",
+ "necesita_webgl": false,
+ "recursos": "Producto principal y 5-9 piezas sueltas recortadas con alfa, con su posición en % sobre un marco 16:9",
+ "peso_kb": 113,
+ "origen": "codigo propio de Nova, sacado de sus webs de prueba"
+}

@@ -15,11 +15,16 @@ import datetime
 import argparse
 
 def _resolve_log_path():
-    # Memoria siempre en local (~/.gemini/antigravity/memory).
-    local_mem = os.path.expanduser(os.path.join("~", ".gemini", "antigravity", "memory"))
-    os.makedirs(local_mem, exist_ok=True)
-    os.makedirs(os.path.join(local_mem, "registros"), exist_ok=True)
-    return os.path.join(local_mem, "registros", "token_cost_log.jsonl")
+    # Registros por equipo: los resuelve nova_rutas; plan B: la carpeta local de siempre
+    try:
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import nova_rutas
+        reg = str(nova_rutas.registros_dir(crear=True))
+    except Exception:
+        reg = os.path.expanduser(os.path.join("~", ".gemini", "antigravity", "memory", "registros"))
+        os.makedirs(reg, exist_ok=True)
+    return os.path.join(reg, "token_cost_log.jsonl")
 
 LOG_PATH = _resolve_log_path()
 BRAIN_DIR = os.path.expanduser(os.path.join("~", ".gemini", "antigravity", "brain"))

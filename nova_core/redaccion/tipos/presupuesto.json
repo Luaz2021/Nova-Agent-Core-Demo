@@ -3,9 +3,11 @@
   "descripcion": "Presupuesto o cotización que emites tú a un cliente. Sin IA: datos del guion y cuentas calculadas por el código.",
   "clase": "datos",
   "formatos": ["pdf", "docx", "xlsx"],
+  "exige_dado": true,
   "obligatorio": ["emisor.nombre", "emisor.documento", "cliente.nombre", "numero", "fecha", "asunto", "partidas"],
   "ejemplo": {
     "tipo": "presupuesto",
+    "dado": "Aquí van las palabras del usuario tal cual (o una lista con ellas y las rutas de sus archivos).",
     "numero": "P-2026-001",
     "fecha": "10/11/2026",
     "validez_dias": 15,

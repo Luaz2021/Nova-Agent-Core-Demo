@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Luaz2021/Nova-Agent-Core-Demo/releases/latest"><img src="https://img.shields.io/badge/versión-3.4.4-7c3aed?style=for-the-badge&logo=github&logoColor=white" alt="Versión 3.4.4"></a>
+  <a href="https://github.com/Luaz2021/Nova-Agent-Core-Demo/releases/latest"><img src="https://img.shields.io/badge/versión-4.0-7c3aed?style=for-the-badge&logo=github&logoColor=white" alt="Versión 4.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-0ea5e9?style=for-the-badge" alt="Licencia MIT"></a>
   <a href="#-qué-funciona-en-cada-sistema"><img src="https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-22c55e?style=for-the-badge&logo=windowsterminal&logoColor=white" alt="Windows, macOS y Linux"></a>
   <a href="https://antigravity.google"><img src="https://img.shields.io/badge/Google%20Antigravity-f97316?style=for-the-badge&logo=google&logoColor=white" alt="Google Antigravity"></a>
-  <a href="#-skills"><img src="https://img.shields.io/badge/skills-171-a855f7?style=for-the-badge" alt="171 skills"></a>
+  <a href="#-skills"><img src="https://img.shields.io/badge/skills-192-a855f7?style=for-the-badge" alt="192 skills"></a>
   <a href="#-seguridad"><img src="https://img.shields.io/badge/hook-blindado-ef4444?style=for-the-badge&logo=shieldsdotio&logoColor=white" alt="Hook blindado"></a>
 </p>
 
@@ -34,10 +34,12 @@
 | 🛡️ | Que no borre ni rompa lo que no debe | Hooks locales que bloquean o preguntan ante lo peligroso, en todos los modos |
 | 🎨 | Webs con personalidad, no con "cara de IA" | Cerebro de diseño: entrevista, ADN de marca, composición y detector de "cara de IA" |
 | 🏗️ | Proyectos grandes sin perder el hilo | Nova Director: planos con los modelos fuertes y obra por fases verificadas |
+| 👥 | Un equipo, no una IA que lo hace todo | **Orquestador propio:** cada subagente recibe una pieza concreta, con sus skills, y los hooks comprueban que las lee |
+| ✅ | Que "listo" signifique listo | QA por niveles: pruebas, recorrido como un cliente, accesibilidad, carga y móvil |
 | 📄 | Documentos formales | Motor de redacción: presupuestos, informes, APA 7, tesis, Word, PDF y Excel |
 | 💼 | Trabajo para clientes o empresa | Organización profesional: specs, ADR, despliegue, costes, incidentes y freno de rama |
 | 🔑 | Configurar claves sin miedo | Una ventana que comprueba cada clave antes de guardarla, solo en tu equipo |
-| 🔁 | La misma Nova en varios equipos | Nova Sync por tu propio Google Drive |
+| 🔁 | La misma Nova en varios equipos | Nova Sync con un repositorio **privado y tuyo** de GitHub |
 
 ## 💬 Así se trabaja con Nova
 
@@ -51,6 +53,9 @@ Nova  › 💼 Monto el proyecto profesional: AGENTS.md, specs, ADR, fechas en T
 
 Tú    › Nova, quiero cambiar mi clave de Groq
 Nova  › 🔑 Te abro la ventana de claves: la compruebas y la guardas tú. Yo nunca veo el valor.
+
+Tú    › Nova, configura el sync
+Nova  › 🔁 ¿Te guío paso a paso o lo hago yo? Creo un repositorio privado tuyo; claves y proyectos no se suben nunca.
 
 Tú    › Nova, revísate
 Nova  › 🩺 Nova Doctor: todo OK (sin librerías de voz: hablo con la voz del sistema).
@@ -69,6 +74,7 @@ flowchart TD
     H -->|permitido| D{¿Qué hay que hacer?}
     D --> W[🎨 Diseño y clonador]
     D --> P[🏗️ Nova Director]
+    D --> C2[👥 Cuadrilla<br>arquitecto · programador · tester · revisor · lector]
     D --> R[📄 Redacción formal]
     D --> L[💻 Tareas locales<br>IA local opcional]
     B -->|no sale tras 2 intentos| A[🧠 Asesor y consultas<br>modelos fuertes]
@@ -82,7 +88,7 @@ flowchart TD
     class U persona
     class T,H hook
     class B,A,C modelo
-    class W,P,R,D herramienta
+    class W,P,R,D,C2 herramienta
     class L local
 ```
 
@@ -98,11 +104,29 @@ flowchart TD
 > [!NOTE]
 > **Cupo por familias:** en Antigravity cada familia tiene **su propia bolsa**: todos los Gemini comparten una y todos los Claude otra. `nova_core/nova_cupo.py` calcula cuánto gasta cada modelo y avisa antes de agotarla.
 
+### 👥 El orquestador de Nova
+
+Para las tareas medianas y grandes, Nova reparte el trabajo en una **cuadrilla**. No es solo lanzar agentes: el hook vigila cada encargo.
+
+| Agente | Su trabajo |
+| :--- | :--- |
+| 🏛️ `arquitecto` | Hace el plano antes de que nadie escriba |
+| 👩‍💻 `programador` | Construye **una** pieza, la que dice su encargo |
+| 🧪 `tester` | La comprueba |
+| 🔎 `revisor` | Mira lo delicado |
+| 📖 `lector` | Lee mucho y devuelve solo lo importante |
+| 🧠 `asesor` | Entra cuando algo no sale tras 2 intentos |
+
+- 📚 **Cada uno con sus skills:** el encargo dice qué guías tocan, y el hook frena al subagente que intente escribir sin haberlas leído.
+- 📍 **Encargos concretos:** rutas exactas y cómo se comprueba el resultado. Sin eso, el encargo no sale.
+- 🔁 **Nada se da por bueno a ciegas:** Nova revisa lo que devuelve cada uno antes de aceptarlo.
+- 🚧 **Freno de atascos:** si algo se queda bloqueado, lo dice y no sigue construyendo encima.
+
 ### 🛡️ Los hooks
 
 | Hook | Qué vigila |
 | :--- | :--- |
-| `nova_core/nova_hook.py` · antes de cada herramienta | Zona blindada (sus propias reglas, configuración y copias), claves y secretos, borrados, rama asignada en proyectos de trabajo, gasto |
+| `nova_core/nova_hook.py` · antes de cada herramienta | Zona blindada (sus propias reglas, configuración y copias), claves y secretos, borrados, rama asignada en proyectos de trabajo, encargos a subagentes, subidas a producción sin comprobar, paquetes que no existen y gasto |
 | `nova_core/nova_hook_turno.py` · en cada mensaje | Tipo de proyecto, permisos explícitos tuyos, lecciones pendientes, avisos de contexto |
 
 Nova trabaja en tres modos: 💬 **charla** (pregunta antes de escribir fuera de su zona), 🛠️ **encargo** (trabaja sola en su zona) y 🚀 **total**. La zona blindada no se toca en ningún modo.
@@ -136,15 +160,22 @@ El instalador **solo te pregunta tu nombre**: monta lo básico (reglas, hooks, s
 > Después de instalar, **abre Antigravity desde su acceso directo**: así arrancan solos el guardián de tokens, el puente de adjuntos y la aduana de claves. **Nunca pegues claves de API en el chat**: usa la ventana de claves.
 
 > [!NOTE]
-> El instalador con **firma digital** (comprueba que la versión es la oficial antes de ejecutar nada) llega en la v3.5.
+> El instalador con **firma digital** (comprueba que la versión es la oficial antes de ejecutar nada) llegará en una próxima versión.
 
 ## 🩺 Actualizar y reparar
 
 | Di en el chat | Qué hace |
 | :--- | :--- |
 | 🔄 *"Nova, busca actualizaciones"* · `/actualizar-nova` | Baja solo lo que cambió, verificado con SHA-256, y guarda copia antes. Nunca toca tu memoria, tu perfil ni tus claves |
+| 👀 *"¿Qué cambiaría si actualizo?"* · `actualizar_nova.py --ensayo` | Lo cuenta sin tocar nada |
+| ⏪ *"Vuelve a la versión de antes"* · `actualizar_nova.py --volver` | Deshace la última actualización |
 | 🩺 *"Nova, revísate"* | **Nova Doctor:** revisa y repara carpetas, skills, hooks, el Python de Nova y sus librerías |
 | 🛠️ *"Nova, repárate"* · `/reparar` | **Nova Reparar:** coteja tu instalación con este repositorio, pasa el Doctor y comprueba los servicios. Hasta 3 rondas |
+
+**Lo tuyo se queda.** Si habías retocado un archivo de Nova, tu versión se guarda aparte y te lo dice. Tus skills y tus notas no se pisan. Si se corta la conexión a mitad, vuelve todo a como estaba. Un **mapa local**, que no sale de tu equipo, distingue lo que es de Nova y lo que es tuyo.
+
+> [!TIP]
+> **¿Vienes de la 3.4.4?** Di *"Nova, busca actualizaciones"* y ya está: no hay que reinstalar.
 
 Lo que se aparta va siempre a `~/.gemini/antigravity/backups/`. Después de actualizar, **cierra y abre Antigravity**.
 
@@ -158,6 +189,8 @@ Las claves se ponen en una **ventana**, igual en Windows, macOS y Linux, nunca e
 
 Se guardan **solo en tu equipo** (`~/.gemini/config/secrets.env`). Si le pides a Nova cambiar una clave, ella se lo pide a su **bot interno** (`nova_bot.py`), que te abre la ventana **a ti**: Nova nunca ve ni escribe el valor.
 
+¿Se te escapa una clave en el chat? En Windows la **aduana** la retiene antes de que salga y te pregunta qué hacer: guardarla, descartarla o decir que no era una clave.
+
 ## 🧭 Qué funciona en cada sistema
 
 | Función | 🪟 Windows | 🍎 macOS | 🐧 Linux |
@@ -166,16 +199,22 @@ Se guardan **solo en tu equipo** (`~/.gemini/config/secrets.env`). Si le pides a
 | Documentos, webs, clonador, IA local | ✅ | ✅ | ✅ |
 | Nova Doctor y actualizaciones | ✅ | ✅ | ✅ |
 | Ventana de claves | ✅ | ✅ | ✅ |
-| Nova Reparar | ✅ | 🧪 sin probar | 🧪 sin probar |
+| Nova Reparar | ✅ | 🧪 | 🧪 |
 | Nova Director, carriles, frenos y modos | ✅ | ✅ | ✅ |
 | Organización profesional y freno de rama | ✅ | ✅ | ✅ |
-| Cerebro de diseño y detector de "cara de IA" | ✅ | 🧪 sin probar | 🧪 sin probar |
-| Nova Sync | ✅ automático | ✅ con frases | ✅ con rclone |
+| Cerebro de diseño y detector de "cara de IA" | ✅ | 🧪 | 🧪 |
+| Nova Sync (GitHub privado) | ✅ | 🧪 | 🧪 |
 | Extensión de navegador (Chromium) | ✅ | ✅ | ✅ |
 | Voz del sistema en avisos | ✅ | ✅ `say` | ✅ `spd-say` |
 | Pack de voz local (Ayla y Marina) | ✅ GPU NVIDIA | 🧪 chip Apple | ✅ GPU NVIDIA |
 | Voz manos libres y aduana de adjuntos | ✅ | — | — |
-| Servicios de fondo (guardián de sesión) | ✅ | 🔜 | 🔜 |
+| Guardián de sesión (arranca y apaga las piezas de Nova) | ✅ | 🧪 | 🧪 |
+| Cuadrilla de subagentes | ✅ | 🧪 | 🧪 |
+| QA por niveles y construcción segura | ✅ | 🧪 | 🧪 |
+| Edición de vídeo, 3D y marca | ✅ | 🧪 | 🧪 |
+| Automatizaciones de Antigravity | ✅ | 🧪 | 🧪 |
+
+> 🧪 = tiene su versión para ese sistema, pero aún no la ha probado nadie en un equipo real. Si la usas, cuéntanos cómo va con `/reportar-fallo`.
 
 ---
 
@@ -191,7 +230,13 @@ Se guardan **solo en tu equipo** (`~/.gemini/config/secrets.env`). Si le pides a
 | 🩻 **Radiografía de proyectos** (`herramientas/codebase_memory/`) | Entender un proyecto grande: piezas, dependencias, código muerto, impacto | *"Desglosa este proyecto"* |
 | 👀 **Revisión visual** (`herramientas/revision_visual/`) | Capturas en PC y móvil antes de decir "listo" | Automático en webs |
 | 🛡️ **Arnés de seguridad** (`herramientas/seguridad/`) | Semgrep, gitleaks y OSV antes de dar nada por seguro | *"Audita la seguridad de…"* |
-| 🔁 **Nova Sync** (`scripts/nova_sync.py`) | Tu Nova en varios equipos por tu Google Drive | *"Nova, configura el sync"* |
+| ✅ **QA por niveles** (`herramientas/qa/`) | Recorre tu proyecto como un cliente; en el nivel 3 añade accesibilidad, capturas, carga y estrés. Web, API, Expo y Flet | *"Pásale el QA a esto"* |
+| 🧱 **Construcción segura** (`herramientas/construccion/`) | Anteproyecto antes del código, plan de pruebas y revisor de secretos, permisos y SQL al entregar | *"Hazme el anteproyecto de…"* |
+| 🎬 **Edición de vídeo** (`herramientas/video/edicion/`) | Montar reels con tus clips y seguir retocándolos en Kdenlive | *"Móntame un reel con estos clips"* |
+| 🧊 **3D** (`herramientas/3d/`) | Objetos y escenas con Blender y recursos libres | *"Hazme este producto en 3D"* |
+| 🪪 **Marca** (`herramientas/marca/`) | Identidad completa, lista para entregar | *"Créame la marca de…"* |
+| ⏰ **Automatizaciones** (`automatizaciones/`) | Informe semanal y revisión mensual a su hora. Llegan en pausa: las enciendes tú | *"Nova, pon el informe semanal"* |
+| 🔁 **Nova Sync** (`scripts/nova_sync.py`) | Tu Nova en varios equipos con un repositorio privado tuyo | *"Nova, configura el sync"* |
 | 🔑 **Ventana de claves y bot** (`scripts/nova_claves.py`, `nova_bot.py`) | Poner o cambiar claves, comprobadas, sin pasar por el chat | *"Nova, configura mis claves"* |
 
 <details>
@@ -213,7 +258,10 @@ Nova CLI Tools
 ├── actualizar_nova.py    -> Parches oficiales con firma SHA-256 y copia de seguridad
 ├── nova_doctor.py        -> Revisa y repara la instalación (Windows, macOS y Linux)
 ├── nova_reparar.py       -> "Nova, repárate": coteja con GitHub, repara y comprueba que todo arranca (v3.4.1)
-├── nova_sync.py          -> Nova Sync: tu Nova en varios equipos con Google Drive
+├── nova_sync.py          -> Nova Sync: tu Nova en varios equipos con un repositorio Git privado
+├── nova_sesion.py        -> Guardián de sesión en macOS y Linux (arranca y apaga las piezas de Nova)
+├── nova_automatizaciones.py -> Pone o quita automatizaciones de Antigravity (llegan en pausa)
+├── nova_trabajo.py       -> Elige la carpeta donde Nova guarda tus trabajos
 └── enviar_feedback.py    -> Mensajes al creador, fallos resueltos, skills e informe de aprendizaje (sanitizados)
 ```
 
@@ -228,6 +276,13 @@ herramientas/
 ├── carriles/                   -> Kits cortos por tema (web, backend, consola, vídeo...) que Nova lee antes de escribir
 ├── consultas/                  -> Consultas de ventana de la pirámide (Carbon -> Neon -> Opus)
 ├── api_xray/, codebase_memory/ -> Radiografía de APIs JSON y de proyectos grandes (piezas, dependencias, impacto)
+├── qa/                         -> QA por niveles: web, API, móvil Expo, Flet, accesibilidad, carga y estrés (v4.0)
+├── construccion/               -> Anteproyecto, plan de pruebas, arquitectura y revisor al entregar (v4.0)
+├── proyecto/, proyectos/       -> Diagnóstico de un proyecto ya empezado y registro de sesiones compartidas (v4.0)
+├── produccion/                 -> Guía para publicar y vigilar, con avisos por Telegram (v4.0)
+├── marca/, 3d/                 -> Entrega de marca y escenas con Blender (v4.0)
+├── openrouter/                 -> Trabajador opcional con modelos de OpenRouter, con tu propia clave (v4.0)
+├── android_drive/              -> Arregla proyectos de Android Studio guardados en Google Drive (v4.0)
 ├── trello/trello.py            -> Tableros, listas y tarjetas (claves en tu secrets.env, nunca impresas)
 ├── nube/                       -> Groq (Whisper + Llama gratis), Gmail, YouTube y escudo de datos para IA gratis en la
 │                                  nube (bloquea tus datos privados: los nombres y palabras de tu perfil)
@@ -235,6 +290,7 @@ herramientas/
 ├── pruebas/phantom_test.ps1    -> Prueba código en una rama temporal y la descarta si falla
 ├── radar_web.py                -> Mide 3-5 webs reales del sector (estructura y ritmo, sin copiar textos ni fotos)
 ├── video/                      -> Narración, intro de 10 s, hoja de fotogramas auditada por InternVL, destilador de reels
+│                                  y edición con Kdenlive (v4.0)
 └── voz/                        -> Nova Voz Live, aduana de adjuntos y claves (guardian_claves.py) y avisos hablados · solo Windows
 
 clonador/                       -> Motor que rehace una web de REFERENCIA en local (se cambian textos, marcas y fotos).
@@ -280,25 +336,25 @@ python ~/.gemini/antigravity/scripts/nova_instalar_ia_local.py --estado
 <details>
 <summary><b>🔁 Nova Sync paso a paso</b></summary>
 
-Con **Nova Sync** tu memoria, proyectos, documentos, skills y reglas viajan entre tus equipos a través de **tu propio Google Drive** (nada pasa por servidores de terceros).
+**Tu Nova en varios equipos (opcional).** Tu memoria, tus reglas y tus skills se guardan en un **repositorio privado tuyo** de GitHub. Sin configurarlo, Nova vive solo en tu equipo.
 
-**Necesitas:** [Google Drive para escritorio](https://www.google.com/drive/download/) en cada equipo (Windows o macOS) con tu cuenta iniciada.
+**Configurar (una vez por equipo):** di *"Nova, configura el sync"* y elige:
+- 🧭 **Guíame:** paso a paso, haciéndolo tú.
+- 🛋️ **Hazlo tú:** Nova te cuenta qué va a crear y qué sube, y lo hace con un solo permiso.
 
-**Configurar (una vez por equipo):** di *"Nova, configura el sync"*. Nova:
-1. Comprueba que tienes Google Drive para escritorio (si no, te da el enlace oficial y te dice qué hacer).
-2. Encuentra tu "Mi unidad" y **te pide permiso** para crear la carpeta `Nova_Sync`.
-3. Si es tu primer equipo, sube tu Nova. Si la carpeta ya tiene la Nova de otro equipo, deja este **igual** (guardando antes una copia de lo que tuviera distinto).
+La sesión de GitHub la inicias siempre tú, en su página oficial. Nova no ve tu contraseña.
 
 | Frase | Qué hace |
 | :--- | :--- |
-| *"Nova, sincroniza"* | **Baja** lo nuevo de Drive. Nunca escribe en Drive. Si un archivo cambió en los dos equipos gana Drive y el tuyo queda al lado (`*.local-<fecha>`). |
-| *"Nova, sube los cambios"* | **Sube** lo que cambiaste. Es lo **único** que escribe en Drive. Si otro equipo subió antes una versión más nueva, ese archivo queda **bloqueado** hasta que sincronices. |
-| *"Nova, deja este equipo igual que Drive"* | **Espejo:** resetea este equipo a Drive (con copia de lo distinto en `backups/sync/espejo/` e informe). |
-| *"Nova, ¿cómo va el sync?"* | Estado y última pasada. |
+| *"Nova, sincroniza"* | **Baja** lo nuevo de tus otros equipos y lo junta con lo de aquí |
+| *"Nova, sube los cambios"* | **Sube** lo que has cambiado en este equipo |
+| *"Nova, ¿cómo va el sync?"* | Última pasada y si hay algo por decidir |
 
-**Blindaje:** las claves (`secrets.env`), las reglas automáticas (`hooks.json`), el entorno `nova_env` y tu perfil de hardware **no viajan**; más de 25 borrados en una pasada se frenan; lo borrado va a una papelera (`Nova_Sync/_papelera`); si Drive está a medio montar, esa carpeta no se toca; y Nova no puede escribir a mano en la carpeta de Drive ni forzar borrados (lo decides tú). En Windows, Nova sincroniza sola al abrir Antigravity y sube al cerrarlo; en macOS se pide con las frases.
+**Qué viaja:** tu memoria, tu nombre y profesión, tus reglas y las skills que hayas creado. **Nada más:** ni claves, ni proyectos, ni documentos.
 
-**Linux:** Google no tiene Drive para escritorio en Linux. Puedes montar tu Drive con [rclone](https://rclone.org/drive/) y configurar con `python ~/.gemini/antigravity/scripts/nova_sync.py configurar --carpeta <ruta a Mi unidad>`.
+**Blindaje:** antes de cada subida comprueba que el repositorio sigue siendo privado; si no lo es, no sube. Si un archivo parece llevar una clave, se queda en tu equipo y te lo dice. Si dos equipos cambian la misma línea, se guardan las dos versiones y Nova te pregunta. Más de 25 borrados de golpe se frenan.
+
+**¿Ya usabas Nova Sync con Google Drive?** Te sigue funcionando igual. Cuando quieras cambiar, di *"Nova, configura el sync"*: comprueba que todo ha pasado antes de cambiar, y en Drive no toca nada.
 
 </details>
 
@@ -306,7 +362,7 @@ Con **Nova Sync** tu memoria, proyectos, documentos, skills y reglas viajan entr
 
 ## 📚 Skills
 
-Nova trae **171 skills** (162 en el almacén y 9 índices). Nunca las carga todas: lee primero el índice del tema y luego solo lo que necesita.
+Nova trae **192 skills** (183 en el almacén y 9 índices). Nunca las carga todas: lee primero el índice del tema y luego solo lo que necesita.
 
 | | Índice | Qué cubre |
 | :---: | :--- | :--- |
@@ -323,7 +379,7 @@ Nova trae **171 skills** (162 en el almacén y 9 índices). Nunca las carga toda
 <details>
 <summary><b>📚 Catálogo completo de skills por especialidad</b></summary>
 
-Nova Agent incorpora **171 skills** (162 en el almacén + 9 índices de 1 salto) optimizadas para Google Gemini. Cada módulo cuenta con su especificación formal en `SKILL.md`. Aquí van las principales por especialidad:
+Nova Agent incorpora **192 skills** (183 en el almacén + 9 índices de 1 salto) optimizadas para Google Gemini. Cada módulo cuenta con su especificación formal en `SKILL.md`. Aquí van las principales por especialidad:
 
 ### 1. 🎯 Planificación, Estructuración & Dirección Agéntica
 *Módulos dedicados a la preventa técnica, descomposición de historias de usuario, mitigación de sesgos y bucles autónomos.*
@@ -481,6 +537,22 @@ Nova Agent incorpora **171 skills** (162 en el almacén + 9 índices de 1 salto)
 | **`blockchain-security-foundry`** | **Smart contracts con Foundry.** Forge, Anvil y Cast, pruebas de invariantes y auditoría con estándares Cyfrin. | Desarrollo y auditoría de contratos. |
 | **`fintech-web3-business`** | **Negocio Web3.** Tokenización de activos reales (RWA), tokenomics sostenibles y cumplimiento europeo MiCA. | Modelos de negocio y viabilidad de proyectos cripto. |
 
+### 14. 🆕 Nuevas en la v4.0
+| Skill | Especificación Técnica | Cuándo se Activa |
+| :--- | :--- | :--- |
+| **`nova-anteproyecto`** | **Primero el plano.** Flujo, pantallas y decisiones por escrito, antes de la primera línea de código. | Proyectos nuevos. |
+| **`nova-construccion`** | **Construcción segura por fases,** con plan de pruebas y revisión al entregar. | Apps y webs de verdad. |
+| **`nova-diseno-estudio`** | **Estudio de diseño.** Compone cada web a medida en vez de partir de un molde. | Webs con identidad propia. |
+| **`agencia-marca`** | **Marca de principio a fin,** con su entrega para el cliente. | Negocios sin identidad visual. |
+| **`mantenimiento-clientes`** | **Mantenimiento de webs publicadas:** dependencias, informes y seguimiento. | Clientes que ya tienen su web. |
+| **`seguridad-multilenguaje`** | **Reglas de seguridad por lenguaje** y proyectos trampa para comprobar que saltan. | Revisión de código. |
+| **`store-publishing-compliance`** | **Publicar en tiendas de apps** cumpliendo sus requisitos. | Antes de enviar una app a revisión. |
+| **`flet-crossplatform-app`**, **`laravel-php`** | **Más plataformas:** apps con Python y Flet, y proyectos Laravel. | Según tu proyecto. |
+| **`blender-5-studio`**, **`polyhaven-assets`** | **3D con Blender 5** y recursos libres (CC0) de Poly Haven. | Escenas y productos en 3D. |
+| **`proveedores-cloud`** | **Elegir dónde publicar** sin sorpresas. | Alojamiento y despliegue. |
+| **`env-drift-sentinel`**, **`gemini-cloud-sync`** | **Varios equipos:** compara los nombres de tus variables (nunca los valores) y guía el sync. | Más de un ordenador. |
+| **Siete destiladas** | `ecc-agent-patterns`, `editorial-diagram-design`, `growth-cro-copywriting`, `karpathy-ponytail-craft`, `osmani-web-engineering`, `pocock-ts-engineering` y `social-research-radar`, con su crédito en [NOTICE](NOTICE). | Según el tema. |
+
 </details>
 
 ## 🎙️ Voz
@@ -498,7 +570,9 @@ El **pack de voz local** añade dos voces de personas reales, **Ayla** (la voz d
 - 🔐 **Integridad:** cada archivo está registrado con su SHA-256 en [manifest_master.json](manifest_master.json) y el actualizador rechaza lo que no coincide.
 - 🔑 **Claves:** solo en tu equipo, comprobadas antes de guardarse; los hooks impiden que Nova las lea, las escriba o las suba a git.
 - 🏷️ **Versiones protegidas:** las publicadas son inmutables y sus etiquetas no se pueden mover ni borrar.
-- 🔜 **v3.5:** versiones firmadas con una clave del autor, para que ni un acceso indebido al repositorio pueda colar una versión falsa.
+- 🚪 **Puerta de producción:** Nova no puede decir "publicado" ni subir a una rama de producción sin pasar antes la lista de comprobación.
+- 📦 **Paquetes inventados:** si intenta instalar uno que no existe, el hook lo para.
+- 🔜 **Más adelante:** versiones firmadas con una clave del autor, para que ni un acceso indebido al repositorio pueda colar una versión falsa.
 
 > [!CAUTION]
 > ¿Has encontrado un fallo de seguridad? Avísalo **en privado** desde la pestaña *Security* del repositorio, no en un issue público.
@@ -507,7 +581,8 @@ El **pack de voz local** añade dos voces de personas reales, **Ayla** (la voz d
 
 | Versión | Lo principal |
 | :---: | :--- |
-| 🆕 **3.4.4** | Instalador nuevo: solo pregunta tu nombre, comprueba de punta a punta que Antigravity es Nova y lo opcional te lo ofrece Nova en el chat |
+| 🆕 **4.0** | **Nova completa:** orquestador propio con cuadrilla de subagentes, QA por niveles, construcción segura, sync con tu GitHub privado, actualizaciones que respetan lo tuyo y 192 skills |
+| **3.4.4** | Instalador nuevo: solo pregunta tu nombre, comprueba de punta a punta que Antigravity es Nova y lo opcional te lo ofrece Nova en el chat |
 | **3.4.3** | Ventana de claves con comprobación y bot interno; la aduana ya no depende de la voz |
 | **3.4.2** | Nova ya no puede reescribir su propio hook; voces fuera del repositorio; instalador que funciona sin git |
 | 3.4.1 | Instalación a prueba de Windows limpios: Doctor que se repara solo y *"Nova, repárate"* |
@@ -522,6 +597,24 @@ Detalle de cada versión en [Releases](https://github.com/Luaz2021/Nova-Agent-Co
 <summary><b>🏷️ Novedades de cada versión, en detalle</b></summary>
 
 > Registro histórico: describe cada versión tal como salió. Algunas piezas han cambiado después (por ejemplo, el código ya no lo escribe la IA local: lo hace el modelo base).
+
+### Novedades v4.0: Nova completa
+
+La versión pública llega al nivel de la Nova con la que trabaja su autor a diario. Está pensada para los tres sistemas; lo que aún no se ha probado en macOS y Linux está marcado con 🧪 en [qué funciona en cada sistema](#-qué-funciona-en-cada-sistema).
+
+| Mejora | Qué problema resuelve | Cómo se usa |
+| :--- | :--- | :--- |
+| **1. Orquestador propio** | Los subagentes iban por libre: gastaban mucho y no leían las guías. Ahora cada uno recibe una pieza, con sus skills y su forma de comprobarla, y el hook lo vigila. | Automático en tareas medianas y grandes. |
+| **2. QA por niveles** | "Funciona" no bastaba. Hay pruebas, recorrido como un cliente, accesibilidad, capturas, carga y estrés, también en móvil. | *"Pásale el QA a esto"* · `herramientas/qa/qa.py` |
+| **3. Construcción segura** | Empezar a programar sin plano. Anteproyecto, plan de pruebas, arquitectura y revisor al entregar. | *"Hazme el anteproyecto de…"* |
+| **4. Actualizaciones que respetan lo tuyo** | Actualizar podía pisar un archivo que habías retocado. Ahora guarda tu versión, tiene ensayo y vuelta atrás, y si se corta no te deja a medias. | *"Nova, busca actualizaciones"* |
+| **5. Nova Sync con Git privado** | Hacía falta Google Drive, que no existe para Linux. Ahora usa un repositorio privado tuyo. | *"Nova, configura el sync"* |
+| **6. Claves con ventana de decisión** | Una clave pegada en el chat se guardaba sola. Ahora se retiene y decides tú. | Automático (Windows). |
+| **7. Estudio de diseño, marca, 3D y vídeo** | Webs compuestas a medida, marcas completas, escenas en Blender y reels que puedes seguir editando en Kdenlive. | *"Quiero una web para…"* |
+| **8. Frenos nuevos** | Atascos, paquetes que no existen, archivos reescritos enteros, "publicado" sin comprobar y trabajo fuera de lo que pediste. | Automático. Se ajustan en `nova_hooks_config.json`. |
+| **9. Guardián de sesión en macOS y Linux** | Solo lo tenía Windows: las piezas de Nova no arrancaban solas en los demás. | Lo pone el instalador. |
+| **10. Automatizaciones** | Informe semanal, revisión mensual e informe para clientes. Llegan en pausa y las enciendes tú. | `nova_automatizaciones.py poner informe_semanal` |
+| **11. 21 skills nuevas** | Laravel, Flet, Blender, seguridad por lenguaje, tiendas de apps, mantenimiento de clientes y más. | Las abre Nova desde su índice. |
 
 ### Novedades v3.4.1: instalación a prueba de equipos limpios y "Nova, repárate"
 

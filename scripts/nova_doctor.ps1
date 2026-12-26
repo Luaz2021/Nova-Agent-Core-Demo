@@ -26,7 +26,10 @@ param(
     [switch]$CasaFalsa          # v3.4: pruebas en una casa falsa: monta Python y hooks, pero NO toca variables de usuario,
                              # Inicio de Windows, accesos directos ni servicios (lo usa nova_reparar.py con NOVA_DOCTOR_SIN_PS)
 )
-if ($CasaFalsa) { $SinServicios = $true; $SinAviso = $true }
+. (Join-Path $PSScriptRoot "nova_python.ps1")
+if (Test-CasaPruebas) { $CasaFalsa = $true }   # aunque nadie lo pida: un HOME de mentira nunca cambia el equipo
+if ($CasaFalsa) { $SinServicios = $true; $SinAviso = $true; $env:NOVA_PRUEBAS = "1"; $env:UV_NO_MODIFY_PATH = "1" }
+$env:UV_PYTHON_INSTALL_REGISTRY = "0"          # uv no apunta su Python en el registro: Nova lo usa por su ruta
 $ErrorActionPreference = "Continue"
 $G       = Join-Path $env:USERPROFILE ".gemini"
 $AG      = Join-Path $G "antigravity"
@@ -133,7 +136,8 @@ function Find-Uv {
     return $null
 }
 $uv = Find-Uv
-if (-not $uv) {
+if (-not $uv -and $CasaFalsa) { Nota "uv" "AVISO" "modo prueba: uv no esta y no se instala" }
+elseif (-not $uv) {
     Log "uv no esta: se instala la version $UvVer (instalador oficial de astral.sh)"
     $inst = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://astral.sh/uv/$UvVer/install.ps1 | iex" 2>&1 | Out-String
     $uv = Find-Uv
@@ -180,8 +184,14 @@ if ($envSano) {
         }
     }
     if (-not (Test-Path -LiteralPath $EnvPy)) {
-        $detalle += (& $uv python install $PyVer 2>&1 | Out-String)
-        $detalle += (& $uv venv $EnvDir --python $PyVer --managed-python --seed 2>&1 | Out-String)
+        # 23/12: Python FUERA de AppData. uv llega a el por un enlace (junction) y, si esta en AppData, cada arranque desde la
+        # app de Claude pierde memoria del nucleo hasta reiniciar (fallo de Windows: bindflt.sys, etiqueta NtFC).
+        $uvDirAntes = $env:UV_PYTHON_INSTALL_DIR
+        $env:UV_PYTHON_INSTALL_DIR = Join-Path $env:USERPROFILE "pythons\uv"
+        try {
+            $detalle += (& $uv python install $PyVer 2>&1 | Out-String)
+            $detalle += (& $uv venv $EnvDir --python $PyVer --managed-python --seed 2>&1 | Out-String)
+        } finally { $env:UV_PYTHON_INSTALL_DIR = $uvDirAntes }
     }
     $rotas = @(Instala-Librerias $uv $EnvPy $Req ([ref]$detalle))
     $faltan = Prueba-Modulos $EnvPy
@@ -231,8 +241,9 @@ function Q([string]$s) { if ($s -match ' ') { return '"' + $s + '"' } else { ret
 $cmdTool = "$(Q $pyHookCorto) $(Q "$coreCorto\nova_hook.py")"
 $cmdPre  = "$(Q $pyHookCorto) $(Q "$coreCorto\nova_hook_turno.py") pre"
 $cmdStop = "$(Q $pyHookCorto) $(Q "$coreCorto\nova_hook_turno.py") stop"
+# timeout 30 en el de herramientas: si se pasa de tiempo, Antigravity DEJA PASAR la orden sin mirarla
 $plantilla = [ordered]@{
-    "nova-guardia-herramientas"   = [ordered]@{ enabled = $true; PreToolUse = @([ordered]@{ matcher = "*"; hooks = @([ordered]@{ type = "command"; command = $cmdTool; timeout = 10 }) }) }
+    "nova-guardia-herramientas"   = [ordered]@{ enabled = $true; PreToolUse = @([ordered]@{ matcher = "*"; hooks = @([ordered]@{ type = "command"; command = $cmdTool; timeout = 30 }) }) }
     "nova-recordatorio-codigo"    = [ordered]@{ enabled = $true; PreInvocation = @([ordered]@{ type = "command"; command = $cmdPre; timeout = 60 }) }
     "nova-correccion-codigo-chat" = [ordered]@{ enabled = $true; Stop = @([ordered]@{ type = "command"; command = $cmdStop; timeout = 10 }) }
 }
@@ -241,7 +252,7 @@ $otros = 0
 if ($actualTxt) {
     try {
         $actual = $actualTxt | ConvertFrom-Json
-        foreach ($p in $actual.PSObject.Properties) { if (-not $plantilla.Contains($p.Name)) { $plantilla[$p.Name] = $p.Value; $otros++ } }
+        foreach ($p in $actual.PSObject.Properties) { if (-not $plantilla.Contains($p.Name) -and $p.Name -ne "nova-guardia-turno") { $plantilla[$p.Name] = $p.Value; $otros++ } }
     } catch { Log "hooks.json no se podia leer (JSON roto): se rehace" }
 }
 $nuevoTxt = $plantilla | ConvertTo-Json -Depth 12

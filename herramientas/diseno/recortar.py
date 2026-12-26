@@ -1,7 +1,7 @@
 """Recorta el fondo de fotos de producto (rembg, en local) y deja PNG con transparencia, recortado al objeto + margen.
-Uso: & $env:NOVA_PYTHON recortar.py <carpeta_assets> nombre1 nombre2 ...   (lee <nombre>.webp, escribe <nombre>.png)
+Uso: <PYTHON> recortar.py <carpeta_assets> nombre1 nombre2 ...   (lee <nombre>.webp, escribe <nombre>.png)
      --todos  recorta todos los .webp de la carpeta que no tengan ya su .png
-28/11 (Claude): para webs premium donde el producto FLOTA (sin caja). Primera vez descarga el modelo u2net (~170 MB)."""
+28/11: para webs premium donde el producto FLOTA (sin caja). Primera vez descarga el modelo u2net (~170 MB)."""
 import sys
 from pathlib import Path
 

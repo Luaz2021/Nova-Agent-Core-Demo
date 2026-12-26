@@ -1,0 +1,18 @@
+{
+ "id": "galeria_webgl_inercia",
+ "nombre": "Galería WebGL arrastrable con inercia",
+ "que_cuenta": "Carrusel 3D en arco de planos con textura, arrastre/rueda con muelle, ajuste al elemento más cercano y curvatura por velocidad; nombre y precio en DOM.",
+ "sectores": [
+  "repostería/gastronomía",
+  "floristería",
+  "joyería",
+  "galería de arte",
+  "moda"
+ ],
+ "coste_rendimiento": "medio",
+ "dificultad": "alta",
+ "necesita_webgl": true,
+ "recursos": "8-12 imágenes 3:4 en webp (~40 KB)",
+ "peso_kb": 331,
+ "origen": "codigo propio de Nova, sacado de sus webs de prueba"
+}

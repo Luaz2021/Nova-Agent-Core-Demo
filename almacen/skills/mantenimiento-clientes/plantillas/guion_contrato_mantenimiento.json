@@ -1,0 +1,38 @@
+{
+  "tipo": "contrato",
+  "titulo": "Contrato de mantenimiento y soporte de sitio web",
+  "lugar": "Madrid",
+  "fecha": "1 de enero de 2027",
+  "prestador": {"nombre": "Tu nombre o tu empresa", "documento": "NIF", "direccion": "...", "contacto": "correo / telefono", "firmante": "Quien firma"},
+  "cliente": {"nombre": "Cliente S.L.", "documento": "CIF", "direccion": "...", "contacto": "...", "firmante": "Nombre del representante"},
+  "objeto": "mantenimiento, vigilancia, copias de seguridad probadas, actualizaciones de seguridad y soporte de la web del CLIENTE publicada en su hosting",
+  "entregables": [
+    "Vigilancia de disponibilidad, certificado y dominio",
+    "Copia de seguridad fuera del hosting y prueba de restauracion mensual",
+    "Actualizaciones de seguridad y menores segun calendario",
+    "Respuesta a incidencias segun el nivel de servicio contratado",
+    "Informe mensual de servicio"
+  ],
+  "no_incluye": [
+    "Desarrollo de funciones nuevas (se presupuesta aparte)",
+    "Redaccion de contenidos",
+    "Hosting, dominio y licencias de terceros"
+  ],
+  "plazo": {"inicio": "1 de enero de 2027", "entrega": "31 de diciembre de 2027", "hitos": [{"descripcion": "Primer informe mensual", "fecha": "2 de febrero de 2027"}]},
+  "precio": {"importe": "0,00", "moneda": "EUR", "impuestos": "IVA no incluido", "metodo": "transferencia bancaria", "dias_pago": 15,
+             "pagos": [{"porcentaje": 100, "cuando": "por adelantado, al inicio de cada periodo"}]},
+  "rondas_cambios": 0,
+  "portfolio": false,
+  "datos_personales": true,
+  "garantia_dias": 30,
+  "preaviso_dias": 30,
+  "ley": "espanola",
+  "jurisdiccion": "Madrid",
+  "clausulas_extra": [
+    {"titulo": "Nivel de servicio (SLA)", "texto": "Se aplica el nivel [BASICO/ESTANDAR/PREMIUM] del anexo SLA: tiempos de respuesta y resolucion por gravedad, horario de atencion, disponibilidad objetivo y exclusiones. Los tiempos cuentan desde que el prestador tiene constancia de la incidencia dentro del horario de atencion."},
+    {"titulo": "Copias, RPO y RTO", "texto": "El prestador mantiene copias fuera del hosting y prueba su restauracion cada mes. Objetivo de perdida maxima de datos (RPO): [24 horas]. Objetivo de tiempo de recuperacion (RTO): [4 horas]. Son objetivos, no garantias absolutas."},
+    {"titulo": "Horas de soporte", "texto": "El servicio incluye [2] horas al mes de soporte. Las horas no consumidas no se acumulan. Las horas adicionales se facturan a [importe/hora] previa aceptacion del cliente."},
+    {"titulo": "Informe mensual", "texto": "El prestador enviara un informe mensual con disponibilidad, certificados, copias, incidencias, actualizaciones y horas consumidas."},
+    {"titulo": "Proteccion de datos", "texto": "El prestador actua como encargado del tratamiento de los datos personales del sitio, segun el contrato de encargo que se firme aparte. Ante una brecha, el prestador avisara al cliente sin dilacion para que este decida sobre la notificacion a la AEPD dentro de las 72 horas desde que tenga constancia."}
+  ]
+}

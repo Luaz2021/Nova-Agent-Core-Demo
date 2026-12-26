@@ -1,0 +1,109 @@
+{
+	"nombre": "Proyecto académico (APA 7)",
+	"descripcion": "Memoria de proyecto de un centro educativo: portada con franja, índice, Resumen/Abstract, apartados numerados (1., 1.1.), Verdana 11 justificado 1,5, títulos 16/14/12 en rojo, márgenes 2,5/3/2,5 cm, APA 7 y declaración de IA generada.",
+	"clase": "redaccion",
+	"estilo": "uem",
+	"portada": "uem",
+	"numerar_secciones": true,
+	"indices": true,
+	"palabras_por_seccion": 500,
+	"formatos": [
+		"docx",
+		"pdf"
+	],
+	"rol": "Eres parte del equipo de estudiantes de CFGS que redacta la memoria de su proyecto para su centro, con rigor y normas APA 7.",
+	"tono": "claro y cercano sin coloquialismos: primera persona del plural para lo que hace el equipo (metodología, decisiones, planificación) y tercera persona para describir el producto; frases cortas y pocas siglas",
+	"secciones": [
+		{
+			"titulo": "Resumen",
+			"guia": "Síntesis en español (150-250 palabras) + Palabras clave."
+		},
+		{
+			"titulo": "Abstract",
+			"guia": "English summary (150-250 words) + Keywords."
+		},
+		{
+			"titulo": "Introducción",
+			"guia": "Contexto, justificación y problema abordado."
+		},
+		{
+			"titulo": "Objetivos",
+			"guia": "Objetivo general y objetivos específicos medibles."
+		},
+		{
+			"titulo": "Marco teórico",
+			"guia": "Fundamentación con fuentes oficiales o científicas citadas en APA 7 (Autor, año) o (Autor, s.f.)."
+		},
+		{
+			"titulo": "Metodología",
+			"guia": "Cómo hemos trabajado: equipo, metodología, planificación, herramientas y criterios. La declaración de uso de IA la añade el programa: no la escribas."
+		},
+		{
+			"titulo": "Desarrollo y resultados",
+			"guia": "Exposición del proyecto con tablas y figuras numeradas en APA 7."
+		},
+		{
+			"titulo": "Conclusiones",
+			"guia": "Respuesta a los objetivos, limitaciones y líneas futuras."
+		},
+		{
+			"titulo": "Anexos",
+			"guia": "Material complementario de apoyo."
+		}
+	],
+	"voz": "equipo",
+	"datos_con_fuente": true,
+	"declaracion_ia": true,
+	"ejemplo": {
+		"tipo": "proyecto_academico",
+		"titulo": "Nombre del proyecto: subtítulo descriptivo",
+		"subtitulo": "Entrega parcial 1",
+		"titulo_corto": "Nombre del proyecto",
+		"autores": [
+			"Nombre Apellido",
+			"Nombre Apellido"
+		],
+		"tutor": "Nombre del tutor",
+		"institucion": "Universidad de Ejemplo",
+		"centro": "Centro Profesional",
+		"ciclo": "CFGS en DAM",
+		"ciclo_largo": "CFGS Desarrollo de Aplicaciones Multiplataforma",
+		"lugar": "Madrid",
+		"fecha": "diciembre de 2026",
+		"contexto": "Qué es el proyecto, en frases del equipo (sin cifras: las cifras van en datos)",
+		"datos": [
+			{
+				"dato": "el semáforo tiene 3 colores",
+				"fuente": "Requerimientos.docx"
+			}
+		],
+		"ia": {
+			"herramientas": [
+				"Gemini (Google) en Antigravity"
+			],
+			"usos_extra": []
+		},
+		"secciones": [
+			{
+				"titulo": "Resumen",
+				"literal": "Texto del equipo... Palabras clave: ..."
+			},
+			{
+				"titulo": "Objetivos",
+				"puntos": [
+					"### Objetivo general: ...",
+					"### Objetivos específicos: ..."
+				]
+			},
+			{
+				"titulo": "Metodología",
+				"puntos": [
+					"Scrum con sprints (fechas en datos con fuente)"
+				]
+			}
+		],
+		"referencias": [
+			"Expo. (s.f.). *Expo documentation*. Recuperado el 17 de diciembre de 2026, de https://docs.expo.dev/"
+		]
+	}
+}

@@ -1,0 +1,404 @@
+{
+ "_leeme": "Glosario de EFECTOS de Nova (07/12/2026, Claude): el nombre real de cada efecto, de composicion, tipografia, color y luz, movimiento, transiciones e interaccion, sacado del reto premium (flores, ropa, zapatillas). No confundir con glosario.json (PARTES de una web). Regla: un efecto sin nombre aqui NO se usa hasta que tenga nombre; las fichas de almacen/biblioteca_web/fichas/ solo usan estos ids en 'efectos'. 'recetario' enlaza con almacen/biblioteca_web/recetario/<id>/ cuando hay codigo hecho.",
+ "terminos": [
+  {
+   "id": "hero_pantalla_completa",
+   "nombre_es": "Hero a pantalla completa",
+   "nombre_en": "full-screen hero",
+   "categoria": "composicion",
+   "que_es": "Primera pantalla que ocupa exactamente el alto de la ventana (100vh). En las webs del reto toda la web es el hero: no hay secciones debajo.",
+   "como_se_reconoce": "En ningun fotograma aparece una barra de scroll ni el borde de otra seccion; la rueda cambia de variante en lugar de bajar.",
+   "como_se_hace": "main.stage { height: 100vh; overflow: hidden; position: relative; } /* la rueda no hace scroll: cambia de variante */",
+   "ejemplo": "Las tres webs (flores, ropa, zapatillas): se pasa de variante en variante sin bajar.",
+   "recetario": "escena_fija_capitulos"
+  },
+  {
+   "id": "rejilla_3_columnas_espacio_negativo",
+   "nombre_es": "Rejilla de 3 columnas y espacio negativo",
+   "nombre_en": "grid, negative space",
+   "categoria": "composicion",
+   "que_es": "Repartir la pantalla en zonas fijas (texto, producto, ficha) y dejar mucho hueco vacio alrededor. El hueco hace que lo importante respire y parezca caro.",
+   "como_se_reconoce": "Tres bloques con bordes verticales claros: texto a la izquierda (4-30 % del ancho), producto al centro (35-70 %), ficha a la derecha (84-96 %), con aire entre ellos.",
+   "como_se_hace": "Posiciones en % del ancho o CSS grid; lo importante es respetar los huecos, no llenarlos.",
+   "ejemplo": "Las tres webs, escritorio 1440 px (ver fichas)."
+  },
+  {
+   "id": "regla_tercios",
+   "nombre_es": "Regla de tercios",
+   "nombre_en": "rule of thirds",
+   "categoria": "composicion",
+   "que_es": "Colocar lo importante cerca de las lineas que dividen la imagen en tercios, no en el centro exacto.",
+   "como_se_reconoce": "El centro del producto cae en x = 50-58 % y el bloque de texto hacia el 33 %, nunca justo en el 50 %.",
+   "como_se_hace": "Se aplica al maquetar: producto centrado en x = 50-58 %, bloque de texto hacia el 33 %.",
+   "ejemplo": "Zapatillas: el producto algo a la derecha del centro y el titular sobre el tercio izquierdo."
+  },
+  {
+   "id": "producto_flotante_recortado",
+   "nombre_es": "Producto flotante recortado",
+   "nombre_en": "floating cutout product",
+   "categoria": "composicion",
+   "que_es": "El producto sin fondo, grande, ligeramente girado (-4 a -6 grados) y subiendo y bajando muy despacio, con una sombra elíptica debajo que se encoge cuando sube.",
+   "como_se_reconoce": "Producto sin caja ni fondo visible, mas grande que cualquier otro elemento; entre fotogramas separados varios segundos cambia unos px de altura y la sombra cambia de tamaño.",
+   "como_se_hace": "PNG/WebP con transparencia + gsap.to('.producto',{y:-8,duration:3.5,ease:'sine.inOut',yoyo:true,repeat:-1}); gsap.to('.sombra',{scale:.9,opacity:.6,duration:3.5,ease:'sine.inOut',yoyo:true,repeat:-1})",
+   "ejemplo": "Ramo (flores), modelo + bolso (ropa), zapatilla de perfil (zapatillas).",
+   "recetario": "piezas_flotantes_profundidad"
+  },
+  {
+   "id": "sombra_contacto",
+   "nombre_es": "Sombra de contacto",
+   "nombre_en": "contact shadow",
+   "categoria": "composicion",
+   "que_es": "Elipse borrosa y oscura debajo del objeto que lo 'posa' aunque flote.",
+   "como_se_reconoce": "Mancha oscura elíptica y difusa justo bajo el producto; al subir el producto, la sombra se encoge y aclara.",
+   "como_se_hace": ".sombra{width:40%;height:30px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),transparent 70%);filter:blur(8px)}",
+   "ejemplo": "Debajo de cada ramo y de cada zapatilla."
+  },
+  {
+   "id": "ficha_lateral",
+   "nombre_es": "Ficha lateral / columna secundaria",
+   "nombre_en": "spec sheet, side panel",
+   "categoria": "composicion",
+   "que_es": "Informacion pequeña y ordenada al otro lado del producto: composicion, sentimiento, configurador, pieza secundaria.",
+   "como_se_reconoce": "Bloque alineado a la derecha (x = 84-96 %) con etiquetas diminutas en MAYUSCULAS y valores en la letra display.",
+   "como_se_hace": "Bloque a la derecha con etiquetas de 8-9 px en mayusculas con tracking y valores en la display.",
+   "ejemplo": "Flores: ficha poetica (COMPOSITION / FEELING / BEST FOR). Zapatillas: configurador PICK YOUR PAIR. Ropa: bolso secundario."
+  },
+  {
+   "id": "palabra_fantasma",
+   "nombre_es": "Palabra fantasma / tipografia de fondo",
+   "nombre_en": "ghost text, background typography",
+   "categoria": "tipografia",
+   "que_es": "El nombre de la variante escrito enorme (220-300 px) y casi transparente, detrás del producto. Da profundidad y marca la variante sin ocupar espacio.",
+   "como_se_reconoce": "Letras gigantes que se salen por los lados, con opacidad baja (0,08-0,45), tapadas en parte por el producto (hay solape = hay capas).",
+   "como_se_hace": ".fantasma{position:absolute;font-size:20vw;opacity:.12;z-index:1;white-space:nowrap} /* el producto con z-index mayor */",
+   "ejemplo": "Roses (flores), CRIMSON (ropa), VOLT (zapatillas).",
+   "recetario": "texto_detras_objeto"
+  },
+  {
+   "id": "contraste_escala_tipografica",
+   "nombre_es": "Jerarquia tipografica por contraste de escala",
+   "nombre_en": "type scale contrast",
+   "categoria": "tipografia",
+   "que_es": "Casi solo dos tamaños: enorme (titular 64-72 px, palabra fantasma 260 px) y diminuto (8-11 px). Sin tamaños intermedios; ese salto se lee como premium.",
+   "como_se_reconoce": "Al medir los textos de un fotograma salen dos grupos: muy grandes y muy pequeños; no hay textos de 18-32 px por todas partes.",
+   "como_se_hace": ":root{--t-display:4.5rem;--t-ui:.65rem} /* 2-3 tamaños en variables y no salirse */",
+   "ejemplo": "Las tres webs."
+  },
+  {
+   "id": "pareja_serif_sans",
+   "nombre_es": "Pareja serif + sans",
+   "nombre_en": "type pairing",
+   "categoria": "tipografia",
+   "que_es": "Una letra con remates (serif) o negra (grotesca) para lo emocional y una sans neutra para la interfaz; una sola familia display.",
+   "como_se_reconoce": "Dos familias distintas: titulares y palabra fantasma con una, todo lo pequeño con otra. Se mide por la forma de la 'a', la 'g' y el contraste del trazo.",
+   "como_se_hace": "Dos familias de Google Fonts; la display solo en titulares y palabra fantasma.",
+   "ejemplo": "Flores: serif fina + sans. Ropa: didona + sans. Zapatillas: grotesca negra cursiva + sans."
+  },
+  {
+   "id": "acento_cursiva",
+   "nombre_es": "Acento en cursiva",
+   "nombre_en": "italic accent",
+   "categoria": "tipografia",
+   "que_es": "Mezclar en el mismo titular palabras rectas en MAYUSCULAS con una palabra en cursiva minuscula.",
+   "como_se_reconoce": "Una linea del titular cambia de recta-MAYUSCULA a cursiva-minuscula con punto final, un poco mas grande.",
+   "como_se_hace": "<h1>LOVE IN FULL<br><em>bloom.</em></h1> con la misma familia en cursiva y font-size algo mayor en em.",
+   "ejemplo": "Flores: LOVE IN FULL + bloom. Ropa: titulo + subtitulo en cursiva."
+  },
+  {
+   "id": "tracking",
+   "nombre_es": "Espaciado entre letras",
+   "nombre_en": "tracking / letter-spacing",
+   "categoria": "tipografia",
+   "que_es": "Separar las letras de los textos pequeños en mayusculas (0,2-0,3 em). Lo diminuto se lee y parece de marca.",
+   "como_se_reconoce": "Textos de 8-11 px en MAYUSCULAS con huecos entre letras claramente anchos.",
+   "como_se_hace": "letter-spacing:.25em; text-transform:uppercase; font-size:10px;",
+   "ejemplo": "Menus, cejas, SCROLL TO BLOOM, DRAG TO EXPLORE."
+  },
+  {
+   "id": "ceja",
+   "nombre_es": "Ceja",
+   "nombre_en": "eyebrow",
+   "categoria": "tipografia",
+   "que_es": "Linea pequeña encima del titular: numero + raya + categoria. Ordena y da ritmo.",
+   "como_se_reconoce": "Fila diminuta sobre el titular con un numero, una raya horizontal de 40-60 px y un texto en mayusculas.",
+   "como_se_hace": "Fila flex: numero + raya de 40-60 px + texto con tracking.",
+   "ejemplo": "01 —— ETERNAL ROSES; Nº 01 —— COLLECTION."
+  },
+  {
+   "id": "paleta_por_variante",
+   "nombre_es": "Paleta por variante",
+   "nombre_en": "color theming",
+   "categoria": "color_y_luz",
+   "que_es": "Cada variante tiene su fondo, su texto y su acento y al cambiar de variante cambia todo a la vez (boton, miniaturas, pildora). Se alternan variantes oscuras y claras para que cada cambio se note.",
+   "como_se_reconoce": "Fondos de variantes consecutivas con brillo muy distinto; el acento reaparece en boton, numero activo, miniatura y palabra fantasma.",
+   "como_se_hace": ":root{--bg:#1c2408;--txt:#fff;--acc:#c8f31d} /* stage.style.setProperty('--acc', v.acento) */",
+   "ejemplo": "Las tres; hex medidos en cada ficha."
+  },
+  {
+   "id": "degradado_radial_fondo",
+   "nombre_es": "Degradado radial de fondo",
+   "nombre_en": "radial gradient",
+   "categoria": "color_y_luz",
+   "que_es": "El fondo no es plano: es mas claro detras del producto y mas oscuro hacia los bordes. Hace de foco de estudio.",
+   "como_se_reconoce": "Con cuentagotas, el centro del fondo es de un tono mas claro que las esquinas.",
+   "como_se_hace": "background: radial-gradient(circle at 55% 50%, var(--bg2), var(--bg) 70%);",
+   "ejemplo": "Las tres."
+  },
+  {
+   "id": "halo",
+   "nombre_es": "Halo o resplandor",
+   "nombre_en": "glow, bloom light",
+   "categoria": "color_y_luz",
+   "que_es": "Luz de color difusa justo detrás del producto, del color del acento. Hace que el producto brille y se separe del fondo.",
+   "como_se_reconoce": "Mancha circular de color acento muy desenfocada centrada tras el producto, mas viva que el fondo.",
+   "como_se_hace": ".halo{background:radial-gradient(circle,var(--acc) 0%,transparent 60%);filter:blur(60px);opacity:.6;mix-blend-mode:screen}",
+   "ejemplo": "Zapatillas: verde lima detras de Volt Racer."
+  },
+  {
+   "id": "vineteado",
+   "nombre_es": "Viñeteado",
+   "nombre_en": "vignette",
+   "categoria": "color_y_luz",
+   "que_es": "Oscurecer un poco las esquinas para llevar la vista al centro.",
+   "como_se_reconoce": "Las cuatro esquinas del fotograma son mas oscuras que el centro, de forma suave.",
+   "como_se_hace": "Capa superior con radial-gradient(transparent 55%, rgba(0,0,0,.35)).",
+   "ejemplo": "Ropa (y en parte efecto de la grabacion en las tres)."
+  },
+  {
+   "id": "profundidad_campo",
+   "nombre_es": "Profundidad de campo",
+   "nombre_en": "depth of field",
+   "categoria": "color_y_luz",
+   "que_es": "Los objetos cercanos a la camara se ven desenfocados y grandes; los lejanos, nitidos y pequeños. Simula una lente real.",
+   "como_se_reconoce": "Objetos sueltos del mismo tipo con distinto tamaño y nitidez: los grandes borrosos, los pequeños nitidos.",
+   "como_se_hace": "filter: blur(6px) en objetos cercanos, mas grandes y con mas parallax; los lejanos nitidos y pequeños.",
+   "ejemplo": "Petalos (flores), cordones y bolitas (zapatillas), rosa y perlas (ropa).",
+   "recetario": "piezas_flotantes_profundidad"
+  },
+  {
+   "id": "modos_fusion",
+   "nombre_es": "Modos de fusion",
+   "nombre_en": "blend modes",
+   "categoria": "color_y_luz",
+   "que_es": "Mezclar una capa con la de debajo: screen solo aclara (brillos y luces), multiply solo oscurece (sombras).",
+   "como_se_reconoce": "Brillos que solo suman luz sobre el fondo sin tapar lo de debajo, o sombras que oscurecen sin cubrir.",
+   "como_se_hace": "mix-blend-mode: screen; /* sobre el video de la seda */",
+   "ejemplo": "Ropa: brillos de la seda con screen, sombras con multiply."
+  },
+  {
+   "id": "grano",
+   "nombre_es": "Grano",
+   "nombre_en": "film grain, noise",
+   "categoria": "color_y_luz",
+   "que_es": "Ruido fino por encima de toda la imagen para que parezca pelicula. En estas tres webs el grano que se ve es de la grabacion con el movil, no de la web.",
+   "como_se_reconoce": "Puntitos de ruido que cambian en cada fotograma sobre zonas lisas. Antes de anotarlo, comprueba que no es la grabacion.",
+   "como_se_hace": "Imagen de ruido en bucle con opacity:.05 y mix-blend-mode:overlay.",
+   "ejemplo": "Ninguna de las tres (aparente, por la grabacion)."
+  },
+  {
+   "id": "parallax_capas",
+   "nombre_es": "Parallax por capas con el raton",
+   "nombre_en": "layered mouse parallax",
+   "categoria": "movimiento",
+   "que_es": "Cada capa se mueve con el raton a distinta velocidad: el fondo nada, la palabra gigante en sentido contrario, el producto un poco, los objetos cercanos mucho. Se lee como profundidad 3D.",
+   "como_se_reconoce": "En dos fotogramas con el raton en sitios distintos, las capas se han desplazado cantidades distintas (palabra +-24 px opuesta, producto +-12 px, objetos cercanos +-30 px).",
+   "como_se_hace": "addEventListener('mousemove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;capas.forEach(c=>gsap.to(c.el,{x:x*c.f,y:y*c.f,duration:.8,ease:'power3.out'}))}) // f: palabra -24, producto 12, objetos 30",
+   "ejemplo": "Las tres webs (minimo 4 capas).",
+   "recetario": "piezas_flotantes_profundidad"
+  },
+  {
+   "id": "mascara_texto",
+   "nombre_es": "Mascara de texto",
+   "nombre_en": "text mask reveal",
+   "categoria": "movimiento",
+   "que_es": "El texto aparece o desaparece deslizandose detras de una linea invisible, como saliendo de una ranura.",
+   "como_se_reconoce": "Una linea de texto cortada a medias por un borde horizontal que no se ve, mientras sube o baja; quedan lineas vacias un instante.",
+   "como_se_hace": ".linea{overflow:hidden} gsap.from('.linea>span',{yPercent:100,duration:.6,ease:'expo.out',stagger:.06})",
+   "ejemplo": "Titulares de las tres webs al entrar y salir; flores f64-f66 (salida).",
+   "recetario": "revelado_mascara"
+  },
+  {
+   "id": "escalonado",
+   "nombre_es": "Escalonado",
+   "nombre_en": "stagger",
+   "categoria": "movimiento",
+   "que_es": "Varias piezas hacen la misma animacion una detras de otra con un retraso pequeño (30-80 ms). Da sensacion de ola.",
+   "como_se_reconoce": "En fotogramas seguidos cada linea o letra va uno o dos fotogramas por detras de la anterior.",
+   "como_se_hace": "Opcion stagger de GSAP: stagger:.06",
+   "ejemplo": "Lineas del titular, letras del nombre, puntos del detalle del bolso; ropa f280-f283."
+  },
+  {
+   "id": "curvas_animacion",
+   "nombre_es": "Curvas de animacion",
+   "nombre_en": "easing: expo.out, power2.in, power3.inOut",
+   "categoria": "movimiento",
+   "que_es": "Como acelera y frena un movimiento. expo.out sale disparado y frena suave (entradas); power2.in arranca lento y acaba rapido (salidas); power3.inOut es suave en los dos extremos (barridos).",
+   "como_se_reconoce": "Se ve en cuanto avanza entre fotogramas: pasos cada vez mas cortos = ease-out (expo.out); pasos cada vez mas largos = ease-in (power2.in); largos en el medio y cortos en los extremos = inOut.",
+   "como_se_hace": "ease:'expo.out' en GSAP, o cubic-bezier(.16,1,.3,1) en CSS.",
+   "ejemplo": "Precio de las zapatillas: 182,72 > 180,55 > 178,64 > 176,98 > 175,55 > ... (ease-out). Todas las entradas usan expo.out."
+  },
+  {
+   "id": "flotacion_reposo",
+   "nombre_es": "Flotacion en reposo",
+   "nombre_en": "idle animation",
+   "categoria": "movimiento",
+   "que_es": "Lo que se mueve cuando nadie toca nada: el producto sube y baja, la seda ondula, los petalos caen. La web parece viva.",
+   "como_se_reconoce": "Fotogramas separados varios segundos, sin accion del usuario, muestran elementos en posiciones distintas.",
+   "como_se_hace": "Animaciones infinitas: yoyo:true, repeat:-1, ease:'sine.inOut'.",
+   "ejemplo": "Las tres; ropa: seda de fondo ondulando siempre."
+  },
+  {
+   "id": "odometro",
+   "nombre_es": "Odometro / numeros que ruedan",
+   "nombre_en": "rolling numbers, counter tween",
+   "categoria": "movimiento",
+   "que_es": "Un numero que pasa por todos los valores intermedios hasta el nuevo, como un cuentakilometros.",
+   "como_se_reconoce": "El mismo numero en fotogramas seguidos toma valores intermedios continuos (no al azar), un cambio por fotograma, frenando al final.",
+   "como_se_hace": "const o={v:185};gsap.to(o,{v:170,duration:.6,ease:'power3.out',onUpdate:()=>precio.textContent='$'+o.v.toFixed(2)})",
+   "ejemplo": "Zapatillas f11-f20: precio 182,72 a 170,00; ropa: contador 06 a 01 rueda en vertical (f282-f285)."
+  },
+  {
+   "id": "desenfoque_movimiento",
+   "nombre_es": "Desenfoque de movimiento",
+   "nombre_en": "motion blur",
+   "categoria": "movimiento",
+   "que_es": "Lo que se mueve muy rapido se ve borroso en la direccion del movimiento.",
+   "como_se_reconoce": "Objeto estirado y borroso a lo largo de su trayectoria en un fotograma, nitido cuando se detiene.",
+   "como_se_hace": "En canvas, dibujar cada particula estirada en su direccion o varias copias semitransparentes; en video ya viene.",
+   "ejemplo": "Petalos de la explosion (flores f66-f69) y seda del barrido (ropa f277-f280)."
+  },
+  {
+   "id": "transicion_tapado",
+   "nombre_es": "Transicion de tapado",
+   "nombre_en": "cover transition",
+   "categoria": "transiciones",
+   "que_es": "Algo cruza la pantalla y tapa la escena; mientras esta tapada se cambia todo de golpe por debajo; al destaparse ya esta la variante nueva. Truco de cine: el corte se esconde.",
+   "como_se_reconoce": "Hay un fotograma 'antes' y uno 'despues' con todo cambiado, y entre ellos 3-4 fotogramas donde un elemento (petalos, seda, producto) cubre media pantalla.",
+   "como_se_hace": "Timeline: sale texto > entra la tapa > en el punto medio se cambian fondo e imagenes > sale la tapa > entra el texto nuevo; bloquear la entrada del usuario mientras dura.",
+   "ejemplo": "Flores: petalos; ropa: seda; zapatillas: el producto nuevo. Total medido 0,3-0,55 s."
+  },
+  {
+   "id": "barrido_circular_clip_path",
+   "nombre_es": "Barrido circular con clip-path",
+   "nombre_en": "circular reveal, clip-path",
+   "categoria": "transiciones",
+   "que_es": "El color nuevo aparece dentro de un circulo que crece desde un punto hasta cubrir la pantalla.",
+   "como_se_reconoce": "Una forma geometrica perfecta (circulo) con borde nitido que revela el color nuevo y crece de fotograma en fotograma desde un lado.",
+   "como_se_hace": "gsap.fromTo(fondoNuevo,{clipPath:'circle(0% at 85% 55%)'},{clipPath:'circle(150% at 85% 55%)',duration:.15,ease:'power3.in'})",
+   "ejemplo": "Flores f69-f72 (0,10 s): el circulo nace hacia el 85 % del ancho.",
+   "recetario": "revelado_mascara"
+  },
+  {
+   "id": "barrido_tela",
+   "nombre_es": "Barrido de tela",
+   "nombre_en": "wipe",
+   "categoria": "transiciones",
+   "que_es": "Una banda (aqui, seda) cruza en diagonal toda la pantalla muy rapido y hace de cortina.",
+   "como_se_reconoce": "Cintas de tela del color nuevo entrando por un borde y cruzando en diagonal en 3-4 fotogramas, con desenfoque de movimiento.",
+   "como_se_hace": "Video o imagen de la tela, girada, de -120 % a +120 % con power3.inOut.",
+   "ejemplo": "Ropa f277-f280: 3/30 = 0,10 s."
+  },
+  {
+   "id": "particulas",
+   "nombre_es": "Particulas",
+   "nombre_en": "particle system",
+   "categoria": "transiciones",
+   "que_es": "Muchas piezas pequeñas (petalos, chispas) que nacen, vuelan con fisica sencilla (velocidad, gravedad, giro) y desaparecen.",
+   "como_se_reconoce": "Decenas de piezas iguales con tamaños y rotaciones distintos dispersas por la pantalla, algunas grandes y borrosas.",
+   "como_se_hace": "Un <canvas> y un bucle requestAnimationFrame que mueve y dibuja cada particula; en movil, la tercera parte (120 en escritorio, 40 en movil).",
+   "ejemplo": "Explosion de petalos de flores (unas 130) y petalos que caen siempre.",
+   "recetario": "particulas_producto"
+  },
+  {
+   "id": "entrada_superpuesta",
+   "nombre_es": "Entrada superpuesta",
+   "nombre_en": "overlap entrance",
+   "categoria": "transiciones",
+   "que_es": "El producto nuevo entra semitransparente por encima del viejo antes de que este se vaya, en vez de esperar su turno.",
+   "como_se_reconoce": "En un fotograma se ven a la vez dos productos, el nuevo con opacidad parcial (0,4) sobre el viejo.",
+   "como_se_hace": "Dos imagenes a la vez: la nueva de x +60 % a 0 con opacidad .4>1 (expo.out); la vieja hacia la izquierda apagandose.",
+   "ejemplo": "Zapatillas f17-f24 (0,25 s)."
+  },
+  {
+   "id": "fundido_cruzado",
+   "nombre_es": "Fundido cruzado",
+   "nombre_en": "crossfade",
+   "categoria": "transiciones",
+   "que_es": "Una imagen se desvanece mientras la otra aparece encima.",
+   "como_se_reconoce": "Dos imagenes superpuestas con opacidades complementarias en fotogramas seguidos.",
+   "como_se_hace": "Dos capas: una opacity 1>0 y otra 0>1 a la vez.",
+   "ejemplo": "Flores f12-f16: de la flor gigante del cargador al primer ramo."
+  },
+  {
+   "id": "cargador_zoom_a_traves",
+   "nombre_es": "Cargador con zoom a traves",
+   "nombre_en": "preloader, zoom-through",
+   "categoria": "transiciones",
+   "que_es": "Pantalla de carga con el propio producto; al terminar, la camara entra en el (escala hasta salirse de pantalla) y aparece la web.",
+   "como_se_reconoce": "El producto de la pantalla de carga crece de x1 a x4 en 5-6 fotogramas hasta llenar y salirse del encuadre.",
+   "como_se_hace": "Video del producto + scale:4 con power2.in + crossfade; mientras dura, se precargan las imagenes.",
+   "ejemplo": "Flores f7-f12 (0,17 s): la peonia crece x4."
+  },
+  {
+   "id": "puntos_senalados",
+   "nombre_es": "Puntos señalados",
+   "nombre_en": "hotspots, callouts",
+   "categoria": "interaccion",
+   "que_es": "Circulos pequeños sobre el producto con una linea fina que se dibuja hasta una etiqueta.",
+   "como_se_reconoce": "Circulo pequeño sobre el producto y una linea que crece de un fotograma al siguiente hasta un texto de 7 px.",
+   "como_se_hace": "Linea SVG con stroke-dashoffset animado y stagger de 0,15 s.",
+   "ejemplo": "Ropa: vista de detalle del bolso (4 puntos)."
+  },
+  {
+   "id": "cursor_propio",
+   "nombre_es": "Cursor propio",
+   "nombre_en": "custom cursor",
+   "categoria": "interaccion",
+   "que_es": "Circulo que sigue al raton con retraso y cambia de texto segun lo que hay debajo (DRAG, VIEW).",
+   "como_se_reconoce": "Circulo de ~56 px con borde fino y una palabra dentro, que no coincide exactamente con el puntero del sistema.",
+   "como_se_hace": "Div fijo que se acerca a la posicion del raton un 15 % por fotograma: cx+=(mx-cx)*.15; cursor.style.transform=`translate(${cx}px,${cy}px)`",
+   "ejemplo": "Ropa (DRAG/VIEW) y un punto en flores."
+  },
+  {
+   "id": "un_gesto_una_variante",
+   "nombre_es": "Un gesto = una variante",
+   "nombre_en": "scroll hijacking / step navigation",
+   "categoria": "interaccion",
+   "que_es": "La rueda del raton no baja la pagina: cada golpe pasa a la variante siguiente y, mientras dura la transicion, se ignoran los demas golpes.",
+   "como_se_reconoce": "La pagina no se desplaza; cada gesto de rueda produce exactamente un cambio completo de variante y los golpes durante la transicion no hacen nada.",
+   "como_se_hace": "Escuchar wheel, acumular y disparar siguiente() con un bloqueo de 0,5-0,75 s.",
+   "ejemplo": "Las tres webs.",
+   "recetario": "escena_fija_capitulos"
+  },
+  {
+   "id": "autoplay_que_se_para",
+   "nombre_es": "Autoplay que se para",
+   "nombre_en": "autoplay with pause on interaction",
+   "categoria": "interaccion",
+   "que_es": "Si no tocas nada, cambia solo cada 4-6 s; en cuanto tocas, se para.",
+   "como_se_reconoce": "Cambios de variante sin que se vea ninguna accion del usuario, a intervalos regulares.",
+   "como_se_hace": "Temporizador que se cancela en el primer evento del usuario.",
+   "ejemplo": "Las tres webs."
+  },
+  {
+   "id": "hoja_inferior_movil",
+   "nombre_es": "Hoja inferior en movil",
+   "nombre_en": "bottom sheet",
+   "categoria": "interaccion",
+   "que_es": "En movil, la columna lateral pasa a un panel que sube desde abajo.",
+   "como_se_reconoce": "En 390 px un panel pegado al borde inferior que se desliza hacia arriba al abrirlo.",
+   "como_se_hace": "Panel fijo abajo con transform:translateY(100%) que pasa a 0 al abrirlo.",
+   "ejemplo": "Configurador de zapatillas en 390 px (version propia, no visible en el video)."
+  },
+  {
+   "id": "movimiento_reducido",
+   "nombre_es": "Movimiento reducido",
+   "nombre_en": "prefers-reduced-motion",
+   "categoria": "interaccion",
+   "que_es": "Si la persona tiene activado 'reducir movimiento', se quitan particulas y barridos y se deja un fundido simple.",
+   "como_se_reconoce": "No se ve en el video: es una comprobacion obligatoria del codigo y de una captura con el ajuste activado.",
+   "como_se_hace": "if (matchMedia('(prefers-reduced-motion: reduce)').matches) { /* sin particulas, fundido de 300 ms */ }",
+   "ejemplo": "Obligatorio en las tres (no se ve en el video)."
+  }
+ ]
+}

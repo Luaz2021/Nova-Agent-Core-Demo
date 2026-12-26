@@ -1,0 +1,128 @@
+{
+  "nombre": "Contrato de prestación de servicios",
+  "descripcion": "Contrato para un trabajo a un cliente (web, app, diseño, software): objeto y entregables, plazo, precio y pagos (con el máximo legal de la Ley 3/2004), aceptación de entregables, cesión de propiedad intelectual, confidencialidad y, si hay datos personales, el encargo del art. 28 RGPD como anexo. Modelo orientativo: que lo revise un profesional antes de usarlo.",
+  "clase": "datos",
+  "formatos": [
+    "pdf",
+    "docx"
+  ],
+  "obligatorio": [
+    "prestador.nombre",
+    "prestador.documento",
+    "cliente.nombre",
+    "cliente.documento",
+    "objeto",
+    "entregables",
+    "plazo.entrega",
+    "precio.importe",
+    "jurisdiccion",
+    "precio.dias_pago",
+    "aceptacion.dias",
+    "aceptacion.criterios",
+    "propiedad_intelectual.ambito",
+    "propiedad_intelectual.duracion",
+    "rondas_cambios",
+    "garantia_dias"
+  ],
+  "ejemplo": {
+    "tipo": "contrato",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. titulo: Contrato de desarrollo de la web de pedidos; lugar: Madrid; fecha: 3 de noviembre de 2026; nombre: Marta Quiroga Sanz; documento: 41728305A; direccion: calle del Olmo 14, 28012 Madrid; contacto: marta@estudioquiroga.example; nombre: Panadería Trigal Dorado S.L.; documento: B82746157; direccion: calle Mayor 31, 28801 Alcalá de Henares; firmante: Lucía Ferrer Mora; objeto: diseño y desarrollo de la web de pedidos de la panadería; Web de pedidos adaptada a móvil; Panel para la tienda; Manual breve de uso; Pago en línea; Alojamiento y dominio; presupuesto_ref: P-2026-014; inicio: 3 de noviembre de 2026; entrega: 18 de diciembre de 2026; descripcion: Diseño aprobado; fecha: 20 de noviembre de 2026; importe: 1.850,00; moneda: EUR; impuestos: IVA no incluido; metodo: transferencia bancaria; dias_pago: 30; porcentaje: 40; cuando: a la firma; porcentaje: 60; cuando: a la aceptación; dias: 10; criterios: se completa un pedido desde el móvil y llega el correo de confirmación; ambito: todo el mundo; duracion: todo el plazo legal de protección; rondas_cambios: 2; duracion: mientras dure el contrato; naturaleza: alojar, consultar, corregir y copiar; finalidad: que la web de pedidos funcione y se pueda recuperar; datos_tratados: nombre, teléfono y pedidos; interesados: clientes de la panadería; nombre: Alojamientos Ribera S.L.; servicio: alojamiento web; ubicacion: Alemania; autorizacion_subencargados: general; aviso_subencargados_dias: 15; brecha_horas: 24; al_terminar: devolver; Acceso con doble factor; Copias diarias cifradas, con restauración probada cada 3 meses; Conexión cifrada con HTTPS; garantia_dias: 90; preaviso_dias: 15; ley: española; jurisdiccion: Madrid.",
+    "titulo": "Contrato de desarrollo de la web de pedidos",
+    "lugar": "Madrid",
+    "fecha": "3 de noviembre de 2026",
+    "prestador": {
+      "nombre": "Marta Quiroga Sanz",
+      "documento": "41728305A",
+      "direccion": "calle del Olmo 14, 28012 Madrid",
+      "contacto": "marta@estudioquiroga.example"
+    },
+    "cliente": {
+      "nombre": "Panadería Trigal Dorado S.L.",
+      "documento": "B82746157",
+      "direccion": "calle Mayor 31, 28801 Alcalá de Henares",
+      "firmante": "Lucía Ferrer Mora"
+    },
+    "objeto": "diseño y desarrollo de la web de pedidos de la panadería",
+    "entregables": [
+      "Web de pedidos adaptada a móvil",
+      "Panel para la tienda",
+      "Manual breve de uso"
+    ],
+    "no_incluye": [
+      "Pago en línea",
+      "Alojamiento y dominio"
+    ],
+    "presupuesto_ref": "P-2026-014",
+    "plazo": {
+      "inicio": "3 de noviembre de 2026",
+      "entrega": "18 de diciembre de 2026",
+      "hitos": [
+        {
+          "descripcion": "Diseño aprobado",
+          "fecha": "20 de noviembre de 2026"
+        }
+      ]
+    },
+    "precio": {
+      "importe": "1.850,00",
+      "moneda": "EUR",
+      "impuestos": "IVA no incluido",
+      "metodo": "transferencia bancaria",
+      "dias_pago": 30,
+      "pagos": [
+        {
+          "porcentaje": 40,
+          "cuando": "a la firma"
+        },
+        {
+          "porcentaje": 60,
+          "cuando": "a la aceptación"
+        }
+      ]
+    },
+    "aceptacion": {
+      "dias": 10,
+      "criterios": "se completa un pedido desde el móvil y llega el correo de confirmación",
+      "tacita": true
+    },
+    "propiedad_intelectual": {
+      "exclusiva": true,
+      "ambito": "todo el mundo",
+      "duracion": "todo el plazo legal de protección",
+      "codigo_fuente": true
+    },
+    "rondas_cambios": 2,
+    "portfolio": true,
+    "datos_personales": true,
+    "encargo": {
+      "duracion": "mientras dure el contrato",
+      "naturaleza": "alojar, consultar, corregir y copiar",
+      "finalidad": "que la web de pedidos funcione y se pueda recuperar",
+      "datos_tratados": "nombre, teléfono y pedidos",
+      "interesados": "clientes de la panadería",
+      "subencargados": [
+        {
+          "nombre": "Alojamientos Ribera S.L.",
+          "servicio": "alojamiento web",
+          "ubicacion": "Alemania"
+        }
+      ],
+      "autorizacion_subencargados": "general",
+      "aviso_subencargados_dias": 15,
+      "transferencias": false,
+      "brecha_horas": 24,
+      "al_terminar": "devolver",
+      "medidas": [
+        "Acceso con doble factor",
+        "Copias diarias cifradas, con restauración probada cada 3 meses",
+        "Conexión cifrada con HTTPS"
+      ]
+    },
+    "garantia_dias": 90,
+    "preaviso_dias": 15,
+    "ley": "española",
+    "jurisdiccion": "Madrid"
+  },
+  "exige_dado": true,
+  "legal": true
+}

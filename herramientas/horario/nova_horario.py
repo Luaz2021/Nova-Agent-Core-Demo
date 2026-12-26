@@ -6,47 +6,70 @@
 - Si A/B se desfasa (festivos, vacaciones), clic en la etiqueta "Semana A/B" y se invierte desde esa semana.
 - Boton "apuntes": libro de pendientes en 3 pestanas (Estudios, Personal, Proyectos). Escribir + Enter = anadir,
   clic en el texto = hecho / no hecho, "x" = borrar, "limpiar hechos" = quitar los tachados.
-- Notas, apuntes y posicion en herramientas\\datos\\horario\\ (viaja por Drive: lo mismo en PC y Laptop).
-- Sin librerias extra: tkinter viene con Python.
+- TUS clases van en herramientas/datos/horario/clases.json (se crea la primera vez con un ejemplo: cambialo por el tuyo).
+- Notas, apuntes y posicion, en esa misma carpeta (solo en tu equipo).
+- Sin librerias extra: tkinter viene con Python (en algunos Linux: sudo apt install python3-tk; en Homebrew: python-tk).
 
-Uso:  pythonw nova_horario.py             (abrir)
+Uso:  python  nova_horario.py             (abrir; en Windows, con pythonw no sale la consola)
       python  nova_horario.py --acceso    (crear "Horario Nova" en el Escritorio de este equipo)
 """
 from __future__ import annotations
 
 import datetime as dt
 import json
+import os
+import shlex
 import socket
 import subprocess
 import sys
-import tkinter as tk
 from pathlib import Path
-from tkinter import simpledialog
+
+try:
+    import tkinter as tk
+    from tkinter import simpledialog
+except ImportError:  # algunos Linux y el Python de Homebrew lo traen aparte
+    sys.exit("El horario necesita tkinter. Linux: sudo apt install python3-tk · macOS con Homebrew: brew install python-tk")
 
 AQUI = Path(__file__).resolve().parent
 DATOS = AQUI.parent / "datos" / "horario"
 NOTAS = DATOS / "notas.json"
 AJUSTES = DATOS / "ajustes.json"
 APUNTES = DATOS / "apuntes.json"
+MIS_CLASES = DATOS / "clases.json"
 FASES = ["Estudios", "Personal", "Proyectos"]
 
-ANCLA_A = dt.date(2026, 11, 9)  # lunes de una Semana A (el martes 10/11 hubo Ingles y PSP)
-HORAS = ["18:30", "19:30", "20:30"]
 DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie"]
-
-# (dia 0-4, hora) -> modulo. Semana A = semanas impares del curso, B = pares.
-CLASES = {
-    "A": {
-        (0, "18:30"): "Desarrollo de interfaces", (0, "19:30"): "Programación en Python",
-        (1, "18:30"): "Inglés profesional", (1, "19:30"): "Prog. servicios y procesos",
-        (2, "18:30"): "Itinerario empleabilidad II",
-    },
-    "B": {
-        (0, "19:30"): "Prog. multimedia y móviles",
-        (1, "19:30"): "Sist. de gestión empresarial",
-        (2, "18:30"): "Acceso a datos", (2, "19:30"): "Digitalización", (2, "20:30"): "Sostenibilidad",
-    },
+# Ejemplo: se copia a clases.json la primera vez. "Dia HH:MM" -> clase. Si tus semanas son todas iguales, pon lo mismo
+# en A y en B. lunes_semana_a = un lunes cualquiera que fuera Semana A.
+EJEMPLO = {
+    "lunes_semana_a": "2026-09-07",
+    "horas": ["09:00", "10:00", "11:00"],
+    "A": {"Lun 09:00": "Matemáticas", "Mar 10:00": "Historia", "Jue 11:00": "Inglés"},
+    "B": {"Lun 10:00": "Física", "Mié 09:00": "Lengua", "Vie 11:00": "Inglés"},
 }
+
+
+def cargar_clases() -> tuple[dt.date, list[str], dict]:
+    """(lunes de una Semana A, horas, {"A": {(dia, hora): clase}, "B": ...}). Si el archivo esta mal, usa el ejemplo."""
+    if not MIS_CLASES.exists():
+        try:
+            guardar(MIS_CLASES, EJEMPLO)
+        except OSError:
+            pass
+    for datos in (leer(MIS_CLASES, EJEMPLO), EJEMPLO):
+        try:
+            clases = {}
+            for letra in "AB":
+                clases[letra] = {}
+                for cuando, nombre in datos.get(letra, {}).items():
+                    dia, hora = cuando.split()
+                    clases[letra][(DIAS.index(dia), hora)] = str(nombre)
+            horas = [dt.datetime.strptime(h, "%H:%M").strftime("%H:%M") for h in datos["horas"]]
+            return lunes_de(dt.date.fromisoformat(datos["lunes_semana_a"])), horas, clases
+        except (KeyError, ValueError, TypeError, AttributeError) as e:
+            print(f"clases.json no se entiende ({e}): enseno el ejemplo. Archivo: {MIS_CLASES}", file=sys.stderr)
+    raise ValueError("el ejemplo del horario esta roto")
+
 
 C = {  # colores: oscuro como las cajas del escritorio
     "fondo": "#15171c", "celda": "#1f232b", "texto": "#e8e8ea", "suave": "#8b8f98",
@@ -78,16 +101,35 @@ def letra_semana(lunes: dt.date, inversiones: list[str]) -> str:
     return "AB"[(base + giros) % 2]
 
 
+ANCLA_A, HORAS, CLASES = cargar_clases()
+
+
 def crear_acceso() -> None:
-    pyw = Path(sys.executable).with_name("pythonw.exe")
+    este = Path(__file__).resolve()
+    if sys.platform == "win32":
+        pyw = Path(sys.executable).with_name("pythonw.exe")
+        ps = (
+            "$e=[Environment]::GetFolderPath('Desktop');$l=Join-Path $e 'Horario Nova.lnk';"
+            "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($l);"
+            "$s.TargetPath=$env:NOVA_ACCESO_PY;$s.Arguments='\"'+$env:NOVA_ACCESO_PROG+'\"';"
+            "$s.WorkingDirectory=$env:NOVA_ACCESO_DIR;$s.Description='Horario de clase (Nova)';$s.Save();Write-Output $l"
+        )
+        entorno = {**os.environ, "NOVA_ACCESO_PY": str(pyw if pyw.exists() else sys.executable),
+                   "NOVA_ACCESO_PROG": str(este), "NOVA_ACCESO_DIR": str(AQUI)}
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, env=entorno)
+        return
     escritorio = Path.home() / "Desktop"
-    ps = (
-        f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{escritorio / 'Horario Nova.lnk'}');"
-        f"$s.TargetPath='{pyw}';$s.Arguments='\"{Path(__file__).resolve()}\"';"
-        f"$s.WorkingDirectory='{AQUI}';$s.Description='Horario de clase (Nova)';$s.Save()"
-    )
-    subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True)
-    print(f"Acceso creado: {escritorio / 'Horario Nova.lnk'}")
+    if sys.platform == "darwin":
+        acceso = escritorio / "Horario Nova.command"
+        texto = f"#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(este))}\n"
+    else:
+        acceso = Path.home() / ".local" / "share" / "applications" / "nova-horario.desktop"
+        texto = ("[Desktop Entry]\nType=Application\nName=Horario Nova\nComment=Horario de clase (Nova)\n"
+                 f'Exec="{sys.executable}" "{este}"\nTerminal=false\n')
+    acceso.parent.mkdir(parents=True, exist_ok=True)
+    acceso.write_text(texto, encoding="utf-8")
+    acceso.chmod(0o755)
+    print(f"Acceso creado: {acceso}")
 
 
 class Horario(tk.Tk):

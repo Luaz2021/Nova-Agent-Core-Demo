@@ -1,0 +1,34 @@
+{
+  "nombre": "Informe mensual de mantenimiento (cliente)",
+  "descripcion": "Informe mensual para un cliente no técnico: disponibilidad, certificados, copias, incidencias, actualizaciones y horas de soporte. Solo con datos con fuente (salida de la herramienta de mantenimiento); lo que falta sale como sin datos.",
+  "clase": "redaccion",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": false,
+  "palabras_por_seccion": 100,
+  "formatos": ["pdf", "docx"],
+  "datos_con_fuente": true,
+  "rol": "Eres el responsable de mantenimiento de un estudio web que informa cada mes a su cliente, que no es técnico.",
+  "tono": "claro, cercano y profesional; sin siglas ni jerga (di 'tiempo que la web estuvo disponible', no 'uptime'); frases cortas; sin prometer nada que no esté en los datos",
+  "secciones": [
+    {"titulo": "Resumen del mes", "guia": "Tres o cuatro frases: cómo fue el mes, si hubo incidencias y qué destacar. Solo con datos dados."},
+    {"titulo": "Disponibilidad", "guia": "Porcentaje de tiempo que la web estuvo disponible frente al objetivo y comprobaciones hechas. Si no hay dato: 'Sin datos este mes' y el motivo."},
+    {"titulo": "Seguridad y certificados", "guia": "Días que quedan del certificado y del dominio, explicados en lenguaje llano. Sin dato: 'Sin datos este mes'."},
+    {"titulo": "Copias de seguridad", "guia": "Última vez que se comprobó que una copia se podía restaurar, resultado y cuánto tardó; cuántas pruebas hubo."},
+    {"titulo": "Incidencias", "guia": "Cada incidencia: qué pasó, cuánto duró, en cuánto se respondió y si se cumplió el compromiso. Si no hubo: 'Sin incidencias este mes'."},
+    {"titulo": "Actualizaciones", "guia": "Qué se actualizó o revisó y qué versiones están cerca de dejar de recibir soporte, en lenguaje llano."},
+    {"titulo": "Horas de soporte", "guia": "Horas incluidas, consumidas y saldo, con el detalle por concepto."},
+    {"titulo": "Próximos pasos", "guia": "Qué se hará el mes siguiente y qué necesitamos del cliente, en lista corta."}
+  ],
+  "ejemplo": {
+    "tipo": "informe_mensual",
+    "titulo": "Informe de mantenimiento de Cliente S.L. - mes AAAA-MM",
+    "fecha": "AAAA-MM",
+    "contexto": "Web del cliente en su hosting, con mantenimiento de nivel [estandar]",
+    "datos": [
+      {"dato": "Disponibilidad del mes: 99,9 % en N comprobaciones", "fuente": "produccion/vigilancia_historial.jsonl"},
+      {"dato": "Última restauración probada OK en 45 s", "fuente": "produccion/restauraciones.jsonl"}
+    ],
+    "secciones": []
+  }
+}

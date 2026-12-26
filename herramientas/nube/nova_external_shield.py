@@ -9,7 +9,6 @@ Regla Sagrada:
 """
 
 import os
-import sys
 import json
 import re
 import urllib.request
@@ -78,6 +77,67 @@ def es_contenido_sensible(texto: str) -> tuple[bool, str]:
         if _entropia(trozo) > 4.2 and re.search(r"\d", trozo) and re.search(r"[A-Za-z]", trozo):
             return True, "Cadena con pinta de clave (entropia alta)"
     return False, ""
+
+
+# Los modelos gratis valen tambien en tus proyectos, pero claves, accesos y datos
+# personales NO salen nunca. es_contenido_sensible salta con la simple palabra ("password", "github"): casi todo el codigo
+# caia. secreto_real busca el VALOR, no la palabra. Ante la duda bloquea: ese trozo lo hace Nova.
+_MARCADORES = re.compile(r"(?i)^(?:password|contrase\w*|passwd|string|text|required|undefined|null|none|true|false|bearer|x{3,}|\*{3,}|\.{3,})$|"
+                         r"[<{$]|example|ejemplo|changeme|placeholder|your[_-]|^tu[_-]|pendiente")
+_VALORES = [
+    ("clave con prefijo", re.compile(r"\b(?:sk|pk|rk)[-_](?:live|test|or|ant|proj)?[-_]?[A-Za-z0-9_\-]{16,}|\bAIza[\w\-]{20,}|\b(?:gh[oprsu]_|github_pat_|"
+                                     r"gsk_|glpat-|npm_|xox[abprs]-|SG\.|hf_|whsec_|re_)[\w\-.]{16,}|\bAKIA[0-9A-Z]{16}\b")),
+    ("clave privada", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY")),
+    ("token JWT", re.compile(r"\beyJ[\w\-]{8,}\.eyJ[\w\-]{8,}")),
+    ("token bearer", re.compile(r"(?i)\bbearer\s+[a-z0-9_\-.]{20,}")),
+    ("DNI o NIE", re.compile(r"(?i)\b\d{8}-?[a-z]\b|\b[xyz]-?\d{7}-?[a-z]\b")),
+    ("telefono", re.compile(r"(?:\+34|\+51)[\s-]?\d{3}[\s-]?\d{3}[\s-]?\d{3}\b|(?<![\w.#-])[6-9]\d{2}[\s-]?\d{3}[\s-]?\d{3}(?![\w.-])")),
+    ("IBAN", re.compile(r"\bES\d{2}(?:[\s-]?\d{4}){5}\b")),
+]
+_URL_CON_CLAVE = re.compile(r"\b[a-z][a-z0-9+.\-]*://[^\s:/@\"']+:([^\s@/\"']+)@", re.I)
+_CORREO = re.compile(r"[\w.+-]+@([\w-]+\.[\w.-]+)")
+_CORREO_FALSO = re.compile(r"(?i)(?:^|\.)(?:example|ejemplo|test|localhost|invalid)(?:\.|$)|^(?:users\.noreply\.github\.com|\d[\w.\-]*)$|\.(?:png|jpe?g|svg|webp)$")
+_NOMBRE_CLAVE = r"[\w\-]*(?:passw(?:or)?d|pwd|contrase[nñ]a|clave|secret|token|api[_-]?key|credential)[\w\-]*"
+_ASIGNADA = re.compile(r"(?i)\b" + _NOMBRE_CLAVE + r"[\"']?\s*(?::=|=>|[:=])\s*[\"'`]([^\"'`\s]{6,})[\"'`]")
+_ASIGNADA_ENV = re.compile(r"(?m)^\s*(?:export\s+)?[A-Z0-9_]*(?:PASSWORD|PASS|PWD|CLAVE|SECRET|TOKEN|KEY)[A-Z0-9_]*[ \t]*=[ \t]*([^\s\"'#(]{6,})[ \t]*(?:#.*)?$")
+_ARCHIVO_VETADO = re.compile(r"(?i)^\.env(?!\.example$|\.sample$|\.template$)|^secrets?\b|credential|service[_-]?account|recovery[_-]?codes|^id_(?:rsa|ed25519|ecdsa)|"
+                             r"^google-services\.json$|\.(?:pem|key|p12|pfx|jks|keystore|kdbx|sqlite3?|db|dump|bak|npmrc|netrc)$")
+
+
+def archivo_vetado(nombre: str) -> bool:
+    """True si por el NOMBRE ya no debe salir (.env, claves, volcados de base de datos...)."""
+    return bool(_ARCHIVO_VETADO.search(os.path.basename(str(nombre).replace("\\", "/"))))
+
+
+def secreto_real(texto: str) -> tuple[bool, str]:
+    """(True, motivo) si el texto lleva una clave, un acceso o un dato personal. El motivo NUNCA incluye el valor."""
+    t = texto or ""
+    for nombre, rx in _VALORES:
+        if rx.search(t):
+            return True, nombre
+    for m in _URL_CON_CLAVE.finditer(t):
+        if not _MARCADORES.search(m.group(1)):
+            return True, "acceso con clave en una URL"
+    for rx in (_ASIGNADA, _ASIGNADA_ENV):
+        for m in rx.finditer(t):
+            if not _MARCADORES.search(m.group(1)) and not (rx is _ASIGNADA_ENV and re.match(r"[A-Za-z_][\w]*[.\[]", m.group(1))):
+                return True, "clave o contrasena escrita en el texto"
+    if any(not _CORREO_FALSO.search(m.group(1)) for m in _CORREO.finditer(t)):
+        return True, "correo electronico"
+    for trozo in re.findall(r"[A-Za-z0-9_\-+/=]{32,}", t):
+        if _entropia(trozo) > 4.2 and re.search(r"\d", trozo) and re.search(r"[A-Za-z]", trozo):
+            return True, "cadena con pinta de clave"
+    return False, ""
+
+
+def anonimizar(texto: str) -> str:
+    """Quita el usuario del equipo de las rutas y tus palabras privadas (perfil) antes de mandar nada fuera."""
+    t = re.sub(r"(?i)\b[a-z]:[\\/]+users[\\/]+[^\\/\"'`<>|\r\n]+", "~", texto or "")
+    t = re.sub(r"(?i)(?<![\w])/(?:c/users|home|Users)/[^/\"'`<>|\r\n]+", "~", t)
+    casa = os.path.basename(os.path.expanduser("~"))
+    for patron in ([r"\b" + re.escape(casa) + r"\b"] if len(casa) >= 3 else []) + _palabras_privadas():
+        t = re.sub(patron, "usuario", t, flags=re.IGNORECASE)
+    return t
 
 
 def invocar_openrouter(prompt: str, system_prompt: str = "", model: str = MODELO_OPENROUTER, timeout: int = 15):

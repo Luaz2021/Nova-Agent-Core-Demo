@@ -16,9 +16,10 @@ import time
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
+from rutas_clon import WORKSPACE  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
-SALIDA = Path(__file__).resolve().parent.parent / "workspace"  # 22/11: sale de la carpeta del motor (PC y laptop)
+SALIDA = WORKSPACE
 OLLAMA = "http://127.0.0.1:11434"
 def _modelo_nova(clave, defecto):
     try:
@@ -170,7 +171,8 @@ def preguntar_qwen_vl(imagen_path, prompt):
         return f"[ERROR Qwen VL: {e}]"
 
 
-def explorar_interacciones(url, carpeta_salida=None):
+def explorar_interacciones(url, carpeta_salida=None, con_ojos=False):
+    # 30/11 (migracion a Hydrogen): InternVL solo con --con-ojos; por defecto se mide con el DOM y nada mas
     from playwright.sync_api import sync_playwright
 
     host = urlparse(url).netloc.replace("www.", "") or "local"
@@ -226,10 +228,12 @@ def explorar_interacciones(url, carpeta_salida=None):
                     "¿Ves botones circulares o flechas de desplazamiento (< o >)? "
                     "Responde en JSON: {\"es_carrusel\": true/false, \"tiene_flechas\": true/false, \"descripcion\": \"frase corta\"}"
                 )
-                print("      Consultando a Qwen VL...", end="", flush=True)
-                t_vl = time.time()
-                resp_ojos = preguntar_qwen_vl(img_path, prompt_ojos)
-                print(f" ({time.time() - t_vl:.1f}s)")
+                resp_ojos = ""
+                if con_ojos:
+                    print("      Consultando a InternVL...", end="", flush=True)
+                    t_vl = time.time()
+                    resp_ojos = preguntar_qwen_vl(img_path, prompt_ojos)
+                    print(f" ({time.time() - t_vl:.1f}s)")
 
                 parsed_ojos = {}
                 m_json = re.search(r'\{.*\}', resp_ojos, re.DOTALL)

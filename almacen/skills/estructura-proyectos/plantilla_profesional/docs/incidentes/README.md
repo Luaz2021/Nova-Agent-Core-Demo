@@ -8,7 +8,7 @@ tipo de fallo, para poner la regla que lo evita.
 | INC | Fecha | Zona | Qué pasó (1 línea) | Lo metió | Lo pilló | Gravedad | Regla nueva |
 |---|---|---|---|---|---|---|---|
 
-**Lo metió / Lo pilló:** el usuario · Nova · Claude · externo (librería, servicio, cliente) · desconocido.
+**Lo metió / Lo pilló:** El usuario · Nova · Claude · externo (librería, servicio, cliente) · desconocido.
 **Gravedad:** baja (molesta) · media (bloquea trabajo) · alta (llega al cliente / datos / seguridad).
 
 ## Recuento (actualizar al cerrar cada ficha)

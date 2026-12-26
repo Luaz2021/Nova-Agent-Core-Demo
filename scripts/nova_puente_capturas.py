@@ -3,7 +3,7 @@ Puente de ADJUNTOS de Nova (Capa 0 - 0 tokens de nube). v2 (08/11, Claude).
 
 Lo que el usuario pega en el chat de Antigravity (imagenes, PDFs, Word, Excel...) llega a brain/<conv>/.user_uploaded/.
 Este puente (lo lanza session_guard al arrancar, en bucle):
-  1. lo MUEVE a antigravity/temporal/<AAAA-MM>/  (carpeta TEMPORAL de Nova, sincronizada con Drive con "sube los cambios")
+  1. lo MUEVE a antigravity/temporal/<AAAA-MM>/  (carpeta TEMPORAL de Nova)
   2. IMAGEN    -> InternVL (local) la describe        -> <archivo>.vista.md al lado
      DOCUMENTO -> destilador (conversor + resumir, Qwen local si es largo) -> <archivo>.resumen.md al lado
   3. apunta una linea en temporal/INDICE.md (fecha, archivo, tipo, resumen corto, ruta del .md)
@@ -29,10 +29,25 @@ from pathlib import Path
 
 NOVA = Path.home() / ".gemini"
 DIR_BRAIN = NOVA / "antigravity" / "brain"
-DIR_ADJ = NOVA / "antigravity" / "temporal"  # carpeta TEMPORAL de Nova (sincronizada con Drive)
+DIR_ADJ = NOVA / "antigravity" / "temporal"  # carpeta TEMPORAL de Nova (plan B local)
+try:  # la carpeta temporal la resuelve nova_rutas; plan B: la local de arriba
+    sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+    import nova_rutas as _nova_rutas_tmp
+
+    DIR_ADJ = _nova_rutas_tmp.temporal_dir(crear=False)
+except Exception:
+    pass
 INDICE = DIR_ADJ / "INDICE.md"
 PENDIENTES = DIR_ADJ / ".pendientes.json"
-LOG_PUENTE = NOVA / "antigravity" / "memory" / "registros" / "puente_capturas.log"
+# Registros por equipo (nova_rutas.registros_dir); plan B: la carpeta local de siempre
+try:
+    sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+    import nova_rutas as _nova_rutas_reg
+
+    REG_DIR = _nova_rutas_reg.registros_dir(crear=True)
+except Exception:
+    REG_DIR = Path.home() / ".gemini" / "antigravity" / "memory" / "registros"
+LOG_PUENTE = REG_DIR / "puente_capturas.log"
 OLLAMA_CHAT = "http://127.0.0.1:11434/api/chat"
 IMAGENES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
 DOCUMENTOS = {".pdf", ".docx", ".xlsx", ".xlsm", ".pptx", ".txt", ".md", ".csv", ".html", ".htm"}
