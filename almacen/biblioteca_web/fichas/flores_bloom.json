@@ -1,0 +1,243 @@
+{
+ "id": "flores_bloom",
+ "nombre": "bloom. - The Art of Flowers",
+ "fuente": "https://www.instagram.com/p/Dgcn4lfB3XV/ (srii_tech_); la web sale de 0,0 a 10,0 s",
+ "sector": "floristeria (6 ramos)",
+ "tono": "romantico, suave",
+ "nivel": "premium",
+ "una_frase": "Seis ramos son seis capitulos de color y el ramo que se va estalla en petalos.",
+ "rejilla": "Escritorio 1440: texto izquierda x 6-34 %; ramo centro x 35-70 % (alto ~85 % del viewport); ficha derecha x 88-96 %; paginador centrado en el pie.",
+ "jerarquia": [
+  "ramo recortado",
+  "palabra fantasma (Roses...)",
+  "titular serif MAYUSCULAS + cursiva",
+  "todo lo pequeño (ceja, ficha, paginador)"
+ ],
+ "capas": [
+  {
+   "orden": 1,
+   "capa": "fondo de color con degradado radial",
+   "parallax_px": 0,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 2,
+   "capa": "palabra fantasma en serif cursiva 260-300 px, opacidad 0,08-0,12",
+   "parallax_px": -24,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 3,
+   "capa": "producto recortado flotante con sombra de contacto",
+   "parallax_px": 12,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 4,
+   "capa": "objetos cercanos: petalos sueltos y cinta de raso que pasa por delante y por detras del ramo",
+   "parallax_px": 30,
+   "nitidez": "borrosa (blur 4-8 px)"
+  },
+  {
+   "orden": 5,
+   "capa": "textos y UI (columna izquierda, ficha derecha, paginador)",
+   "parallax_px": 0,
+   "nitidez": "nitida"
+  }
+ ],
+ "luz": "Degradado radial: mas claro detras del ramo; sombra eliptica suave bajo el ramo; sin halo de color. Petalos cercanos desenfocados.",
+ "paleta": {
+  "por_variante": [
+   {
+    "variante": "01 Eternal Roses",
+    "fondo": "#a3104f",
+    "fondo2": "#c2185b",
+    "texto": "#fff4f6",
+    "acento": "#c8102e"
+   },
+   {
+    "variante": "02 Front Dreams (peonias)",
+    "fondo": "#fbe9ec",
+    "fondo2": "#fff8f8",
+    "texto": "#7a3a4c",
+    "acento": "#f4a6bd"
+   },
+   {
+    "variante": "03 Golden Sunshine",
+    "fondo": "#fdf3c4",
+    "fondo2": "#fffaf0",
+    "texto": "#6b5a2e",
+    "acento": "#f5a623"
+   },
+   {
+    "variante": "04 Lavender Whisper",
+    "fondo": "#6c4fe0",
+    "fondo2": "#8f73f0",
+    "texto": "#f4f0ff",
+    "acento": "#9b7cf5"
+   },
+   {
+    "variante": "05 Ivory Elegance",
+    "fondo": "#f6f2e8",
+    "fondo2": "#fffdf7",
+    "texto": "#5a5648",
+    "acento": "#e9efd9"
+   },
+   {
+    "variante": "06 Tulip Symphony",
+    "fondo": "#fde5d8",
+    "fondo2": "#fff3ec",
+    "texto": "#7a3a3a",
+    "acento": "#f2654a"
+   },
+   {
+    "variante": "Cierre",
+    "fondo": "#f8f3ec",
+    "fondo2": null,
+    "texto": "#7a2347",
+    "acento": "#b8954a"
+   }
+  ]
+ },
+ "tipografias": {
+  "display": "serif fina de contraste medio (Cormorant Garamond 400 / Gilda Display), MAYUSCULAS rectas + cursiva minuscula con punto final, 64-72 px, interlineado 0,95; palabra fantasma en la misma serif cursiva 260-300 px",
+  "ui": "sans geometrica (Inter / Manrope 400-500) 8-13 px, MAYUSCULAS con tracking 0,2-0,25 em"
+ },
+ "efectos": [
+  "hero_pantalla_completa",
+  "rejilla_3_columnas_espacio_negativo",
+  "producto_flotante_recortado",
+  "sombra_contacto",
+  "ficha_lateral",
+  "palabra_fantasma",
+  "contraste_escala_tipografica",
+  "pareja_serif_sans",
+  "acento_cursiva",
+  "tracking",
+  "ceja",
+  "paleta_por_variante",
+  "degradado_radial_fondo",
+  "profundidad_campo",
+  "parallax_capas",
+  "mascara_texto",
+  "escalonado",
+  "curvas_animacion",
+  "flotacion_reposo",
+  "desenfoque_movimiento",
+  "transicion_tapado",
+  "barrido_circular_clip_path",
+  "particulas",
+  "fundido_cruzado",
+  "cargador_zoom_a_traves",
+  "cursor_propio",
+  "un_gesto_una_variante",
+  "autoplay_que_se_para",
+  "movimiento_reducido"
+ ],
+ "tiempos": [
+  {
+   "efecto": "particulas",
+   "f_ini": 1,
+   "f_fin": 7,
+   "duracion_s": 0.2,
+   "curva": "lineal",
+   "nota": "cargador: petalos en espiral hacia dentro hasta formar la peonia"
+  },
+  {
+   "efecto": "cargador_zoom_a_traves",
+   "f_ini": 7,
+   "f_fin": 12,
+   "duracion_s": 0.17,
+   "curva": "power2.in",
+   "nota": "la peonia crece x1 a x4"
+  },
+  {
+   "efecto": "fundido_cruzado",
+   "f_ini": 12,
+   "f_fin": 16,
+   "duracion_s": 0.13,
+   "curva": "lineal",
+   "nota": "flor gigante a hero 01"
+  },
+  {
+   "efecto": "mascara_texto",
+   "f_ini": 64,
+   "f_fin": 66,
+   "duracion_s": 0.07,
+   "curva": "power2.in",
+   "nota": "salida del titular, stagger ~1 fotograma"
+  },
+  {
+   "efecto": "particulas",
+   "f_ini": 66,
+   "f_fin": 69,
+   "duracion_s": 0.1,
+   "curva": "lineal",
+   "nota": "explosion de petalos grandes y desenfocados hacia camara (con desenfoque_movimiento)"
+  },
+  {
+   "efecto": "barrido_circular_clip_path",
+   "f_ini": 69,
+   "f_fin": 72,
+   "duracion_s": 0.1,
+   "curva": "power3.in",
+   "nota": "circulo que crece desde x ~85 %"
+  },
+  {
+   "efecto": "flotacion_reposo",
+   "f_ini": 71,
+   "f_fin": 75,
+   "duracion_s": 0.13,
+   "curva": "lineal",
+   "nota": "cinta de raso dibujandose sola sobre el fondo nuevo"
+  },
+  {
+   "efecto": "escalonado",
+   "f_ini": 75,
+   "f_fin": 80,
+   "duracion_s": 0.17,
+   "curva": "expo.out",
+   "nota": "titular linea a linea + ramo escala 0,9 a 1"
+  },
+  {
+   "efecto": "flotacion_reposo",
+   "f_ini": 80,
+   "f_fin": 91,
+   "duracion_s": 0.37,
+   "curva": "sine.inOut",
+   "nota": "asentado: la cinta se apaga, quedan petalos flotando"
+  }
+ ],
+ "momento_firma": "El ramo estalla en petalos que vuelan hacia la camara y entre ellos entra el siguiente con su color; segundo momento: el cierre con los 6 ramos y LET YOUR FEELINGS bloom.",
+ "interaccion": [
+  "rueda (1 gesto = 1 capitulo, bloqueada durante la transicion)",
+  "flechas y rayitas del paginador",
+  "teclado izquierda/derecha",
+  "autoplay 6 s que se para al interactuar",
+  "hover del CTA: la flecha se alarga 12 px",
+  "parallax de raton: ramo +-12 px, palabra fantasma +-24 px opuesta"
+ ],
+ "reglas_fijas": [
+  "Una pantalla (100vh), 6 variantes, contador 01 / 06; como mucho una capa extra.",
+  "3 columnas (texto 4-30 %, producto 35-70 %, ficha 84-96 %) + palabra fantasma + color de variante a pantalla completa.",
+  "Un color por variante que lo tiñe todo; se alternan oscuras y claras.",
+  "Dos voces tipograficas: display enorme + UI de 8-11 px en MAYUSCULAS con tracking; sin tamaños intermedios.",
+  "Producto recortado, grande, girado -4 a -6 grados, flotando con sombra eliptica.",
+  "Minimo 4 capas con parallax de raton y profundidad de campo.",
+  "Transicion de tapado fisico de 0,3-0,55 s: sale texto (0,07 s) > algo del mundo del producto tapa (0,10 s) > corte seco debajo > entra lo nuevo con expo.out; los numeros ruedan antes de que se mueva el producto.",
+  "Muchas formas de avanzar: rueda, flechas, miniaturas, teclado, arrastre, autoplay que se para."
+ ],
+ "disfraz": {
+  "display": "serif fina + cursiva",
+  "efecto_de_transicion": "explosion de petalos + circulo clip-path",
+  "objetos_flotantes": "petalos + cinta de raso",
+  "columna_derecha": "ficha poetica (COMPOSITION / FEELING / BEST FOR)",
+  "capa_extra": "cierre con los 6 ramos + frase"
+ },
+ "que_robar": "El cambio entre variantes lo tapa un efecto fisico del propio producto (petalos), muy corto (0,55 s), mientras debajo cambia todo de golpe; el circulo clip-path con el color nuevo; el cargador que es el producto y termina con zoom a traves.",
+ "que_no_copiar": "Nombre bloom., textos (Eternal Roses, SOFTNESS IN EVERY petal), fotos de ramos, orden y colores exactos de las 6 variantes, la peonia del cargador.",
+ "captura": "no se incluye: mira el enlace de fuente",
+ "nota_usuario": null,
+ "comentario_usuario": null,
+ "interna_no_publicar": false
+}

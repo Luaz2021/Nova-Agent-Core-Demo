@@ -1,0 +1,19 @@
+{
+ "_nota": "Tiempos ABSOLUTOS del reel v2 en segundos (30 fps). El render 'set' empieza en t_set_ini: fotograma f <-> t = t_set_ini + (f-1)/30.",
+ "fps": 30,
+ "t_total": 41.0,
+ "t_set_ini": 8.6,
+ "materiales_pompi": [
+  {"t": 26.2, "asset": "wood_table_001", "nombre": "Madera"},
+  {"t": 27.45, "asset": "marble_01", "nombre": "Mármol"},
+  {"t": 28.7, "asset": "denim_fabric", "nombre": "Vaquero"},
+  {"t": 29.95, "asset": "metal_plate", "nombre": "Metal"},
+  {"t": 31.2, "asset": "curly_teddy_natural", "nombre": "Lana"},
+  {"t": 32.45, "asset": "leather_red_02", "nombre": "Cuero"}
+ ],
+ "t_pompi_vuelve_coral": 33.7,
+ "t_tico_marmol": 35.3,
+ "tico_contento": [[26.0, 33.6]],
+ "tico_enfadado_desde": 35.6,
+ "camara_cerca": [33.3, 37.4]
+}

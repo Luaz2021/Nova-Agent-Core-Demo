@@ -6,7 +6,8 @@ Método para hacerlas: `herramientas/diseno/GUIA_VER_REFERENCIAS.md`. Vocabulari
 - `_plantilla.json`: campos de una ficha. No la copies a mano: usa `biblioteca_refs.py nueva <id>`.
 - `_indice.json`: índice generado automáticamente (incluye las fichas medidas y las webs de `referencias/indice.json` en solo lectura). **Nunca editar a mano.**
 - `notas.jsonl`: registro histórico de valoraciones del usuario (solo crece).
-- No viene ninguna ficha hecha: las tuyas se quedan en tu equipo.
+- Vienen 4 de ejemplo (flores, bolsos, batidos y zapatillas), medidas sobre vídeos públicos: enlace y descripción, sin capturas. Las tuyas se
+  quedan en tu equipo.
 
 Reglas:
 - Una ficha = un archivo (`fichas/<id>.json`). Nunca se edita un índice a mano.

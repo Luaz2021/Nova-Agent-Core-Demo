@@ -3,6 +3,7 @@
 Catalogo de webs de referencia para que Nova las **estudie antes de disenar**. Se estudian, no se copian.
 
 - `indice.json`: lista (array) con una entrada por referencia: 41 webs públicas de marcas (enlace y notas propias de lo que se aprende).
+- `panorama_awwwards_2026-12-01.md`: 39 de esas webs contadas por nivel y por sector, y lo que se repite en las buenas.
 - `_herramientas/capturar_referencias.py` (Playwright; `--solo id1,id2`): saca TUS capturas en `capturas/`: `<id>.jpg` (1440x900,
   primera pantalla) y `<id>_2.jpg` (tras bajar un 40 %). Nova no trae capturas: son imágenes de otras marcas.
   Si `captura` es null, mira `estado_captura`.

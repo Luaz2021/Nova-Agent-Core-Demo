@@ -82,6 +82,9 @@ Los scripts también se importan como módulos (`from nivel1_basico import corta
 Informe: duración, resolución, FPS, audio, LUFS, tramos negros, silencios, cortes de escena y JPG en inicio/medio/final
 y antes/después de cada corte (Nova los mira con view_file). Salida 0 = OK, 1 = FALLA. Nada se da por hecho sin esto.
 
+## Ejemplo completo
+`recetas/reel_3_herramientas/`: un reel vertical entero (Blender, voz, rótulos y montaje) para aprender cómo encajan las piezas.
+
 ## Pruebas
 - Tests: `python -m unittest test_edicion test_reel_rapido test_storyboard` (los de `melt` se saltan si no está instalado).
 - Punta a punta: `python prueba_extremo.py` (testsrc+tono -> recetas -> proyecto MLT -> melt -> revisor).
