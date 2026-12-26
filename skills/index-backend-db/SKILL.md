@@ -5,6 +5,10 @@ description: "Indice Macro Backend, Base de Datos & Redes: Arquitectura Limpia, 
 
 # Index 03 · Backend, Databases, BaaS, Docker & Hardware (1-Hop Router)
 
+> **PRIMERO la CADENA DE CONSTRUCCION** (`skills/nova-construccion/SKILL.md`): en todo software con datos o usuarios (API, backend, bot, panel, app movil o de escritorio) el orden es encargo con SECCION TECNICA -> `arquitectura.py` (ARQUITECTURA.md) -> construir por capas -> `revisor_construccion.py` al commit/entrega -> revision cruzada. Criterio: `herramientas/construccion/ESTANDAR_CONSTRUCCION.md`.
+
+> **PRIMERO la CADENA DE CONSTRUCCION** (`skills/nova-construccion/SKILL.md`): en todo software con datos o usuarios (API, backend, bot, panel, app movil o de escritorio) el orden es encargo con SECCION TECNICA -> `arquitectura.py` (ARQUITECTURA.md) -> construir por capas -> `revisor_construccion.py` al commit/entrega -> revision cruzada. Criterio: `herramientas/construccion/ESTANDAR_CONSTRUCCION.md`.
+
 ## 1. Reglas Operativas & Gatillo de Salto Obligatorio
 - **Salto Obligatorio al Almacen:** Al disenar APIs, backends desde cero, migraciones o esquemas Supabase/Postgres, abrir en paralelo las skills nucleares del apartado 2 (`gemini-clean-architecture`, `gemini-supabase-security`, `gemini-database-mastery`) antes de generar el contrato para `qwen3.5:9b`. Reparar siempre por lineas (`edit_file <= 35%`), nunca reemplazando el archivo entero.
 - **Arquitectura Limpia & KISS:** Separar responsabilidades en `Controller/Router` (validacion HTTP), `Service/UseCases` (logica de negocio pura) y `Repository/DAO` (acceso a datos). Usar *early returns*, tipado estricto (Pydantic v2 / TypeScript / Java 21) y cero logica SQL dentro de controladores.
@@ -26,7 +30,7 @@ description: "Indice Macro Backend, Base de Datos & Redes: Arquitectura Limpia, 
 
 ## 2. Mapa de Salto al Almacen (`<NOVA_HOME>/antigravity/almacen/` + la ruta `skills/...` de cada entrada; copia local, nunca leer de la carpeta de Drive)
 Abrir con `read_file` en paralelo al crear arquitectura, endpoints, tablas o redes:
-- **Arquitectura, APIs & Frameworks:** `skills/gemini-clean-architecture/SKILL.md` | `skills/gemini-system-architect/SKILL.md` | `skills/api-design/SKILL.md` | `skills/backend-patterns/SKILL.md` | `skills/fastapi-patterns/SKILL.md` | `skills/cursorrules-advisor/SKILL.md`
+- **Arquitectura, APIs & Frameworks:** `skills/nova-construccion/SKILL.md` | `skills/laravel-php/SKILL.md` | `skills/nova-construccion/SKILL.md` | `skills/laravel-php/SKILL.md` | `skills/gemini-clean-architecture/SKILL.md` | `skills/gemini-system-architect/SKILL.md` | `skills/api-design/SKILL.md` | `skills/backend-patterns/SKILL.md` | `skills/fastapi-patterns/SKILL.md` | `skills/cursorrules-advisor/SKILL.md`
 - **Bases de Datos & Supabase:** `skills/gemini-database-mastery/SKILL.md` | `skills/database-migrations/SKILL.md` | `skills/gemini-supabase-security/SKILL.md`
 - **Contenedores & Servidores MCP:** `skills/docker-patterns/SKILL.md` | `skills/gemini-mcp-app/SKILL.md` | `skills/architecture-decision-records/SKILL.md`
 - **Redes Cisco & Robotica Embebida:** `skills/cisco-network-architect/SKILL.md` | `skills/embedded-robotics-maker/SKILL.md`

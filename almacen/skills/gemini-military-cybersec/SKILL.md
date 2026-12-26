@@ -3,6 +3,8 @@ name: gemini-military-cybersec
 description: "Ciberseguridad defensiva y ofensiva etica (OWASP Top 10, PCI-DSS, ISO 27001, AES-256-GCM, bastionado de servidores)."
 ---
 
+Ampliado y al día en skills/gemini-owasp-sentinel/SKILL.md (niveles 2 y 3): usar esa como lista principal.
+
 # 🛡️ Bank & Military-Grade Cybersecurity Sentinel
 
 Estándares estrictos de seguridad bancaria, criptografía aplicada y auditoría ofensiva ética.

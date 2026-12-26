@@ -21,12 +21,12 @@ Puente local: **Nova (PowerShell/Python) → HTTP `127.0.0.1:5005` → servidor 
 ## 0. Donde vive cada pieza (LOCAL, no en Drive)
 | Pieza | Ruta local (la que se ejecuta) |
 |---|---|
-| Extension (Brave → "Cargar descomprimida") | `%USERPROFILE%\.gemini\antigravity\scripts\brave_extension` |
-| Servidor puente | `%USERPROFILE%\.gemini\antigravity\scripts\nova_brave_bridge_v3.py` |
-| Lanzador silencioso | `%USERPROFILE%\.gemini\antigravity\scripts\iniciar_brave_bridge.vbs` |
-| Capturas de pantalla | `%USERPROFILE%\.gemini\antigravity\brave_screenshots\` (se guardan las ultimas 30) |
+| Extension (Brave → "Cargar descomprimida") | `<NOVA_HOME>\antigravity\scripts\brave_extension` |
+| Servidor puente | `<NOVA_HOME>\antigravity\scripts\nova_brave_bridge_v3.py` |
+| Lanzador silencioso | `<NOVA_HOME>\antigravity\scripts\iniciar_brave_bridge.vbs` |
+| Capturas de pantalla | `<NOVA_HOME>\antigravity\brave_screenshots\` (se guardan las ultimas 30) |
 
-`<NOVA_HOME>\antigravity\scripts\` es solo el respaldo que sube `nova_sync_v4.ps1` entre equipos.
+`<NOVA_HOME>\antigravity\scripts\` es el codigo vivo de cada equipo.
 Nunca cargar la extension desde `G:\` (Drive puede tener los archivos a medio sincronizar).
 
 ## 1. Llamada base (PowerShell)
@@ -38,12 +38,23 @@ function Brave($action, $params = @{}, $timeout = 20) {
 Invoke-RestMethod "http://127.0.0.1:5005/status"     # ¿extension conectada?
 Invoke-RestMethod "http://127.0.0.1:5005/snapshot"   # atajo de SNAPSHOT
 Invoke-RestMethod "http://127.0.0.1:5005/screenshot" # atajo de SCREENSHOT -> data.imagePath
-# Ejemplo: Brave TYPE @{ ref = 2; text = "black clover"; enter = $true }
+# Ejemplo: Brave TYPE @{ tabId = 123; ref = 2; text = "black clover"; enter = $true }
+```
+**Formato:** TODO lo de la accion va DENTRO de `args` (`tabId`, `ref`, `url`,
+`text`…). El objetivo se llama `ref` (no `target`). Si dudas, `Brave HELP` devuelve las acciones y el formato. Ejemplo
+completo que funciona:
+```powershell
+$tabs = (Brave LIST_TABS).data.tabs                                   # o: $t = (Brave NEW_TAB @{ url = "https://..." }).data.tabId
+$t = ($tabs | Where-Object url -like "*tienda.example*")[0].tabId
+Brave NAVIGATE_TAB @{ tabId = $t; url = "https://www.tienda.example/search?q=bombilla" }   # no existe GOTO ni NAVIGATE
+$snap = (Brave SNAPSHOT @{ tabId = $t }).data.elements
+$r = ($snap | Where-Object { $_.role -eq "button" -and $_.name -like "Añadir*" })[0].ref
+Brave CLICK @{ tabId = $t; ref = $r }                                  # "Producto añadido al carrito"
 ```
 Toda respuesta tiene `ok`, `data` y, si falla, `error`. Si `code = "HUMAN_REQUIRED"` → **parar y pedirle al usuario que lo haga él**. No buscar rodeos (selector distinto, PRESS_KEY, otra pestaña…).
 
 ## 2. Comandos
-Cualquier comando de pagina acepta `tabId` (de `LIST_TABS`) para actuar en una pestaña concreta; sin `tabId` usa la pestaña activa.
+Cualquier comando de pagina acepta `tabId` (de `LIST_TABS`) para actuar en una pestaña concreta; sin `tabId` usaria la pestaña que este mirando el usuario (el hook lo bloquea): manda SIEMPRE `tabId`.
 
 **Ver y leer**
 - `SNAPSHOT {max?=120, onlyViewport?}` → elementos con `ref`, `role`, `name`, `value`, `checked`, `offscreen`, `sensitive`. Lo visible va primero. Tambien `paymentPage`, `scroll`.
@@ -86,9 +97,14 @@ Cualquier comando de pagina acepta `tabId` (de `LIST_TABS`) para actuar en una p
 ## 4. Reglas fijas
 - **Bloqueo fijo (nunca):** escribir en campos de contraseña o de tarjeta/cuenta bancaria. Los rellena el usuario o el
   autocompletado de Brave.
-- **Pagos (bloqueados con permiso de un solo uso):** botones de compra/pago ("Comprar", "Pagar", "Realizar pedido",
-  "Checkout"…), paginas de checkout y pasarelas (Stripe, PayPal, Niubiz, Culqi, Izipay, Mercado Pago…). Respuesta
-  `code: "HUMAN_REQUIRED", kind: "payment"`. Solo se desbloquea si **el usuario** escribe o dice "autorizo el pago": el
+- **Compras: tres niveles (solo se frena el pago; lo demas, se pregunta).**
+  - LIBRE: buscar, ver productos, anadir al carrito, cambiar cantidades o quitar en el carrito (tambien en `/checkout/cart`).
+  - PREGUNTAR (`code: "ASK_USUARIO"`): pasos del checkout (envio, direccion, "Continuar") y botones que llevan a
+    comprar ("Tramitar pedido", "Realizar pedido" o "Pagar" del carrito, "Comprar" en una ficha). Dile al usuario en una
+    frase que vas a pulsar y repite la MISMA llamada con `preguntado = $true` dentro de `args`: el hook le pide el OK.
+  - PAGO (bloqueado con permiso de un solo uso): el boton que cobra ("Pagar ahora", "Realizar el pedido" o "Pagar" en
+    el checkout, "Comprar ya"/1-Clic…), pasarelas (PayPal, Stripe, Redsys…) e iframes de pago. Respuesta
+    `code: "HUMAN_REQUIRED", kind: "payment"`; `preguntado` no lo abre. Solo se desbloquea si **el usuario** escribe o dice "autorizo el pago": el
   hook avisa "ha AUTORIZADO UN SOLO PAGO" y tienes **10 minutos y un pago**. Antes del boton final, dile en una frase
   que vas a pagar (que, cuanto, donde). Nova NO puede darse el permiso (el puente y los hooks lo impiden): ni lo intentes.
 - `kind: "fixed"` (contraseña/tarjeta) → parar y pedirselo al usuario. Nada de rodeos (otro selector, CLICK_AT, otra pestaña…).

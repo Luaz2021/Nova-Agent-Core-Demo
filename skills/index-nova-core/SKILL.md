@@ -36,6 +36,8 @@ Leer con `read_file` **unicamente** si la tarea exige el protocolo completo:
 - **Piramide de modelos (20/11):** `skills/nova-piramide/SKILL.md` (asesor, consultas de ventana Carbon -> Neon -> Opus -> Claude, orquestador casero, cuando NO usar el Orchestrator de Google). Leer cuando algo no sale tras 2 intentos o la tarea es gorda.
 - **Tokens, Prompts & Modelos:** `skills/gemini-prompt-distiller/SKILL.md` | `skills/gemini-multiagent-router/SKILL.md` | `skills/gemini-omniroute-manager/SKILL.md` | `skills/council-multi-model/SKILL.md`
 - **Estilo de Respuesta:** `skills/gemini-concise-voice/SKILL.md` | `skills/gemini-concise-clean-code/SKILL.md` | `skills/user-intent-reader/SKILL.md`
+- **Proyectos:** `skills/nova-anteproyecto/SKILL.md` (flujo contado y validado antes de programar) | `skills/estructura-proyectos/SKILL.md`
+- **No dormir el equipo en tareas largas:** `skills/nova-awake-sentinel/SKILL.md`
 - **Crear & Buscar Skills:** `skills/gemini-skill-architect/SKILL.md` | `skills/find-skills/SKILL.md`
 - **Herramientas oficiales (08/11):** indice `<NOVA_HOME>/antigravity/herramientas/LEEME.md` (trello, voz, video, seguridad, nube, pruebas, radar). Antes de crear un script, mirar ahi.
 
