@@ -6,7 +6,8 @@ por el usuario paso a paso (empezó en 4/10 "diseño de IA tapado con imágenes"
 perfumería, cosmética, joyería, licores, té, café de especialidad, pastelería de regalo... cualquier producto con
 VARIANTES que se puedan fotografiar "explotadas" sobre un color.
 
-El código viene con los textos y datos del ejemplo (Cacao & Nieve) para que se vea funcionando; TODO se cambia.
+El código viene con los textos y datos del ejemplo (Cacao & Nieve), pero SIN sus fotos (solo la textura líquida): recién abierta se ven
+huecos hasta que pongas las tuyas (apartado «Medios»). TODO se cambia.
 Ábrela con `python -m http.server 8764 --bind 127.0.0.1` en esta carpeta y http://127.0.0.1:8764 (en Windows, doble clic en `ABRIR_WEB.cmd`).
 
 ## Los 7 bloques (index.html, en este orden)
