@@ -15,7 +15,6 @@ description: "Conector UI/Frontend: Nova directora de arte con el ESTUDIO WEB (f
 ## 2. El ESTUDIO WEB (un solo comando, pasos en orden)
 > **LA PUERTA DE TODA WEB es `web.py diseno`** (skill `nova-diseno-estudio`): `<PYTHON> "<NOVA_HOME>/antigravity/herramientas/diseno/web.py" diseno <carpeta> "<pedido>"` te obliga a idea, referencias nuevas, 3 conceptos distintos, registro anti-repeticion y critica con capturas. El estudio web de abajo sirve para CONSTRUIR con el concepto ya elegido; `estudio.py ficha` solo se usa DENTRO del estudio, para los datos del negocio.
 
-> **LA PUERTA DE TODA WEB es `web.py diseno`** (skill `nova-diseno-estudio`): `<PYTHON> "<NOVA_HOME>/antigravity/herramientas/diseno/web.py" diseno <carpeta> "<pedido>"` te obliga a idea, referencias nuevas, 3 conceptos distintos, registro anti-repeticion y critica con capturas. El estudio web de abajo sirve para CONSTRUIR con el concepto ya elegido; `estudio.py ficha` solo se usa DENTRO del estudio, para los datos del negocio.
 
 `<PYTHON> "<NOVA_HOME>/antigravity/herramientas/estudio_web/estudio.py" <orden> <carpeta>`
 1. `ficha <carpeta> "<pedido>"` -> crea `estudio/ficha.json` (empieza por `criterio`), dice que skills leer, que NO repetir y las correcciones del usuario en webs parecidas (`herramientas/datos/estudio_web/casos.json`).

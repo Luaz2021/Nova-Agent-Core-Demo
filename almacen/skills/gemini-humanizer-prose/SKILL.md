@@ -16,9 +16,10 @@ Transforma borradores de IA o pule textos dictados por humanos para que lean nat
 
 1. **Capa 1 — Voz del Autor (siempre manda):**
    - Si existe una muestra o perfil de voz (ej. `memory\estilo_proyecto_uem.md`), esa muestra manda sobre cualquier regla inferior.
+   - **Trabajos academicos en equipo:** primera persona del plural para lo que hace el equipo (*hemos analizado, decidimos, usamos*: metodologia, decisiones, planificacion y declaracion de IA) y tercera persona para describir el producto (*la aplicacion calcula*). Tono claro y cercano sin coloquialismos ni tuteo, frases cortas y pocas siglas (cada una explicada la primera vez). Si el centro o el tutor piden otra voz, manda la suya.
    - **Espanol formal panhispanico (base peruana del autor):** prohibido forzar castellanismos de Espana (*vosotros*, *ordenador*, *coger*) o aplanar la sintaxis natural del autor. En trabajos en Espana, usar solo nombres oficiales de leyes/instituciones locales (BOE, CFGS, Ministerio).
 2. **Capa 2 — Perfiles por Dominio (sin contradicciones):**
-   - `academico` (APA 7 / UEM / tesis): registro formal y analitico, cero digresiones coloquiales ni tuteo al tribunal; **comillas tipograficas (`“ ”`, `« »`) permitidas** (Word/APA 7); pasiva refleja permitida en Metodologia; vigilancia dura de lavado de citas, relleno de manuscrito y pseudoprecision metodologica.
+   - `academico` (APA 7 / UEM / tesis): registro formal y analitico, cero digresiones coloquiales ni tuteo al tribunal; **comillas tipograficas (`“ ”`, `« »`) permitidas** (Word/APA 7); en trabajos de equipo, primera persona del plural (ver Capa 1); pasiva refleja permitida en Metodologia cuando no hay un sujeto claro, nunca para esconder quien hizo que; vigilancia dura de lavado de citas, relleno de manuscrito y pseudoprecision metodologica. Muletillas a quitar tambien: *a nivel de*, *como valor diferencial*, *este enfoque facilita/permite*.
    - `tecnico` (READMEs, docs, informes): neutro, directo, voz activa, comillas rectas (`"`), sin adjetivos promocionales.
    - `general` (correos, Airbnb, articulos): claro, cercano segun registro, sin muletillas de chatbot ni relleno.
 3. **Capa 3 — Verificacion Local a 0 Tokens:**

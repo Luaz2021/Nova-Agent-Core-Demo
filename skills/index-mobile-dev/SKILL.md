@@ -50,6 +50,4 @@ Abrir con `read_file` en paralelo al iniciar o auditar desarrollo movil:
 - **Cross-Platform Flutter:** `skills/flutter-dart-core/SKILL.md`
 - **Python multiplataforma (Flet):** `skills/flet-crossplatform-app/SKILL.md`
 - **Publicar en Google Play / App Store:** `skills/store-publishing-compliance/SKILL.md`
-- **Python multiplataforma (Flet):** `skills/flet-crossplatform-app/SKILL.md`
-- **Publicar en Google Play / App Store:** `skills/store-publishing-compliance/SKILL.md`
 - **Seguridad & Auditoria Movil:** `skills/mobile-security-masvs/SKILL.md`

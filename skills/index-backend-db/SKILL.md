@@ -7,7 +7,6 @@ description: "Indice Macro Backend, Base de Datos & Redes: Arquitectura Limpia, 
 
 > **PRIMERO la CADENA DE CONSTRUCCION** (`skills/nova-construccion/SKILL.md`): en todo software con datos o usuarios (API, backend, bot, panel, app movil o de escritorio) el orden es encargo con SECCION TECNICA -> `arquitectura.py` (ARQUITECTURA.md) -> construir por capas -> `revisor_construccion.py` al commit/entrega -> revision cruzada. Criterio: `herramientas/construccion/ESTANDAR_CONSTRUCCION.md`.
 
-> **PRIMERO la CADENA DE CONSTRUCCION** (`skills/nova-construccion/SKILL.md`): en todo software con datos o usuarios (API, backend, bot, panel, app movil o de escritorio) el orden es encargo con SECCION TECNICA -> `arquitectura.py` (ARQUITECTURA.md) -> construir por capas -> `revisor_construccion.py` al commit/entrega -> revision cruzada. Criterio: `herramientas/construccion/ESTANDAR_CONSTRUCCION.md`.
 
 ## 1. Reglas Operativas & Gatillo de Salto Obligatorio
 - **Salto Obligatorio al Almacen:** Al disenar APIs, backends desde cero, migraciones o esquemas Supabase/Postgres, abrir en paralelo las skills nucleares del apartado 2 (`gemini-clean-architecture`, `gemini-supabase-security`, `gemini-database-mastery`) antes de generar el contrato para `qwen3.5:9b`. Reparar siempre por lineas (`edit_file <= 35%`), nunca reemplazando el archivo entero.
