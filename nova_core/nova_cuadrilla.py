@@ -344,6 +344,17 @@ _EXT_FRONT = (".html", ".css", ".scss", ".jsx", ".tsx", ".vue", ".svelte")
 _RE_DELICADO = re.compile(r"\b(seguridad|autentic\w*|login|contrasena\w*|permisos?|pagos?|cobros?|credencial\w*|pentest|vulnerab\w*)\b")
 
 
+ROUTER = Path.home() / ".gemini" / "antigravity" / "scripts" / "scrapers" / "free_ai_router.py"
+
+
+def _router_sirve() -> bool:
+    """El router instalado entiende los encargos (--tarea). Sin eso, mandar ahi a Nova seria pedirle una orden que falla."""
+    try:
+        return '"--tarea"' in ROUTER.read_text(encoding="utf-8")
+    except OSError:
+        return False
+
+
 def _cupo_gratis() -> bool:
     """False si hoy ya se gasto el cupo (contador local de free_ai_router). Sin dato: hay cupo."""
     try:
@@ -398,7 +409,7 @@ def freno_gratis(datos: dict, nombre: str, args, mensaje: str, estado: dict | No
             return ""
         lls = [(ll, _modo_gratis(ll)) for ll in _llamadas(args)]
         lls = [(ll, m) for ll, m in lls if m]
-        if not lls or not _cupo_gratis():
+        if not lls or not _router_sirve() or not _cupo_gratis():
             return ""
         rutas = [_val(w) for w in datos.get("workspacePaths") or []]
         for ll, _ in lls:

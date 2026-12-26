@@ -190,8 +190,12 @@ def _modo_repo(ruta: Path) -> str:
 
 
 def _es_zona(nombre: str) -> bool:
+    """Carpeta que contiene proyectos: las de carpetas_proyectos en nova_hooks_config.json y zona_pruebas."""
+    import nova_sistema
     n = nombre.lower()
-    return "mis_proyectos" in n or "zona_pruebas" in n
+    zonas = nova_sistema.ajuste("carpetas_proyectos", None)
+    zonas = zonas if isinstance(zonas, list) and zonas else ["mis_proyectos"]
+    return any(str(z).strip().lower() in n for z in [*zonas, "zona_pruebas"] if str(z).strip())
 
 
 def _raiz_web(ruta: Path) -> Path:

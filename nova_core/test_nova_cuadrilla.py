@@ -46,7 +46,7 @@ class Gratis(Base):
         cfg = self.dir / "cfg.json"
         cfg.write_text(json.dumps({"cuadrilla": {"gratis": True}}), encoding="utf-8")
         nc.CONFIG = cfg
-        for n, v in (("_cupo_gratis", True), ("_ajeno", False)):
+        for n, v in (("_router_sirve", True), ("_cupo_gratis", True), ("_ajeno", False)):
             m = mock.patch.object(nc, n, return_value=v)
             setattr(self, n, m.start())
             self.addCleanup(m.stop)

@@ -48,13 +48,15 @@
     "activo": true
   },
   "_nota_modo_arreglo": "MODO ARREGLO. En un archivo EXISTENTE de CODIGO (no md/json/yml) de >= MIN_LINEAS_FRENO lineas, reescribirlo entero se DENIEGA y una edicion que cambie mas de LIMITE_CAMBIO de sus lineas tambien. El umbral y el minimo vienen de orquestador.py (LIMITE_CAMBIO=0.35, MIN_LINEAS_FRENO=20) para que haya UNA sola cifra; override opcional: archivo_pequeno_lineas y edicion_max_pct (null por defecto). No aplica a archivos nuevos, pequenos, creados por Nova en la misma conversacion, agente externo ni si el usuario dice 'reescribe el archivo entero'. activo=false lo apaga.",
-  "_nota_gratis": "cuadrilla.gratis = los encargos de lector, revisor, arquitecto y frontend van primero a modelos gratis de OpenRouter (scripts/scrapers/free_ai_router.py), nunca en proyectos de cliente. Apagado de fabrica: el codigo sale del equipo hacia un proveedor externo. Para usarlo pon tu propia clave OPENROUTER_API_KEY y cambia esto a true.",
+  "_nota_gratis": "cuadrilla.gratis = los encargos de lector, revisor, arquitecto y frontend van primero a modelos gratis de OpenRouter (scripts/scrapers/free_ai_router.py), nunca en proyectos de cliente. Apagado de fabrica: el codigo sale del equipo hacia un proveedor externo. Para usarlo pon tu propia clave OPENROUTER_API_KEY y cambia esto a true. Hoy no hace nada: el free_ai_router.py que viene con Nova aun no acepta encargos (--tarea).",
   "mis_cuentas_git": [],
   "_nota_mis_cuentas_git": "tus usuarios u organizaciones de GitHub en minusculas, p. ej. [\"tu-usuario\"]. Con ellas Nova distingue tus repositorios de los de otros. Vacio = no lo adivina y te pregunta.",
   "carpetas_proyectos": [
     "mis_proyectos"
   ],
   "_nota_carpetas_proyectos": "nombres de carpeta cuyas hijas directas son proyectos (p. ej. D:/mis_proyectos/tienda). propios_reales = un repo de mis_cuentas_git cuenta solo como proyecto real; zona_proyecto_pedido / proyecto_nuevo_pregunta = carpetas de ahi que pides en la conversacion; alcance_tarea = 'solo X' frena fuera de lo declarado; lecturas_* = freno de guias por archivo, solo al lanzar, marca por proyecto y subagentes; atascos_subagente = la denegacion del sandbox no se pierde en subagentes. false apaga cada pieza.",
+  "raices_proyectos": [],
+  "_nota_raices_proyectos": "carpetas (ruta completa o con ~) donde el repaso nocturno busca tus proyectos, ademas de las carpetas de Nova, p. ej. [\"~/proyectos\"].",
   "agente_externo": false,
   "_nota_agente_externo": "true = si otra IA usa la CLI agy con la variable NOVA_AGENTE_EXTERNO=1, los frenos de Nova no se aplican a esa llamada (la autoproteccion del hook y el alcance de pentest, si). Apagado de fabrica."
 }
