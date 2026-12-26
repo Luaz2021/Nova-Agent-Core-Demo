@@ -1,0 +1,202 @@
+[
+ {
+  "id": "scroll_secuencia_canvas",
+  "nombre": "Secuencia de fotogramas en canvas ligada al scroll",
+  "que_cuenta": "Un objeto que se despieza al bajar: el scroll elige el fotograma, el canvas lo dibuja, y una ficha técnica cambia de dato en 3 paradas.",
+  "sectores": [
+   "relojería / joyería",
+   "producto técnico o gadget",
+   "cocina / maquinaria artesanal"
+  ],
+  "coste_rendimiento": "medio",
+  "dificultad": "media",
+  "necesita_webgl": false,
+  "origen": "codigo propio de Nova, sacado de sus webs de prueba",
+  "demo": "scroll_secuencia_canvas/demo.html",
+  "codigo": "scroll_secuencia_canvas/codigo/",
+  "peso_kb": 2654,
+  "errores_consola": 0,
+  "recursos": "Secuencia de 60-190 fotogramas webp (desktop 1120x630 y móvil 640x360) exportados de un vídeo"
+ },
+ {
+  "id": "letras_cineticas",
+  "nombre": "Letras 3D que se rompen con el scroll",
+  "que_cuenta": "La marca en letras de bulto (una malla por letra) que al bajar se alejan girando cada una por su lado, con contraluz que respira y contador de m² en la sección siguiente.",
+  "sectores": [
+   "estudio de arquitectura / diseño",
+   "cafetería o tostador con nombre corto",
+   "marca de moda o mobiliario"
+  ],
+  "coste_rendimiento": "medio",
+  "dificultad": "media",
+  "necesita_webgl": true,
+  "origen": "codigo propio de Nova, sacado de sus webs de prueba",
+  "demo": "letras_cineticas/demo.html",
+  "codigo": "letras_cineticas/codigo/",
+  "peso_kb": 13,
+  "errores_consola": 0,
+  "recursos": "Fuente typeface.json de Three (o convertida con facetype.js) y una palabra corta de 3-7 letras"
+ },
+ {
+  "id": "escena_fija_capitulos",
+  "nombre": "Escena fija con capítulos que cambian de contenido",
+  "que_cuenta": "Una escena sticky de 4 capítulos: cambian pieza, nombre, precio, horario y color de fondo; barra de progreso 01-04.",
+  "sectores": [
+   "obrador / pastelería",
+   "carta de bebidas de cafetería",
+   "catálogo de producto (cuatro modelos)"
+  ],
+  "coste_rendimiento": "bajo",
+  "dificultad": "baja",
+  "necesita_webgl": false,
+  "origen": "codigo propio de Nova, sacado de sus webs de prueba",
+  "demo": "escena_fija_capitulos/demo.html",
+  "codigo": "escena_fija_capitulos/codigo/",
+  "peso_kb": 200,
+  "errores_consola": 0,
+  "recursos": "4 piezas recortadas con alfa (webp ~500-900 px)"
+ },
+ {
+  "id": "shader_velocidad",
+  "nombre": "Distorsión de imagen por velocidad de scroll",
+  "que_cuenta": "Columna de imágenes en planos WebGL sincronizados con el DOM: al hacer scroll rápido se curvan, se estiran y separan RGB; en reposo quedan limpias.",
+  "sectores": [
+   "bar / coctelería de noche",
+   "galería o estudio fotográfico",
+   "moda / editorial de producto"
+  ],
+  "coste_rendimiento": "medio",
+  "dificultad": "alta",
+  "necesita_webgl": true,
+  "origen": "codigo propio de Nova, sacado de sus webs de prueba",
+  "demo": "shader_velocidad/demo.html",
+  "codigo": null,
+  "peso_kb": 208,
+  "errores_consola": 0,
+  "recursos": "5 imágenes webp (640x800 o 1200x670) y OGL por CDN"
+ },
+ {
+  "id": "piezas_flotantes_profundidad",
+  "nombre": "Piezas flotantes con profundidad, ratón y montaje por scroll",
+  "que_cuenta": "El producto en el centro y sus piezas recortadas alrededor en 3 planos de profundidad (CSS 3D); parallax con el ratón con inercia y, al bajar, las piezas se juntan hasta montar el producto.",
+  "sectores": [
+   "confitería / chocolatería",
+   "cosmética o perfumería (frasco + ingredientes)",
+   "cafetería (taza + granos y leche)"
+  ],
+  "coste_rendimiento": "bajo",
+  "dificultad": "media",
+  "necesita_webgl": false,
+  "origen": "codigo propio de Nova, sacado de sus webs de prueba",
+  "demo": "piezas_flotantes_profundidad/demo.html",
+  "codigo": "piezas_flotantes_profundidad/codigo/",
+  "peso_kb": 113,
+  "errores_consola": 0,
+  "recursos": "Producto principal y 5-9 piezas sueltas recortadas con alfa, con su posición en % sobre un marco 16:9"
+ },
+ {
+  "id": "revelado_mascara",
+  "nombre": "Revelado con máscara (clip-path)",
+  "que_cuenta": "Imágenes, palabras y vídeo que se abren desde una forma (ranura, inset, cortina líquida) con el scroll o al entrar.",
+  "sectores": [
+   "tostadero/café",
+   "hotel boutique",
+   "arquitectura",
+   "bodega",
+   "moda"
+  ],
+  "coste_rendimiento": "bajo",
+  "dificultad": "baja",
+  "necesita_webgl": false,
+  "origen": "codigo propio de Nova, sacado de sus webs de prueba",
+  "demo": "revelado_mascara/demo.html",
+  "codigo": "revelado_mascara/codigo/",
+  "peso_kb": 985,
+  "errores_consola": 0,
+  "recursos": "vídeo en bucle 4-8 s + poster, fotos a sangre, textura de ola opcional"
+ },
+ {
+  "id": "galeria_webgl_inercia",
+  "nombre": "Galería WebGL arrastrable con inercia",
+  "que_cuenta": "Carrusel 3D en arco de planos con textura, arrastre/rueda con muelle, ajuste al elemento más cercano y curvatura por velocidad; nombre y precio en DOM.",
+  "sectores": [
+   "repostería/gastronomía",
+   "floristería",
+   "joyería",
+   "galería de arte",
+   "moda"
+  ],
+  "coste_rendimiento": "medio",
+  "dificultad": "alta",
+  "necesita_webgl": true,
+  "origen": "codigo propio de Nova, sacado de sus webs de prueba",
+  "demo": "galeria_webgl_inercia/demo.html",
+  "codigo": "galeria_webgl_inercia/codigo/",
+  "peso_kb": 331,
+  "errores_consola": 0,
+  "recursos": "8-12 imágenes 3:4 en webp (~40 KB)"
+ },
+ {
+  "id": "texto_detras_objeto",
+  "nombre": "Texto gigante detrás del objeto",
+  "que_cuenta": "Palabra enorme detrás del producto recortado, capas de hielo a distinta velocidad y cambio de bebida con el scroll.",
+  "sectores": [
+   "bebidas",
+   "calzado",
+   "perfumería",
+   "bicicletas",
+   "tecnología de consumo"
+  ],
+  "coste_rendimiento": "bajo",
+  "dificultad": "media",
+  "necesita_webgl": false,
+  "origen": "codigo propio de Nova, sacado de sus webs de prueba",
+  "demo": "texto_detras_objeto/demo.html",
+  "codigo": "texto_detras_objeto/codigo/",
+  "peso_kb": 116,
+  "errores_consola": 0,
+  "recursos": "objeto recortado con alfa, elementos sueltos SVG/PNG"
+ },
+ {
+  "id": "transicion_view_transitions",
+  "nombre": "Transición lista-detalle con View Transitions",
+  "que_cuenta": "La foto de una bebida viaja de la rejilla al detalle con view-transition-name, con historial, teclado y fallback GSAP Flip.",
+  "sectores": [
+   "cafetería/carta",
+   "cerámica y menaje",
+   "inmobiliaria",
+   "librería",
+   "moda"
+  ],
+  "coste_rendimiento": "bajo",
+  "dificultad": "media",
+  "necesita_webgl": false,
+  "origen": "codigo propio de Nova, sacado de sus webs de prueba",
+  "demo": "transicion_view_transitions/demo.html",
+  "codigo": null,
+  "peso_kb": 156,
+  "errores_consola": 0,
+  "recursos": "1 recorte con alfa por pieza"
+ },
+ {
+  "id": "particulas_producto",
+  "nombre": "Partículas que forman el producto: harina, hogaza y brasa",
+  "que_cuenta": "Harina que cae, se junta en una hogaza de partículas y se deshace en brasas con el scroll (WebGL sin librerías). Aparte, brasas sueltas en canvas 2D.",
+  "sectores": [
+   "panadería de leña",
+   "restaurante de brasa",
+   "café de tueste",
+   "spa",
+   "club"
+  ],
+  "coste_rendimiento": "bajo",
+  "dificultad": "media",
+  "necesita_webgl": true,
+  "origen": "codigo propio de Nova, sacado de sus webs de prueba",
+  "demo": "particulas_producto/demo.html",
+  "codigo": "particulas_producto/codigo/",
+  "peso_kb": 19,
+  "errores_consola": 0,
+  "recursos": "ninguno (solo código)"
+ }
+]

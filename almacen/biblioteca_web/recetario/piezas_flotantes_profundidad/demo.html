@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Almendra Negra · Confitería — piezas flotantes con profundidad</title>
+<link rel="icon" href="data:,">
+<!--
+  TÉCNICA: el producto en el centro y sus piezas recortadas alrededor, en 3 planos de profundidad (CSS 3D: perspective +
+  translateZ, desenfoque y velocidad distintos por plano). Parallax con el ratón con inercia (lerp) y, al hacer scroll,
+  las piezas se juntan hasta "montar" el producto. Sin WebGL: solo transform y filter.
+  Módulo reutilizable: codigo/flotantes.js (crearFlotantes), sacado de una web de prueba propia
+  PARÁMETROS (opciones de crearFlotantes y objeto DEMO):
+    planos[i].z / blur / par / amp / vel  -> profundidad, desenfoque, parallax, flotación y velocidad de cada plano
+    planos[i].ini / fin                   -> tramo del scroll en que ese plano se monta (el cercano llega antes)
+    planos[i].dist                        -> lo lejos que está al empezar (fracción del ancho)
+    inercia (5) e inclinar (4)            -> suavidad del ratón y grados de inclinación del marco
+    DEMO.montajeHasta (0.8)               -> fracción del scroll en que termina el montaje (el resto es la ficha)
+    .escena { height }                    -> 320svh: más alto = montaje más lento
+  ADAPTAR: cambia CAPAS (imágenes y su posición en % sobre un marco 16:9; la primera es el producto) y los textos.
+  Móvil: sin ratón y con 5 piezas (DEMO.piezasMovil). Reduced motion / ?rm=1: todo montado y quieto.
+-->
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=gambetta@400,500,600&f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.4/dist/lenis.css">
+<script>
+  (function () {
+    var rm = /[?&]rm=1/.test(location.search) || (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (rm) document.documentElement.classList.add('rm');
+  })();
+</script>
+<style>
+  :root{--verde:#13322B;--verde-2:#1b4137;--oro:#B8954A;--nata:#F3EADB;--nata-70:rgba(243,234,219,.74);--linea:rgba(243,234,219,.22);
+    --serif:'Gambetta',Georgia,serif;--sans:'General Sans',system-ui,sans-serif;--m:clamp(20px,4vw,64px)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--verde)}
+  body{background:var(--verde);color:var(--nata);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img{display:block}
+
+  .escena{position:relative;height:320svh}
+  .fijo{position:sticky;top:0;height:100svh;overflow:hidden;perspective:1200px;
+    background:radial-gradient(70% 70% at 50% 52%,var(--verde-2) 0%,var(--verde) 70%)}
+  .marco{position:absolute;inset:0;margin:auto;height:min(80svh,56vw);width:calc(min(80svh,56vw) * 1.7778);transform-style:preserve-3d}
+  .anillo{position:absolute;left:50%;top:50%;width:min(86svh,58vw);aspect-ratio:1;translate:-50% -50%;border:1px solid var(--oro);border-radius:50%;opacity:.7;transform:scale(1.5);will-change:transform}
+  .anillo::after{content:"";position:absolute;inset:7%;border:1px solid rgba(184,149,74,.35);border-radius:50%}
+
+  .cab{position:absolute;z-index:6;left:var(--m);right:var(--m);top:22px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:.04em}
+  .cab b{font-family:var(--serif);font-weight:500;font-size:20px;letter-spacing:-.01em}
+  .cab span{color:var(--nata-70)}
+
+  .texto{position:absolute;z-index:5;left:var(--m);top:15svh;max-width:min(33vw,520px);pointer-events:none}
+  .texto .k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--oro);font-weight:500;margin-bottom:16px}
+  .texto h1{font-family:var(--serif);font-weight:500;font-size:clamp(3rem,7vw,8.2rem);line-height:.9;letter-spacing:-.035em}
+  .texto h1 em{font-style:italic;font-weight:400;color:var(--oro)}
+  .pie-izq{position:absolute;z-index:5;left:var(--m);bottom:clamp(22px,5svh,48px);display:flex;gap:18px;align-items:baseline;font-size:13px;letter-spacing:.04em;color:var(--nata-70);border-top:1px solid var(--linea);padding-top:12px;min-width:min(300px,40vw)}
+  .pie-izq b{font-family:var(--serif);font-weight:500;font-size:2.2rem;line-height:1;color:var(--nata);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+
+  .ficha{position:absolute;z-index:5;right:var(--m);bottom:clamp(22px,5svh,48px);width:min(330px,28vw);opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);border-top:1px solid var(--oro);padding-top:14px}
+  .ficha.on,html.rm .ficha{opacity:1;transform:none}
+  .ficha h2{font-family:var(--serif);font-weight:500;font-size:1.75rem;line-height:1.05;letter-spacing:-.02em}
+  .ficha p{margin-top:10px;font-size:14px;color:var(--nata-70)}
+  .ficha dl{display:flex;gap:24px;margin-top:14px;font-size:13px}
+  .ficha dt{color:var(--nata-70);display:inline;margin-right:6px}.ficha dd{display:inline;font-weight:600;font-variant-numeric:tabular-nums}
+
+  .taller{background:var(--nata);color:var(--verde);padding:clamp(60px,12svh,130px) var(--m)}
+  .taller__g{display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px;border-top:2px solid var(--verde);padding-top:16px}
+  .taller h2{grid-column:1 / span 7;font-family:var(--serif);font-weight:500;font-size:clamp(2.4rem,5.4vw,6rem);line-height:.92;letter-spacing:-.035em}
+  .taller h2 em{color:#7a5f22}
+  .taller p{grid-column:9 / span 4;align-self:end;max-width:34ch}
+  .pie{background:var(--verde);padding:20px var(--m);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--nata-70)}
+
+  /* reduced motion: todo montado y quieto, sin pin */
+  html.rm .escena{height:auto}
+  html.rm .fijo{position:relative}
+  html.rm .anillo{transform:scale(1)}
+
+  @media (max-width:760px){
+    .escena{height:300svh}
+    .marco{height:56svh;width:calc(56svh * 1.7778);inset:auto;left:calc(50% - 49.78svh);top:25svh;margin:0}
+    .anillo{width:96vw;top:calc(25svh + 28svh)}
+    .texto{top:11svh;max-width:none;right:var(--m)}
+    .texto h1{font-size:clamp(2.7rem,14vw,4.2rem)}
+    .pie-izq{display:none}
+    .ficha{left:var(--m);right:var(--m);width:auto;bottom:clamp(16px,4svh,32px)}
+    .ficha h2{font-size:1.45rem}
+    .ficha dl{margin-top:10px}
+    .taller__g{display:block}.taller p{margin-top:20px}
+    html.rm .fijo{height:auto;min-height:100svh;padding-bottom:230px}
+    html.rm .ficha{bottom:24px}
+  }
+</style>
+</head>
+<body>
+<main>
+<section class="escena" id="escena" aria-label="Tableta de pistacho y frambuesa, montándose">
+  <div class="fijo" id="fijo">
+    <header class="cab"><b>Almendra Negra</b><span>Confitería · desde 1974</span></header>
+    <div class="anillo" id="anillo" aria-hidden="true"></div>
+    <div class="marco" id="marco" role="img" aria-label="Tableta de chocolate blanco con pistacho, frambuesa y hoja de oro, rodeada de sus ingredientes"></div>
+
+    <div class="texto"><p class="k">Obrador propio</p><h1>Se monta <em>delante de ti.</em></h1></div>
+    <p class="pie-izq" aria-hidden="true"><b id="cuenta">0/8</b><span>piezas montadas. Baja y se juntan.</span></p>
+
+    <aside class="ficha" id="ficha">
+      <h2>Pistacho y frambuesa</h2>
+      <p>Chocolate blanco, pistacho tostado, frambuesa liofilizada y un pellizco de hoja de oro.</p>
+      <dl><div><dt>Tableta</dt><dd>100 g</dd></div><div><dt>Precio</dt><dd>7,50 €</dd></div></dl>
+    </aside>
+  </div>
+</section>
+
+<section class="taller">
+  <div class="taller__g">
+    <h2>Se hace de lunes a jueves, <em>a mano.</em></h2>
+    <p>Obrador en Calle Alta 4. Encargos de más de diez tabletas, con tres días de antelación.</p>
+  </div>
+</section>
+</main>
+<footer class="pie"><span>Almendra Negra · Confitería</span><span>Negocio ficticio para el recetario de momentos de firma</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+<script src="codigo/flotantes.js"></script>
+<script>
+(function () {
+  var DEMO = { montajeHasta: 0.8, piezasMovil: [0, 1, 2, 3, 5] };
+
+  // Capas sobre un marco 16:9 (x, y, w, h en %). La primera es el producto; plano: 0 cerca, 1 medio, 2 lejos.
+  var CAPAS = [
+    { src: 'assets/principal.webp', x: 29.87, y: 10.42, w: 39.75, h: 83.98 },
+    { src: 'assets/pieza_00.webp', x: 29.22, y: 32.42, w: 11.19, h: 19.14, plano: 0 },
+    { src: 'assets/pieza_01.webp', x: 56.54, y: 53.26, w: 8.5,  h: 18.88, plano: 0 },
+    { src: 'assets/pieza_02.webp', x: 61.05, y: 47.27, w: 7.92, h: 11.59, plano: 1 },
+    { src: 'assets/pieza_03.webp', x: 54.36, y: 11.85, w: 6.76, h: 11.33, plano: 1 },
+    { src: 'assets/pieza_04.webp', x: 55.31, y: 69.79, w: 5.38, h: 9.24,  plano: 2 },
+    { src: 'assets/pieza_05.webp', x: 35.9,  y: 27.47, w: 5.01, h: 8.72,  plano: 2 },
+    { src: 'assets/pieza_06.webp', x: 30.31, y: 64.97, w: 5.01, h: 8.85,  plano: 1 },
+    { src: 'assets/pieza_07.webp', x: 61.12, y: 43.1,  w: 5.16, h: 7.55,  plano: 2 }
+  ];
+
+  var root = document.documentElement, rm = root.classList.contains('rm');
+  var movil = matchMedia('(max-width: 760px)').matches;
+  var conRaton = matchMedia('(hover: hover) and (pointer: fine)').matches && !movil;
+  var capas = movil ? CAPAS.filter(function (c, i) { return i === 0 || DEMO.piezasMovil.indexOf(i - 1) > -1; }) : CAPAS;
+  var total = capas.length - 1;
+
+  var marco = document.getElementById('marco'), fijo = document.getElementById('fijo');
+  var anillo = document.getElementById('anillo'), cuenta = document.getElementById('cuenta'), ficha = document.getElementById('ficha');
+  var f = crearFlotantes(marco, capas, { zonaRaton: fijo, raton: conRaton && !rm });
+  cuenta.textContent = (rm ? total : 0) + '/' + total;
+
+  if (rm) {                                    // todo montado y quieto
+    f.actualizar(0, 1);
+    ficha.classList.add('on');
+    cuenta.textContent = total + '/' + total;
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+  var lenis = new Lenis({ lerp: 0.1 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+  gsap.ticker.lagSmoothing(0);
+
+  var progreso = 0, visible = true, montadas = -1;
+  ScrollTrigger.create({
+    trigger: '#escena', start: 'top top', end: 'bottom bottom',
+    onUpdate: function (s) { progreso = Math.min(1, s.progress / DEMO.montajeHasta); ficha.classList.toggle('on', s.progress > DEMO.montajeHasta - 0.06); }
+  });
+  new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(fijo.parentElement);
+
+  gsap.ticker.add(function (t, dt) {
+    if (!visible) return;                                   // pausa fuera de pantalla
+    var n = f.actualizar(dt, progreso);
+    if (n !== montadas) { montadas = n; cuenta.textContent = n + '/' + total; }
+    var e = 1 - Math.pow(1 - progreso, 3);
+    anillo.style.transform = 'scale(' + (1.5 - 0.5 * e).toFixed(3) + ')';
+  });
+})();
+</script>
+</body>
+</html>

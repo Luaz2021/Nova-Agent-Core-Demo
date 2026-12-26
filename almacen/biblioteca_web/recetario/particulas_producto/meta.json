@@ -1,0 +1,18 @@
+{
+ "id": "particulas_producto",
+ "nombre": "Partículas que forman el producto: harina, hogaza y brasa",
+ "que_cuenta": "Harina que cae, se junta en una hogaza de partículas y se deshace en brasas con el scroll (WebGL sin librerías). Aparte, brasas sueltas en canvas 2D.",
+ "sectores": [
+  "panadería de leña",
+  "restaurante de brasa",
+  "café de tueste",
+  "spa",
+  "club"
+ ],
+ "coste_rendimiento": "bajo",
+ "dificultad": "media",
+ "necesita_webgl": true,
+ "recursos": "ninguno (solo código)",
+ "peso_kb": 19,
+ "origen": "codigo propio de Nova, sacado de sus webs de prueba"
+}

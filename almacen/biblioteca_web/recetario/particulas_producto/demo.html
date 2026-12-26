@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harina, hogaza y brasa</title><link rel="icon" href="data:,">
+<!--
+  PROGRAMADA DE CERO (24/12/2026): la mitad que le faltaba a la técnica. Las brasas sueltas siguen en codigo/brasas_canvas.html.
+  TÉCNICA: se dibuja una hogaza en un canvas oculto (silueta, luz y cortes), se muestrean sus píxeles y cada partícula guarda
+  TRES sitios: harina que cae, su punto de la hogaza y brasa que sube. El vertex shader mezcla los tres con el scroll (uP de 0 a 2).
+  PARÁMETROS (objeto B): N_PC / N_MOVIL (partículas), TAM (tamaño en px), TIEMBLO (vida de la hogaza ya formada),
+     COLORES (harina, corteza, miga, brasa), GIRO (radianes que se ladea la hogaza con el scroll).
+  ADAPTAR: cambia dibujaSilueta() por tu producto, o píntale un PNG con alfa: solo cuentan alfa (dónde) y brillo (cuántas y qué color).
+  Un solo reloj: Lenis y el render van en gsap.ticker. Se para si la pestaña no se ve.
+  Reduced motion, ?rm=1, ?nowebgl=1 o sin WebGL: la misma hogaza de puntos, quieta, en canvas 2D.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+  :root{--carbon:#14100D;--harina:#F3EADB;--brasa:#FF8A3C;--pad:clamp(20px,5vw,72px)}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--carbon);color:var(--harina);font:400 18px/1.5 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+  #lienzo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  section{position:relative;min-height:150svh;padding:0 var(--pad) 9svh;display:flex;flex-direction:column;justify-content:flex-end}
+  section>div{position:sticky;bottom:9svh}
+  section:first-of-type{min-height:100svh}
+  section:last-of-type{min-height:100svh}
+  h1,h2{font-weight:700;font-size:clamp(2.6rem,6.4vw,6rem);line-height:.95;letter-spacing:-.03em;max-width:12ch;text-wrap:balance}
+  p{max-width:34ch;margin-top:16px;color:#CFC3B2}
+</style></head>
+<body>
+<canvas id="lienzo" aria-hidden="true"></canvas>
+<main>
+  <section><div><h1>Harina de piedra</h1><p>Trigo molido esta semana, agua y sal.</p></div></section>
+  <section><div><h2>Una hogaza de kilo</h2><p>Veinticuatro horas de reposo antes de entrar al horno.</p></div></section>
+  <section><div><h2>Leña de encina</h2><p>El horno se enciende a las cuatro.</p></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+<script>
+(() => {
+  const B = { N_PC: 38000, N_MOVIL: 11000, TAM: 2.3, TIEMBLO: 0.006, GIRO: 0.22,
+              COLORES: { harina: [.95, .91, .84], corteza: [.56, .29, .12], miga: [.97, .84, .62], brasa: [1, .5, .16] } };
+  const q = location.search, lienzo = document.getElementById("lienzo");
+  const rm = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]rm=1/.test(q);
+  const N = innerWidth < 760 ? B.N_MOVIL : B.N_PC;
+
+  // ---------- 1. la silueta: alfa = dónde hay pan; brillo = cuánta harina ----------
+  function dibujaSilueta(g, L) {
+    g.translate(L / 2, L / 2); g.rotate(-0.12);
+    const rx = L * .46, ry = L * .235;
+    const luz = g.createRadialGradient(-rx * .3, -ry * .5, ry * .1, 0, 0, rx);
+    luz.addColorStop(0, "rgb(190,190,190)"); luz.addColorStop(.5, "rgb(118,118,118)"); luz.addColorStop(1, "rgb(58,58,58)");
+    g.fillStyle = luz; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
+    g.globalCompositeOperation = "source-atop"; g.lineCap = "round";
+    for (let i = -2; i <= 2; i++) {                       // los cortes: sombra a un lado y miga clara abierta
+      const x = i * rx * .33, alto = ry * (.72 - Math.abs(i) * .13);
+      const corte = (dx, ancho, color) => { g.strokeStyle = color; g.lineWidth = ancho; g.beginPath();
+        g.moveTo(x - rx * .17 + dx, alto); g.quadraticCurveTo(x - rx * .08 + dx, -alto * .1, x + rx * .17 + dx, -alto); g.stroke(); };
+      corte(L * .016, L * .034, "rgb(18,18,18)"); corte(0, L * .024, "rgb(255,255,255)");
+    }
+  }
+  function muestrea(n) {
+    const L = 420, c = document.createElement("canvas"); c.width = c.height = L;
+    const g = c.getContext("2d", { willReadFrequently: true }); dibujaSilueta(g, L);
+    const px = g.getImageData(0, 0, L, L).data, pos = new Float32Array(n * 2), luz = new Float32Array(n);
+    for (let i = 0; i < n;) {                             // muestreo por rechazo: lo claro se llena más
+      const x = Math.random() * L, y = Math.random() * L, k = ((y | 0) * L + (x | 0)) * 4;
+      if (px[k + 3] < 128) continue;
+      const v = px[k] / 255; if (Math.random() > .16 + v * .84) continue;
+      pos[i * 2] = x / L - .5; pos[i * 2 + 1] = .5 - y / L; luz[i] = v; i++;
+    }
+    return { pos, luz };
+  }
+  const { pos, luz } = muestrea(N);
+  const mezcla = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const colorPan = (v) => mezcla(B.COLORES.corteza, B.COLORES.miga, Math.min(1, Math.max(0, (v - .12) / .8)));
+  // sitio y tamaño de la hogaza en px: a la derecha en escritorio, arriba en móvil
+  const caja = () => innerWidth < 760 ? { x: innerWidth * .5, y: innerHeight * .32, l: innerWidth * 1.0 }
+                                      : { x: innerWidth * .66, y: innerHeight * .45, l: Math.min(innerWidth * .6, innerHeight * 1.05) };
+
+  // ---------- 2. sin movimiento o sin WebGL: la hogaza quieta ----------
+  function quieta() {
+    const g = lienzo.getContext("2d"), d = Math.min(devicePixelRatio, 1.5);
+    const pinta = () => { lienzo.width = innerWidth * d; lienzo.height = innerHeight * d; g.scale(d, d); const k = caja();
+      for (let i = 0; i < N; i++) { g.fillStyle = `rgb(${colorPan(luz[i]).map((v) => v * 255 | 0)})`;
+        g.fillRect(k.x + pos[i * 2] * k.l, k.y - pos[i * 2 + 1] * k.l, 2, 2); } };
+    pinta(); addEventListener("resize", pinta);
+  }
+  const gl = rm || /[?&]nowebgl=1/.test(q) ? null : lienzo.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
+  if (!gl) { quieta(); return; }
+
+  // ---------- 3. las partículas ----------
+  const VS = `attribute vec2 aPan; attribute vec4 aAzar; attribute vec3 aColor;
+    uniform vec2 uVista, uCentro; uniform float uLado, uP, uT, uDpr, uTam, uTiemblo, uGiro, uEmpuje;
+    varying vec4 vColor; varying float vBrasa;
+    void main(){
+      float a = smoothstep(0., 1., clamp(uP * 1.5 - aAzar.x * .5, 0., 1.));            // harina -> hogaza, cada una a su ritmo
+      float b = smoothstep(0., 1., clamp((uP - 1.) * 1.7 - aAzar.y * .7, 0., 1.));     // hogaza -> brasa
+      vec2 harina = vec2(aAzar.x + sin(uT * .3 + aAzar.w * 40.) * .012, fract(aAzar.y + uT * (.018 + aAzar.z * .03))) * uVista;
+      float g = (uP - 1.) * uGiro, c = cos(g), s = sin(g);
+      vec2 p = aPan + uTiemblo * vec2(sin(uT + aAzar.w * 60.), cos(uT * .9 + aAzar.z * 60.));
+      vec2 pan = uCentro + vec2(c * p.x - s * p.y, -(s * p.x + c * p.y)) * uLado;
+      float sube = fract(aAzar.z + uT * (.04 + aAzar.w * .09) + uEmpuje * (.4 + aAzar.w));
+      vec2 brasa = vec2(uCentro.x + (aAzar.x - .5) * uLado * (.7 + sube) + sin(uT * 1.4 + aAzar.w * 50.) * 14., uVista.y * (1.05 - sube * 1.15));
+      vec2 xy = mix(mix(harina, pan, a), brasa, b);
+      xy += vec2(sin(a * 3.1416) * (aAzar.w - .5), -sin(b * 3.1416) * aAzar.z) * 120.;  // no viajan en línea recta
+      gl_Position = vec4(xy / uVista * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+      float vive = step(aAzar.w, .22);                                                  // solo una parte acaba en brasa: pocas y grandes
+      gl_PointSize = uTam * uDpr * mix(mix(.5 + aAzar.w * 1.3, 1., a), mix(.4, 1.5 + aAzar.y * 3.5, vive), b);
+      vec3 col = mix(mix(vec3(${B.COLORES.harina}), aColor, a), mix(vec3(.45,.12,.04), vec3(${B.COLORES.brasa}), 1. - sube * .6), b);
+      float alfa = mix(mix((.2 + aAzar.z * .5) * step(aAzar.w, .4), .95, a), vive * (1. - sube) * .95, b);
+      vColor = vec4(col, alfa); vBrasa = b;
+    }`.replace(/vec3\(([\d.,]+)\)/g, (_, v) => `vec3(${v.split(",").map((n) => Number(n).toFixed(3))})`);
+  const FS = `precision mediump float; varying vec4 vColor; varying float vBrasa;
+    void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = vColor.a * mix(smoothstep(1., .6, d), pow(max(0., 1. - d), 1.6), vBrasa);
+      gl_FragColor = vec4(vColor.rgb * a, a * (1. - vBrasa * .8)); }`;                  // alfa baja en la brasa = suma luz
+  const prog = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+    const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h);
+    if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h));
+    gl.attachShader(prog, h);
+  }
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const atributo = (nombre, datos, tam) => { const l = gl.getAttribLocation(prog, nombre);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, datos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, tam, gl.FLOAT, false, 0, 0); };
+  const color = new Float32Array(N * 3); for (let i = 0; i < N; i++) color.set(colorPan(luz[i]), i * 3);
+  atributo("aPan", pos, 2); atributo("aAzar", Float32Array.from({ length: N * 4 }, Math.random), 4); atributo("aColor", color, 3);
+  const u = (n) => gl.getUniformLocation(prog, n), U = Object.fromEntries(["uVista", "uCentro", "uLado", "uP", "uT", "uDpr", "uTam", "uTiemblo", "uGiro", "uEmpuje"].map((n) => [n, u(n)]));
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+  function mide() {
+    const d = Math.min(devicePixelRatio, 1.5), k = caja();
+    lienzo.width = innerWidth * d; lienzo.height = innerHeight * d; gl.viewport(0, 0, lienzo.width, lienzo.height);
+    gl.uniform2f(U.uVista, innerWidth, innerHeight); gl.uniform2f(U.uCentro, k.x, k.y); gl.uniform1f(U.uLado, k.l);
+    gl.uniform1f(U.uDpr, d); gl.uniform1f(U.uTam, B.TAM); gl.uniform1f(U.uTiemblo, B.TIEMBLO); gl.uniform1f(U.uGiro, B.GIRO);
+  }
+  addEventListener("resize", mide); mide();
+
+  // ---------- 4. un solo reloj ----------
+  const lenis = new Lenis({ lerp: 0.1 });
+  let vel = 0, empuje = 0, p = 0;
+  lenis.on("scroll", (e) => { vel = Math.min(Math.abs(e.velocity), 60); });
+  const fase = () => {                                    // 0 harina, 1 hogaza (se queda un rato), 2 brasa
+    const t = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    return t < .4 ? t / .4 : t < .62 ? 1 : 1 + (t - .62) / .38;
+  };
+  gsap.ticker.lagSmoothing(0);
+  gsap.ticker.add((t, dt) => {
+    lenis.raf(t * 1000);
+    if (document.hidden) return;
+    p += (fase() - p) * Math.min(1, dt / 120); empuje += vel * dt * 0.000006; vel *= 0.92;
+    gl.uniform1f(U.uP, p); gl.uniform1f(U.uT, t); gl.uniform1f(U.uEmpuje, empuje);
+    gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, N);
+  });
+})();
+</script></body></html>

@@ -1,0 +1,16 @@
+{
+ "id": "escena_fija_capitulos",
+ "nombre": "Escena fija con capítulos que cambian de contenido",
+ "que_cuenta": "Una escena sticky de 4 capítulos: cambian pieza, nombre, precio, horario y color de fondo; barra de progreso 01-04.",
+ "sectores": [
+  "obrador / pastelería",
+  "carta de bebidas de cafetería",
+  "catálogo de producto (cuatro modelos)"
+ ],
+ "coste_rendimiento": "bajo",
+ "dificultad": "baja",
+ "necesita_webgl": false,
+ "recursos": "4 piezas recortadas con alfa (webp ~500-900 px)",
+ "peso_kb": 200,
+ "origen": "codigo propio de Nova, sacado de sus webs de prueba"
+}
