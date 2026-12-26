@@ -93,7 +93,10 @@ class Desde344(Caso):
         despues = self.foto()
         distintos = {k for k in {*antes, *despues} if antes.get(k) != despues.get(k)}
         telemetria = "antigravity/memory/registros/telemetria_hooks.jsonl"  # el hook apunta ahi la prueba que se le hace
-        self.assertLessEqual(distintos, {ACT, "antigravity/manifest_master.json", telemetria})
+        estado = "nova_core/.nova_hooks_estado.json"  # y el hook nuevo, la escritura que le deniega en esa misma prueba
+        self.assertLessEqual(distintos, {ACT, "antigravity/manifest_master.json", telemetria, estado})
+        e0, e1 = (json.loads(x.get(estado, b"{}")) for x in (antes, despues))
+        self.assertLessEqual({k for k in {*e0, *e1} if e0.get(k) != e1.get(k)}, {"denegadas:actualizador-prueba"})
         viejas, ahora = antes.get(telemetria, b""), despues.get(telemetria, b"")
         self.assertTrue(ahora.startswith(viejas))
         self.assertEqual({json.loads(x)["conv"] for x in ahora[len(viejas):].splitlines()} - {"actualiz"}, set())
