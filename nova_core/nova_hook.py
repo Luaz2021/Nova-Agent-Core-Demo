@@ -3161,6 +3161,12 @@ def regla_contenido(nombre: str, args: dict, conv: str = "", modo: str = "charla
     if cmd_limpio and (re.search(r"(?i)nova_(sesion|lanzar)\.py\b.*(--instalar|--al-iniciar)\b", cmd_limpio)
                        or re.search(r"(?i)registrar_nocturno\.py\b(?!.*--simular)", cmd_limpio)):
         return "force_ask", "Esto deja un programa de Nova puesto en el inicio de tu equipo. Aprueba solo si lo has pedido (se quita con --quitar)."
+    if cmd_limpio and re.search(r"(?i)nova_automatizaciones\.py\b.*\b(poner|quitar)\b", cmd_limpio):
+        return "force_ask", ("AUTOMATIZACION: esto pone o quita conversaciones de Nova que se abren solas y gastan cuota. Aprueba solo si lo has "
+                             "pedido. Al ponerla queda en pausa: la activas tu en el panel de Automatizaciones.")
+    if cmd_limpio and re.search(r"(?i)nova_trabajo\.py\b.*\b(elegir|migra)\b(?!.*--simula\b)", cmd_limpio):
+        return "force_ask", ("CARPETA DE TRABAJO: esto cambia donde guarda Nova tu trabajo o lo lleva alli (con copia de lo que habia). "
+                             "Aprueba solo si lo has pedido.")
     # v3.2 Pack de voz: la licencia de las voces (LICENCIA_VOCES.md) la acepta el USUARIO, nunca Nova por el
     consentido = False
     try:  # el usuario escribio "acepto la licencia de las voces" hace menos de 30 min (lo apunta nova_hook_turno.py)

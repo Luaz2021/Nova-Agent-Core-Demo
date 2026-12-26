@@ -1,0 +1,64 @@
+{
+  "tipo": "proyecto_uem",
+  "archivo": "Prueba_Entrega_UEM",
+  "titulo": "BiblioDemo: préstamos de una biblioteca de barrio",
+  "subtitulo": "Entrega parcial 1 (prueba del redactor)",
+  "titulo_corto": "BiblioDemo: préstamos",
+  "autores": [
+    "Persona Uno",
+    "Persona Dos"
+  ],
+  "tutor": "Tutor de Prueba",
+  "institucion": "Universidad de Ejemplo",
+  "centro": "Centro Profesional",
+  "ciclo": "CFGS en DAM",
+  "ciclo_largo": "CFGS Desarrollo de Aplicaciones Multiplataforma",
+  "lugar": "Madrid",
+  "fecha": "diciembre de 2026",
+  "contexto": "BiblioDemo es una aplicación inventada para probar el redactor: apunta los préstamos de una biblioteca de barrio.",
+  "datos": [
+    {
+      "dato": "el estado de un préstamo tiene 3 colores",
+      "fuente": "requisitos.md"
+    },
+    {
+      "dato": "sprints de 2 semanas",
+      "fuente": "requisitos.md"
+    },
+    {
+      "dato": "el ISBN tiene 13 cifras",
+      "fuente": "ISO 2108:2017"
+    }
+  ],
+  "ia": {
+    "herramientas": [
+      "Gemini (Google) en Antigravity"
+    ]
+  },
+  "secciones": [
+    {
+      "titulo": "Resumen",
+      "literal": "BiblioDemo apunta los préstamos de una biblioteca de barrio y avisa cuando toca devolver un libro. Un aviso de tres colores resume cada préstamo.\n\n**Palabras clave:** biblioteca, préstamos, aplicación multiplataforma."
+    },
+    {
+      "titulo": "Abstract",
+      "literal": "BiblioDemo keeps track of the loans of a neighbourhood library and warns when a book is due. A three-colour label sums up each loan.\n\n**Keywords:** library, loans, cross-platform application."
+    },
+    {
+      "titulo": "Objetivos",
+      "literal": "### Objetivo general\n\nDiseñar y probar una aplicación que ayude a una biblioteca pequeña a llevar sus préstamos.\n\n### Objetivos específicos\n\nHemos concretado el alcance en estos objetivos:\n\n- Apuntar libros por su ISBN.\n- Mostrar cada préstamo con uno de tres colores. [DUDA: confirmar cuándo pasa a amarillo]"
+    },
+    {
+      "titulo": "Metodología",
+      "literal": "### Equipo y planificación\n\nTrabajamos con Scrum: dividimos el trabajo en sprints de dos semanas y revisamos el avance al final de cada uno.\n\n### Criterios normativos\n\nAl añadir un libro, la aplicación comprueba que el ISBN tenga 13 cifras, como fija la norma internacional (International Organization for Standardization, 2017)."
+    },
+    {
+      "titulo": "Conclusiones",
+      "literal": "Aún estamos en la primera entrega: el alcance está definido y el diseño de la interfaz está empezado."
+    }
+  ],
+  "referencias": [
+    "International Organization for Standardization. (2017). *Information and documentation — International Standard Book Number (ISBN)* (ISO 2108:2017). https://www.iso.org/standard/65483.html",
+    "Expo. (s.f.). *Expo documentation*. Recuperado el 17 de diciembre de 2026, de https://docs.expo.dev/"
+  ]
+}

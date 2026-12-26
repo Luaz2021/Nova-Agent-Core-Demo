@@ -25,7 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-A_DONDE = {"nova_core": "nova_core", "scripts": "antigravity/scripts", "herramientas": "antigravity/herramientas",
+A_DONDE = {"nova_core": "nova_core", "scripts": "antigravity/scripts", "automatizaciones": "antigravity/automatizaciones", "herramientas": "antigravity/herramientas",
            "agents": "config/agents", "skills": "config/skills", "clonador": "antigravity/clonador", "almacen": "antigravity/almacen"}
 A_LA_VEZ = max(2, min(8, (os.cpu_count() or 2) // 2))
 LENTOS = ("reescritura_ramas", "ciclo_prod", "ortografia_word", "redactar_inventados", "hook_modos", "proyecto_real", "hook_casos",

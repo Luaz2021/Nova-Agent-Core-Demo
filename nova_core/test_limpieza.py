@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 RAIZ = Path(__file__).resolve().parent.parent
-MIAS = ("nova_core", "scripts", "agents", "GEMINI.md")
+MIAS = ("nova_core", "scripts", "automatizaciones", "agents", "GEMINI.md")
 TEXTO = {".py", ".md", ".json", ".jsonl", ".txt", ".ps1", ".bat", ".cmd", ".vbs", ".sh", ".js", ".yml", ".yaml", ".toml", ".html"}
 SALTAR = {"__pycache__", "node_modules", ".git", ".venv", ".pytest_cache", ".ruff_cache"}
 
@@ -31,7 +31,7 @@ RE_CASA = re.compile(r"(?i)(?:\b[a-z]:)?[\\/]+(?:Users|home)[\\/]+([^\\/\"'`<>|*
 PROHIBIDO = {
     "unidad de Drive del autor": re.compile(r"(?i)\b[a-z]:[\\/]+(?:Mi unidad|My Drive)[\\/]+(?!Antigravity\b)[\w ]"),
     "nombre de equipo de Windows": re.compile(r"\b(?:DESKTOP|LAPTOP)-[A-Z0-9]{7,8}\b"),
-    "carpeta interna del autor": re.compile(r"(?i)mapa_nova|nova-arnes|\bnova_trabajo[\\/]|ZONA_PROYECTOS\b(?=[\\/])|Archivos Compartidos|free_subagent"),
+    "carpeta interna del autor": re.compile(r"(?i)mapa_nova|nova-arnes|\bnova_trabajo(?!\\\.py)[\\/]|ZONA_PROYECTOS\b(?=[\\/])|Archivos Compartidos|free_subagent"),
 }
 RE_CORREO = re.compile(r"(?i)\b[a-z0-9._%+-]+@((?:[a-z0-9-]+\.)+[a-z]{2,})\b")
 CORREO_DE_EJEMPLO = re.compile(r"(?i)(^|\.)(example(\.\w+)?|ejemplo\.\w+|test|invalid|localhost)$|\.example$|^(github|gitlab)\.com$|^(host|otra)\.es$")

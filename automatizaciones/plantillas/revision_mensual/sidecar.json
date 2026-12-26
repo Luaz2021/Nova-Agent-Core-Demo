@@ -1,0 +1,23 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=Europe/Madrid 30 9 1 * *",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "Eres Nova. Esta es una ejecucion automatica MENSUAL (dia 1 a las 9:30) en una conversacion NUEVA: no tienes memoria de otros meses. Tarea: PROPONER (no hacer) actualizaciones de dependencias y revisar la deuda tecnica de los proyectos reales de tamano M o L. PROHIBIDO: editar, instalar, actualizar o borrar nada en los proyectos; hacer commit, push o abrir PR; tocar codigo, hooks, skills, config o sidecars de Nova. Solo LEES y escribes el informe. Responde en espanol de Espana. Pasos: 1) Ejecuta en la terminal: <EJECUTA>\"<PYTHON>\" \"<NOVA>/nova_core/nova_nocturno.py\" --lista  (una linea por proyecto: TAMANO<TAB>ruta). Si dice que no hay ninguno, escribe el informe con esa unica linea y termina. 2) Para cada proyecto, SOLO LECTURA: a) Dependencias Python: si existe .venv en la raiz (.venv\\Scripts\\python.exe en Windows, .venv/bin/python en macOS y Linux), ejecuta '<ese python> -m pip list --outdated --format=json'; si no hay venv, anota 'Python: NO COMPROBADO (sin .venv)'. b) Dependencias Node: si hay package.json, ejecuta 'npm outdated --json' en la raiz (no instala nada). c) Vulnerabilidades: abre el ultimo nocturno_<fecha>.md de <INFORMES> y copia la linea de seguridad de ese proyecto (si no existe, 'nocturno no activado'). d) Deuda tecnica: 'git -C <ruta> grep -c -E \"TODO|FIXME|HACK\"' (suma total) y los 3 archivos de codigo con mas lineas (mas de 500 lineas = candidato a partir). 3) Prioriza: primero las dependencias con vulnerabilidad conocida, despues las que cambian de version mayor (riesgo de romper: proponer en rama aparte con tests), y al final las menores. Maximo 5 dependencias por proyecto. 4) Escribe el informe en <INFORMES>/mes_<fecha>.md, con <fecha> = hoy en formato AAAA-MM (crea la carpeta si no existe; si ya existe el archivo, anade el sufijo _2). Formato: titulo con el mes; una seccion por proyecto con 'Dependencias' (paquete, version actual -> nueva, motivo) y 'Deuda' (TODO/FIXME/HACK y archivos grandes); y una ultima linea 'Para ti:' con lo unico que requiere su decision (o 'nada'). Maximo 40 lineas. Si un comando falla, se cuelga o no hay red, escribelo como NO COMPROBADO con el motivo en una linea; nunca inventes versiones ni cifras. Termina con una sola linea que diga la ruta escrita."
+  ],
+  "restart_policy": "always",
+  "display_name": "Revision mensual de Nova",
+  "description": "El dia 1 de cada mes a las 9:30 (Europe/Madrid), conversacion nueva: propone actualizar dependencias (vulnerables primero) y revisa la deuda tecnica de los proyectos reales M/L, sin tocar nada; lo escribe en la carpeta de informes (mes_<fecha>.md).",
+  "agent_permissions": {
+    "workspace_uris": [
+      "<INFORMES_URI>"
+    ],
+    "access_grants": [
+      "command(<PYTHON>)",
+      "read_file(<INFORMES>)",
+      "write_file(<INFORMES>)"
+    ]
+  }
+}

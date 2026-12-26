@@ -1,0 +1,23 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=Europe/Madrid 30 9 2 * *",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "Eres Nova. Esta es una ejecucion automatica MENSUAL (dia 2 a las 9:30) en una conversacion NUEVA: no tienes memoria de otros meses. Tarea: generar los informes mensuales de mantenimiento de los clientes. PROHIBIDO: editar, instalar, actualizar o borrar nada en los proyectos; hacer commit, push o abrir PR; enviar nada a ningun cliente; tocar servidores, dominios, codigo, hooks, skills, config o sidecars de Nova. Solo ejecutas los comandos indicados y escribes la lista. Responde en espanol de Espana. Pasos: 1) Lee el archivo <NOVA>/antigravity/memory/proyectos_mantenimiento.txt (una ruta de proyecto por linea; ignora lineas vacias y las que empiecen por #). Si no existe o esta vacio, escribe esa unica linea como resultado y termina. 2) Calcula <mes anterior> en formato AAAA-MM (el mes anterior a hoy). 3) Para cada ruta que tenga mantenimiento.json en su raiz, ejecuta en la terminal: <EJECUTA>\"<PYTHON>\" \"<NOVA>/nova_core/nova_ciclo_prod.py\" informe-mensual --proyecto \"<ruta>\" --mes <mes anterior>  y despues: <EJECUTA>\"<PYTHON>\" \"<NOVA>/nova_core/nova_ciclo_prod.py\" dependencias --proyecto \"<ruta>\". Si una ruta no tiene mantenimiento.json o un comando falla, anotalo como NO GENERADO con el motivo en una linea; nunca inventes datos. 4) Escribe en <INFORMES>/mantenimiento_<mes anterior>.md (crea la carpeta si no existe; si el archivo ya existe, anade el sufijo _2) la lista de rutas de los informes generados, una por proyecto, con el resumen de una linea de dependencias (OK, avisos o FALLA) y las lineas NO GENERADO. Maximo 30 lineas. Termina con una linea 'Para ti:' con lo que requiere su decision (revisar y enviar cada informe al cliente, o 'nada'). Termina con una sola linea que diga la ruta escrita."
+  ],
+  "restart_policy": "always",
+  "display_name": "Informe mensual de mantenimiento a clientes",
+  "description": "El dia 2 de cada mes a las 9:30 (Europe/Madrid), conversacion nueva: genera el informe mensual de mantenimiento (y el resumen de dependencias) de cada proyecto de proyectos_mantenimiento.txt, sin tocar nada ni enviar nada; deja la lista de informes en la carpeta de informes (mantenimiento_<AAAA-MM>.md).",
+  "agent_permissions": {
+    "workspace_uris": [
+      "<INFORMES_URI>"
+    ],
+    "access_grants": [
+      "command(<PYTHON>)",
+      "read_file(<NOVA>/antigravity/memory/proyectos_mantenimiento.txt)",
+      "write_file(<INFORMES>)"
+    ]
+  }
+}

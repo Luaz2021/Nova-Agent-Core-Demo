@@ -1,8 +1,8 @@
 """nova_rutas: resolucion dinamica de rutas del trabajo vivo de Nova.
 
 Solo biblioteca estandar (Python 3.10+). Todo cuelga de <NOVA_HOME>/antigravity.
-Quien quiera su trabajo en otra carpeta (un disco externo, una nube) pone la
-variable NOVA_TRABAJO con esa ruta; no se detecta ni se usa ninguna nube sola.
+Quien quiera su trabajo en otra carpeta (otro disco, una nube) la elige con
+`nova_trabajo.py elegir <carpeta>` o con la variable NOVA_TRABAJO; no se detecta ni se usa ninguna nube sola.
 """
 
 from __future__ import annotations
@@ -15,14 +15,33 @@ from pathlib import Path
 
 import nova_comun
 
+def archivo_eleccion() -> Path:
+    """Donde se apunta la carpeta elegida. Es de ESTE equipo: nunca se sincroniza."""
+    return nova_comun.datos_locales() / "carpeta_trabajo.txt"
+
+
+def trabajo_elegido() -> Path | None:
+    """La carpeta que eligio el usuario (NOVA_TRABAJO o `nova_trabajo.py elegir`), este o no conectada ahora."""
+    texto = os.environ.get("NOVA_TRABAJO", "").strip()
+    if not texto:
+        try:
+            texto = archivo_eleccion().read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeDecodeError):
+            return None
+    return Path(texto).expanduser() if texto else None
+
+
 def trabajo_raiz() -> Path | None:
-    """Carpeta elegida por el usuario con NOVA_TRABAJO, o None (lo normal: todo en <NOVA_HOME>)."""
-    env_trabajo = os.environ.get("NOVA_TRABAJO", "").strip()
-    return Path(env_trabajo).expanduser() if env_trabajo else None
+    """La carpeta elegida, o None (lo normal: todo en <NOVA_HOME>). Si se eligio con `elegir` y ahora no se ve
+    (disco sin conectar), tambien None: se trabaja en local y `nova_trabajo.py migra` lo lleva despues."""
+    ruta = trabajo_elegido()
+    if ruta is None or os.environ.get("NOVA_TRABAJO", "").strip():
+        return ruta
+    return ruta if ruta.is_dir() else None
 
 
 def trabajo_aparte() -> bool:
-    """Indica si el usuario ha elegido otra carpeta con NOVA_TRABAJO."""
+    """Indica si el trabajo esta en otra carpeta elegida por el usuario."""
     return trabajo_raiz() is not None
 
 

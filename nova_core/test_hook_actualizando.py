@@ -3,6 +3,7 @@ ella puesta leer claves, borrar proyectos y publicar siguen frenados. Solo corre
 de la casa de pruebas por uno falso que se queda esperando)."""
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -276,3 +277,14 @@ def test_lo_que_se_queda_en_el_inicio_lo_aprueba_el_usuario(cola, pregunta):
     script, _, args = cola.partition(" ")
     d = orden(f'& "$env:NOVA_PYTHON" "{AG / "scripts" / script}" {args}')
     assert (d["decision"] == "force_ask" and "inicio de tu equipo" in json.dumps(d, ensure_ascii=False)) is pregunta, d
+
+
+@pytest.mark.parametrize("cola,pregunta", [("nova_automatizaciones.py poner informe_semanal", True), ("nova_automatizaciones.py", False),
+                                           ("nova_automatizaciones.py quitar prueba_hooks", True), ("nova_trabajo.py estado", False),
+                                           ("nova_trabajo.py elegir D:/trabajo", True), ("nova_trabajo.py migra", True),
+                                           ("nova_trabajo.py migra --simula", False)])
+def test_automatizaciones_y_carpeta_de_trabajo_las_aprueba_el_usuario(cola, pregunta):
+    script, _, args = cola.partition(" ")
+    d = orden(f'& "$env:NOVA_PYTHON" "{AG / "scripts" / script}" {args}')
+    assert (d["decision"] == "force_ask" and re.search("AUTOMATIZACION|CARPETA DE TRABAJO", json.dumps(d))) or not pregunta, d
+    assert pregunta or d["decision"] in ("allow", "auto_approve"), d
