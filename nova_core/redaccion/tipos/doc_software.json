@@ -1,6 +1,6 @@
 {
   "nombre": "Documentación de software",
-  "descripcion": "README, guía de instalación, API o decisiones técnicas. Sale en Markdown para el repositorio.",
+  "descripcion": "README y guía de instalación, en Markdown para el repositorio. Para changelog, API, runbook o decisiones técnicas usa los tipos changelog, api, runbook y adr (o \"documento_software\": \"api\" en el guion).",
   "clase": "redaccion",
   "estilo": "formal",
   "portada": null,

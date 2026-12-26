@@ -1,0 +1,96 @@
+{
+  "nombre": "Documento de requisitos",
+  "descripcion": "Requisitos de software: SRS ligero (funcionales y no funcionales, con prioridad y forma de comprobarlos) y, si las hay, historias de usuario con criterios Gherkin. Las palabras vagas (rápido, fácil...) piden una medida.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": true,
+  "formatos": [
+    "docx",
+    "pdf",
+    "md"
+  ],
+  "exige_dado": true,
+  "obligatorio": [
+    "proposito",
+    "alcance.incluye",
+    "alcance.no_incluye",
+    "usuarios",
+    "no_funcionales",
+    "restricciones"
+  ],
+  "ejemplo": {
+    "tipo": "requisitos",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. titulo: Requisitos de la web de pedidos; fecha: 21 de diciembre de 2026; proposito: Que los clientes de la panadería encarguen pan desde el móvil y lo recojan en tienda.; Catálogo y pedido; Aviso por correo; Pago en línea; Reparto a domicilio; rol: Cliente; necesita: Encargar sin llamar por teléfono; rol: Dependienta; necesita: Ver los pedidos del día; texto: El sistema debe permitir elegir la hora de recogida; prioridad: Alta; criterio: Un pedido sin hora no se puede enviar; texto: El sistema debe enviar un correo de confirmación; prioridad: Media; criterio: El correo llega en menos de 2 minutos; titulo: Encargar pan; como: cliente; quiero: elegir los panes y la hora; para: recogerlos sin esperar; prioridad: Alta; nombre: Pedido correcto; dado_que: que la tienda está abierta y hay barras disponibles; cuando: confirmo un pedido de 2 barras; entonces: veo el número de pedido y la hora de recogida; texto: La página de pedidos debe cargar rápido; prioridad: Alta; criterio: Menos de 3 segundos en un móvil con 4G; La panadería facilita las fotos; Debe funcionar en el alojamiento actual; nombre: Lucía Ferrer Mora; cargo: Gerente; fecha: 21 de diciembre de 2026.",
+    "titulo": "Requisitos de la web de pedidos",
+    "fecha": "21 de diciembre de 2026",
+    "proposito": "Que los clientes de la panadería encarguen pan desde el móvil y lo recojan en tienda.",
+    "alcance": {
+      "incluye": [
+        "Catálogo y pedido",
+        "Aviso por correo"
+      ],
+      "no_incluye": [
+        "Pago en línea",
+        "Reparto a domicilio"
+      ]
+    },
+    "usuarios": [
+      {
+        "rol": "Cliente",
+        "necesita": "Encargar sin llamar por teléfono"
+      },
+      {
+        "rol": "Dependienta",
+        "necesita": "Ver los pedidos del día"
+      }
+    ],
+    "funcionales": [
+      {
+        "texto": "El sistema debe permitir elegir la hora de recogida",
+        "prioridad": "Alta",
+        "criterio": "Un pedido sin hora no se puede enviar"
+      },
+      {
+        "texto": "El sistema debe enviar un correo de confirmación",
+        "prioridad": "Media",
+        "criterio": "El correo llega en menos de 2 minutos"
+      }
+    ],
+    "historias": [
+      {
+        "titulo": "Encargar pan",
+        "como": "cliente",
+        "quiero": "elegir los panes y la hora",
+        "para": "recogerlos sin esperar",
+        "prioridad": "Alta",
+        "escenarios": [
+          {
+            "nombre": "Pedido correcto",
+            "dado_que": "que la tienda está abierta y hay barras disponibles",
+            "cuando": "confirmo un pedido de 2 barras",
+            "entonces": "veo el número de pedido y la hora de recogida"
+          }
+        ]
+      }
+    ],
+    "no_funcionales": [
+      {
+        "texto": "La página de pedidos debe cargar rápido",
+        "prioridad": "Alta",
+        "criterio": "Menos de 3 segundos en un móvil con 4G"
+      }
+    ],
+    "restricciones": [
+      "La panadería facilita las fotos",
+      "Debe funcionar en el alojamiento actual"
+    ],
+    "aprobacion": [
+      {
+        "nombre": "Lucía Ferrer Mora",
+        "cargo": "Gerente",
+        "fecha": "21 de diciembre de 2026"
+      }
+    ]
+  }
+}

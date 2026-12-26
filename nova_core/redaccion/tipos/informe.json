@@ -7,6 +7,7 @@
   "numerar_secciones": false,
   "palabras_por_seccion": 120,
   "formatos": ["pdf"],
+  "exige_dado": true,
   "rol": "Eres analista que escribe informes breves para un directivo con poco tiempo.",
   "tono": "directo y concreto; frases cortas",
   "secciones": [

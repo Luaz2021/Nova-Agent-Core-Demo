@@ -1,0 +1,5 @@
+# Lo que Nova genera al trabajar en esta carpeta: nunca a git
+.nova_respaldo/
+salida_docs/
+ultimo_lint.md
+*.bak

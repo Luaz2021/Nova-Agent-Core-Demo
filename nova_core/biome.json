@@ -1,5 +1,10 @@
 {
 	"$schema": "https://biomejs.dev/schemas/latest/schema.json",
+	"javascript": {
+		"globals": [
+			"__DEV__"
+		]
+	},
 	"linter": {
 		"enabled": true,
 		"rules": {
@@ -30,6 +35,27 @@
 		}
 	},
 	"overrides": [
+		{
+			"includes": [
+				"**/*.test.*",
+				"**/*.spec.*",
+				"**/jest.setup.*"
+			],
+			"javascript": {
+				"globals": [
+					"__DEV__",
+					"afterAll",
+					"afterEach",
+					"beforeAll",
+					"beforeEach",
+					"describe",
+					"expect",
+					"it",
+					"jest",
+					"test"
+				]
+			}
+		},
 		{
 			"includes": [
 				"**/app/**"

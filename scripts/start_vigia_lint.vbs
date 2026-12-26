@@ -1,6 +1,7 @@
+' Lanza el vigilante de codigo sin ventana (Windows). En macOS y Linux: python nova_lanzar.py vigia
 Set WshShell = CreateObject("WScript.Shell")
-' 11/11 (Claude): rutas de ESTE equipo (antes iban el usuario y el Python de un equipo concreto a mano)
-perfil = WshShell.ExpandEnvironmentStrings("%USERPROFILE%")
-pyw = WshShell.ExpandEnvironmentStrings("%NOVA_PYTHONW%")
-If pyw = "%NOVA_PYTHONW%" Or pyw = "" Then pyw = "pythonw.exe"
-WshShell.Run """" & pyw & """ """ & perfil & "\.gemini\nova_core\vigia_lint.py""", 0, False
+Set fso = CreateObject("Scripting.FileSystemObject")
+nova = WshShell.ExpandEnvironmentStrings("%USERPROFILE%") & "\.gemini"
+pyw = nova & "\nova_env\Scripts\pythonw.exe"
+If Not fso.FileExists(pyw) Then pyw = "pythonw.exe"
+WshShell.Run """" & pyw & """ """ & nova & "\antigravity\scripts\nova_lanzar.py"" vigia --avisar", 0, False

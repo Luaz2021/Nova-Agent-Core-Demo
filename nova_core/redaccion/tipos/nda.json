@@ -1,0 +1,48 @@
+{
+  "nombre": "Acuerdo de confidencialidad (NDA)",
+  "descripcion": "Acuerdo de confidencialidad de una o dos direcciones: qué es confidencial, excepciones, duración y devolución. Modelo orientativo: que lo revise un profesional antes de usarlo.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": true,
+  "formatos": [
+    "pdf",
+    "docx"
+  ],
+  "exige_dado": true,
+  "legal": true,
+  "obligatorio": [
+    "parte_a.nombre",
+    "parte_a.documento",
+    "parte_b.nombre",
+    "parte_b.documento",
+    "mutuo",
+    "finalidad",
+    "duracion",
+    "secreto_despues",
+    "jurisdiccion"
+  ],
+  "ejemplo": {
+    "tipo": "nda",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. nombre: Panadería Trigal Dorado S.L.; documento: B82746157; direccion: calle Mayor 31, 28801 Alcalá de Henares; firmante: Lucía Ferrer Mora; nombre: Marta Quiroga Sanz; documento: 41728305A; direccion: calle del Olmo 14, 28012 Madrid; contacto: marta@estudioquiroga.example; finalidad: valorar el desarrollo de una app de pedidos; duracion: 6 meses; secreto_despues: 2 años; jurisdiccion: Madrid; lugar: Madrid; fecha: 21 de diciembre de 2026.",
+    "parte_a": {
+      "nombre": "Panadería Trigal Dorado S.L.",
+      "documento": "B82746157",
+      "direccion": "calle Mayor 31, 28801 Alcalá de Henares",
+      "firmante": "Lucía Ferrer Mora"
+    },
+    "parte_b": {
+      "nombre": "Marta Quiroga Sanz",
+      "documento": "41728305A",
+      "direccion": "calle del Olmo 14, 28012 Madrid",
+      "contacto": "marta@estudioquiroga.example"
+    },
+    "mutuo": true,
+    "finalidad": "valorar el desarrollo de una app de pedidos",
+    "duracion": "6 meses",
+    "secreto_despues": "2 años",
+    "jurisdiccion": "Madrid",
+    "lugar": "Madrid",
+    "fecha": "21 de diciembre de 2026"
+  }
+}

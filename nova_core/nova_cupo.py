@@ -11,8 +11,8 @@ Una sola fuente de verdad para nova_hook.py (freno de gasto), nova_hook_turno.py
 informes. Nada de red: solo lee el transcript.jsonl de la conversacion.
 
 - Tokens REALES = nuevos + cache al 10 % + salida (como siempre).
-- Coste PONDERADO = reales x peso del modelo DENTRO de su bolsa (Hydrogen = 1; Neon/Carbon/orquestador ~4 por precio
-  de API; Claude Opus 10 frente a Sonnet 4). PESOS Y CUPO_1PC SON ESTIMACIONES: se recalibran con capturas del visor
+- Coste PONDERADO = reales x peso del modelo DENTRO de su bolsa (Hydrogen = 1; Helium = 1 PROVISIONAL, ver familia();
+  Neon/Carbon/orquestador ~4 por precio de API; Claude Opus 10 frente a Sonnet 4). PESOS Y CUPO_1PC SON ESTIMACIONES: se recalibran con capturas del visor
   (memory\\registros\\cupo_lecturas.txt) antes y despues de una tarea medida.
 """
 
@@ -36,6 +36,10 @@ def familia(modelo: str) -> str:
         return "claude_opus" if "opus" in m else "claude"
     if "gpt" in m:
         return "gpt"
+    if "helium" in m:
+        # 19/12 (Claude): Helium (programador y revisor de la escalera del usuario). Bolsa Gemini, peso 1 PROVISIONAL (como Hydrogen):
+        # medido el 19/12 ~5 % de las 5 h en una tarea dificil con 6 subagentes. RECALIBRAR con capturas del visor.
+        return "gemini"
     if any(k in m for k in ("orchestrator", "neon", "argon", "carbon")) or m.endswith("-pro") or "-pro-" in m:
         return "pesado"
     return "gemini"  # Hydrogen (tambien el asesor tiered-xhigh y el ejecutor flash-worker del orquestador) y Flash

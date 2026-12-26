@@ -1,0 +1,350 @@
+{
+ "_nota": "T-91 (09/12/2026, Claude). Mapa intencion -> herramienta y carril que lee nova_core/nova_intenciones.py. Ampliable SIN tocar codigo: anade patrones (regex sobre el mensaje en minusculas y SIN tildes, ya con alias y faltas corregidas) o una intencion nueva. Cada intencion: palabras (disparan solas), con_url (dominios), con_archivo (extension + palabras), no_si (la anulan), linea/corta (texto para el aviso; {url} {fuente} {modo}), linea_real (si el proyecto es REAL y la herramienta es local: Ollama/Whisper/destilador).",
+ "version": 1,
+ "max_linea": 150,
+ "max_url_en_linea": 60,
+ "alias": {
+  "q": "que",
+  "k": "que",
+  "ke": "que",
+  "qe": "que",
+  "xq": "porque",
+  "pq": "porque",
+  "porq": "porque",
+  "pa": "para",
+  "pal": "para el",
+  "tb": "tambien",
+  "tmb": "tambien",
+  "bideo": "video",
+  "bidio": "video",
+  "vidio": "video",
+  "vdeo": "video",
+  "vid": "video",
+  "vids": "videos",
+  "tuto": "tutorial",
+  "tutos": "tutoriales",
+  "porfa": "por favor",
+  "plis": "por favor",
+  "pls": "por favor",
+  "wor": "word",
+  "guord": "word",
+  "dox": "docx",
+  "pagna": "pagina",
+  "paguina": "pagina",
+  "wev": "web"
+ },
+ "vocabulario": [
+  "video",
+  "videos",
+  "tutorial",
+  "tutoriales",
+  "reel",
+  "reels",
+  "resumeme",
+  "resume",
+  "transcribe",
+  "transcribeme",
+  "investiga",
+  "investigame",
+  "investigar",
+  "compara",
+  "comparame",
+  "comparar",
+  "comparativa",
+  "redacta",
+  "redactame",
+  "documento",
+  "documentos",
+  "informe",
+  "imagen",
+  "imagenes",
+  "kdenlive",
+  "montaje",
+  "montame",
+  "hazme",
+  "rehaz",
+  "rehazme",
+  "landing",
+  "pagina",
+  "presupuesto",
+  "bibliografia",
+  "analiza",
+  "analizame",
+  "busca",
+  "buscame",
+  "averigua",
+  "genera",
+  "generame",
+  "crea",
+  "creame",
+  "disename",
+  "redisena",
+  "tutoria"
+ ],
+ "fuzzy": {
+  "cutoff": 0.88,
+  "min_len": 6
+ },
+ "charla_inicio": [
+  "^\\W*(?:oye\\s+|nova\\s+|una\\s+duda\\s*:?\\s*|dime\\s+)?(?:es|son|sera|seria)\\s+(?:mejor|peor|buen[oa]s?|mal[oa]s?|mas)\\b",
+  "^\\W*(?:oye\\s+|nova\\s+)?(?:cual|cuales)\\s+(?:es|son|usar|elegir|conviene|prefieres)\\b",
+  "^\\W*(?:oye\\s+|nova\\s+)?que\\s+(?:formato|tipo|es\\s+mejor|opinas|piensas|diferencia|conviene|significa|es\\s+un|es\\s+una|es\\s+el|es\\s+la|pasa|hace\\s+un)\\b",
+  "^\\W*(?:oye\\s+|nova\\s+)?como\\s+(?:se|es|funciona|puedo|hago|hacer|va|iba)\\b",
+  "^\\W*(?:oye\\s+|nova\\s+)?por\\s*que\\b",
+  "^\\W*(?:oye\\s+|nova\\s+)?(?:explicame|cuentame|dime\\s+que|dime\\s+como|ayudame\\s+a\\s+entender)\\b",
+  "^\\W*(?:oye\\s+|nova\\s+)?(?:vale\\s+la\\s+pena|conviene|merece\\s+la\\s+pena|se\\s+puede|puedo|hay\\s+forma|hay\\s+manera)\\b",
+  "^\\W*(?:hola|buenas|buenos\\s+dias|buenas\\s+tardes|gracias|ok|vale|genial|perfecto)\\b[\\s,.!]*$"
+ ],
+ "primero": {
+  "marcadores": [
+   "(?<!\\bel )(?<!\\bdel )(?<!\\bal )(?<!\\bun )\\bprimero\\b",
+   "\\blo\\s+primero\\b",
+   "\\bantes\\s+de\\s+nada\\b",
+   "\\bantes\\s+que\\s+nada\\b",
+   "\\bantes\\s+de\\s+todo\\b",
+   "\\bpara\\s+empezar\\b",
+   "\\bempieza\\s+(?:por|con|viendo|mirando|leyendo)\\b",
+   "\\bcomienza\\s+(?:por|con)\\b"
+  ],
+  "conectores": [
+   "\\by\\s+(?:luego|despues|ya\\s+luego|entonces|cuando|con\\s+eso)\\b",
+   "\\bluego\\b",
+   "\\bdespues\\b",
+   "\\by\\s+ya\\b",
+   "\\bpara\\s+(?:luego|despues|que\\s+luego)\\b",
+   "\\bcuando\\s+(?:acabes|termines|lo\\s+tengas)\\b",
+   "[.;]\\s"
+  ],
+  "verbos_leer": "\\b(?:lee|leete|lees|leer|abre|abrete|revisa|revisate|mira|mirate|estudia|estudiate)\\b",
+  "archivo": "(?:[a-z]:\\\\[^\\s\\\"'<>|]+|\\\"[^\\\"]+\\.(?:md|txt|pdf|docx?|json|csv|xlsx?|py|html?)\\\"|(?<![\\w/\\\\.])[\\w.-]+\\.(?:md|txt|pdf|docx?|json|csv|xlsx?)\\b)"
+ },
+ "archivos_video": [
+  "mp4",
+  "mkv",
+  "mov",
+  "avi",
+  "webm",
+  "m4v",
+  "mpeg",
+  "mpg"
+ ],
+ "carril_filtros": {
+  "video": {
+   "suprimir_si": [
+    "^\\W*(?:oye\\s+|nova\\s+)?(?:es|son|cual|cuales|que\\s+(?:formato|tipo|es\\s+mejor|opinas|diferencia|conviene)|como\\s+(?:se|es|funciona)|por\\s*que|conviene|vale\\s+la\\s+pena|se\\s+puede|puedo)\\b",
+    "\\b(?:el|un|mi|ese|este)\\s+video\\s+del\\s+(?:hero|fondo|banner|header|slider)\\b[^.\\n]*\\b(?:peso|pesa|formato|mp4|webm|codec|compres|optimiz|carga|lento|autoplay|loop)",
+    "\\bmp4\\s+(?:o|vs|contra)\\s+webm\\b|\\bwebm\\s+(?:o|vs|contra)\\s+mp4\\b"
+   ],
+   "salvo_si": [
+    "https?://",
+    "\\.(?:mp4|mkv|mov|avi|webm)\\b",
+    "\\b(?:mira\\w*|resum\\w*|transcrib\\w*|hazme|haz|monta\\w*|edita\\w*|crea\\w*|genera\\w*|graba\\w*|quiero\\s+(?:un|hacer)|necesito\\s+un)\\b"
+   ]
+  }
+ },
+ "generales_real": "\\b(?:contrato|contratos|requisitos|politica|politicas|normativa|condiciones|pliego|acta|actas|reglamento|convenio|manual\\s+de\\s+empresa|rgpd|lopd|terminos)\\b",
+ "codigo_o_entregable": "\\b(?:codigo|funcion|clase|script|app|web|pagina|landing|programa|api|endpoint|componente|entregable|entrega|cliente|html|css|python|java|sql|bug|test|tests|commit|repo)\\b",
+ "tipo_trabajo": {
+  "agents_real": "(?im)^\\W*tipo\\W*(?:cliente|trabajo)\\b",
+  "agents_pruebas": "(?im)^\\W*tipo\\W*(?:pruebas?|practicas?|escuela|clase|aprendizaje)\\b",
+  "rutas_pruebas": [
+   "zona_pruebas",
+   "scratch",
+   "practicas",
+   "practica_",
+   "escuela"
+  ],
+  "niveles_arriba": 3
+ },
+ "intenciones": {
+  "video": {
+   "carril": "video",
+   "tema_lecturas": "video_youtube",
+   "local": true,
+   "palabras": [
+    "\\b(?:mira(?:me|te|lo|la|nos)?|mirar|miramelo|resum(?:e|eme|elo|ela|ir|id)|transcrib\\w*|analiza\\w*|escucha\\w*|extrae\\w*|sintetiza\\w*)\\s+(?:\\w+\\s+){0,2}(?:este|ese|el|un|una|esta|esa|la|los|estos|esos|aquel)\\s+(?:\\w+\\s+)?(?:video|videos|tutorial|tutoriales|reel|reels|clip|short|shorts|clase\\s+grabada|grabacion|charla|conferencia|podcast|entrevista|webinar|directo)\\b",
+    "\\b(?:ve|ver|veas|vete|velo)\\s+(?:este|ese|el|un|esta|esa|la|los)\\s+(?:video|videos|tutorial|tutoriales|reel|reels|clip|short|charla|conferencia|podcast|entrevista|webinar)\\b",
+  "\\b(?:ve|ver|vete|mira\\w*|echa\\w*|revisa\\w*)\\s+(?:un\\s+(?:ojo|vistazo)\\s+)?(?:primero\\s+)?(?:(?:a\\s+)?(?:este|ese|el|un|esta|esa|la|los)|al)\\s+(?:\\w+\\s+)?(?:video|videos|tutorial|reel|clip|short|charla|conferencia|podcast|entrevista|webinar)\\b",
+    "\\b(?:video|tutorial|reel|clip|short|charla|conferencia|podcast|entrevista)\\b[^.?!\\n]{0,30}\\bque\\s+(?:dice|explica|cuenta|trata|ensena)\\b",
+    "\\bde\\s+que\\s+(?:va|trata)\\s+(?:este|ese|el|un)\\s+(?:video|tutorial|reel|clip|charla)\\b",
+    "\\bque\\s+(?:dice|explica|cuenta)\\s+(?:este|ese|el|un)\\s+(?:video|tutorial|reel|clip|charla|podcast)\\b"
+   ],
+   "con_url": [
+    {
+     "fuente": "YouTube Short",
+     "patron": "youtube\\.com/shorts/",
+     "modo": "referencia"
+    },
+    {
+     "fuente": "YouTube",
+     "patron": "(?:youtube\\.com/(?:watch|live|embed|playlist)|youtu\\.be/|m\\.youtube\\.com/)",
+     "modo": "clase"
+    },
+    {
+     "fuente": "TikTok",
+     "patron": "tiktok\\.com/",
+     "modo": "referencia"
+    },
+    {
+     "fuente": "Instagram reel",
+     "patron": "instagram\\.com/(?:reel|reels|p|tv)/",
+     "modo": "referencia"
+    },
+    {
+     "fuente": "Vimeo",
+     "patron": "vimeo\\.com/\\d",
+     "modo": "clase"
+    },
+    {
+     "fuente": "Facebook video",
+     "patron": "(?:facebook\\.com/(?:watch|reel)|fb\\.watch/)",
+     "modo": "referencia"
+    }
+   ],
+   "con_archivo": {
+    "y_palabras": "\\b(?:mira\\w*|resum\\w*|transcrib\\w*|analiza\\w*|que\\s+dice|extrae\\w*|subtitul\\w*|escucha\\w*|ve|ver)\\b"
+   },
+   "no_si": [
+    "\\b(?:incrust\\w*|embed\\w*|iframe|autoplay)\\b",
+    "\\b(?:no\\s+(?:carga|va|funciona|se\\s+ve|se\\s+reproduce|se\\s+oye)|lento|pesa|pesado|se\\s+corta)\\b",
+    "\\bpon(?:er|le|lo|la)?\\b[^.?!\\n]{0,30}\\b(?:de\\s+fondo|en\\s+(?:la|mi|el)\\s+(?:web|hero|pagina|home|inicio))\\b"
+   ],
+   "linea": "video ({fuente}) -> destilar.py {url} --modo {modo} (Ley 17: sin navegador)",
+   "corta": "video -> destilar.py <URL> (sin navegador)",
+   "linea_real": "video -> yt-dlp --write-auto-subs --skip-download {url} (proyecto real: sin Whisper/destilador)",
+   "corta_real": "video -> yt-dlp subtitulos (real: sin destilador)"
+  },
+  "web": {
+   "carril": "web",
+   "tema_lecturas": "web_diseno",
+   "local": false,
+   "usa_traductor": true,
+   "palabras": [
+    "\\b(?:haz(?:me|nos)?|rehaz(?:me)?|rehace(?:me)?|crea(?:me)?|monta(?:me)?|disena(?:me)?|redisena(?:me)?|armame|construye(?:me)?|prepara(?:me)?|genera(?:me)?|necesito|quiero|me\\s+haces|me\\s+puedes\\s+hacer|puedes\\s+hacerme|hacerme|hazlo|rehacer|rehacerme)\\s+(?:\\w+\\s+){0,3}(?:web|pagina|landing|sitio\\s+web|tienda\\s+online|portfolio|portafolio|onepage|one\\s+page)\\b"
+   ],
+   "no_si": [
+    "^\\W*(?:oye\\s+|nova\\s+)?(?:como|que\\s+es|por\\s*que|explicame|cual)\\b",
+    "\\bquiero\\s+(?:saber|entender|aprender|ver\\s+como)\\b",
+    "\\b(?:no|nunca)\\s+(?:me\\s+)?(?:hagas|crees|montes|disenes)\\b",
+    "\\bpagina\\s+(?:de\\s+)?(?:word|pdf|libro|portada|inicio\\s+del\\s+pdf)\\b"
+   ],
+   "linea": "web -> web.py diseno <carpeta> \"<pedido>\" (estudio, carril web)",
+   "corta": "web -> web.py diseno (carril web)"
+  },
+  "redaccion": {
+   "carril": "redaccion",
+   "tema_lecturas": "",
+   "local": true,
+   "palabras": [
+    "\\b(?:haz(?:me|nos)?|me\\s+haces|redacta(?:me)?|escribe(?:me)?|prepara(?:me)?|genera(?:me)?|crea(?:me)?|monta(?:me)?|dame|pasame|necesito|quiero|saca(?:me)?|exporta(?:me)?|elabora(?:me)?|rehaz(?:me)?|me\\s+puedes\\s+hacer)\\s+(?:\\w+\\s+){0,4}(?:word|docx|pdf|documento|informe|ensayo|trabajo\\s+(?:de|escrito|final|sobre|para)|memoria|presupuesto|resumen|redaccion|carta)\\b",
+    "\\b(?:en|con|formato|normas|estilo)\\s+apa\\b|\\bcitas?\\s+(?:en\\s+)?apa\\b|\\breferencias?\\s+apa\\b"
+   ],
+   "no_si": [
+    "^\\W*(?:oye\\s+|nova\\s+)?(?:como|que\\s+es|por\\s*que|explicame|cual|para\\s+que)\\b",
+    "\\bquiero\\s+(?:saber|entender|aprender)\\b"
+   ],
+   "no_si_destino": {
+    "extensiones": ["md", "txt"],
+    "salvo_si": ["\\b(?:word|docx?|pdf|apa|documento|informe|ensayo|memoria|carta|trabajo|presupuesto)\\b"]
+   },
+   "linea": "documento (Word/PDF/APA) -> nova_core\\redactar.py (carril redaccion)",
+   "corta": "documento -> redactar.py",
+   "linea_real": "documento -> redactar.py --sin-logica (real: sin Qwen local salvo doc. general)",
+   "corta_real": "documento -> redactar.py --sin-logica"
+  },
+  "investigacion": {
+   "carril": "investigacion",
+   "tema_lecturas": "",
+   "local": false,
+   "palabras": [
+    "\\b(?:investiga(?:me|lo|la)?|investigar|averigua(?:me)?|compara(?:me)?|comparame|comparar|comparativa)\\b",
+    "\\bbusca(?:me)?\\b[^.?!\\n]{0,30}\\b(?:informacion|info|datos|precios?|opciones|alternativas|fuentes|articulos|referencias|estudios|reviews|opiniones|hostings?)\\b",
+    "\\b(?:que|cuales)\\s+(?:opciones|alternativas)\\s+hay\\b",
+    "\\bdime\\s+cual\\b[^.?!\\n]{0,20}\\b(?:mejor|barato|recomiendas)\\b"
+   ],
+   "no_si": [
+    "^\\W*(?:oye\\s+|nova\\s+)?(?:como|que\\s+es|por\\s*que|explicame|cual)\\b",
+    "\\bcompara\\w*\\s+(?:estos|los|ambos|esos|las)?\\s*(?:dos\\s+)?(?:archivos|ficheros|commits|ramas|versiones|textos|codigos|carpetas)\\b",
+    "\\b(?:error|bug|fallo|log|logs|traceback|hook|codigo|archivo|carpeta|repositorio|repo|funcion|script|test|tests)\\b"
+   ],
+   "linea": "investigar -> search_web y API/CLI antes que navegador (carril investigacion)",
+   "corta": "investigar -> search_web, no navegador"
+  },
+  "flow": {
+   "carril": "",
+   "tema_lecturas": "flow",
+   "local": false,
+   "palabras": [
+    "\\b(?:saca(?:me)?|genera(?:me)?|crea(?:me)?|haz(?:me)?|dibuja(?:me)?|disena(?:me)?|necesito|quiero|dame)\\s+(?:una?|unas?|unos?|\\d+|dos|tres|cuatro|cinco|seis|la|el)?\\s*(?:imagen|imagenes|foto|fotos|fotografia|ilustracion|ilustraciones|render|renders|logo\\s+en\\s+imagen)\\b",
+    "\\b(?:genera(?:me)?|crea(?:me)?|haz(?:me)?|saca(?:me)?)\\s+(?:un|una|unos|unas)?\\s*(?:video|videos|clip|clips)\\s+(?:de|con|sobre|generado|por\\s+ia)\\b",
+    "\\b(?:google\\s+flow|flow\\s+de\\s+google|veo\\s*3|usa\\s+veo|con\\s+veo)\\b",
+    "\\bvideo\\s+(?:generado|con\\s+ia|por\\s+ia|con\\s+veo)\\b"
+   ],
+   "no_si": [
+    "\\b(?:kdenlive|montaje|melt)\\b",
+    "^\\W*(?:oye\\s+|nova\\s+)?(?:como|que\\s+es|por\\s*que|explicame|cual)\\b",
+    "\\b(?:con|de)\\s+(?:estas|estos|mis|las|los)\\s+(?:fotos|imagenes|clips|videos)\\b"
+   ],
+   "linea": "imagen/video generado -> Flow con extension de Brave (GUIA_FLOW.md)",
+   "corta": "medios -> Flow (GUIA_FLOW.md)"
+  },
+  "abrir_web": {
+   "carril": "",
+   "tema_lecturas": "",
+   "local": false,
+   "palabras": [],
+   "verbo_url": {
+    "verbos": "\\b(?:entra|entrar|entres|abre|abrir|abreme|mira|mirar|miramelo|visita|visitar|dime\\s+que\\s+(?:pone|dice|hay)|que\\s+(?:pone|dice|hay))",
+    "excluir": [
+     "(?i)youtube\\.com|youtu\\.be|tiktok\\.com|instagram\\.com|vimeo\\.com|facebook\\.com/(?:watch|reel)|fb\\.watch",
+     "(?i)^(?:https?://)?(?:localhost|127\\.0\\.0\\.1|\\[::1\\])",
+     "(?i)^file:"
+    ]
+   },
+   "no_si": [
+    "\\bno\\s+(?:abras|entres|mires)\\b"
+   ],
+   "linea": "pagina web -> read_url_content/search_web antes que navegador; anti-bot/captcha (aunque solo en captura): PARA y avisa",
+   "corta": "pagina web -> read_url_content antes que navegador; anti-bot/captcha: PARA y avisa"
+  },
+  "aguante": {
+   "carril": "",
+   "tema_lecturas": "",
+   "local": false,
+   "palabras": [
+    "\\b(?:explota|revienta|peta|petala|tumba|estresa|satura)(?:me|la|lo|mela|melo)?\\s+(?:(?:un\\s+poco|a\\s+tope|ya)\\s+)?(?:la|mi|esta|esa|el|este|ese)\\s+(?:app|aplicacion|web|pagina|api|servidor|tienda|programa)\\b",
+    "\\b(?:explotala|explotalo|revientala|revientalo|petala|petalo|estresala|estresalo)\\b",
+    "\\bcuant[oa]s?\\b[^.?!\\n]{0,40}\\b(?:aguant\\w+|soport\\w+)\\b",
+    "\\b(?:mira|prueba|comprueba|ver)\\s+(?:a\\s+ver\\s+)?si\\s+aguanta\\b",
+    "\\b(?:prueba|pruebas|test|tests)\\s+de\\s+(?:carga|estres|esfuerzo|aguante|rendimiento)\\b",
+    "\\b(?:mete|metele|dale|echale)\\s+(?:cana|carga|trafico|muchos\\s+usuarios|usuarios\\s+a\\s+saco)\\b"
+   ],
+   "no_si": [
+    "^\\W*(?:oye\\s+|nova\\s+)?(?:como|que\\s+es|por\\s*que|explicame)\\b",
+    "\\b(?:cuando|se\\s+me|me|siempre|al\\s+\\w+)\\b[^.?!\\n]{0,40}\\b(?:explota|revienta|peta)\\s+(?:la|el|mi)\\b",
+    "\\b(?:pentest\\w*|vulnerab\\w*|hacke\\w*|inyeccion\\w*|exploit\\w*)\\b",
+    "\\b(?:bateria|movil|telefono|disco|pila)\\b[^.?!\\n]{0,20}\\baguant\\w+",
+    "\\baguant\\w+\\b[^.?!\\n]{0,20}\\b(?:bateria|pila|disco)\\b",
+    "\\b(?:no|nunca)\\s+(?:la\\s+|lo\\s+)?(?:explotes|revientes|tumbes|estreses|hagas)\\b"
+   ],
+   "linea": "ver cuanto aguanta -> carga (qa n3 carga.py) o estres (n3 estres.py), solo local. Si dudas si es un pentest, preguntalo en 1 linea",
+   "corta": "cuanto aguanta -> estres.py local; si dudas con pentest, pregunta"
+  },
+  "edicion_video": {
+   "carril": "video",
+   "tema_lecturas": "video_edicion",
+   "local": false,
+   "palabras": [
+    "\\b(?:kdenlive|melt\\s+render)\\b",
+    "\\b(?:monta(?:me|r)?|edita(?:me|r)?|corta(?:me|r)?|recorta(?:me)?|une|unir|junta(?:me)?|ensambla(?:me)?)\\s+(?:\\w+\\s+){0,3}(?:video|videos|clips?|reel|reels)\\b",
+    "\\bmontaje\\s+de\\s+(?:video|clips?|reel)\\b"
+   ],
+   "no_si": [
+    "^\\W*(?:oye\\s+|nova\\s+)?(?:es|como|que\\s+es|por\\s*que|explicame|cual)\\b",
+    "\\b(?:incrust\\w*|embed\\w*|iframe)\\b"
+   ],
+   "linea": "reel o montaje desde una carpeta -> herramientas\\video\\edicion\\reel_rapido.py CARPETA --dur 20 (con tiempos dados: --clip a.mp4@2-5). Montaje suelto -> kdenlive_mlt.py (fotos: --foto-dur, fundidos: --fundido). No hagas otro script",
+   "corta": "reel/montaje -> reel_rapido.py CARPETA --dur N; suelto kdenlive_mlt.py (--foto-dur, --fundido; no otro script)"
+  }
+ }
+}

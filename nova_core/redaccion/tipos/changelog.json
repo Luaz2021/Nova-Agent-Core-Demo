@@ -1,0 +1,39 @@
+{
+  "nombre": "Registro de cambios (changelog)",
+  "descripcion": "Cambios por versión en formato Keep a Changelog 1.1.0: añadido, cambiado, obsoleto, eliminado, corregido y seguridad.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": false,
+  "formatos": [
+    "md"
+  ],
+  "exige_dado": true,
+  "obligatorio": [
+    "versiones"
+  ],
+  "ejemplo": {
+    "tipo": "changelog",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. titulo: Registro de cambios; version: Sin publicar; Aviso por SMS; version: 1.0.0; fecha: 2026-12-18; Pedidos desde el móvil; Cada cliente solo ve sus pedidos.",
+    "titulo": "Registro de cambios",
+    "semver": true,
+    "versiones": [
+      {
+        "version": "Sin publicar",
+        "anadido": [
+          "Aviso por SMS"
+        ]
+      },
+      {
+        "version": "1.0.0",
+        "fecha": "2026-12-18",
+        "anadido": [
+          "Pedidos desde el móvil"
+        ],
+        "seguridad": [
+          "Cada cliente solo ve sus pedidos"
+        ]
+      }
+    ]
+  }
+}

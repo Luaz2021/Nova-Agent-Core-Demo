@@ -9,7 +9,16 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent
 DIR_TIPOS = RAIZ / "tipos"
 DIR_ESTILOS = RAIZ / "estilos"
+# 08/12 (T-89): trabajo vivo en Drive. La carpeta de documentos sale de nova_rutas (Drive si esta montado; si no, la
+# local vieja antigravity\documentos_generados).
 DOCUMENTOS_GENERADOS = Path.home() / ".gemini" / "antigravity" / "documentos_generados"
+try:
+    sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+    import nova_rutas as _nova_rutas
+
+    DOCUMENTOS_GENERADOS = _nova_rutas.documentos_dir(crear=False)
+except Exception:  # sin nova_rutas: plan B local
+    pass
 MARCA_PENDIENTE = "[PENDIENTE"
 
 
@@ -31,7 +40,7 @@ def cargar_ficha(tipo: str) -> dict:
 
 
 def resolver_carpeta(carpeta: str) -> Path:
-    """Un nombre suelto va a documentos_generados/<nombre>; una ruta se respeta."""
+    """Un nombre suelto va a la carpeta de documentos (antigravity/documentos_generados/<nombre>, o la de NOVA_TRABAJO si esta puesto); una ruta se respeta."""
     ruta = Path(carpeta)
     if not ruta.is_absolute() and len(ruta.parts) == 1:
         ruta = DOCUMENTOS_GENERADOS / ruta

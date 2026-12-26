@@ -1,0 +1,45 @@
+{
+  "nombre": "Decisión de arquitectura (ADR)",
+  "descripcion": "Una decisión técnica por documento: estado, contexto, decisión, alternativas y consecuencias (también las malas).",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": false,
+  "formatos": [
+    "md",
+    "docx"
+  ],
+  "exige_dado": true,
+  "obligatorio": [
+    "situacion",
+    "fecha",
+    "contexto",
+    "decision",
+    "alternativas",
+    "consecuencias.buenas",
+    "consecuencias.malas"
+  ],
+  "ejemplo": {
+    "tipo": "adr",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. titulo: ADR 1: base de datos PostgreSQL; situacion: aceptada; fecha: 21 de diciembre de 2026; contexto: La web guarda pedidos y hay que evitar duplicados.; decision: Usar PostgreSQL en el mismo servidor.; opcion: SQLite; motivo: Se queda corta con varias personas escribiendo a la vez; Transacciones fiables; Hay que mantener copias y actualizaciones.",
+    "titulo": "ADR 1: base de datos PostgreSQL",
+    "situacion": "aceptada",
+    "fecha": "21 de diciembre de 2026",
+    "contexto": "La web guarda pedidos y hay que evitar duplicados.",
+    "decision": "Usar PostgreSQL en el mismo servidor.",
+    "alternativas": [
+      {
+        "opcion": "SQLite",
+        "motivo": "Se queda corta con varias personas escribiendo a la vez"
+      }
+    ],
+    "consecuencias": {
+      "buenas": [
+        "Transacciones fiables"
+      ],
+      "malas": [
+        "Hay que mantener copias y actualizaciones"
+      ]
+    }
+  }
+}

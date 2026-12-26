@@ -5,7 +5,7 @@ listas es ";", asi que Excel lo metio todo en una sola columna. Nunca CSV para e
 
 tabla.json:
 {
-  "archivo": "Precios_Flor_de_Punga",
+  "archivo": "Precios_Cafeteria",
   "titulo": "Precios y márgenes",              (opcional: fila de titulo encima de la tabla)
   "hojas": [{
     "nombre": "Precios",

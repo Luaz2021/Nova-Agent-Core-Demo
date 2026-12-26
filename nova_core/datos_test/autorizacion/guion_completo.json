@@ -1,0 +1,107 @@
+{
+  "tipo": "autorizacion",
+  "titulo": "Autorización y Reglas de Enfrentamiento para Pruebas de Seguridad",
+  "subtitulo": "Aplicación Ejemplo",
+  "referencia": "EJEMPLO-2026-001",
+  "version": "1.0",
+  "fecha": "01/01/2027",
+  "titular": {
+    "nombre": "Empresa Ejemplo S.L.",
+    "documento": "B00000000",
+    "detalle": "titular del dominio app.ejemplo.com y responsable legal de la aplicación Ejemplo",
+    "representante": {
+      "nombre": "Nombre Apellido Ejemplo",
+      "cargo": "Administrador"
+    }
+  },
+  "proyecto": "Aplicación Ejemplo",
+  "contactos": {
+    "tecnico": "Contacto Técnico Ejemplo, 600 000 000, tecnico@ejemplo.com",
+    "emergencia": "Contacto Emergencia Ejemplo, 600 000 001",
+    "equipo": "seguridad@ejemplo.com",
+    "canal": "correo cifrado a seguridad@ejemplo.com"
+  },
+  "emergencia_detalle": "con acceso de administrador al servidor",
+  "objeto": {
+    "pruebas": "testing y pentesting",
+    "sistemas": "la aplicación Ejemplo",
+    "finalidad": "encontrar y corregir fallos de seguridad antes de abrir la aplicación al público"
+  },
+  "alcance": {
+    "dentro": [
+      "Código fuente de la aplicación: repositorio https://git.ejemplo.com/app, rama main. Niveles 0 a 8.",
+      "Entorno local en contenedor Docker, con base de datos de prueba. Niveles 0 a 8.",
+      "Copia de staging: https://staging.ejemplo.com. Niveles 9 y 10."
+    ],
+    "fuera": [
+      "El panel de administración del servidor y el resto de dominios alojados en él.",
+      "Escanear la IP del servidor completa o sus puertos de administración, correo o base de datos."
+    ],
+    "cuentas_prueba": "las crea el responsable humano en cada entorno, con los roles usuario y admin. Las contraseñas se entregan por el canal acordado, nunca en este documento."
+  },
+  "entornos": {
+    "local": "local",
+    "staging": "staging.ejemplo.com",
+    "produccion": "app.ejemplo.com"
+  },
+  "terceros": {
+    "descripcion": "La aplicación se aloja en un servidor del titular. Otros servicios que intervienen: el proveedor de certificados HTTPS y el proveedor de correo.",
+    "proveedor": "Proveedor Ejemplo (alojamiento del servidor)",
+    "permite_pruebas": "Sí",
+    "nunca": [
+      "certificados HTTPS",
+      "proveedor de correo",
+      "proveedor del servidor"
+    ],
+    "nota": "La aplicación no tiene pasarela de pagos, así que no hay pruebas de pagos."
+  },
+  "agentes_ia": {
+    "atacante": "Agente atacante Ejemplo (proveedor A)",
+    "parcheador": "Agente de corrección Ejemplo (proveedor B)",
+    "aislamiento": "contenedor Docker con red controlada",
+    "claves_protegidas": [
+      "contraseñas del servidor",
+      "claves de la base de datos",
+      "secreto de firma de sesiones"
+    ],
+    "cambios_en": "una rama propia del repositorio"
+  },
+  "niveles": {
+    "autorizados": "0-10",
+    "entornos": {
+      "5": "laboratorio local, con límites",
+      "9": "copia de staging",
+      "10": "copia de staging"
+    },
+    "detalle": {
+      "1": "En esta aplicación: dependencias del archivo de requisitos y cabeceras de seguridad."
+    },
+    "produccion": false,
+    "duracion": "7 días"
+  },
+  "calendario": {
+    "inicio": "10/01/2027",
+    "fin": "24/01/2027",
+    "zona": "Europe/Madrid",
+    "horario_local": "libre",
+    "horario_produccion": "de lunes a viernes, de 22:00 a 06:00",
+    "aviso_previo": "al empezar y al terminar cada sesión"
+  },
+  "origen_ip": "203.0.113.10",
+  "cabecera_trafico": "X-Prueba-Seguridad: EJEMPLO-2026-001",
+  "requisitos_niveles_altos": "la copia de la base de datos funciona y se ha hecho al menos una restauración de prueba",
+  "riesgo_extra": "Como el servidor es compartido, una carga excesiva podría notarse en otros dominios: por eso la carga va siempre con tope bajo.",
+  "responsabilidad_limite": "según el contrato principal",
+  "datos_personales": "Ahora mismo la aplicación no tiene usuarios reales y todas las cuentas son simuladas.",
+  "plazos": {
+    "criticos_horas": 24,
+    "borrado_dias": 30,
+    "informe_dias": 10,
+    "ubicacion_evidencias": "la carpeta cifrada del equipo",
+    "retest": "incluida una vez"
+  },
+  "contrato_ref": "No aplica",
+  "lista_comprobacion_extra": [
+    "Laboratorio aislado montado con copia de la base de datos."
+  ]
+}

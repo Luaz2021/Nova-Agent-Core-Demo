@@ -1,0 +1,80 @@
+{
+  "nombre": "Plan de pruebas",
+  "descripcion": "Qué se prueba y qué no, casos con resultado esperado, entorno, criterios de entrada y salida, riesgos y calendario.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": true,
+  "formatos": [
+    "docx",
+    "pdf",
+    "md"
+  ],
+  "exige_dado": true,
+  "obligatorio": [
+    "objetivo",
+    "alcance.incluye",
+    "alcance.no_incluye",
+    "casos",
+    "entorno",
+    "datos_prueba",
+    "criterios_entrada",
+    "criterios_salida",
+    "calendario"
+  ],
+  "ejemplo": {
+    "tipo": "plan_pruebas",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. titulo: Plan de pruebas de la web de pedidos; fecha: 21 de diciembre de 2026; objetivo: Comprobar que se puede encargar y recoger un pedido sin errores.; Pedido desde el móvil; Correo de confirmación; Carga con muchos usuarios; id: CP-01; requisito: RF-01; prueba: Enviar un pedido sin hora; esperado: No se envía y pide la hora; nivel: Sistema; id: CP-02; requisito: RF-02; prueba: Confirmar un pedido; esperado: Llega el correo en menos de 2 minutos; nivel: Integración; entorno: copia de staging; datos_prueba: clientes ficticios; herramientas: Playwright; La versión está desplegada en staging; Pasan todos los casos de prioridad alta; No queda ningún fallo grave abierto; riesgo: El correo de staging no sale; medida: Usar un buzón de pruebas; fase: Ejecución; fecha: 14 de diciembre de 2026; responsable: Marta Quiroga Sanz.",
+    "titulo": "Plan de pruebas de la web de pedidos",
+    "fecha": "21 de diciembre de 2026",
+    "objetivo": "Comprobar que se puede encargar y recoger un pedido sin errores.",
+    "alcance": {
+      "incluye": [
+        "Pedido desde el móvil",
+        "Correo de confirmación"
+      ],
+      "no_incluye": [
+        "Carga con muchos usuarios"
+      ]
+    },
+    "casos": [
+      {
+        "id": "CP-01",
+        "requisito": "RF-01",
+        "prueba": "Enviar un pedido sin hora",
+        "esperado": "No se envía y pide la hora",
+        "nivel": "Sistema"
+      },
+      {
+        "id": "CP-02",
+        "requisito": "RF-02",
+        "prueba": "Confirmar un pedido",
+        "esperado": "Llega el correo en menos de 2 minutos",
+        "nivel": "Integración"
+      }
+    ],
+    "entorno": "copia de staging",
+    "datos_prueba": "clientes ficticios",
+    "herramientas": "Playwright",
+    "criterios_entrada": [
+      "La versión está desplegada en staging"
+    ],
+    "criterios_salida": [
+      "Pasan todos los casos de prioridad alta",
+      "No queda ningún fallo grave abierto"
+    ],
+    "riesgos": [
+      {
+        "riesgo": "El correo de staging no sale",
+        "medida": "Usar un buzón de pruebas"
+      }
+    ],
+    "calendario": [
+      {
+        "fase": "Ejecución",
+        "fecha": "14 de diciembre de 2026",
+        "responsable": "Marta Quiroga Sanz"
+      }
+    ]
+  }
+}

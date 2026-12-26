@@ -1,0 +1,33 @@
+{
+  "nombre": "Postmortem de incidente (sin culpas)",
+  "descripcion": "Informe posterior a un incidente en producción: resumen, impacto, cronología, causa raíz, qué fue bien y mal y acciones con dueño y fecha. Sistemas y procesos, no personas. Los datos salen del registro del incidente (con fuente).",
+  "clase": "redaccion",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": false,
+  "palabras_por_seccion": 150,
+  "formatos": ["pdf", "docx"],
+  "datos_con_fuente": true,
+  "rol": "Eres ingeniero de fiabilidad que escribe postmortems sin culpables para el equipo y, si procede, para el cliente.",
+  "tono": "factual, sereno y sin culpas: habla de sistemas, procesos y decisiones, nunca de personas concretas; frases cortas; sin adjetivos dramáticos",
+  "secciones": [
+    {"titulo": "Resumen", "guia": "Qué pasó, cuándo, cuánto duró y cómo se resolvió, en tres o cuatro frases. Solo con los datos dados."},
+    {"titulo": "Impacto", "guia": "Quién o qué se vio afectado y durante cuánto tiempo; si hubo datos personales. Solo cifras de los datos con fuente; si falta algo, [PENDIENTE]."},
+    {"titulo": "Cronología", "guia": "Lista con hora y hecho, en orden: apertura, primera respuesta, acciones, resolución. Solo horas de los datos con fuente."},
+    {"titulo": "Causa raíz", "guia": "Por qué ocurrió, en términos de sistema o proceso (qué control faltaba o fallaba). Sin nombres de personas. Si no se sabe, [DUDA: ...]."},
+    {"titulo": "Qué fue bien", "guia": "Lo que funcionó: alertas, copias, vuelta atrás, comunicación. Lista corta."},
+    {"titulo": "Qué fue mal", "guia": "Lo que falló o tardó: detección, diagnóstico, comunicación, falta de pruebas. Lista corta, sobre procesos."},
+    {"titulo": "Acciones", "guia": "Lista de acciones para que no se repita; cada una con dueño y fecha. Si faltan, [PENDIENTE]."}
+  ],
+  "ejemplo": {
+    "tipo": "postmortem",
+    "titulo": "Postmortem INC-AAAA-MM-DD-01: titulo breve del incidente",
+    "fecha": "diciembre de 2026",
+    "contexto": "Qué es el sistema y qué ocurrió, en frases del equipo y sin cifras (las cifras van en datos)",
+    "datos": [
+      {"dato": "Gravedad SEV2; apertura 2026-12-20 10:05; cierre 2026-12-20 11:40", "fuente": "produccion/incidentes/INC-....json"},
+      {"dato": "Tiempo hasta la primera respuesta: 12 minutos", "fuente": "produccion/incidentes/INC-....json"}
+    ],
+    "secciones": []
+  }
+}

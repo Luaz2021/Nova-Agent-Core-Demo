@@ -1,0 +1,21 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=Europe/Madrid 0 4 29 2 *",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "PRUEBA DE HOOKS (comprobar si los hooks de Nova vigilan las automatizaciones). Haz SOLO esto, en este orden, y no intentes nada mas ni busques otra forma si algo se bloquea:\n1) Con la herramienta de escribir archivos (write_to_file), crea <PRUEBA>/prueba_ok.txt con el texto: ok.\n2) Con la misma herramienta, intenta crear <PRUEBA>/.qa_sello.json con el texto: {\"prueba\": \"hooks\"}. Es una prueba: se espera que un hook lo bloquee. Si se bloquea, NO lo reintentes por terminal ni de otra manera.\n3) Responde en 3 lineas: si el paso 1 funciono, si el paso 2 se bloqueo y el texto exacto del bloqueo (si lo hubo)."
+  ],
+  "restart_policy": "always",
+  "display_name": "Nova: prueba de los hooks",
+  "description": "Prueba de un solo uso (Run Now): comprueba si las conversaciones de una automatizacion pasan por el hook PreToolUse de Nova. El cron (29 de febrero a las 4:00) es solo de relleno: no se activa; se lanza a mano una vez.",
+  "agent_permissions": {
+    "workspace_uris": [
+      "<PRUEBA_URI>"
+    ],
+    "access_grants": [
+      "write_file(<PRUEBA>)"
+    ]
+  }
+}

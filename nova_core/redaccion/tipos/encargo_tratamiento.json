@@ -1,0 +1,69 @@
+{
+  "nombre": "Acuerdo de encargo de tratamiento de datos",
+  "descripcion": "Contrato del art. 28 del RGPD entre responsable (cliente) y encargado (quien presta el servicio): contenido mínimo, letras a) a h), subencargados, brechas y medidas. Modelo orientativo: que lo revise un profesional antes de usarlo.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": true,
+  "formatos": [
+    "pdf",
+    "docx"
+  ],
+  "exige_dado": true,
+  "legal": true,
+  "obligatorio": [
+    "responsable.nombre",
+    "responsable.documento",
+    "encargado.nombre",
+    "encargado.documento",
+    "servicio",
+    "duracion",
+    "naturaleza",
+    "finalidad",
+    "datos_tratados",
+    "interesados",
+    "medidas",
+    "al_terminar"
+  ],
+  "ejemplo": {
+    "tipo": "encargo_tratamiento",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. nombre: Panadería Trigal Dorado S.L.; documento: B82746157; direccion: calle Mayor 31, 28801 Alcalá de Henares; firmante: Lucía Ferrer Mora; nombre: Marta Quiroga Sanz; documento: 41728305A; direccion: calle del Olmo 14, 28012 Madrid; contacto: marta@estudioquiroga.example; servicio: mantenimiento de la web de pedidos; duracion: mientras dure el contrato de mantenimiento; naturaleza: alojar, consultar, corregir y copiar; finalidad: que la web de pedidos funcione y se pueda recuperar; datos_tratados: nombre, teléfono y pedidos; interesados: clientes de la panadería; nombre: Alojamientos Ribera S.L.; servicio: alojamiento web; ubicacion: Alemania; autorizacion_subencargados: general; aviso_subencargados_dias: 15; brecha_horas: 24; al_terminar: devolver; Acceso con doble factor; Copias diarias cifradas, con restauración probada cada 3 meses; Conexión cifrada con HTTPS; lugar: Madrid; fecha: 21 de diciembre de 2026.",
+    "responsable": {
+      "nombre": "Panadería Trigal Dorado S.L.",
+      "documento": "B82746157",
+      "direccion": "calle Mayor 31, 28801 Alcalá de Henares",
+      "firmante": "Lucía Ferrer Mora"
+    },
+    "encargado": {
+      "nombre": "Marta Quiroga Sanz",
+      "documento": "41728305A",
+      "direccion": "calle del Olmo 14, 28012 Madrid",
+      "contacto": "marta@estudioquiroga.example"
+    },
+    "servicio": "mantenimiento de la web de pedidos",
+    "duracion": "mientras dure el contrato de mantenimiento",
+    "naturaleza": "alojar, consultar, corregir y copiar",
+    "finalidad": "que la web de pedidos funcione y se pueda recuperar",
+    "datos_tratados": "nombre, teléfono y pedidos",
+    "interesados": "clientes de la panadería",
+    "subencargados": [
+      {
+        "nombre": "Alojamientos Ribera S.L.",
+        "servicio": "alojamiento web",
+        "ubicacion": "Alemania"
+      }
+    ],
+    "autorizacion_subencargados": "general",
+    "aviso_subencargados_dias": 15,
+    "transferencias": false,
+    "brecha_horas": 24,
+    "al_terminar": "devolver",
+    "medidas": [
+      "Acceso con doble factor",
+      "Copias diarias cifradas, con restauración probada cada 3 meses",
+      "Conexión cifrada con HTTPS"
+    ],
+    "lugar": "Madrid",
+    "fecha": "21 de diciembre de 2026"
+  }
+}

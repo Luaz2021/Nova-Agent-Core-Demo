@@ -13,7 +13,11 @@ import os
 import time
 import urllib.error
 import urllib.request
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+import nova_claves  # noqa: E402
 
 API = "https://public-api.gamma.app/v1.0/generations"
 COFRE = Path.home() / ".gemini" / "config" / "secrets.env"  # v3.2: cofre local del usuario (NOMBRE=valor, nova_claves.py)

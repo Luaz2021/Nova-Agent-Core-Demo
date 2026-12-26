@@ -1,0 +1,62 @@
+{
+  "nombre": "Orden de cambio",
+  "descripcion": "Cambio fuera de lo contratado: qué cambia, por qué, efecto en alcance, plazo y precio, y aprobación firmada. Modelo orientativo: que lo revise un profesional antes de usarlo.",
+  "clase": "datos",
+  "estilo": "formal",
+  "portada": null,
+  "numerar_secciones": true,
+  "formatos": [
+    "pdf",
+    "docx"
+  ],
+  "exige_dado": true,
+  "legal": true,
+  "obligatorio": [
+    "numero",
+    "contrato_ref",
+    "solicitante",
+    "fecha_peticion",
+    "descripcion",
+    "motivo",
+    "impacto.plazo.despues",
+    "impacto.precio.despues"
+  ],
+  "ejemplo": {
+    "tipo": "orden_cambio",
+    "dado": "EJEMPLO INVENTADO, aquí van las palabras del usuario tal cual. numero: OC-01; contrato_ref: C-2026-009; solicitante: Lucía Ferrer Mora; fecha_peticion: 1 de diciembre de 2026; descripcion: Añadir un aviso por SMS cuando el pedido esté listo.; motivo: muchos clientes no miran el correo; antes: Aviso por correo; despues: Aviso por correo y SMS; antes: 18 de diciembre de 2026; despues: 15 de enero de 2027; antes: 1.850 €; despues: 2.090 €; nombre: Marta Quiroga Sanz; documento: 41728305A; direccion: calle del Olmo 14, 28012 Madrid; contacto: marta@estudioquiroga.example; nombre: Panadería Trigal Dorado S.L.; documento: B82746157; direccion: calle Mayor 31, 28801 Alcalá de Henares; firmante: Lucía Ferrer Mora; lugar: Madrid; fecha: 3 de diciembre de 2026.",
+    "numero": "OC-01",
+    "contrato_ref": "C-2026-009",
+    "solicitante": "Lucía Ferrer Mora",
+    "fecha_peticion": "1 de diciembre de 2026",
+    "descripcion": "Añadir un aviso por SMS cuando el pedido esté listo.",
+    "motivo": "muchos clientes no miran el correo",
+    "impacto": {
+      "alcance": {
+        "antes": "Aviso por correo",
+        "despues": "Aviso por correo y SMS"
+      },
+      "plazo": {
+        "antes": "18 de diciembre de 2026",
+        "despues": "15 de enero de 2027"
+      },
+      "precio": {
+        "antes": "1.850 €",
+        "despues": "2.090 €"
+      }
+    },
+    "prestador": {
+      "nombre": "Marta Quiroga Sanz",
+      "documento": "41728305A",
+      "direccion": "calle del Olmo 14, 28012 Madrid",
+      "contacto": "marta@estudioquiroga.example"
+    },
+    "cliente": {
+      "nombre": "Panadería Trigal Dorado S.L.",
+      "documento": "B82746157",
+      "direccion": "calle Mayor 31, 28801 Alcalá de Henares",
+      "firmante": "Lucía Ferrer Mora"
+    },
+    "lugar": "Madrid",
+    "fecha": "3 de diciembre de 2026"
+  }
+}

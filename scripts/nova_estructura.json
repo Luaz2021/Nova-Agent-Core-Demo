@@ -1,0 +1,19 @@
+{
+  "_que_es": "Mapa de ~/.gemini: lo que ponen Nova, Antigravity y las CLI de Google en cada nivel. nova_estructura.py compara: lo que no este aqui es un SUELTO (algo dejado fuera de sitio, o algo tuyo). El Doctor solo lo cuenta; 'nova_estructura.py --ordenar' lo aparta a antigravity/backups (nunca borra). Lo tuyo que quieras dejar: ponlo en antigravity/memory/estructura_mia.json con la misma forma de 'niveles'.",
+  "niveles": {
+    ".": ["antigravity", "config", "nova_core", "nova_env", "_backups", "nova_voz_live_off.flag", "nova_mcp_recien.json",
+          "antigravity-ide", "antigravity-cli", "bin", "history", "logs", "sandbox", "tmp", "projects.json", "installation_id",
+          "google_accounts.json", "oauth_creds.json", "jetski-standalone-oauth-token", "settings.json", "settings.json.orig", "user_id",
+          "trustedFolders.json", "mcp-oauth-tokens.json", "mcp-oauth-tokens-v2.json", "commands", "extensions", "policies", "state.json",
+          "antigravity-browser-profile", ".pytest_cache", ".ruff_cache", ".git", ".gitignore", ".guardianignore", ".env", ".env.example", "GEMINI.md"],
+    "antigravity": ["almacen", "automatizaciones", "backups", "clonador", "documentos_generados", "estado", "herramientas", "memory", "proyectos", "scratch",
+                    "scripts", "skills", "temporal", "voice_cache", "buffer_guardian_state.json", "nova_voice_inbox.txt", "emergency_backup",
+                    "annotations", "bin", "brain", "builtin", "cache", "chapter_titles", "conversations", "crashes", "daemon", "lib", "log", "mcp",
+                    "plugin_data", "plugin_bin", "presence", "sidecar_data", "html_artifacts", "implicit", "knowledge", "installation_id", "mcp_config.json", "media_cas", "plugin_cli_shims", ".ruff_cache"],
+    "config": ["skills", "agents", "AYUDA.md", "GEMINI.md", "hooks.json", "mcp_config.json", "secrets.env", "node_modules", "plugins", "projects",
+               "sidecars", "config.json", "remote_plugin_sync_state.json", ".migrated"],
+    "antigravity/almacen": ["biblioteca_web", "skills", "diseno", "PROCEDENCIA_SKILLS.md"]
+  },
+  "ignorar": ["^hooks\\.json\\.", "^mcp_config\\.json\\.", "^nova_env\\.roto", "\\.local-\\d{8}", "\\.conflicto-", "\\.(pb|pbtxt|db|db-shm|db-wal|log|tmp|lock|bak|flag)$",
+              "\\.pb\\..+\\.tmp$", "^desktop\\.ini$", "^\\.DS_Store$", "^\\.nova", "^nova_.*\\.json$"]
+}
