@@ -32,6 +32,8 @@ GUIAS_TEST = [
     r"antigravity\herramientas\produccion\PRODUCCION.md",
 ]
 
+GUIAS_TEST = [str(Path(*g.split("\\"))) for g in GUIAS_TEST]
+
 for rel in GUIAS_TEST:
     p = TMP / rel
     p.parent.mkdir(parents=True, exist_ok=True)

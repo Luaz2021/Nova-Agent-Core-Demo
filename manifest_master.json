@@ -2,7 +2,7 @@
  "Version": "4.0",
  "Formato": 4,
  "Engine": "NovaManifestGuardian v4",
- "GeneratedAt": "2026-12-26 13:20:57",
+ "GeneratedAt": "2026-12-26 13:26:59",
  "TotalComponents": 1906,
  "Components": [
   {"Id": "scripts/actualizar_nova.py", "Name": "actualizar_nova.py", "Type": "Script", "RelativePath": "scripts/actualizar_nova.py", "TargetRelative": "antigravity/scripts/actualizar_nova.py", "SizeBytes": 49507, "SHA256": "384068276CD544749E0B0A4DFA8B7FC0D86DD711E697B9A5AF6806ED7179D9A1"},
@@ -1717,7 +1717,7 @@
   {"Origen": "nova_core/nova_cupo.py", "Destino": "nova_core/nova_cupo.py", "SHA256": "A76A5DE5F24DC6678E61A1036A06A47AA09DF5FF1A64AEED6B525903402F9C9B", "Bytes": 6329, "Previas": ["09475D4583A25507"]},
   {"Origen": "nova_core/nova_doctor_cdp.py", "Destino": "nova_core/nova_doctor_cdp.py", "SHA256": "1A863CF00A992189D2ABAC85EBB4EC8B3F10547E37EEF6D0359EFBD6FE421E78", "Bytes": 5282, "Previas": ["746F3BC9927B9090"]},
   {"Origen": "nova_core/nova_escalera.py", "Destino": "nova_core/nova_escalera.py", "SHA256": "69329CB161F54EF4CBA4981479C3107AC21300C8A6FD726C68131F61812B8E4E", "Bytes": 24614},
-  {"Origen": "nova_core/nova_hook.py", "Destino": "nova_core/nova_hook.py", "SHA256": "E206850019C8C7E1512F4B17E1D1D3BFE777DAF3CC65B82231F60B8232776CAF", "Bytes": 260580, "Previas": ["09C52BC08560CA02", "11BCFBC0E97DEAE4", "141924B09CF568CA", "2122C1914D9DCAA3", "4A23551120D50950", "74FD92B112291AD8", "A0C659DFC1EA79E7", "A8323F5BBA0A53E9", "C5AF43BD1AD497AA", "CFA13F0213E87EC0", "E98A3C5CD6E69F7F", "FBF77D3EEA294BDB", "FC8EA67C52158717"]},
+  {"Origen": "nova_core/nova_hook.py", "Destino": "nova_core/nova_hook.py", "SHA256": "515E7FB3B242D12C9544BC06B872C717E3CC436DD1AEF9511017EB1F1B935780", "Bytes": 260588, "Previas": ["09C52BC08560CA02", "11BCFBC0E97DEAE4", "141924B09CF568CA", "2122C1914D9DCAA3", "4A23551120D50950", "74FD92B112291AD8", "A0C659DFC1EA79E7", "A8323F5BBA0A53E9", "C5AF43BD1AD497AA", "CFA13F0213E87EC0", "E206850019C8C7E1", "E98A3C5CD6E69F7F", "FBF77D3EEA294BDB", "FC8EA67C52158717"]},
   {"Origen": "nova_core/nova_hook_turno.py", "Destino": "nova_core/nova_hook_turno.py", "SHA256": "6A896CCC05208FADE61E01E3D4ABA8C0A7665B390C242B7A99C2F0F50F364C4E", "Bytes": 171341, "Previas": ["1463A0899C876406", "18700EB84979B6BC", "1C94156EEB784F5F", "3D0BFE42C754E399", "6F78E228520939D6", "914F71EC8E9D06B1", "988FBC4BB77C7A1C", "EEE0E8CA5DA1D933", "FBF1E58EC0B84C6B"]},
   {"Origen": "nova_core/nova_hooks_config.json", "Destino": "nova_core/nova_hooks_config.json", "SHA256": "1B38604C9E1F56095BB20F288ADCB341306585BC06A531E997E659C8C2C73FE5", "Bytes": 5246, "Conservar": true, "Previas": ["23DD74D5DB5A27E2", "B1B1FEB811315CB2", "CE5144A9BC919F01"]},
   {"Origen": "nova_core/nova_intenciones.py", "Destino": "nova_core/nova_intenciones.py", "SHA256": "13DF9A8436ECF13FE09B9E8A78E34B5F3B24CFB5D776D3F1BE01267779DF7B06", "Bytes": 21039},

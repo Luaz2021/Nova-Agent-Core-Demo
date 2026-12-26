@@ -3816,7 +3816,7 @@ def zona_libre_accion(nombre: str, args: dict, datos: dict) -> list[str]:
         destinos = chat[:1]
     zonas = []
     for d in destinos:
-        if not re.match(r"^(?:[A-Za-z]:[\\/]|/|~[\\/])", d):  # v4.0: tambien /home/... y ~/...
+        if not re.match(r"^(?:[A-Za-z]:[\\/]|/|~[\\/])", d):  # v4.0: tambien las de macOS y Linux, y ~
             continue  # relativa: la resuelve el cwd
         z = next((w for w in chat if dentro_de(d, [w])), "") or proyecto_real_de(d)
         if not z:

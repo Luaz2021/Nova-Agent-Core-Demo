@@ -5409,7 +5409,8 @@
  "antigravity/scripts/nova_comun.py": [
   "587E9CE6DF42AF90",
   "BC225A5D6A48EBB9",
-  "F672C9DEC475AF2D"
+  "F672C9DEC475AF2D",
+  "F8D2A07184DD08E5"
  ],
  "antigravity/scripts/nova_cost_logger.py": [
   "2925EC6F48299DFE",
@@ -5442,6 +5443,7 @@
   "0D217093FB83EA2A"
  ],
  "antigravity/scripts/nova_estructura.py": [
+  "BCEB5EDAAB7635C6",
   "EB61DA6546AAE500"
  ],
  "antigravity/scripts/nova_instalar_ia_local.py": [
@@ -5521,7 +5523,8 @@
   "4F95F52884EDF2A8"
  ],
  "antigravity/scripts/nova_sync_git.py": [
-  "D4887E8E7ADDABD3"
+  "D4887E8E7ADDABD3",
+  "FC6354093D0EFA4B"
  ],
  "antigravity/scripts/nova_sync_pedir.py": [
   "7BAF47AF8771E7AB",
@@ -8115,7 +8118,8 @@
   "D41F650F664298A0"
  ],
  "nova_core/nova_atascos.py": [
-  "2FCD9D493BD39536"
+  "2FCD9D493BD39536",
+  "A6E0C3AECED13A00"
  ],
  "nova_core/nova_auditoria_dependencias.py": [
   "D002A8C3091CCB8B"
@@ -8159,6 +8163,7 @@
   "A8323F5BBA0A53E9",
   "C5AF43BD1AD497AA",
   "CFA13F0213E87EC0",
+  "E206850019C8C7E1",
   "E98A3C5CD6E69F7F",
   "FBF77D3EEA294BDB",
   "FC8EA67C52158717"
@@ -8185,7 +8190,8 @@
   "13DF9A8436ECF13F"
  ],
  "nova_core/nova_lecturas.py": [
-  "7BC67968E5614EFC"
+  "7BC67968E5614EFC",
+  "D08FCE74C673C996"
  ],
  "nova_core/nova_nocturno.py": [
   "C33FFA060A2B9404"
@@ -8215,7 +8221,8 @@
   "7010EC372D7FB858"
  ],
  "nova_core/nova_traductor.py": [
-  "214B2BBA34AAD9D3"
+  "214B2BBA34AAD9D3",
+  "68567205A60D93BD"
  ],
  "nova_core/nova_transcript.py": [
   "3BBFECDDBDC94CAB"
