@@ -62,7 +62,8 @@ def entradas_nova() -> dict:
                 {
                     "matcher": "*",
                     "hooks": [
-                        {"type": "command", "command": f"{py} {hook}", "timeout": 10}
+                        # 30 s: si el hook de herramientas se pasa de tiempo, Antigravity DEJA PASAR la orden
+                        {"type": "command", "command": f"{py} {hook}", "timeout": 30}
                     ],
                 }
             ],

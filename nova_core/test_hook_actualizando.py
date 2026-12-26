@@ -256,3 +256,13 @@ def test_sync_quedarse_con_una_version_lo_confirma_el_usuario():
     assert orden(f"{sync} resolver memory/tasks.md --la-mia")["decision"] == "force_ask"
     assert orden(f"{sync} desconectar")["decision"] == "deny"
     assert orden(f"{sync} estado")["decision"] != "deny"
+
+
+def test_la_prueba_del_doctor_no_gasta_avisos():
+    f = AG / "memory/actualizacion_resultado.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({"avisado": False}), encoding="utf-8")
+    r = subprocess.run([sys.executable, str(Path(__file__).with_name("nova_hook_turno.py")), "pre"], capture_output=True, text=True,
+                       input=json.dumps({"conversationId": "doctor", "lastUserInput": ""}), timeout=60)
+    assert json.loads(r.stdout) == {} and json.loads(f.read_text(encoding="utf-8")) == {"avisado": False}
+    f.unlink()

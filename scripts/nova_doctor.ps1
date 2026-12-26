@@ -235,8 +235,9 @@ function Q([string]$s) { if ($s -match ' ') { return '"' + $s + '"' } else { ret
 $cmdTool = "$(Q $pyHookCorto) $(Q "$coreCorto\nova_hook.py")"
 $cmdPre  = "$(Q $pyHookCorto) $(Q "$coreCorto\nova_hook_turno.py") pre"
 $cmdStop = "$(Q $pyHookCorto) $(Q "$coreCorto\nova_hook_turno.py") stop"
+# timeout 30 en el de herramientas: si se pasa de tiempo, Antigravity DEJA PASAR la orden sin mirarla
 $plantilla = [ordered]@{
-    "nova-guardia-herramientas"   = [ordered]@{ enabled = $true; PreToolUse = @([ordered]@{ matcher = "*"; hooks = @([ordered]@{ type = "command"; command = $cmdTool; timeout = 10 }) }) }
+    "nova-guardia-herramientas"   = [ordered]@{ enabled = $true; PreToolUse = @([ordered]@{ matcher = "*"; hooks = @([ordered]@{ type = "command"; command = $cmdTool; timeout = 30 }) }) }
     "nova-recordatorio-codigo"    = [ordered]@{ enabled = $true; PreInvocation = @([ordered]@{ type = "command"; command = $cmdPre; timeout = 60 }) }
     "nova-correccion-codigo-chat" = [ordered]@{ enabled = $true; Stop = @([ordered]@{ type = "command"; command = $cmdStop; timeout = 10 }) }
 }
@@ -245,7 +246,7 @@ $otros = 0
 if ($actualTxt) {
     try {
         $actual = $actualTxt | ConvertFrom-Json
-        foreach ($p in $actual.PSObject.Properties) { if (-not $plantilla.Contains($p.Name)) { $plantilla[$p.Name] = $p.Value; $otros++ } }
+        foreach ($p in $actual.PSObject.Properties) { if (-not $plantilla.Contains($p.Name) -and $p.Name -ne "nova-guardia-turno") { $plantilla[$p.Name] = $p.Value; $otros++ } }
     } catch { Log "hooks.json no se podia leer (JSON roto): se rehace" }
 }
 $nuevoTxt = $plantilla | ConvertTo-Json -Depth 12

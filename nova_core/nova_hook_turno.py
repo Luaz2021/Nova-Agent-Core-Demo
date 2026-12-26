@@ -3126,7 +3126,8 @@ def main() -> None:
     modo = sys.argv[1] if len(sys.argv) > 1 else ""
     try:
         datos = json.loads(sys.stdin.buffer.read().decode("utf-8-sig", errors="replace") or "{}")
-        salida = pre(datos) if modo == "pre" else _stop_medido(datos, t0) if modo == "stop" else {}
+        # la llamada de prueba del Doctor solo comprueba que arranca: no gasta avisos ni cuenta como mensaje recibido
+        salida = {} if datos.get("conversationId") == "doctor" else pre(datos) if modo == "pre" else _stop_medido(datos, t0) if modo == "stop" else {}
     except Exception as ex:  # un hook roto nunca deja a Nova sin trabajar
         apuntar({"evento": modo, "error_hook": f"{ex.__class__.__name__}: {ex}", "ms": round((time.time() - t0) * 1000)})
         salida = {}

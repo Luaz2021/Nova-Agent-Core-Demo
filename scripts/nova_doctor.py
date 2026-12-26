@@ -13,10 +13,11 @@ Revisa:
   1. Carpetas de Nova en ~/.gemini (si falta una -> el actualizador la trae con --force).
   2. Carpeta rota de v3.0/v3.1 en Windows (nombre con un caracter invisible): rescata herramientas/clonador.
   3. Skills ENLAZADAS (junctions/symlinks de instalaciones viejas) -> copias reales; enlaces rotos -> fuera.
-  4. Python propio de Nova (nova_env) y sus librerias (macOS/Linux: las instala con pip).
-  5. Reglas automaticas (hooks) registradas en ~/.gemini/config/hooks.json.
+  4. Python propio de Nova (nova_env) y sus librerias (macOS/Linux: las instala con pip; si una no se puede, las demas si) y
+     el navegador de Playwright.
+  5. Reglas automaticas (hooks) registradas en ~/.gemini/config/hooks.json, y que CONTESTAN.
   6. Reglas GEMINI.md en su sitio.
-  7. Navegador para la extension (Brave/Chrome/Edge/Opera/Vivaldi; Firefox no es compatible) y Ollama (informativo).
+  7. Navegador para la extension (Brave/Chrome/Edge/Opera/Vivaldi; Firefox no es compatible) y Ollama con sus modelos, si el usuario lo eligio.
 Resultado: ~/.gemini/antigravity/memory/doctor_estado.json (lo lee Nova) y una linea de resumen.
 Nunca borra datos del usuario: lo que aparta va a ~/.gemini/antigravity/backups/doctor_<fecha>/.
 
@@ -27,12 +28,15 @@ Uso:
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 GEMINI = Path.home() / ".gemini"
@@ -163,21 +167,43 @@ def revisar_enlaces(reparar: bool) -> None:
 RENOMBRADAS = {"android-core": "android-compose"}  # v3.3: nombre viejo -> nuevo en el almacen
 
 
+def instaladas_por_nova() -> set[str]:
+    """Rutas que puso Nova en este equipo, segun el mapa local (lo escribe el actualizador). Vacio si no hay mapa."""
+    try:
+        d = json.loads((AG / "mapa_local.json").read_text(encoding="utf-8"))
+        return {a["ruta"] for a in d["archivos"] if a.get("origen") == "nova"}
+    except (OSError, ValueError, KeyError, TypeError):
+        return set()
+
+
+def mismo_texto(a: Path, b: Path) -> bool:
+    try:
+        return a.read_bytes().replace(b"\r\n", b"\n") == b.read_bytes().replace(b"\r\n", b"\n")
+    except OSError:
+        return False
+
+
 def revisar_skills_sueltas(reparar: bool) -> None:
     """v3.3: Antigravity mete en CADA mensaje la lista de config/skills. Hasta la v3.2 el instalador copiaba alli las
     ~145 skills (tokens de mas en cada mensaje). Ahora config/skills lleva solo los index-* y el resto vive en
-    antigravity/almacen/skills. Se apartan (no se borran) las que YA estan en el almacen; las skills propias del
-    usuario (no estan en el almacen) no se tocan."""
+    antigravity/almacen/skills. Se apartan (no se borran) las que instalo Nova o son IGUALES a la del almacen. Una del
+    usuario no se toca, aunque se llame como una de Nova."""
     cfg, alm = GEMINI / "config" / "skills", AG / "almacen" / "skills"
     if not cfg.is_dir() or not alm.is_dir():
         return
-    sueltas = []
+    sueltas, suyas, de_nova = [], [], instaladas_por_nova()
     for d in cfg.iterdir():
         if not d.is_dir() or d.name.startswith("index-") or es_enlace(d):
             continue
-        en_almacen = (alm / d.name / "SKILL.md").exists() or (alm / RENOMBRADAS.get(d.name, "-") / "SKILL.md").exists()
-        if en_almacen:
+        gemelas = [x for n in (d.name, RENOMBRADAS.get(d.name)) if n and (x := alm / n / "SKILL.md").is_file()]
+        if not gemelas:
+            continue
+        if f"config/skills/{d.name}/SKILL.md" in de_nova or any(mismo_texto(d / "SKILL.md", x) for x in gemelas):
             sueltas.append(d)
+        else:
+            suyas.append(d.name)
+    if suyas:
+        nota("skills_propias", "OK", f"se llaman como una de Nova pero son distintas, se quedan: {', '.join(sorted(suyas)[:8])}")
     if not sueltas:
         nota("skills_indices", "OK", "config/skills solo con indices (el resto en el almacen)")
         return
@@ -199,37 +225,107 @@ def revisar_skills_sueltas(reparar: bool) -> None:
 
 
 # ------------------------------------------------------------------ 4. Python de Nova
+def corre(*cmd, limite: int = 1800) -> tuple[int, str]:
+    try:
+        r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=limite)
+        return r.returncode, r.stdout + r.stderr
+    except (OSError, subprocess.SubprocessError) as e:
+        return 1, str(e)
+
+
+def modulos_que_faltan(py: Path) -> list[str]:
+    """Se IMPORTAN de verdad: una libreria con un binario roto tambien cuenta como que falta."""
+    code = ("import sys\nm=[]\nfor x in sys.argv[1:]:\n    try: __import__(x)\n    except Exception: m.append(x)\n"
+            "print('FALTAN:'+','.join(m))")
+    _, out = corre(py, "-c", code, *MODULOS, limite=180)
+    linea = next((x for x in reversed(out.splitlines()) if x.startswith("FALTAN:")), None)
+    return list(MODULOS) if linea is None else [m for m in linea[7:].split(",") if m]
+
+
+def huella(py: Path, req: Path) -> str:
+    """Si cambia la lista de librerias o la version de Python, hay que volver a instalar."""
+    _, version = corre(py, "-c", "import sys; print('%d.%d' % sys.version_info[:2])", limite=60)
+    return hashlib.sha256(req.read_bytes().replace(b"\r\n", b"\n")).hexdigest() + "|" + version.strip()
+
+
+def instalar_librerias(py: Path, req: Path) -> list[str]:
+    """pip instala TODO o NADA: una libreria sin paquete para este sistema dejaba a Nova sin ninguna. Por eso:
+      1. la lista tal cual; 2. si alguna pide COMPILAR, se repite sin compilar esas (pip busca una version ya compilada);
+      3. una a una, y sin version fija si hace falta. Devuelve las que no se pudieron."""
+    pip = (py, "-m", "pip", "install", "--disable-pip-version-check")
+    codigo, out = corre(*pip, "-r", req)
+    if codigo == 0:
+        return []
+    compilar = sorted({m.lower() for m in re.findall(r"(?i)(?:Failed building wheel for|Building wheel for|Failed to build)\s+([\w.-]+)", out)})
+    sin_compilar = [x for p in compilar for x in ("--only-binary", p)]
+    if compilar and corre(*pip, "-r", req, *sin_compilar)[0] == 0:
+        return []
+    rotas, binaria = [], "--only-binary"
+    for linea in req.read_text(encoding="utf-8").splitlines():
+        lib = linea.split("#")[0].strip()
+        nombre = re.split(r"[=<>!~ ]", lib)[0]
+        if lib and all(corre(*pip, *intento)[0] for intento in ((lib,), (lib, binaria, nombre), (nombre, binaria, nombre))):
+            rotas.append(lib)
+    return rotas
+
+
 def revisar_python(reparar: bool) -> None:
-    py = nova_python()
     if WIN:
         return  # en Windows lo monta nova_doctor.ps1 (uv + Python fijado), llamado al final
+    py = nova_python()
+    if py and reparar and corre(py, "-c", "pass", limite=60)[0]:  # le quitaron el Python en el que se apoyaba
+        roto = GEMINI / f"nova_env.roto-{datetime.datetime.now():%Y%m%d_%H%M%S}"
+        (GEMINI / "nova_env").rename(roto)
+        nota("python_roto", "ARREGLADO", f"el Python de Nova no arrancaba: apartado en {roto.name} y hecho de nuevo")
+        py = None
     if not py and reparar:
-        subprocess.run([sys.executable, "-m", "venv", str(GEMINI / "nova_env")], check=False)
+        corre(sys.executable, "-m", "venv", GEMINI / "nova_env")
         py = nova_python()
     if not py:
         nota("python", "FALLA", "no hay ~/.gemini/nova_env (en Debian/Ubuntu: sudo apt install python3-venv; luego --reparar)")
         return
-    code = ("import sys\nm=[]\nfor x in sys.argv[1:]:\n    try: __import__(x)\n    except Exception: m.append(x)\n"
-            "print(','.join(m))")
-    out = subprocess.run([str(py), "-c", code, *MODULOS], capture_output=True, text=True).stdout.strip()
-    faltan = [m for m in out.split(",") if m]
-    if not faltan:
-        nota("python", "OK", f"Python de Nova con sus {len(MODULOS)} librerias")
+    req, marca = GEMINI / "nova_core" / "requisitos_nova.txt", GEMINI / "nova_env" / ".huella_nova"
+    faltan = modulos_que_faltan(py)
+    quiere = huella(py, req) if req.is_file() else ""
+    antes = marca.read_text(encoding="utf-8").splitlines() if marca.is_file() else []  # 1a linea = huella; las demas = lo que no se pudo
+    if not faltan and (not quiere or antes[:1] == [quiere]):
+        nota("python", "AVISO" if antes[1:] else "OK", f"Python de Nova con sus {len(MODULOS)} librerias"
+             + (f"; en este sistema no hay: {', '.join(antes[1:])} (esa funcion no va)" if antes[1:] else ""))
         return
     if not reparar:
-        nota("python", "FALLA", f"faltan librerias: {', '.join(faltan)} (repara con --reparar)")
+        nota("python", "FALLA" if faltan else "AVISO", (f"faltan librerias: {', '.join(faltan)}" if faltan else "hay librerias nuevas por instalar")
+             + " (repara con --reparar)")
         return
-    req = GEMINI / "nova_core" / "requisitos_nova.txt"
-    r = subprocess.run([str(py), "-m", "pip", "install", "-r", str(req)], capture_output=True, text=True)
-    if r.returncode != 0:  # versiones fijadas para Windows: se instalan sin version
-        libs = [l.split("=")[0].split("<")[0].split(">")[0].strip() for l in req.read_text(encoding="utf-8").splitlines()
-                if l.strip() and not l.strip().startswith("#")]
-        for lib in libs:
-            subprocess.run([str(py), "-m", "pip", "install", lib], capture_output=True)
-    out = subprocess.run([str(py), "-c", code, *MODULOS], capture_output=True, text=True).stdout.strip()
-    faltan = [m for m in out.split(",") if m]
-    nota("python", "ARREGLADO" if not faltan else "AVISO",
-         "librerias instaladas" if not faltan else f"no se pudieron instalar: {', '.join(faltan)}")
+    if not quiere:
+        nota("python", "FALLA", "falta nova_core/requisitos_nova.txt (lo trae: actualizar_nova.py --force)")
+        return
+    rotas = instalar_librerias(py, req)
+    faltan = modulos_que_faltan(py)
+    if faltan:
+        nota("python", "FALLA", f"no se pudieron instalar: {', '.join(faltan)}. El resto SI esta (hay internet?)")
+        return
+    marca.write_text("\n".join([quiere, *rotas]), encoding="utf-8")  # si solo falta algo secundario no se reintenta en cada pasada
+    nota("python", "ARREGLADO" if not rotas else "AVISO", "librerias instaladas" if not rotas else
+         f"lo imprescindible esta; sin instalar (esa funcion no ira): {', '.join(rotas)}")
+
+
+def revisar_playwright(reparar: bool) -> None:
+    """El navegador automatico (capturas, radar web). En Windows lo mira nova_doctor.ps1."""
+    py = nova_python()
+    if WIN or not py:
+        return
+    base = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or Path.home() / ("Library/Caches" if MAC else ".cache") / "ms-playwright")
+
+    def esta() -> bool:
+        return base.is_dir() and any(base.glob("chromium*"))
+    if esta():
+        nota("playwright", "OK", "navegador automatico instalado")
+        return
+    if reparar:
+        corre(py, "-m", "playwright", "install", "chromium")
+    sudo = "" if MAC else f"; si luego no abre: sudo {py} -m playwright install-deps chromium"
+    nota("playwright", "ARREGLADO" if esta() else "AVISO", "navegador automatico instalado" + sudo if esta() else
+         "falta el navegador automatico: sin el no hay capturas (repara con --reparar, con internet)")
 
 
 # ------------------------------------------------------------------ 5. hooks
@@ -243,17 +339,46 @@ def hooks_ok() -> bool:
     if not all(k in d for k in claves):
         return False
     texto = json.dumps(d).lower()
-    return "nova_hook.py" in texto and "nova_hook_turno.py" in texto
+    try:  # con 10 s (v3.x) un hook lento dejaba PASAR la orden
+        a_tiempo = d["nova-guardia-herramientas"]["PreToolUse"][0]["hooks"][0]["timeout"] >= 30
+    except (KeyError, IndexError, TypeError):
+        a_tiempo = False
+    return a_tiempo and "nova-guardia-turno" not in d and "nova_hook.py" in texto and "nova_hook_turno.py" in texto
+
+
+def hooks_contestan() -> str:
+    """Prueba de fuego: se ejecutan las MISMAS ordenes de hooks.json. '' = bien; si no, que ha pasado."""
+    d = json.loads((GEMINI / "config" / "hooks.json").read_text(encoding="utf-8-sig"))
+    casos = ((d["nova-guardia-herramientas"]["PreToolUse"][0]["hooks"][0]["command"],
+              {"toolCall": {"name": "view_file", "args": {"AbsolutePath": str(GEMINI / "x.txt")}}, "conversationId": "doctor"}, "decision"),
+             (d["nova-recordatorio-codigo"]["PreInvocation"][0]["command"], {"conversationId": "doctor", "lastUserInput": ""}, None))
+    for orden, entrada, clave in casos:
+        try:
+            r = subprocess.run(orden, shell=True, input=json.dumps(entrada), capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=60)
+        except (OSError, subprocess.SubprocessError) as e:
+            return str(e)[:200]
+        try:
+            sale = json.loads(r.stdout)
+        except ValueError:
+            sale = None
+        if not isinstance(sale, dict) or (clave and clave not in sale):
+            return (r.stderr or r.stdout or "no contesta").strip()[-200:]
+    return ""
 
 
 def revisar_hooks(reparar: bool) -> None:
     if hooks_ok():
-        nota("hooks", "OK", "reglas automaticas registradas")
+        fallo = hooks_contestan()
+        nota("hooks", "FALLA" if fallo else "OK", f"los vigilantes no contestan: {fallo}" if fallo else "reglas automaticas registradas y contestan")
         return
     inst = GEMINI / "nova_core" / "instalar_hooks.py"
     if reparar and inst.exists():
         subprocess.run([str(nova_python() or sys.executable), str(inst)], check=False)
     ok = hooks_ok()
+    if ok and (fallo := hooks_contestan()):
+        nota("hooks", "FALLA", f"reglas registradas de nuevo, pero no contestan: {fallo}")
+        return
     nota("hooks", "ARREGLADO" if ok and reparar else ("OK" if ok else "FALLA"),
          "reglas automaticas registradas de nuevo (cierra y abre Antigravity)" if ok
          else "las reglas automaticas no estan registradas (repara: python nova_doctor.py --reparar)")
@@ -384,14 +509,57 @@ def revisar_voz_live() -> None:
              % (AG / "scripts" / "nova_clave_gemini.py"))
 
 
-def revisar_ollama() -> None:
+def modelos_ollama() -> list[str] | None:
+    import urllib.request
     try:
-        import urllib.request
         with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=3) as r:
-            n = len(json.loads(r.read().decode()).get("models", []))
-        nota("ollama", "OK", f"IA local encendida ({n} modelos)")
-    except Exception:
-        nota("ollama", "AVISO", "IA local (Ollama) apagada o no instalada: Nova funciona en modo nube")
+            return [m.get("name", "") for m in json.loads(r.read().decode()).get("models", [])]
+    except (OSError, ValueError):
+        return None
+
+
+def encender_ollama() -> list[str] | None:
+    exe = shutil.which("ollama")
+    if casa_de_pruebas() or not (exe or MAC and Path("/Applications/Ollama.app").exists()):
+        return None
+    import nova_comun
+    try:
+        nova_comun.lanzar_fondo([exe, "serve"] if exe else ["open", "-g", "-a", "Ollama"], MEM / "registros" / "ollama.log")
+    except OSError:
+        return None
+    for _ in range(20):
+        time.sleep(1)
+        if (tiene := modelos_ollama()) is not None:
+            return tiene
+    return None
+
+
+def revisar_ollama(reparar: bool) -> None:
+    """La IA local es OPCIONAL: solo es un fallo si el usuario la eligio (perfil_usuario.json, ia_local.instalada)."""
+    if WIN and not casa_de_pruebas():
+        return  # lo mira y lo enciende nova_doctor.ps1
+    try:
+        ia = json.loads((MEM / "perfil_usuario.json").read_text(encoding="utf-8")).get("ia_local") or {}
+    except (OSError, ValueError, AttributeError):
+        ia = {}
+    elegida, tiene, encendido = bool(ia.get("instalada")), modelos_ollama(), False
+    if tiene is None and elegida and reparar:
+        tiene = encender_ollama()
+        encendido = tiene is not None
+    if tiene is None:
+        nota("ollama", "FALLA" if elegida else "AVISO", "la IA local esta apagada y no arranca" if elegida else
+             "IA local sin instalar (opcional): Nova trabaja en la nube. Para activarla: 'Nova, instala la IA local'")
+        return
+    try:
+        cat = json.loads((AG / "scripts" / "nova_modelos.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cat = {}
+    quiere = [m for k in ("coder", "vl") if (m := ia.get(k) or cat.get(k))] if elegida else []
+    faltan = [m for m in quiere if m not in tiene and f"{m}:latest" not in tiene]
+    if faltan:
+        nota("ollama", "FALLA", f"faltan modelos: {', '.join(faltan)} (instalar con: ollama pull <modelo>)")
+    else:
+        nota("ollama", "ARREGLADO" if encendido else "OK", f"IA local encendida ({len(tiene)} modelos)")
 
 
 # ------------------------------------------------------------------ Windows: Doctor completo
@@ -413,24 +581,30 @@ def main() -> int:
     if "--estructura" in sys.argv:  # lo usa el actualizador ANTES de bajar el parche (rapido, sin pip ni Doctor)
         return 0
     revisar_python(reparar)
+    revisar_playwright(reparar)
     revisar_hooks(reparar)
     revisar_reglas()
     revisar_navegador()
     revisar_sync()
     revisar_voz()
     revisar_voz_live()
-    revisar_ollama()
+    revisar_ollama(reparar)
     fallos = [r for r in res if r["estado"] == "FALLA"]
     resumen = ("Nova Doctor: todo OK" if not fallos else
                f"Nova Doctor: {len(fallos)} fallo(s) - " + " | ".join(f"{r['area']}: {r['texto']}" for r in fallos))
     if not WIN:  # en Windows el estado lo escribe nova_doctor.ps1 (mas completo)
-        MEM.mkdir(parents=True, exist_ok=True)
+        (MEM / "registros").mkdir(parents=True, exist_ok=True)
         ESTADO.write_text(json.dumps({
             "fecha": f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S}", "ok": not fallos, "resumen": resumen,
             "fallos": [f"{r['area']}: {r['texto']}" for r in fallos],
             "arreglos": [f"{r['area']}: {r['texto']}" for r in res if r["estado"] == "ARREGLADO"],
             "avisos": [f"{r['area']}: {r['texto']}" for r in res if r["estado"] == "AVISO"], "avisado": [],
         }, indent=2, ensure_ascii=False), encoding="utf-8")
+        try:
+            with (MEM / "registros" / "doctor.log").open("a", encoding="utf-8") as f:
+                f.write(f"---- {datetime.datetime.now():%Y-%m-%d %H:%M:%S}\n" + "".join(f"{r['estado']} {r['area']} - {r['texto']}\n" for r in res))
+        except OSError:
+            pass
     print(resumen)
     doctor_windows()
     return 1 if fallos else 0
