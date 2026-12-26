@@ -1,0 +1,18 @@
+{
+ "id": "revelado_mascara",
+ "nombre": "Revelado con máscara (clip-path)",
+ "que_cuenta": "Imágenes, palabras y vídeo que se abren desde una forma (ranura, inset, cortina líquida) con el scroll o al entrar.",
+ "sectores": [
+  "tostadero/café",
+  "hotel boutique",
+  "arquitectura",
+  "bodega",
+  "moda"
+ ],
+ "coste_rendimiento": "bajo",
+ "dificultad": "baja",
+ "necesita_webgl": false,
+ "recursos": "vídeo en bucle 4-8 s + poster, fotos a sangre, textura de ola opcional",
+ "peso_kb": 985,
+ "origen": "codigo propio de Nova, sacado de sus webs de prueba"
+}

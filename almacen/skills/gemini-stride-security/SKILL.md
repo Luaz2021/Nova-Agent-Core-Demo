@@ -4,6 +4,8 @@ description: "Modelado de amenazas STRIDE, control de acceso RBAC, sanitizacion 
 trigger: model_decision
 ---
 
+Ampliado y al día en skills/gemini-owasp-sentinel/SKILL.md (niveles 2 y 3): usar esa como lista principal.
+
 # Advanced Cyber-Security & STRIDE Threat Modeling
 
 Esta habilidad amplía la seguridad básica para convertir al agente en un **auditor defensivo de ciberseguridad**, aplicando el modelo de amenazas **STRIDE** (creado por Microsoft) a cada endpoint, base de datos y flujo de autenticación.

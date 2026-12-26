@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grano Lento · Tostadero · Revelado con máscara</title>
+<link rel="icon" href="data:,">
+<!--
+  TÉCNICA: revelado de vídeo con clip-path atado al scroll (GSAP ScrollTrigger + Lenis).
+  El vídeo nace dentro de una píldora vertical (clip-path: inset(... round 999px)) y se abre hasta
+  pantalla completa mientras el titular se parte y sale por los lados (en móvil, arriba y abajo).
+  Después, dos imágenes se revelan con clip-path: inset() desde direcciones distintas.
+  PARÁMETROS (objeto CFG, más abajo en el <script>):
+    CFG.pillPc / CFG.pillMovil  -> forma inicial de la ranura "inset(t r b l round 999px)" (en %)
+    CFG.pinLen                  -> longitud del scroll anclado del héroe (% del alto de pantalla)
+    CFG.zoom                    -> escala inicial del vídeo dentro de la máscara (se asienta a 1)
+    CFG.revealDur / revealEase  -> duración y curva de los revelados de imagen
+  ADAPTAR: cambia el vídeo (assets/tostado.mp4 + poster.webp), los textos y la paleta (:root).
+  El vídeo va muted+playsinline, con póster, y se pausa fuera de pantalla (IntersectionObserver).
+  Sin JS/GSAP o con reduced-motion (o ?rm=1) la escena se ve completa en estático.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&family=Syne:wght@500..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.4/dist/lenis.css">
+<style>
+:root{
+  --cafe:#2B1A12; --cobre:#C46A2E; --papel:#EFE6D8;
+  --cafe-2:#1f120c; --tinta-papel:#2B1A12;
+  --f-titulo:"Syne",system-ui,sans-serif; --f-texto:"Familjen Grotesk",system-ui,sans-serif;
+  --pad:clamp(18px,3.2vw,48px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--cafe);color:var(--papel);-webkit-text-size-adjust:100%}
+body{font-family:var(--f-texto);font-size:clamp(15px,1.05vw,17px);line-height:1.5;overflow-x:clip;font-variant-numeric:tabular-nums}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+
+/* ---------- barra ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;justify-content:space-between;padding:18px var(--pad);
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;mix-blend-mode:difference;color:#EFE6D8;pointer-events:none}
+.top b{font-family:var(--f-titulo);font-weight:700;letter-spacing:.08em}
+
+/* ---------- héroe (estado estático por defecto = escena completa) ---------- */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--cafe)}
+.film{position:absolute;inset:0}
+.film video{width:100%;height:100%;object-fit:cover}
+.scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(31,18,12,.88) 0%,rgba(31,18,12,.15) 55%,rgba(31,18,12,.35) 100%);pointer-events:none}
+.titulo{position:absolute;left:var(--pad);bottom:clamp(120px,22vh,210px);display:flex;gap:.28em;
+  font-family:var(--f-titulo);font-weight:800;font-size:clamp(64px,13.5vw,230px);line-height:.82;letter-spacing:-.045em;text-transform:uppercase;white-space:nowrap}
+.titulo .w:last-child{color:var(--cobre)}
+.cap{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.cap p{max-width:30ch;font-size:clamp(15px,1.2vw,19px)}
+.cap p strong{font-weight:600;color:var(--cobre)}
+.reloj{font-family:var(--f-titulo);font-weight:600;font-size:clamp(34px,4.4vw,72px);line-height:1;letter-spacing:-.03em}
+.reloj small{display:block;font-family:var(--f-texto);font-weight:500;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-bottom:8px}
+.baja{display:none}
+
+/* estado animado: píldora + palabras a los lados */
+html.anim .titulo{inset:0;display:block;z-index:2;pointer-events:none}
+html.anim .titulo .w{position:absolute;top:50%;margin-top:-.42em;will-change:transform}
+html.anim .w-l{right:calc(50% + 6vw);text-align:right;font-size:clamp(64px,11.4vw,200px)}
+html.anim .w-r{left:calc(50% + 6vw);font-size:clamp(64px,11.4vw,200px)}
+html.anim .scrim{opacity:0}
+html.anim .cap{opacity:0}
+html.anim .baja{display:flex;position:absolute;left:var(--pad);bottom:var(--pad);z-index:3;align-items:center;gap:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+html.anim .baja i{display:block;width:44px;height:1px;background:var(--cobre);transform-origin:left;animation:linea 2.4s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes linea{0%{transform:scaleX(0)}55%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+html.anim .film{clip-path:inset(25% 46.5% 25% 46.5% round 999px)}
+
+/* ---------- papel ---------- */
+.papel{position:relative;background:var(--papel);color:var(--tinta-papel);padding:clamp(80px,12vw,200px) var(--pad) clamp(80px,10vw,160px)}
+.papel::before{content:"";position:absolute;inset:0 var(--pad);pointer-events:none;
+  background:repeating-linear-gradient(to right,rgba(43,26,18,.09) 0 1px,transparent 1px calc(100%/12));
+  border-right:1px solid rgba(43,26,18,.09)}
+.malla{position:relative;display:grid;grid-template-columns:repeat(12,1fr);column-gap:0}
+.eyebrow{grid-column:1/-1;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding-bottom:18px;display:flex;justify-content:space-between;border-bottom:1px solid var(--tinta-papel);margin-bottom:clamp(28px,4vw,64px)}
+.eyebrow span:last-child{color:#9a4a1b}
+h2{grid-column:1/8;font-family:var(--f-titulo);font-weight:800;font-size:clamp(40px,7.2vw,124px);line-height:.9;letter-spacing:-.04em;text-transform:uppercase}
+h2 em{font-style:normal;color:#9a4a1b}
+.intro{grid-column:9/13;align-self:end;max-width:34ch;padding-left:14px}
+.fig{position:relative;margin:0}
+.fig .rv{overflow:hidden;background:var(--cafe)}
+.fig img{width:100%;height:100%;object-fit:cover}
+.fig figcaption{font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:10px 0 0 14px;opacity:.8}
+.fig-a{grid-column:6/13;grid-row:3;margin-top:clamp(40px,6vw,100px)}
+.fig-a .rv{aspect-ratio:16/10}
+.fig-b{grid-column:1/6;grid-row:3;align-self:end;margin-top:clamp(40px,12vw,220px);margin-bottom:clamp(-60px,-4vw,-20px);z-index:2}
+.fig-b .rv{aspect-ratio:4/5}
+.tabla{grid-column:1/-1;grid-row:4;margin-top:clamp(60px,8vw,140px);list-style:none;border-top:1px solid var(--tinta-papel)}
+.tabla li{display:grid;grid-template-columns:repeat(12,1fr);align-items:baseline;padding:18px 0;border-bottom:1px solid rgba(43,26,18,.35)}
+.tabla .n{grid-column:1/2;font-size:12px;letter-spacing:.1em;padding-left:14px;color:#9a4a1b}
+.tabla .o{grid-column:2/7;font-family:var(--f-titulo);font-weight:700;font-size:clamp(20px,2.4vw,38px);letter-spacing:-.025em;padding-left:14px}
+.tabla .t{grid-column:7/10;padding-left:14px}
+.tabla .p{grid-column:10/13;text-align:right;padding-right:6px;font-family:var(--f-titulo);font-weight:700;font-size:clamp(18px,1.8vw,28px)}
+.tabla .p small{font:500 12px var(--f-texto);opacity:.7;letter-spacing:.05em}
+
+/* ---------- cierre ---------- */
+.cierre{background:var(--cafe-2);padding:clamp(80px,11vw,180px) var(--pad) 28px}
+.cierre h3{font-family:var(--f-titulo);font-weight:800;text-transform:uppercase;font-size:clamp(44px,10vw,180px);line-height:.86;letter-spacing:-.045em;max-width:12ch}
+.cierre h3 span{color:var(--cobre)}
+.cols{display:grid;grid-template-columns:repeat(12,1fr);margin-top:clamp(40px,6vw,90px);border-top:1px solid rgba(239,230,216,.25);padding-top:24px;gap:24px 0}
+.cols>div{grid-column:span 4;padding-right:24px}
+.cols h4{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cobre);margin-bottom:10px;font-weight:600}
+.btn{display:inline-block;margin-top:14px;background:var(--cobre);color:#1f120c;font-weight:700;padding:14px 22px;text-decoration:none;letter-spacing:.04em;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s}
+.btn:hover{background:#d97d3e;transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.pie{margin-top:clamp(50px,8vw,120px);font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.6;display:flex;justify-content:space-between;gap:16px}
+
+/* ---------- móvil ---------- */
+@media (max-width:760px){
+  .titulo{font-size:clamp(52px,21vw,120px);bottom:150px;gap:.2em;flex-wrap:wrap;line-height:.84}
+  html.anim .film{clip-path:inset(30% 38% 30% 38% round 999px)}
+  html.anim .w-l,html.anim .w-r{font-size:24.5vw;margin-top:0;top:auto}
+  html.anim .w-l{right:auto;left:var(--pad);text-align:left;bottom:calc(70% + 1.2vh)}
+  html.anim .w-r{left:auto;right:var(--pad);bottom:auto;top:calc(70% + 1.2vh)}
+  .cap{flex-direction:column;align-items:flex-start}
+  .reloj{font-size:44px}
+  h2,.intro,.fig-a,.fig-b{grid-column:1/-1}
+  .papel::before{background:repeating-linear-gradient(to right,rgba(43,26,18,.09) 0 1px,transparent 1px calc(100%/4))}
+  h2{font-size:clamp(42px,13.4vw,80px)}
+  .intro{grid-row:2;margin-top:24px;padding-left:0}
+  .fig-a{grid-row:3;margin-left:14%}
+  .fig-b{grid-row:4;margin-top:40px;margin-bottom:0;margin-right:30%}
+  .fig-a .rv{aspect-ratio:4/5}
+  .tabla{grid-row:5}
+  .tabla li{grid-template-columns:2rem 1fr auto;row-gap:4px}
+  .tabla .n{grid-column:1;padding-left:0}
+  .tabla .o{grid-column:2/4;padding-left:0}
+  .tabla .t{grid-column:2;padding-left:0;font-size:14px}
+  .tabla .p{grid-column:3}
+  .cols>div{grid-column:1/-1}
+  .eyebrow span:last-child{display:none}
+}
+@media (prefers-reduced-motion:reduce){.baja i{animation:none}}
+</style>
+</head>
+<body>
+<div class="top"><b>Grano Lento</b><span>Tostadero · Valencia</span></div>
+
+<header class="hero" id="hero">
+  <div class="film" id="film">
+    <video id="vid" muted loop playsinline preload="none" poster="assets/poster.webp" aria-label="Granos de café girando en el tambor de la tostadora">
+      <source src="assets/tostado.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <h1 class="titulo" aria-label="Grano Lento"><span class="w w-l" aria-hidden="true">Grano</span><span class="w w-r" aria-hidden="true">Lento</span></h1>
+  <div class="baja"><i></i>Baja para abrir el tambor</div>
+  <div class="cap" id="cap">
+    <p><strong>Tanda de 12 kg.</strong> Gas bajo, tambor despacio y el oído puesto en el primer crack.</p>
+    <div class="reloj" aria-hidden="true"><small>Minuto de tueste</small><span id="reloj">13:40</span></div>
+  </div>
+</header>
+
+<main>
+<section class="papel" id="papel" aria-labelledby="t2">
+  <div class="malla">
+    <div class="eyebrow"><span>02 · Esta semana en el tambor</span><span>Lunes y jueves</span></div>
+    <h2 id="t2">Tres tuestes. <em>Ninguno con prisa.</em></h2>
+    <p class="intro">Tostamos en tandas de 12 kg, nunca por encima de 210 °C, y paramos cuando el grano lo pide, no cuando lo pide el reloj. Después, siete días de reposo antes de embolsar.</p>
+
+    <figure class="fig fig-a">
+      <div class="rv rv-l"><img src="assets/granos_tostados.webp" width="1200" height="670" alt="Montón de granos recién tostados con un hilo de vapor"></div>
+      <figcaption>Fig. 1 · Guji, minuto 13</figcaption>
+    </figure>
+    <figure class="fig fig-b">
+      <div class="rv rv-b"><img src="assets/espresso_vertido.webp" width="1200" height="670" alt="Espresso cayendo en un vaso de cristal"></div>
+      <figcaption>Fig. 2 · Dos semanas después</figcaption>
+    </figure>
+
+    <ul class="tabla">
+      <li><span class="n">01</span><span class="o">Guji lavado · Etiopía</span><span class="t">Claro · 13 min 40 s · 205 °C</span><span class="p">9,50 € <small>/ 250 g</small></span></li>
+      <li><span class="n">02</span><span class="o">Huila · Colombia</span><span class="t">Medio · 14 min 20 s · 208 °C</span><span class="p">8,90 € <small>/ 250 g</small></span></li>
+      <li><span class="n">03</span><span class="o">Sul de Minas · Brasil</span><span class="t">Medio-oscuro · 15 min 10 s · 210 °C</span><span class="p">7,80 € <small>/ 250 g</small></span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="cierre" aria-labelledby="t3">
+  <h3 id="t3">Se tuesta <span>lunes y jueves.</span></h3>
+  <div class="cols">
+    <div><h4>Pedidos</h4><p>Hasta el miércoles a las 20:00 y sale el jueves a las 9:00. Envío a toda la península en 24-48 h.</p><a class="btn" href="#hero">Pedir para el jueves</a></div>
+    <div><h4>Tostadero</h4><p>Calle del Tinte, 14<br>46001 Valencia<br>Ven y huele: jueves de 9:00 a 13:00.</p></div>
+    <div><h4>Reposo</h4><p>Siete días antes de embolsar. Cada bolsa lleva la fecha de tueste a mano, no una de caducidad.</p></div>
+  </div>
+  <div class="pie"><span>Grano Lento · Tostadero de tanda pequeña</span><span>Demo del recetario</span></div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+<script>
+(() => {
+  const CFG = {
+    pillPc:    'inset(25% 46.5% 25% 46.5% round 999px)', // ranura inicial en escritorio
+    pillMovil: 'inset(30% 38% 30% 38% round 999px)',     // ranura inicial en móvil
+    pinLen: 240,        // % de alto de pantalla que dura el héroe anclado
+    zoom: 1.5,          // escala inicial del vídeo dentro de la máscara
+    revealDur: 1.5,     // duración de los revelados de imagen (s)
+    revealEase: 'expo.out'
+  };
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]rm=1/.test(location.search);
+  const vid = document.getElementById('vid');
+
+  // El vídeo se pausa fuera de pantalla. Con reduced-motion no se reproduce: se queda el póster.
+  if (!rm) {
+    new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) vid.play().catch(() => {}); else vid.pause();
+    }), { threshold: 0.05 }).observe(document.getElementById('hero'));
+  }
+  if (rm || !window.gsap || !window.ScrollTrigger) return;
+
+  gsap.registerPlugin(ScrollTrigger);
+  document.documentElement.classList.add('anim');
+
+  const lenis = new Lenis({ lerp: 0.1 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  const reloj = document.getElementById('reloj');
+  const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  const mm = gsap.matchMedia();
+  mm.add({ movil: '(max-width: 760px)', pc: '(min-width: 761px)' }, ctx => {
+    const movil = ctx.conditions.movil;
+    gsap.set('#film', { clipPath: movil ? CFG.pillMovil : CFG.pillPc });
+    gsap.set(vid, { scale: CFG.zoom });
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=' + CFG.pinLen + '%', pin: true, scrub: 0.5, anticipatePin: 1 }
+    });
+    tl.to('#film', { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 1 }, 0)
+      .to(vid, { scale: 1, ease: 'power2.out', duration: 1.2 }, 0)
+      .to('.w-l', movil ? { y: '-75vh' } : { x: '-70vw', ease: 'power2.in' }, 0)
+      .to('.w-r', movil ? { y: '75vh' }  : { x: '70vw',  ease: 'power2.in' }, 0)
+      .to('.baja', { opacity: 0, duration: .15 }, 0)
+      .to('#scrim', { opacity: 1, duration: .5 }, .7)
+      .to('#cap', { opacity: 1, duration: .4 }, .85)
+      .fromTo({ s: 0 }, { s: 0 }, { s: 820, duration: 1.3, onUpdate() { reloj.textContent = fmt(this.targets()[0].s); } }, 0);
+    // el reloj cuenta de 00:00 a 13:40 mientras se abre el tambor
+    return () => {};
+  });
+
+  // Revelados con clip-path: inset() desde direcciones distintas
+  const rev = (sel, desde) => {
+    const el = document.querySelector(sel), img = el.querySelector('img');
+    gsap.set(el, { clipPath: desde });
+    gsap.set(img, { scale: 1.3 });
+    ScrollTrigger.create({
+      trigger: el, start: 'top 82%', once: true,
+      onEnter() {
+        gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: CFG.revealDur, ease: CFG.revealEase });
+        gsap.to(img, { scale: 1, duration: CFG.revealDur * 1.4, ease: 'power3.out' });
+      }
+    });
+  };
+  rev('.rv-l', 'inset(0% 100% 0% 0%)');   // de izquierda a derecha
+  rev('.rv-b', 'inset(100% 0% 0% 0%)');   // de abajo hacia arriba
+
+  addEventListener('load', () => ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>

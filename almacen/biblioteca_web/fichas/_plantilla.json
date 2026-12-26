@@ -1,0 +1,73 @@
+{
+ "_leeme": "Plantilla de ficha de referencia. Copiala a <id>.json y rellenala VIENDO la referencia (ver herramientas/diseno/GUIA_VER_REFERENCIAS.md). Reglas: 'efectos' solo con ids de herramientas/diseno/datos/glosario_efectos.json; 'tiempos' medidos a 30 fps con duracion_s = (f_fin - f_ini)/30; hex medidos con cuentagotas, no estimados; 'que_no_copiar' siempre relleno. nota_usuario y comentario_usuario los pone el usuario (null hasta entonces).",
+ "id": "snake_case_unico",
+ "nombre": "Nombre de la web o marca",
+ "fuente": "URL o ruta del video de donde sale",
+ "sector": "que vende",
+ "tono": "romantico | lujo editorial | deportivo | ...",
+ "nivel": "normal | pro | chill | top | premium",
+ "una_frase": "idea de la web en 8 palabras o mas; no vale para otra web",
+ "rejilla": "columnas con su x en % del ancho y que lleva cada una",
+ "jerarquia": [
+  "1o lo que se ve primero",
+  "2o",
+  "3o",
+  "resto"
+ ],
+ "capas": [
+  {
+   "orden": 1,
+   "capa": "fondo",
+   "parallax_px": 0,
+   "nitidez": "nitida|borrosa"
+  }
+ ],
+ "luz": "de donde viene, halo, sombra, viñeteado",
+ "paleta": {
+  "por_variante": [
+   {
+    "variante": "nombre",
+    "fondo": "#hex",
+    "fondo2": "#hex",
+    "texto": "#hex",
+    "acento": "#hex"
+   }
+  ]
+ },
+ "tipografias": {
+  "display": "familia, peso, mayusculas/cursiva, tamaño px",
+  "ui": "familia, tamaño px, tracking"
+ },
+ "efectos": [
+  "id_del_glosario_efectos"
+ ],
+ "tiempos": [
+  {
+   "efecto": "id_del_glosario_efectos",
+   "f_ini": 0,
+   "f_fin": 0,
+   "duracion_s": 0.0,
+   "curva": "expo.out | power2.in | power3.inOut | sine.inOut | lineal"
+  }
+ ],
+ "momento_firma": "lo que se recuerda",
+ "interaccion": [
+  "formas de avanzar, hover, cursor..."
+ ],
+ "reglas_fijas": [
+  "lo que se repite en todas las referencias del mismo tipo"
+ ],
+ "disfraz": {
+  "display": "",
+  "efecto_de_transicion": "",
+  "objetos_flotantes": "",
+  "columna_derecha": "",
+  "capa_extra": ""
+ },
+ "que_robar": "principio que se aprende (no una imagen)",
+ "que_no_copiar": "marca, textos, imagenes, composicion exacta, paleta",
+ "captura": "ruta del fotograma clave",
+ "nota_usuario": null,
+ "comentario_usuario": null,
+ "interna_no_publicar": true
+}

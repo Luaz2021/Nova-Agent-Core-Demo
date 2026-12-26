@@ -17,7 +17,7 @@ Allows Nova and Antigravity to lookup, fetch, and adapt the best-practice rules 
 ## Bundled Flagship Rules
 
 Key rules pre-packaged locally in `bundled-rules/`:
-- **React Native & Expo**: `bundled-rules/*expo*.mdc` (ideal for AutoCheck)
+- **React Native & Expo**: `bundled-rules/*expo*.mdc`
 - **Next.js + React + Tailwind + Supabase**: `bundled-rules/*supabase*.mdc`
 - **Clean Code & KISS**: `bundled-rules/clean-code.mdc`
 - **Anti-Overengineering**: `bundled-rules/anti-overengineering.mdc`

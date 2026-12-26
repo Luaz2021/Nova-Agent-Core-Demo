@@ -1,0 +1,16 @@
+{
+ "id": "shader_velocidad",
+ "nombre": "Distorsión de imagen por velocidad de scroll",
+ "que_cuenta": "Columna de imágenes en planos WebGL sincronizados con el DOM: al hacer scroll rápido se curvan, se estiran y separan RGB; en reposo quedan limpias.",
+ "sectores": [
+  "bar / coctelería de noche",
+  "galería o estudio fotográfico",
+  "moda / editorial de producto"
+ ],
+ "coste_rendimiento": "medio",
+ "dificultad": "alta",
+ "necesita_webgl": true,
+ "recursos": "5 imágenes webp (640x800 o 1200x670) y OGL por CDN",
+ "peso_kb": 208,
+ "origen": "codigo propio de Nova, sacado de sus webs de prueba"
+}

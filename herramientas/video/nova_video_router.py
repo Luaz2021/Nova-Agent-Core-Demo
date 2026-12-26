@@ -10,7 +10,7 @@ Enrutador inteligente para generacion de escenas en video programatico (Nova Stu
 - Si la IA Local NO esta disponible (equipo basico, sin GPU, o servicio apagado):
     -> Realiza FALLBACK TRANSPARENTE a Capa 1 Cloud 1-Shot (Gemini Flash).
     -> Emite aviso claro al usuario y genera el JSON conforme al mismo esquema.
-- Pasa la salida por el validador estricto 'fast_check.py' (<10ms) para garantizar Safe Zones.
+- Pasa la salida por el validador estricto run_fast_check (en este archivo) (<10ms) para garantizar Safe Zones.
 """
 
 import os

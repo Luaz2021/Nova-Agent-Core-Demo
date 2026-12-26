@@ -1,0 +1,10 @@
+pytest
+httpx
+schemathesis
+locust
+fastapi
+uvicorn
+pillow
+numpy
+playwright==1.64.1
+pywinauto; sys_platform == "win32"

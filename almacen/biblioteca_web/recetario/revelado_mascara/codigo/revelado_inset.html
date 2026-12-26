@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revelado con clip-path: inset()</title><link rel="icon" href="data:,">
+<!--
+  Sacado de una web de prueba propia.
+  TÉCNICA: GSAP anima clip-path: inset() de "cerrado" a "abierto".
+    - Palabra gigante: se abre de izquierda a derecha ATADA al scroll (scrub) -> RV.palabra
+    - Foto: se abre de arriba a abajo UNA VEZ al entrar (once) -> RV.foto
+  PARÁMETROS (objeto RV): desde/hasta = forma inicial y final; start/end = tramo de scroll; dur/ease solo en el modo "once".
+  Direcciones: inset(0 100% 0 0) = crece desde la izquierda; inset(0 0 100% 0) = crece desde arriba;
+               inset(100% 0 0 0) = desde abajo; inset(0 0 0 100%) = desde la derecha.
+  Con prefers-reduced-motion no se anima nada y todo queda visible.
+-->
+<style>
+  :root{--fondo:#111;--tinta:#f3efe8;--acento:#d9a15b}
+  body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.5 system-ui,sans-serif}
+  .relleno{height:70vh;display:grid;place-items:center;opacity:.5}
+  .capitulo{position:relative;min-height:90vh;display:flex;align-items:flex-end;overflow:hidden}
+  .capitulo img.fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .capitulo .velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.88))}
+  .palabra{position:relative;margin:0 0 4vh 4vw;font-weight:900;text-transform:uppercase;
+    font-size:clamp(4.5rem,13.5vw,13rem);line-height:.84;clip-path:inset(0 0% 0 0)}   /* estado final = visible (sin JS) */
+  .foto{overflow:hidden;aspect-ratio:16/10;max-width:900px;margin:12vh auto}
+  .foto img{width:100%;height:100%;object-fit:cover;display:block}
+</style></head>
+<body>
+<div class="relleno">baja</div>
+<section class="capitulo" id="cap-a">
+  <img class="fondo" src="../assets/granos_tostados.webp" alt="Granos de café recién tostados">
+  <div class="velo"></div>
+  <h2 class="palabra">Tambor.</h2>
+</section>
+<section id="cap-b"><figure class="foto"><img src="../assets/espresso_vertido.webp" alt="Espresso cayendo en un vaso"></figure></section>
+<div class="relleno"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+<script>
+(() => {
+  const RV = {
+    palabra: { desde: "inset(0 100% 0 0)", hasta: "inset(0 0% 0 0)", start: "top 68%", end: "top 18%" },        // scrub
+    foto:    { desde: "inset(0 0 100% 0)", hasta: "inset(0 0 0% 0)", start: "top 78%", dur: 1.1, ease: "power4.out" } // once
+  };
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]rm=1/.test(location.search);
+  if (quieto || !window.gsap) return;
+  gsap.registerPlugin(ScrollTrigger);
+  const lenis = new Lenis({ lerp: 0.085 });                    // UN solo reloj: Lenis dentro del ticker de GSAP
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  gsap.fromTo(".palabra", { clipPath: RV.palabra.desde },
+    { clipPath: RV.palabra.hasta, ease: "none",
+      scrollTrigger: { trigger: "#cap-a", start: RV.palabra.start, end: RV.palabra.end, scrub: true } });
+
+  gsap.fromTo(".foto", { clipPath: RV.foto.desde },
+    { clipPath: RV.foto.hasta, duration: RV.foto.dur, ease: RV.foto.ease,
+      scrollTrigger: { trigger: "#cap-b", start: RV.foto.start, once: true } });
+  addEventListener("load", () => ScrollTrigger.refresh());
+})();
+</script></body></html>

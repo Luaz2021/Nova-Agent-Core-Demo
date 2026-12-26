@@ -7,7 +7,8 @@
 echo "[NOVA GUARD] Verificando staging de Git antes del commit..."
 
 # 1. Comprobar archivos .env en staging
-STAGED_ENV=$(git diff --cached --name-only | grep -E "(\.env|\.env\.local|\.pem)$" || true)
+# quotepath=off: con acentos en la ruta git la entrecomilla y se colaba; sin D: borrar un .env del repositorio SI se puede
+STAGED_ENV=$(git -c core.quotepath=off diff --cached --name-only --diff-filter=ACMR | grep -E "(\.env|\.env\.local|\.pem)$" || true)
 if [ -n "$STAGED_ENV" ]; then
     echo "========================================================================"
     echo " [COMMIT ABORTADO] Se intento comitear archivos de entorno sensibles:"
@@ -20,7 +21,8 @@ fi
 # 2. Comprobar consultas SQL suicidas: DELETE FROM sin WHERE
 # v3.3: solo las lineas que se ANADEN (+), como pre-commit-hook.sh. Antes tambien las borradas: quitar un texto que
 # explicaba el error frenaba el commit (falso positivo).
-DANGEROUS_SQL=$(git diff --cached -S"DELETE FROM" | grep -E "^\+" | grep -v "^+++" | grep -iE "DELETE[[:space:]]+FROM[[:space:]]+[a-zA-Z0-9_]+[[:space:]]*;" || true)
+# sin -S: distinguia mayusculas y dejaba pasar "delete from"
+DANGEROUS_SQL=$(git diff --cached | grep -E "^\+" | grep -v "^+++" | grep -iE "DELETE[[:space:]]+FROM[[:space:]]+[a-zA-Z0-9_]+[[:space:]]*;" || true)
 if [ -n "$DANGEROUS_SQL" ]; then
     echo "========================================================================"
     echo " [COMMIT ABORTADO] Detectada consulta destructiva 'DELETE FROM' sin WHERE:"

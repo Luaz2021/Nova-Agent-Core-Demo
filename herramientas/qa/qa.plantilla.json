@@ -1,0 +1,41 @@
+{
+  "nombre": "NombreDelProyecto",
+  "plataformas": ["flet", "backend"],
+  "python": ".venv",
+  "rutas_codigo": ["src"],
+  "entorno": {
+    "APP_ENV": "qa",
+    "DATA_DIR": "{tmp}/qa_datos",
+    "FIXTURES": "{fixtures}"
+  },
+  "cuentas": {
+    "admin": {"usuario_env": "NOMBRE_QA_ADMIN_EMAIL", "clave_env": "NOMBRE_QA_ADMIN_PASS", "token_env": "NOMBRE_QA_ADMIN_TOKEN"},
+    "cliente": {"usuario_env": "NOMBRE_QA_CLIENTE_EMAIL", "clave_env": "NOMBRE_QA_CLIENTE_PASS", "token_env": "NOMBRE_QA_CLIENTE_TOKEN"}
+  },
+  "roles": {
+    "admin": {"sesion": {"rol": "admin", "nombre": "Admin QA"}, "red": []},
+    "cliente": {"sesion": {"rol": "cliente", "nombre": "Cliente QA"}, "red": []}
+  },
+  "fixtures": "qa_fixtures",
+  "flet": {
+    "vistas": [
+      {"nombre": "inicio", "modulo": "views.inicio", "funcion": "vista_inicio", "args": ["page", "sesion"],
+       "roles": ["admin", "cliente"], "archivos": ["src/views/inicio.py"]}
+    ],
+    "red_falsa": [],
+    "explorar_clics": 2,
+    "max_clics": 80,
+    "textos_error": ["Traceback", "Error", "undefined"]
+  },
+  "backend": {
+    "arranque": ["{python}", "-m", "uvicorn", "server:app", "--port", "{puerto}"],
+    "cwd": "src",
+    "health": "/health",
+    "endpoints": [
+      {"metodo": "GET", "ruta": "/api/clientes", "roles": ["admin"], "espera": 200, "archivos": ["src/servicios/clientes.py"]},
+      {"metodo": "GET", "ruta": "/api/clientes", "roles": ["anonimo"], "espera": 401, "archivos": ["src/servicios/clientes.py"]}
+    ]
+  },
+  "web": {"rutas": ["index.html"], "url": null},
+  "tests": {"comando": null}
+}

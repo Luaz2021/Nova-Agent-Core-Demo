@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es" data-type="product">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cacao &amp; Nieve · Chocolates de Navidad hechos a mano en Lavapiés</title>
+<meta name="description" content="Tabletas de Navidad hechas a mano en Lavapiés, Madrid: seis sabores de temporada, caja de cuatro a tu gusto y envío en 24-48 h en península.">
+<meta name="page-type" content="product">
+<meta name="site-kind" content="other">
+<meta name="theme-color" content="#210f08">
+<meta property="og:title" content="Cacao &amp; Nieve · Chocolates de Navidad">
+<meta property="og:description" content="Seis tabletas de temporada hechas a mano en Lavapiés.">
+<meta property="og:image" content="assets/flow/medianoche.webp">
+<link rel="preload" as="image" href="assets/capas/medianoche/principal.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/secciones.css">
+<link rel="stylesheet" href="css/portada.css">
+<link rel="stylesheet" href="css/resto.css">
+</head>
+<body>
+<!-- Maqueta de prueba (02/12/2026). Técnica inspirada en un reel de referencia; marca, textos y fotos propios.
+     Fotos: Google Flow (Nano Banana), fondo liso del color de cada sabor; los bordes se funden con mask-image. -->
+<a class="saltar" href="#principal">Saltar al contenido</a>
+
+<header class="cab">
+  <a class="marca" href="#sabores" aria-label="Cacao y Nieve, inicio">Cacao <span>&amp;</span> Nieve</a>
+  <nav class="menu" aria-label="Principal">
+    <a href="#coleccion">Sabores</a>
+    <a href="#caja">Arma tu caja</a>
+    <a href="#regalo">Caja regalo</a>
+    <a href="#tienda">Tienda</a>
+    <a href="#obrador">Obrador</a>
+  </nav>
+  <button class="bolsa" type="button" aria-live="polite">Bolsa <span class="bolsa-n">0</span></button>
+  <button class="abrir-menu" type="button" aria-expanded="false" aria-controls="menu-movil">Menú</button>
+</header>
+<nav id="menu-movil" class="menu-movil" aria-label="Menú móvil" hidden>
+  <a href="#coleccion">Sabores</a><a href="#caja">Arma tu caja</a><a href="#regalo">Caja regalo</a>
+  <a href="#tienda">Tienda</a><a href="#obrador">Obrador</a>
+</nav>
+
+<main id="principal">
+
+  <!-- 1 · PORTADA: un sabor por pantalla, cambia con una ola de chocolate -->
+  <section id="sabores" class="portada" aria-roledescription="carrusel" aria-label="Sabores de Navidad">
+    <canvas class="nieve" aria-hidden="true"></canvas>
+    <div class="bokeh" aria-hidden="true"></div>
+    <p class="fantasma" aria-hidden="true"></p>
+    <div class="escenario" aria-hidden="true"><div class="marco"></div></div>
+    <div class="portada-in">
+      <div class="p-texto">
+        <h1 class="antetitulo">Tabletas de Navidad hechas a mano en Lavapiés</h1>
+        <p class="p-nombre"><span class="nombre"></span><em class="sub"></em></p>
+        <p class="p-desc"></p>
+        <a class="btn btn-linea" href="#coleccion">Ver los seis sabores</a>
+      </div>
+      <div class="p-hueco" role="img"></div>
+      <div class="p-compra">
+        <p class="etq">Formato</p>
+        <div class="pesos" role="radiogroup" aria-label="Formato"></div>
+        <p class="precio"></p>
+        <button class="btn btn-oro anadir" type="button">Añadir a la bolsa</button>
+        <p class="envio">Envío en 24-48 h en península · gratis desde 40 €</p>
+      </div>
+    </div>
+    <div class="p-nav">
+      <p class="contador"><span class="c-act">01</span> / <span class="c-tot">06</span></p>
+      <div class="puntos" role="tablist" aria-label="Elegir sabor"></div>
+      <div class="flechas">
+        <button class="flecha ant" type="button" aria-label="Sabor anterior">←</button>
+        <button class="flecha sig" type="button" aria-label="Sabor siguiente">→</button>
+      </div>
+    </div>
+    <div class="cortina c-atras" aria-hidden="true"></div>
+    <div class="cortina c-frente" aria-hidden="true"></div>
+  </section>
+
+  <!-- 2 · COLECCIÓN: paneles de color que pasan de lado -->
+  <section id="coleccion" class="coleccion">
+    <div class="col-fijo">
+      <header class="col-cab">
+        <p class="etq">La colección</p>
+        <h2>Seis sabores para seis noches de diciembre.</h2>
+      </header>
+      <div class="col-pista"></div>
+    </div>
+  </section>
+
+  <!-- 3 · ARMA TU CAJA -->
+  <section id="caja" class="caja">
+    <div class="caja-in">
+      <div class="caja-texto">
+        <p class="etq">A tu gusto</p>
+        <h2>Arma tu caja de cuatro tabletas.</h2>
+        <p>Elige cuatro sabores, repite los que quieras. La caja de cuatro tabletas de 100 g sale a <strong>24 €</strong> en lugar de 27,60 €.</p>
+        <div class="fichas" aria-label="Sabores para la caja"></div>
+        <div class="caja-acciones">
+          <button class="btn btn-oscuro anadir-caja" type="button" disabled>Añadir la caja a la bolsa</button>
+          <button class="btn btn-texto vaciar" type="button">Vaciar</button>
+        </div>
+      </div>
+      <div class="caja-visual" aria-live="polite">
+        <div class="caja-fondo">
+          <div class="hueco"></div><div class="hueco"></div><div class="hueco"></div><div class="hueco"></div>
+        </div>
+        <p class="caja-cuenta"><span>0</span> de 4</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · CAJA REGALO: se abre al bajar -->
+  <section id="regalo" class="regalo">
+    <div class="regalo-fijo">
+      <p class="etq">Caja regalo</p>
+      <h2>Hay regalos que se recuerdan por el sabor.</h2>
+      <div class="escena" aria-hidden="true">
+        <div class="halo"></div>
+        <div class="rayos"></div>
+        <div class="haz"></div>
+        <div class="vuelan"></div>
+        <div class="chispas"></div>
+        <div class="tapa"><img src="assets/capas/regalo_tapa/principal.webp" alt="" width="720" height="383"></div>
+        <div class="cuerpo"><img src="assets/capas/regalo_cuerpo/principal.webp" alt="" width="493" height="459"></div>
+      </div>
+      <div class="regalo-pie">
+        <p>Cuatro tabletas, papel de seda y una tarjeta escrita a mano en el obrador. <strong>29 €</strong></p>
+        <a class="btn btn-oro" href="#caja">Preparar una caja regalo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · TIENDA (claro a mitad de página) -->
+  <section id="tienda" class="tienda">
+    <div class="tienda-in">
+      <header class="tienda-cab">
+        <h2>Toda la colección de Navidad.</h2>
+        <p>Cacao de origen tostado en el obrador. Sin aceite de palma ni aromas.</p>
+      </header>
+      <div class="rejilla"></div>
+    </div>
+  </section>
+
+  <!-- 6 · CIERRE: el árbol se enciende -->
+  <section id="obrador" class="cierre">
+    <canvas class="nieve" aria-hidden="true"></canvas>
+    <div class="flotan" aria-hidden="true"></div>
+    <svg class="arbol" viewBox="0 0 400 460" aria-hidden="true">
+      <defs><linearGradient id="verde" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8a5a"/><stop offset=".55" stop-color="#1b5c3c"/><stop offset="1" stop-color="#0f3a27"/></linearGradient></defs>
+      <path class="rama" d="M200 30 L120 150 L160 150 L80 270 L130 270 L50 390 L350 390 L270 270 L320 270 L240 150 L280 150 Z"/>
+      <path class="guirnalda" d="M150 120 Q200 150 250 118 M115 225 Q200 265 285 222 M85 335 Q200 380 315 332"/>
+      <path class="tronco" d="M185 390 L185 430 L215 430 L215 390"/>
+      <g class="regalos-pie"><rect x="120" y="392" width="60" height="50" rx="3" fill="#c51f45"/><rect x="145" y="392" width="10" height="50" fill="#e9c47f"/>
+        <rect x="186" y="402" width="46" height="40" rx="3" fill="#f3ecdc"/><rect x="204" y="402" width="10" height="40" fill="#c51f45"/>
+        <rect x="238" y="396" width="52" height="46" rx="3" fill="#b0193c"/><rect x="259" y="396" width="10" height="46" fill="#e9c47f"/></g>
+      <g class="luces"></g>
+      <path class="estrella" d="M200 6 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2 Z"/>
+    </svg>
+    <div class="cierre-in">
+      <p class="gigante">Cacao <em>&amp;</em> Nieve</p>
+      <h2>Pásate por el obrador de Lavapiés.</h2>
+      <p class="horario" data-assumed>Del 1 al 24 de diciembre, de lunes a sábado de 10:00 a 20:30 · domingos de 11:00 a 15:00</p>
+      <div class="cierre-btns">
+        <a class="btn btn-oro" href="#caja">Armar mi caja</a>
+        <a class="btn btn-linea" href="https://www.openstreetmap.org/search?query=Lavapi%C3%A9s%20Madrid">Ver la zona</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="pie-adornos" aria-hidden="true"></div>
+  <div class="pie-in">
+    <div class="pie-boletin">
+      <p class="pie-frase">Que tu Navidad sepa a cacao.</p>
+      <form class="boletin" action="mailto:hola@cacaoynieve.example" method="post" enctype="text/plain">
+        <label for="correo">Tu correo, para saber cuándo sale la hornada de Reyes</label>
+        <div class="boletin-fila">
+          <input id="correo" name="correo" type="email" required autocomplete="email" placeholder="nombre@correo.es">
+          <button class="btn btn-oro" type="submit">Apuntarme</button>
+        </div>
+      </form>
+    </div>
+    <div class="pie-cols">
+      <div><p class="etq">Tienda</p><a href="#coleccion">Sabores</a><a href="#caja">Arma tu caja</a><a href="#regalo">Caja regalo</a></div>
+      <div><p class="etq">Obrador</p><p>Lavapiés, Madrid</p><a href="mailto:hola@cacaoynieve.example">hola@cacaoynieve.example</a></div>
+      <div><p class="etq">Envíos</p><p>24-48 h en península</p><p>Gratis desde 40 €</p></div>
+    </div>
+  </div>
+  <p class="creditos">Maqueta de prueba. Fotografías generadas con Google Flow para esta maqueta. © 2026 Cacao &amp; Nieve</p>
+</footer>
+
+<div class="aviso" role="status" aria-live="polite"></div>
+<script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js" defer></script>
+<script src="js/datos.js" defer></script>
+<script src="js/capas.js" defer></script>
+<script src="js/portada.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

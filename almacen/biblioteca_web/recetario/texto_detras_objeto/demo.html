@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Texto gigante detrás del objeto</title><link rel="icon" href="data:,">
+<!--
+  Sacado de una web de prueba propia
+  js/app.js:34-65 (escenario: cambio de bebida con kill+fromTo, fondo por bebida, nombre gigante z-index 0),
+  js/app.js:67-69 (texto gigante que corre en horizontal), css/estilo.css:31-42, 51-65 y 70-72. 
+  TÉCNICA: capas con z-index entre fondo y recorte.
+     z0 fondo de color | z1 PALABRA gigante (se desplaza en x con el scroll) | z2 hielo DETRÁS (lento)
+     z3 sombra de contacto | z4 OBJETO recortado PNG/webp (casi quieto, solo flota) | z5 hielo DELANTE (rápido) | z6 ficha DOM
+  Lo que vende la profundidad: cada capa se mueve a distinta velocidad (V.palabra, V.detras, V.delante) y el objeto casi nada.
+  PARÁMETROS (objeto V y arrays BEBIDAS): V.palabra (px que recorre la palabra = ancho del track - 80 % del viewport),
+     V.detras / V.delante (px de desplazamiento del hielo), V.largo (alto de scroll en svh), BEBIDAS[i].fondo (color de cada escena).
+  ADAPTAR: cambia imágenes (recorte con alfa, misma altura), palabras (una por objeto) y colores. Con 2-4 objetos queda bien.
+  Reduced motion / ?rm=1: sin pin ni scroll; se ve la primera escena completa.
+-->
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+  :root{--hielo:#DCEBEF;--azul:#0F2A3D;--crema:#F5EFE3;--matcha:#7FA34A}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--azul);color:var(--azul);font:16px/1.45 "Satoshi",system-ui,sans-serif;overflow-x:clip}
+  .escena{position:relative;height:420svh}
+  .fijo{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--hielo);transition:background .7s}
+  .palabras{position:absolute;left:0;top:50%;translate:0 -52%;z-index:1;display:flex;gap:.35em;white-space:nowrap;
+    font:400 clamp(15rem,40vw,46rem)/.78 "Anton",Impact,sans-serif;text-transform:uppercase;color:var(--azul);opacity:.9;will-change:transform;padding-left:6vw}
+  .palabras span:nth-child(2){color:transparent;-webkit-text-stroke:2px var(--azul)}
+  .hielos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform}
+  .hielos--detras{z-index:2}.hielos--delante{z-index:5}
+  .vasos{position:absolute;left:50%;bottom:9svh;height:72svh;aspect-ratio:1/2;translate:-50% 0;z-index:4}
+  .vaso{position:absolute;inset:0;margin:auto;height:100%;width:auto;left:50%;opacity:0;filter:drop-shadow(0 24px 30px rgba(15,42,61,.28))}
+  .sombra{position:absolute;left:50%;bottom:calc(9svh - 2.2svh);width:min(34vw,300px);height:4.4svh;translate:-50% 0;z-index:3;
+    background:radial-gradient(closest-side,rgba(15,42,61,.55),rgba(15,42,61,0));border-radius:50%}
+  .fichas{position:absolute;z-index:6;left:5vw;bottom:7svh;width:min(30ch,38vw)}
+  .ficha{position:absolute;left:0;bottom:0;opacity:0}
+  .ficha h2{font:700 1.4rem/1.1 "Satoshi",sans-serif}.ficha p{margin:.4em 0 .6em}.ficha b{font-variant-numeric:tabular-nums}
+  @media (max-width:760px){
+    .vasos{height:58svh;bottom:20svh}.sombra{bottom:calc(20svh - 2svh);width:56vw}
+    .palabras{font-size:62vw;top:40%}
+    .fichas{left:5vw;right:5vw;width:auto;bottom:5svh}
+  }
+  @media (prefers-reduced-motion:reduce){.escena{height:auto}.fijo{position:relative;height:100svh}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="cubo" viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="14" fill="rgba(255,255,255,.55)" stroke="rgba(255,255,255,.9)" stroke-width="2"/>
+    <path d="M20 24 L46 20 M20 36 L30 34" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/></symbol>
+</defs></svg>
+<main class="escena" id="escena"><div class="fijo" id="fijo">
+  <div class="palabras" id="palabras" aria-hidden="true"><span>Cold brew</span><span>Matcha</span><span>Caramelo</span></div>
+  <svg class="hielos hielos--detras" id="h-detras" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <use href="#cubo" x="300" y="200" width="120" height="120" transform="rotate(14 360 260)"/><use href="#cubo" x="1010" y="130" width="90" height="90" transform="rotate(-20 1055 175)"/>
+    <use href="#cubo" x="1130" y="520" width="150" height="150" transform="rotate(25 1205 595)"/></svg>
+  <div class="sombra" id="sombra"></div>
+  <div class="vasos" id="vasos">
+    <img class="vaso" src="assets/cold_brew_nata.webp" alt="Cold brew con nata">
+    <img class="vaso" src="assets/matcha_frio.webp" alt="Matcha frío">
+    <img class="vaso" src="assets/latte_caramelo_frio.webp" alt="Latte frío de caramelo">
+  </div>
+  <svg class="hielos hielos--delante" id="h-delante" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <use href="#cubo" x="520" y="640" width="110" height="110" transform="rotate(-12 575 695)"/><use href="#cubo" x="860" y="700" width="80" height="80" transform="rotate(32 900 740)"/></svg>
+  <div class="fichas">
+    <div class="ficha"><h2>Cold brew con nata</h2><p>20 horas en frío y una nube de nata.</p><b>4,20 €</b></div>
+    <div class="ficha"><h2>Matcha frío</h2><p>Matcha de Uji sobre leche de avena.</p><b>4,60 €</b></div>
+    <div class="ficha"><h2>Latte de caramelo</h2><p>Espresso, leche fría y caramelo.</p><b>4,40 €</b></div>
+  </div>
+</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+<script>
+(() => {
+  const V = { detras: -90, delante: -520, largo: 420 };                 // px que se mueve cada capa de hielo; alto de la escena en svh
+  const BEBIDAS = [{ fondo: "#DCEBEF" }, { fondo: "#E4EBCB" }, { fondo: "#F5EFE3" }];   // color de fondo por escena
+  const rm = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]rm=1/.test(location.search);
+  const vasos = gsap.utils.toArray(".vaso"), fichas = gsap.utils.toArray(".ficha");
+  const fijo = document.getElementById("fijo");
+  gsap.set(vasos, { xPercent: -50 });                                    // centrado con GSAP (no mezclar con la propiedad CSS translate)
+  if (rm) { gsap.set(vasos[0], { opacity: 1 }); gsap.set(fichas[0], { opacity: 1 }); return; }
+  gsap.registerPlugin(ScrollTrigger);
+  const lenis = new Lenis({ lerp: 0.1 });                                // UN solo reloj
+  lenis.on("scroll", ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+  document.getElementById("escena").style.height = V.largo + "svh";
+
+  // --- cambio de objeto (de cafe1 app.js:43-61): cada cambio corta lo pendiente y solo quedan el que entra y el que sale
+  let actual = -1;
+  const PROPS = "opacity,x,rotate,scale";
+  const mostrar = (i) => {
+    if (i === actual) return;
+    const antes = actual; actual = i;
+    vasos.forEach((b, k) => { if (k !== i && k !== antes) { gsap.killTweensOf(b, PROPS); gsap.set(b, { opacity: 0 }); } });
+    fichas.forEach((f, k) => { gsap.killTweensOf(f); if (k !== i) gsap.set(f, { opacity: 0 }); });
+    if (antes >= 0) { gsap.killTweensOf(vasos[antes], PROPS); gsap.to(vasos[antes], { opacity: 0, x: -120, rotate: -14, scale: .86, duration: .45, ease: "power2.in" }); }
+    gsap.fromTo(vasos[i], { opacity: 0, x: 140, rotate: 16, scale: .86 }, { opacity: 1, x: 0, rotate: 0, scale: 1, duration: .8, ease: "power3.out", delay: .1 });
+    gsap.fromTo(fichas[i], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .6, ease: "power3.out", delay: .15 });
+    gsap.fromTo("#sombra", { scaleX: .6 }, { scaleX: 1, duration: .9, ease: "elastic.out(1,.6)", delay: .2 });
+    fijo.style.background = BEBIDAS[i].fondo;
+  };
+  mostrar(0);
+  vasos.forEach((b) => gsap.to(b, { y: -12, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 }));   // el objeto solo flota
+
+  // --- capas a distinta velocidad (de cafe1 app.js:31-32 y 68)
+  const st = { trigger: "#escena", start: "top top", end: "bottom bottom", scrub: true };
+  gsap.to("#palabras", { x: () => -(document.getElementById("palabras").scrollWidth - innerWidth * 0.8), ease: "none", scrollTrigger: { ...st, invalidateOnRefresh: true } });
+  gsap.to("#h-detras", { x: V.detras, ease: "none", scrollTrigger: st });
+  gsap.to("#h-delante", { x: V.delante, ease: "none", scrollTrigger: st });
+  ScrollTrigger.create({ ...st, onUpdate: (s) => mostrar(Math.min(vasos.length - 1, Math.floor(s.progress * vasos.length))) });
+  addEventListener("load", () => ScrollTrigger.refresh());
+})();
+</script></body></html>

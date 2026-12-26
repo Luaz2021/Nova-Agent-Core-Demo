@@ -1,5 +1,5 @@
 """
-KIT PREMIUM 3D · Estudio de Blender sin ventana (28/11/2026, Claude) · sale de la web "Altura" (cafeteria premium).
+KIT PREMIUM 3D · Estudio de Blender sin ventana (28/11/2026) · sale de la web "Altura" (cafeteria premium).
 Coge UN modelo (.glb/.gltf/.obj/.fbx/.blend) y saca, con un estudio oscuro y calido (mesa de piedra, 3 luces de area,
 camara con desenfoque):
   - <nombre>_4k.png         plano 3/4 en 4K (Cycles, GPU si hay)
@@ -8,8 +8,9 @@ camara con desenfoque):
   - <nombre>.glb             el modelo listo para Three.js (escala aplicada, centrado, apoyado en el suelo)
 
 Uso (PowerShell):
-  & "C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe" --background --python estudio_blender.py -- `
+  "<BLENDER>" --background --python estudio_blender.py -- `
      <modelo> <carpeta_salida> [--nombre taza] [--fondo 0.03,0.02,0.015] [--muestras 160] [--sin-video] [--sin-4k]
+     [--hdri <entorno.hdr|.exr>] [--hdri-fuerza 1.0]   (opcional: iluminacion de entorno, p. ej. de polyhaven_cli)
 
 El modelo: modelalo por codigo (mira ejemplo_taza.py: torno + bmesh) o usa uno CC0 (Poly Haven, Sketchfab CC0).
 Nada de primitivas sueltas (esfera = grano) en una web premium: eso es lo que hundio la web de Nova.
@@ -36,6 +37,8 @@ def opcion(nombre, defecto):
 NOMBRE = opcion("--nombre", MODELO.stem)
 FONDO = tuple(float(x) for x in opcion("--fondo", "0.03,0.02,0.015").split(","))
 MUESTRAS = int(opcion("--muestras", "160"))
+HDRI = Path(opcion("--hdri", "")).resolve() if "--hdri" in args else None  # opcional
+HDRI_FUERZA = float(opcion("--hdri-fuerza", "1.0"))
 
 # ---- cargar el modelo
 if MODELO.suffix.lower() == ".blend":
@@ -98,6 +101,17 @@ mundo = bpy.data.worlds.new("Mundo")
 escena.world = mundo
 mundo.use_nodes = True
 mundo.node_tree.nodes["Background"].inputs[0].default_value = (*FONDO, 1)
+if HDRI is not None:  # opcional: HDRI de entorno (no cambia nada si no se pasa --hdri)
+    if not HDRI.is_file():
+        print(f"[ESTUDIO] HDRI no encontrado: {HDRI}")
+        sys.exit(2)
+    ntw = mundo.node_tree
+    env = ntw.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(str(HDRI))
+    fondo_nodo = ntw.nodes["Background"]
+    ntw.links.new(env.outputs["Color"], fondo_nodo.inputs["Color"])
+    fondo_nodo.inputs["Strength"].default_value = HDRI_FUERZA
+    print(f"[ESTUDIO] HDRI de entorno: {HDRI}")
 bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, -0.001))
 bpy.context.active_object.data.materials.append(material("Piedra", (0.018, 0.014, 0.012), 0.6))
 bpy.ops.object.empty_add(location=(0, 0, ALTO * 0.55))
@@ -136,8 +150,10 @@ if "--sin-4k" not in args:
     escena.render.resolution_x, escena.render.resolution_y = 3840, 2160
     escena.render.filepath = str(SALIDA / f"{NOMBRE}_4k.png")
     bpy.ops.render.render(write_still=True)
-    cam.location = (0.0, -0.05 * d, 3.4 * d)
     cam.data.lens = 50
+    # cenital: que el objeto quepa en el alto del 16:9 (sensor 36 mm -> 20,25 mm en vertical) con margen
+    alto_cam = max(3.4 * d, ALTO + ANCHO * 1.3 * cam.data.lens / (36.0 * 9 / 16))
+    cam.location = (0.0, -0.05 * d, alto_cam)
     escena.render.filepath = str(SALIDA / f"{NOMBRE}_cenital_4k.png")
     bpy.ops.render.render(write_still=True)
 

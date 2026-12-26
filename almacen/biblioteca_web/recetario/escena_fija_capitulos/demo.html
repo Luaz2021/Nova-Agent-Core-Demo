@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miga Alta · Obrador — escena fija con capítulos</title>
+<link rel="icon" href="data:,">
+<!--
+  TÉCNICA: una escena fija (position: sticky) de 4 capítulos con cambio REAL de contenido: pieza, nombre, precio,
+  horario de horno y color de fondo. El scroll solo decide qué capítulo toca; cada cambio corta en seco lo pendiente.
+  Código reutilizable: codigo/escena.js (crearEscenaCapitulos) + codigo/escena.css, extraídos de una web ya hecha.
+  PARÁMETROS:
+    .escena { height }            -> 480svh (≈120svh por capítulo), en codigo/escena.css; 400svh en móvil
+    style="--bg; --fg" en cada .cap -> color de fondo y de texto de ese capítulo (la paleta vive en el HTML)
+    crearEscenaCapitulos(seccion, { duracionFondo, entrada, salida })  -> tiempos de la transición
+  ADAPTAR: duplica un <article class="cap"> (pieza + nombre + datos) y su <li> en .progreso; no hay que tocar el JS.
+  Móvil: el pin se mantiene, composición vertical. Reduced motion (o ?rm=1): 4 bloques apilados normales.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Instrument+Serif:ital@1&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.4/dist/lenis.css">
+<link rel="stylesheet" href="codigo/escena.css">
+<script>
+  (function () {
+    var rm = /[?&]rm=1/.test(location.search) || (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (rm) document.documentElement.classList.add('rm');
+  })();
+</script>
+<style>
+  :root{--crema:#F6F0E4;--tinta:#231710;--disp:'Bricolage Grotesque',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif;--m:clamp(20px,4vw,64px)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--crema)}
+  body{background:var(--crema);color:var(--tinta);font-family:var(--disp);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img{display:block}
+
+  .cab{position:absolute;z-index:6;left:var(--m);right:var(--m);top:22px;display:flex;justify-content:space-between;font-size:13px;font-weight:500;letter-spacing:.02em;color:inherit}
+  .cab b{font-weight:800;font-size:17px;letter-spacing:-.02em}
+  .escena__fijo{color:var(--fg0,#F6F0E4)}
+  html.rm .escena__fijo{color:inherit}
+
+  .cap{display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px;align-items:center;padding:0 var(--m)}
+  .cap__texto{grid-column:1 / span 6;grid-row:1;position:relative;z-index:2;align-self:center;padding-top:6svh}
+  .num{font-family:var(--disp);font-weight:300;font-size:13px;letter-spacing:.12em;text-transform:uppercase;display:flex;gap:14px;align-items:center;margin-bottom:2.2vh}
+  .num::before{content:"";width:44px;height:2px;background:currentColor}
+  .nombre{font-weight:800;font-size:clamp(3.2rem,8.2vw,9.4rem);line-height:.86;letter-spacing:-.045em;font-variation-settings:"opsz" 96}
+  .nombre > span{display:block;overflow:hidden;padding-bottom:.06em}
+  .nombre > span > span{display:block}
+  .detalle{font-family:var(--serif);font-style:italic;font-size:clamp(1.5rem,2.6vw,2.6rem);line-height:1.05;margin:3.2vh 0 4vh;max-width:18ch}
+  .datos{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid currentColor;max-width:520px}
+  .dato{padding:12px 0 0}
+  .dato + .dato{padding-left:20px;border-left:1px solid currentColor}
+  .dato small{display:block;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+  .dato strong{display:block;font-weight:800;font-size:clamp(1.8rem,3.2vw,3.2rem);letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
+
+  .figura{grid-column:7 / span 6;grid-row:1;position:relative;display:grid;place-items:center;height:min(84svh,60vw);align-self:center}
+  .disco{position:absolute;width:min(72svh,52vw);aspect-ratio:1;border-radius:50%;background:var(--crema)}
+  .pieza{position:relative;width:min(62svh,44vw);max-height:60svh;object-fit:contain;filter:drop-shadow(0 3vh 3vh rgba(35,23,16,.28))}
+  .pieza--ancha{width:min(72svh,44vw)}
+
+  .progreso{left:var(--m);right:var(--m);bottom:clamp(18px,4.5svh,40px);display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+  .progreso li{border-top:1px solid currentColor;opacity:.5;padding-top:8px;font-size:13px;font-weight:500;letter-spacing:.08em;display:flex;gap:10px;align-items:baseline;transition:opacity .4s}
+  .progreso li b{font-weight:800;font-size:15px;letter-spacing:0}
+  .progreso li.on{opacity:1}
+  .progreso__linea{position:absolute;left:0;right:0;bottom:calc(clamp(18px,4.5svh,40px) + 26px);height:2px;background:rgba(127,127,127,.25)}
+  .progreso__relleno{display:block;height:100%;background:currentColor;width:100%}
+
+  .horno{background:var(--crema);color:var(--tinta);padding:clamp(60px,12svh,130px) var(--m)}
+  .horno__g{display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px;border-top:2px solid var(--tinta);padding-top:16px}
+  .horno h2{grid-column:1 / span 7;font-weight:800;font-size:clamp(2.4rem,5.4vw,6rem);line-height:.9;letter-spacing:-.04em}
+  .horno h2 em{font-family:var(--serif);font-weight:400;letter-spacing:-.01em}
+  .horno p{grid-column:9 / span 4;align-self:end;max-width:34ch}
+  .pie{background:var(--tinta);color:var(--crema);padding:20px var(--m);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px}
+
+  @media (max-width:760px){
+    .cap{grid-template-columns:1fr;grid-template-rows:46svh 1fr;padding-top:74px;align-items:start}
+    .figura{grid-column:1;grid-row:1;height:100%;align-self:stretch}
+    .disco{width:min(58svh,82vw)}
+    .disco{width:min(40svh,76vw)}
+    .pieza{width:min(36svh,66vw);max-height:36svh}
+    .pieza--ancha{width:min(44svh,84vw)}
+    .cap__texto{grid-column:1;grid-row:2;padding-top:0;align-self:start}
+    .nombre{font-size:clamp(2.6rem,13.4vw,4.4rem)}
+    .detalle{margin:1.6svh 0 2.4svh;font-size:1.45rem}
+    .dato strong{font-size:1.7rem}
+    .progreso li span{display:none}
+    .horno__g{display:block}.horno p{margin-top:20px}
+    html.rm .cap{grid-template-rows:auto auto;padding-top:80px;padding-bottom:44px;min-height:0}
+  }
+  html.rm .cap{padding-bottom:6svh;padding-top:12svh}
+</style>
+</head>
+<body>
+<main>
+<section class="escena" id="escena" aria-label="Las cuatro hornadas de la mañana">
+  <div class="escena__fijo">
+    <header class="cab"><b>Miga Alta</b><span>Obrador · Calle Larga 22</span></header>
+
+    <article class="cap" style="--bg:#D8432B;--fg:#F6F0E4" aria-label="Capítulo 1: compota de grosella">
+      <div class="cap__texto">
+        <p class="num"><span>Hornada 01 · madrugada</span></p>
+        <h2 class="nombre"><span><span>Compota</span></span><span><span>de grosella</span></span></h2>
+        <p class="detalle">con las primeras de junio y poco azúcar</p>
+        <div class="datos"><div class="dato"><small>Precio</small><strong>5,80 €</strong></div><div class="dato"><small>Cocción</small><strong>06:15</strong></div></div>
+      </div>
+      <div class="figura"><span class="disco"></span><img class="pieza" src="assets/grosella.webp" width="502" height="482" alt="Rama de grosellas rojas con frambuesas"></div>
+    </article>
+
+    <article class="cap" style="--bg:#9DB46A;--fg:#231710" aria-label="Capítulo 2: éclair de pistacho">
+      <div class="cap__texto">
+        <p class="num"><span>Hornada 02 · primera hora</span></p>
+        <h2 class="nombre"><span><span>Éclair</span></span><span><span>de pistacho</span></span></h2>
+        <p class="detalle">se rellena a las nueve, nunca antes</p>
+        <div class="datos"><div class="dato"><small>Precio</small><strong>3,90 €</strong></div><div class="dato"><small>Horno</small><strong>07:00</strong></div></div>
+      </div>
+      <div class="figura"><span class="disco"></span><img class="pieza pieza--ancha" src="assets/eclair.webp" width="900" height="487" alt="Éclair cubierto de glaseado de pistacho y pistachos picados"></div>
+    </article>
+
+    <article class="cap" style="--bg:#4A2C21;--fg:#F6F0E4" aria-label="Capítulo 3: napolitana de chocolate">
+      <div class="cap__texto">
+        <p class="num"><span>Hornada 03 · media mañana</span></p>
+        <h2 class="nombre"><span><span>Napolitana</span></span><span><span>de chocolate</span></span></h2>
+        <p class="detalle">dos barras de chocolate negro por pieza</p>
+        <div class="datos"><div class="dato"><small>Precio</small><strong>2,60 €</strong></div><div class="dato"><small>Horno</small><strong>06:45 y 11:30</strong></div></div>
+      </div>
+      <div class="figura"><span class="disco"></span><img class="pieza pieza--ancha" src="assets/napolitana.webp" width="900" height="404" alt="Napolitana de chocolate abierta junto a otra entera"></div>
+    </article>
+
+    <article class="cap" style="--bg:#EFD45A;--fg:#231710" aria-label="Capítulo 4: tarta de limón">
+      <div class="cap__texto">
+        <p class="num"><span>Hornada 04 · tarde</span></p>
+        <h2 class="nombre"><span><span>Tarta</span></span><span><span>de limón</span></span></h2>
+        <p class="detalle">se corta con cuchillo caliente</p>
+        <div class="datos"><div class="dato"><small>Porción</small><strong>3,80 €</strong></div><div class="dato"><small>Horno</small><strong>14:30</strong></div></div>
+      </div>
+      <div class="figura"><span class="disco"></span><img class="pieza" src="assets/tarta.webp" width="545" height="517" alt="Tarta de limón con grosellas y azúcar glas"></div>
+    </article>
+
+    <div class="progreso__linea" aria-hidden="true"><span class="progreso__relleno"></span></div>
+    <ol class="progreso" aria-hidden="true">
+      <li class="on"><b>01</b><span>Grosella</span></li><li><b>02</b><span>Pistacho</span></li><li><b>03</b><span>Chocolate</span></li><li><b>04</b><span>Limón</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="horno">
+  <div class="horno__g">
+    <h2>Cuatro hornadas, <em>ninguna se repite.</em></h2>
+    <p>Abrimos a las 7:30 y cerramos cuando se acaba la última. Si quieres una pieza concreta, llama antes de las 9.</p>
+  </div>
+</section>
+</main>
+<footer class="pie"><span>Miga Alta · Obrador</span><span>Negocio ficticio para el recetario de momentos de firma</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+<script src="codigo/escena.js"></script>
+<script>
+(function () {
+  if (document.documentElement.classList.contains('rm')) return;   // bloques apilados, sin JS
+  gsap.registerPlugin(ScrollTrigger);
+  var lenis = new Lenis({ lerp: 0.1 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+  gsap.ticker.lagSmoothing(0);
+  crearEscenaCapitulos(document.getElementById('escena'), { duracionFondo: 0.8, entrada: 0.9, salida: 0.4 });
+})();
+</script>
+</body>
+</html>

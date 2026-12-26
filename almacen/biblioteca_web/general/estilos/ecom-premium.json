@@ -1,0 +1,70 @@
+{
+ "idea": "tienda outdoor/premium: todo con esquinas RECTAS, serifa en MAYUSCULAS para titulos y sans limpia para el resto, fotos de estudio sobre beige, tarjetas de categoria con foto de accion y texto encima",
+ "referencia": "arcteryx.com (principios, nunca su marca). Guia: herramientas\\diseno\\REFERENCIAS_ECOMMERCE.md",
+ "variantes": {
+  "cabecera": "barra",
+  "hero": "foto",
+  "destacados": "tarjetas"
+ },
+ "efecto": null,
+ "cierre": null,
+ "orden": [
+  "cabecera",
+  "hero",
+  "destacados",
+  "carta",
+  "reservar",
+  "eventos",
+  "horario",
+  "resenas",
+  "visitanos",
+  "faq",
+  "pie"
+ ],
+ "quitar": [
+  "cinta"
+ ],
+ "pistas": [
+  "outdoor",
+  "montaña",
+  "premium",
+  "trail",
+  "esqui",
+  "escalada",
+  "tecnico"
+ ],
+ "tipos": [
+  "tienda_deportiva",
+  "tienda"
+ ],
+ "paletas": [
+  "ecom-premium-1",
+  "ecom-premium-2",
+  "ecom-premium-3"
+ ],
+ "rasgos": {
+  "radius": 0,
+  "mayus": true,
+  "tracking": "0.01em",
+  "escala": "media"
+ },
+ "tipografia": {
+  "class": "serif-display",
+  "display": {
+   "family": "Young Serif",
+   "weights": [
+    400
+   ],
+   "settings": "tracking 0.01em"
+  },
+  "text": {
+   "family": "Instrument Sans"
+  },
+  "links": [
+   "https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600&display=swap"
+  ]
+ },
+ "fondo": null,
+ "decoradores": [],
+ "tres_d": {}
+}

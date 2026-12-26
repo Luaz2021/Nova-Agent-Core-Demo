@@ -1,5 +1,5 @@
 r"""
-NOVA · ADN DE DISENO (28/11/2026, Claude).
+NOVA · ADN DE DISENO (28/11/2026.
 Del brief (entrevista.py) + referencias (si hay capturas en diseno/referencias) saca las decisiones de un disenador,
 SIN gastar tokens: paleta 60-30-10 con contraste comprobado, 2 fuentes libres con caracter (comprobadas en Google Fonts),
 escala tipografica, estilo de la biblioteca, estilo de foto, 1 efecto FIRMA + max 3 micro, y lo que esta prohibido.
@@ -7,7 +7,7 @@ No repite lo de las ultimas webs (memoria unica). Escribe en <carpeta>/diseno/:
   adn.json                    las decisiones (lo leen estudio, director y web.py)
   tokens.css                  variables CSS listas
   direccion_biblioteca.json   el formato que entiende almacen/biblioteca_web/montar.py
-Uso: & $env:NOVA_PYTHON "<NOVA_HOME>\antigravity\herramientas\diseno\adn.py" <carpeta> [--sin-red] [--semilla N]
+Uso: <PYTHON> "<NOVA_HOME>/antigravity/herramientas/diseno/adn.py" <carpeta> [--sin-red] [--semilla N]
 """
 
 from __future__ import annotations

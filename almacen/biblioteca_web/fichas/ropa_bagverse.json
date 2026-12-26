@@ -1,0 +1,216 @@
+{
+ "id": "ropa_bagverse",
+ "nombre": "BAGVERSE - The Art of Carrying Luxury",
+ "fuente": "https://www.instagram.com/p/Dgf_AMcz-sY/; la web sale de 0,0 a 11,3 s y de 17,5 a 23,6 s",
+ "sector": "moda / bolsos (6 colecciones, modelo + bolso)",
+ "tono": "lujo editorial",
+ "nivel": "premium",
+ "una_frase": "Seis colecciones de moda: una modelo, su bolso y una seda que lo cambia todo.",
+ "rejilla": "Escritorio 1440: texto izquierda x 4-30 % (y 30-62 %); modelo centro x 38-68 % (95 % del alto); bolso flotante x 72-88 %; paginador y miniaturas en el pie.",
+ "jerarquia": [
+  "modelo de cuerpo entero",
+  "bolso flotante grande",
+  "titular serif + palabra fantasma",
+  "todo lo pequeño"
+ ],
+ "capas": [
+  {
+   "orden": 1,
+   "capa": "fondo de color con degradado radial",
+   "parallax_px": 0,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 2,
+   "capa": "seda de fondo ondulando",
+   "parallax_px": 6,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 3,
+   "capa": "palabra fantasma CRIMSON..., serif didona fina 220 px, opacidad 0,12",
+   "parallax_px": -20,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 4,
+   "capa": "modelo recortada de cuerpo entero",
+   "parallax_px": 10,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 5,
+   "capa": "bolso flotante con sombra",
+   "parallax_px": 12,
+   "nitidez": "nitida"
+  },
+  {
+   "orden": 6,
+   "capa": "objetos: rosa, cadena, hebilla, perlas",
+   "parallax_px": 30,
+   "nitidez": "borrosa segun profundidad"
+  },
+  {
+   "orden": 7,
+   "capa": "textos y UI",
+   "parallax_px": 0,
+   "nitidez": "nitida"
+  }
+ ],
+ "luz": "Degradado radial por variante; viñeteado en esquinas (en parte efecto de la grabacion); brillos de la seda con screen y sombras con multiply; sombra bajo el bolso.",
+ "paleta": {
+  "por_variante": [
+   {
+    "variante": "01 Crimson Muse",
+    "fondo": "#8e1650",
+    "fondo2": "#b0306e",
+    "texto": "#fbefe6",
+    "acento": "#9fd3ff"
+   },
+   {
+    "variante": "02 Emerald Envy",
+    "fondo": "#0f6b55",
+    "fondo2": "#1d8a6c",
+    "texto": "#fbefe6",
+    "acento": "#e9e2b0"
+   },
+   {
+    "variante": "03 Ivory Grace",
+    "fondo": "#efe6d6",
+    "fondo2": "#f8f2e8",
+    "texto": "#3d352b",
+    "acento": null
+   },
+   {
+    "variante": "04 Midnight Icon",
+    "fondo": "#141210",
+    "fondo2": "#25201a",
+    "texto": "#fbefe6",
+    "acento": "#c9a24a"
+   },
+   {
+    "variante": "05 Rosé Affair",
+    "fondo": "#e9b9b3",
+    "fondo2": "#f6d6cf",
+    "texto": "#5a2e2a",
+    "acento": null
+   },
+   {
+    "variante": "06 Golden Heritage",
+    "fondo": "#7a4a2c",
+    "fondo2": "#a86a3d",
+    "texto": "#fbefe6",
+    "acento": null
+   }
+  ]
+ },
+ "tipografias": {
+  "display": "serif didona/transicional (Playfair Display 500 + cursiva) 64 px; subtitulo cursiva 20 px; palabra fantasma Bodoni Moda 300 / Didone light MAYUSCULAS espaciadas",
+  "ui": "sans (Manrope / Inter 500-600) 8-12 px MAYUSCULAS, tracking 0,2-0,3 em; contador serif 28 px"
+ },
+ "efectos": [
+  "hero_pantalla_completa",
+  "rejilla_3_columnas_espacio_negativo",
+  "producto_flotante_recortado",
+  "sombra_contacto",
+  "ficha_lateral",
+  "palabra_fantasma",
+  "contraste_escala_tipografica",
+  "pareja_serif_sans",
+  "acento_cursiva",
+  "tracking",
+  "ceja",
+  "paleta_por_variante",
+  "degradado_radial_fondo",
+  "vineteado",
+  "profundidad_campo",
+  "modos_fusion",
+  "parallax_capas",
+  "mascara_texto",
+  "escalonado",
+  "curvas_animacion",
+  "flotacion_reposo",
+  "odometro",
+  "desenfoque_movimiento",
+  "transicion_tapado",
+  "barrido_tela",
+  "puntos_senalados",
+  "cursor_propio",
+  "un_gesto_una_variante",
+  "hoja_inferior_movil",
+  "movimiento_reducido"
+ ],
+ "tiempos": [
+  {
+   "efecto": "flotacion_reposo",
+   "f_ini": null,
+   "f_fin": null,
+   "duracion_s": null,
+   "curva": "sine.inOut",
+   "nota": "seda de fondo y palabra fantasma se mueven siempre (continuo)"
+  },
+  {
+   "efecto": "mascara_texto",
+   "f_ini": 274,
+   "f_fin": 276,
+   "duracion_s": 0.07,
+   "curva": "power2.in",
+   "nota": "salida de titulo, subtitulo y texto"
+  },
+  {
+   "efecto": "barrido_tela",
+   "f_ini": 277,
+   "f_fin": 280,
+   "duracion_s": 0.1,
+   "curva": "power3.inOut",
+   "nota": "seda del color nuevo + dorada cruza en diagonal desde la izquierda; corte seco debajo"
+  },
+  {
+   "efecto": "escalonado",
+   "f_ini": 280,
+   "f_fin": 283,
+   "duracion_s": 0.1,
+   "curva": "expo.out",
+   "nota": "titulo sube letra a letra con mascara"
+  },
+  {
+   "efecto": "odometro",
+   "f_ini": 282,
+   "f_fin": 285,
+   "duracion_s": 0.1,
+   "curva": "power3.out",
+   "nota": "contador 06 a 01 rueda en vertical; aparece el boton"
+  }
+ ],
+ "momento_firma": "El barrido de seda a pantalla completa entre colecciones, y la vista de detalle del bolso con los puntos dibujandose.",
+ "interaccion": [
+  "flechas, miniaturas, rueda, teclado",
+  "arrastre horizontal con cursor DRAG (umbral 80 px)",
+  "hover en el bolso: cursor VIEW y sube 6 px; clic abre el detalle",
+  "hover EXPLORE COLLECTION: el circulo de acento crece",
+  "detalle: bolso arrastrable rotateY +-15 grados"
+ ],
+ "reglas_fijas": [
+  "Una pantalla (100vh), 6 variantes, contador 01 / 06; como mucho una capa extra.",
+  "3 columnas (texto 4-30 %, producto 35-70 %, ficha 84-96 %) + palabra fantasma + color de variante a pantalla completa.",
+  "Un color por variante que lo tiñe todo; se alternan oscuras y claras.",
+  "Dos voces tipograficas: display enorme + UI de 8-11 px en MAYUSCULAS con tracking; sin tamaños intermedios.",
+  "Producto recortado, grande, girado -4 a -6 grados, flotando con sombra eliptica.",
+  "Minimo 4 capas con parallax de raton y profundidad de campo.",
+  "Transicion de tapado fisico de 0,3-0,55 s: sale texto (0,07 s) > algo del mundo del producto tapa (0,10 s) > corte seco debajo > entra lo nuevo con expo.out; los numeros ruedan antes de que se mueva el producto.",
+  "Muchas formas de avanzar: rueda, flechas, miniaturas, teclado, arrastre, autoplay que se para."
+ ],
+ "disfraz": {
+  "display": "didona + cursiva",
+  "efecto_de_transicion": "barrido de seda a pantalla completa",
+  "objetos_flotantes": "rosa, cadena, hebilla, perlas",
+  "columna_derecha": "bolso secundario + the art of...",
+  "capa_extra": "vista de detalle con puntos señalados"
+ },
+ "que_robar": "Producto con persona: modelo de cuerpo entero + la pieza aparte; un barrido de tela de 0,10 s que esconde un corte seco; los puntos señalados con linea dibujada.",
+ "que_no_copiar": "Nombre BAGVERSE, nombres de colecciones, fotos de modelos y bolsos, textos (Elegance with an attitude), composicion y paleta exactas.",
+ "captura": "no se incluye: mira el enlace de fuente",
+ "nota_usuario": null,
+ "comentario_usuario": null,
+ "interna_no_publicar": false
+}

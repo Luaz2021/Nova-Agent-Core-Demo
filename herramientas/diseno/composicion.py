@@ -1,12 +1,12 @@
 r"""
-NOVA · COMPOSICION (28/11/2026, Claude). Lo que hace que dos webs NO sean la misma con otra piel.
+NOVA · COMPOSICION (28/11/2026. Lo que hace que dos webs NO sean la misma con otra piel.
 Elige, con codigo y sin tokens:
   - el ARCO (orden de golpes: gancho, idea, producto, ambiente, carta, lugar, confianza, accion) segun lo que compra
     el cliente, sin repetir el orden de las ultimas webs (parecido por pares seguidos < 50 %);
   - el tipo de PORTADA segun la sensacion del ADN, sin repetir las 2 ultimas;
   - la VARIANTE de cada seccion cuidando el RITMO (nunca dos secciones pesadas seguidas) y los datos que hay.
 Escribe <carpeta>/diseno/composicion.json; web.py la mete en datos._composicion y montar.py la obedece.
-Uso: & $env:NOVA_PYTHON "<NOVA_HOME>\antigravity\herramientas\diseno\composicion.py" <carpeta> [--semilla N]
+Uso: <PYTHON> "<NOVA_HOME>/antigravity/herramientas/diseno/composicion.py" <carpeta> [--semilla N]
 """
 
 from __future__ import annotations

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hojaldre &amp; Co · Catálogo · Galería WebGL con inercia</title>
+<link rel="icon" href="data:,">
+<!--
+  TÉCNICA: carrusel WebGL (Three.js) de planos sobre un arco, arrastrable con inercia y ajuste al más cercano.
+  PROGRAMADA DE CERO (en las webs existentes no había galería WebGL; la inercia con muelle se parece a main.js:87-120 de web_navidad_claude).
+  Un MUELLE (rigidez K, amortiguación C) lleva la posición `x` (en unidades de elemento) hacia `target`:
+    - arrastrando: x sigue al puntero; al soltar, target = round(x + vel * LANZA) -> inercia + ajuste suave en un solo movimiento
+    - rueda / teclas: mueven target; tras una pausa se redondea al elemento más cercano
+  La velocidad curva y estira los planos en el vertex shader (uniform uV).
+  PARÁMETROS (objeto P): K, C (muelle), LANZA (cuánto "lanza" la velocidad al soltar), ARCO_Z / ARCO_Y / ARCO_ROT (curvatura de la cinta),
+    ESCALA_LEJOS (tamaño de los no activos), CURVA (efecto de la velocidad), RUEDA (sensibilidad), ALTO_PC / ALTO_MOVIL (alto del plano / alto de la vista).
+  Se adapta cambiando ITEMS (nombre, precio, nota, imagen 3:4) y los colores de :root.
+  Fallback sin WebGL (o ?nowebgl=1, o reduced-motion / ?rm=1): cinta DOM con scroll-snap dentro de su contenedor.
+  Táctil: pointer events + touch-action: pan-y en el lienzo (el gesto vertical sigue desplazando la página).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.4/dist/lenis.css">
+<style>
+:root{--mantequilla:#F4E3B1;--chocolate:#2E1B12;--frambuesa:#C2264B;
+  --serif:"Instrument Serif",Georgia,serif;--sans:"Cabinet Grotesk",system-ui,sans-serif;--pad:clamp(18px,3vw,44px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--mantequilla);color:var(--chocolate)}
+body{font:500 clamp(15px,1.05vw,17px)/1.45 var(--sans);overflow-x:clip;-webkit-text-size-adjust:100%}
+a{color:inherit}
+img{display:block;max-width:100%}
+
+/* ---- galería ---- */
+.galeria{position:relative;height:100svh;min-height:600px;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.cab{display:flex;justify-content:space-between;align-items:baseline;padding:20px var(--pad) 0;position:relative;z-index:3;
+  font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.cab b{font:400 clamp(24px,2.2vw,34px)/1 var(--serif);letter-spacing:0;text-transform:none}
+.cab b i{color:var(--frambuesa)}
+.cab a{text-decoration:none;border-bottom:1.5px solid var(--frambuesa);padding-bottom:2px}
+.escenario{position:relative;min-height:0;cursor:grab;touch-action:pan-y;outline:none;user-select:none;-webkit-user-select:none}
+.escenario.agarrado{cursor:grabbing}
+.escenario canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.escenario:focus-visible{outline:2px solid var(--frambuesa);outline-offset:-6px}
+.pista{position:absolute;left:var(--pad);top:6px;z-index:2;font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;display:flex;gap:10px;align-items:center;pointer-events:none}
+.pista i{display:block;width:46px;height:1.5px;background:var(--frambuesa)}
+.info{position:relative;z-index:3;display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px var(--pad);padding:0 var(--pad) clamp(16px,3vh,34px)}
+.nombre{font:400 clamp(44px,8.4vw,150px)/.88 var(--serif);letter-spacing:-.025em;overflow:hidden;padding:.14em 0 .08em;margin-top:-.14em}
+.nombre em{color:var(--frambuesa)}
+.lado{display:grid;gap:6px;justify-items:start;min-width:min(30ch,32vw);padding-bottom:.6em}
+.cuenta{font:700 12px var(--sans);letter-spacing:.16em;color:var(--frambuesa);font-variant-numeric:tabular-nums}
+.precio{font:800 clamp(30px,3.4vw,54px)/1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.nota{max-width:30ch;opacity:.85}
+
+/* ---- cinta DOM (fallback) ---- */
+.cinta{display:none}
+html.dom .escenario,html.dom .info,html.dom .pista{display:none}
+html.dom .galeria{height:auto;min-height:0;grid-template-rows:auto auto}
+html.dom .cinta{display:block;padding:0 0 clamp(24px,4vw,56px)}
+.cinta h1{font:400 clamp(44px,9vw,150px)/.88 var(--serif);letter-spacing:-.03em;padding:clamp(24px,5vw,70px) var(--pad) clamp(18px,3vw,40px)}
+.cinta h1 em{color:var(--frambuesa)}
+.carril{display:flex;gap:clamp(14px,2vw,28px);overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--pad) 18px;scroll-padding:0 var(--pad);overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--frambuesa) transparent}
+.carril li{list-style:none;flex:0 0 clamp(230px,24vw,360px);scroll-snap-align:start}
+.carril img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.carril h2{font:400 clamp(24px,2.2vw,34px)/1.05 var(--serif);margin-top:10px}
+.carril p{display:flex;justify-content:space-between;gap:12px;margin-top:4px;font-variant-numeric:tabular-nums}
+.carril p b{font-weight:800;color:var(--frambuesa)}
+.carril p span{opacity:.8;font-size:.9em;max-width:24ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---- pedidos ---- */
+.pedidos{background:var(--chocolate);color:var(--mantequilla);padding:clamp(60px,9vw,150px) var(--pad) 28px}
+.pedidos .rejilla{display:grid;grid-template-columns:repeat(12,1fr);gap:0}
+.pedidos h2{grid-column:1/8;font:400 clamp(44px,8vw,140px)/.88 var(--serif);letter-spacing:-.03em}
+.pedidos h2 em{color:#f06b8b}
+.pedidos .pie-h{grid-column:9/13;align-self:end;max-width:32ch}
+.cajas{grid-column:1/-1;margin-top:clamp(40px,6vw,90px);list-style:none;border-top:1px solid rgba(244,227,177,.4)}
+.cajas li{display:grid;grid-template-columns:repeat(12,1fr);padding:16px 0;border-bottom:1px solid rgba(244,227,177,.22);align-items:baseline}
+.cajas .a{grid-column:1/6;font:400 clamp(24px,2.8vw,44px)/1.05 var(--serif)}
+.cajas .b{grid-column:6/11}
+.cajas .c{grid-column:11/13;text-align:right;font:800 clamp(18px,1.8vw,28px) var(--sans);font-variant-numeric:tabular-nums}
+.fin{margin-top:clamp(40px,6vw,90px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+
+@media (max-width:760px){
+  .cab span{display:none}
+  .info{grid-template-columns:1fr}
+  .nombre{font-size:clamp(46px,15vw,90px)}
+  .lado{grid-template-columns:auto 1fr;align-items:baseline;min-width:0;padding-bottom:0}
+  .nota{grid-column:1/-1}
+  .pedidos h2,.pedidos .pie-h{grid-column:1/-1}
+  .pedidos .pie-h{margin-top:20px}
+  .cajas li{grid-template-columns:1fr auto;row-gap:2px}
+  .cajas .a{grid-column:1}.cajas .b{grid-column:1/-1;order:3;font-size:14px;opacity:.8}.cajas .c{grid-column:2}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<main>
+<section class="galeria" id="galeria" aria-label="Catálogo de repostería">
+  <div class="cab"><b>Hojaldre <i>&amp;</i> Co</b><span>Catálogo de otoño · 8 piezas</span><a href="#pedidos" data-ir>Cajas y pedidos</a></div>
+
+  <!-- modo WebGL -->
+  <div class="escenario" id="escenario" tabindex="0" role="group" aria-roledescription="carrusel" aria-label="Piezas de repostería. Flechas izquierda y derecha para cambiar.">
+    <canvas id="lienzo" aria-hidden="true"></canvas>
+    <div class="pista" aria-hidden="true"><i></i>Arrastra o usa la rueda</div>
+  </div>
+  <div class="info" id="info">
+    <h1 class="nombre" id="nombre" aria-live="polite">Éclair de pistacho</h1>
+    <div class="lado"><span class="cuenta" id="cuenta">01 / 08</span><span class="precio" id="precio">3,80 €</span><p class="nota" id="nota"></p></div>
+  </div>
+
+  <!-- modo DOM (fallback sin WebGL / reduced motion) -->
+  <div class="cinta" id="cinta">
+    <h1>Hojaldre <em>&amp;</em> Co, <br>catálogo de otoño</h1>
+    <ol class="carril" id="carril" tabindex="0" aria-label="Piezas de repostería (desliza)"></ol>
+  </div>
+</section>
+
+<section class="pedidos" id="pedidos" aria-labelledby="t-ped">
+  <div class="rejilla">
+    <h2 id="t-ped">Se encarga hasta las 20:00 <em>para mañana.</em></h2>
+    <p class="pie-h">Horneamos a las 5:30. A las 11:00 queda lo que queda, así que lo bueno se reserva el día anterior.</p>
+    <ul class="cajas">
+      <li><span class="a">Caja de 6 piezas</span><span class="b">Surtido de la semana, con tarjeta a mano</span><span class="c">14 €</span></li>
+      <li><span class="a">Caja de 12 piezas</span><span class="b">Dos de cada, sin repetir sabor</span><span class="c">26 €</span></li>
+      <li><span class="a">Tarta entera de limón</span><span class="b">8 raciones, se recoge a las 10:30</span><span class="c">24 €</span></li>
+    </ul>
+  </div>
+  <div class="fin"><span>Calle del Horno de Santa Ana, 7 · Zaragoza</span><span>Cerrado los lunes</span></div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+<script type="module">
+const ITEMS = [
+  { n: "Éclair de pistacho",       p: "3,80 €", img: "assets/eclair.webp",             nota: "Crema de pistacho y glaseado verde. Se rellena al momento." },
+  { n: "Macarons, caja de 6",      p: "9,60 €", img: "assets/macarons.webp",           nota: "Frambuesa, pistacho y vainilla. Reposan 24 h para que ceda la cáscara." },
+  { n: "Madalenas de naranja",     p: "2,20 €", img: "assets/madalenas.webp",          nota: "Con su montículo, como mandan. Salen a las 9:30." },
+  { n: "Tarta de limón",           p: "4,50 €", img: "assets/tarta_limon.webp",        nota: "Curd de limón, grosellas y base de sablé. Ración de 1/8." },
+  { n: "Croissants de mantequilla",p: "2,10 €", img: "assets/croissants_rejilla.webp", nota: "27 capas. Tandas de 12 a las 6:00, 8:00 y 10:00." },
+  { n: "Pain au chocolat",         p: "2,60 €", img: "assets/pain_chocolat.webp",      nota: "Dos barras de chocolate negro del 55 %." },
+  { n: "Tartaleta de crema",       p: "4,20 €", img: "assets/tartaletas_crema.webp",   nota: "Crema de vainilla montada y una almendra tostada." },
+  { n: "Cestita de frutos rojos",  p: "5,20 €", img: "assets/grosellas.webp",          nota: "Grosella, frambuesa y azúcar glas. Solo mientras haya fruta." }
+];
+const P = {
+  K: 60, C: 11,              // muelle: rigidez y amortiguación (C < 2*sqrt(K) deja un pequeño rebote)
+  LANZA: 0.22,               // segundos de velocidad que se suman al soltar antes de ajustar al más cercano
+  ARCO_Z: 0.55, ARCO_Y: 0.05, ARCO_ROT: 0.26, // curvatura de la cinta (z, y, giro por elemento)
+  ESCALA_LEJOS: 0.86,        // escala de los elementos no activos
+  HUECO: 0.09,               // hueco que se VE entre planos (respecto a su ancho); no se pisan en los extremos
+  CURVA: 0.1,                // cuánto estira/curva la velocidad
+  RUEDA: 0.0016,             // sensibilidad de la rueda (elementos por unidad de delta)
+  ALTO_PC: 0.66, ALTO_MOVIL: 0.62  // alto del plano respecto al alto visible
+};
+const $ = (s) => document.querySelector(s);
+const N = ITEMS.length;
+const rm = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]rm=1/.test(location.search);
+const forzarDom = rm || /[?&]nowebgl=1/.test(location.search);
+
+// ---------- cinta DOM (siempre se rellena; se muestra solo en fallback) ----------
+$("#carril").innerHTML = ITEMS.map((it, i) =>
+  `<li><img src="${it.img}" alt="${it.n}" width="480" height="640" ${i > 2 ? 'loading="lazy"' : ""}><h2>${it.n}</h2><p><span>${it.nota}</span><b>${it.p}</b></p></li>`).join("");
+
+// ---------- reloj único: Lenis dentro del ticker de GSAP ----------
+let lenis = null;
+if (!rm && window.Lenis && window.gsap) {
+  lenis = new Lenis({ lerp: 0.1 });
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+document.querySelectorAll("[data-ir]").forEach((a) => a.addEventListener("click", (e) => {
+  e.preventDefault(); const d = $(a.getAttribute("href"));
+  lenis ? lenis.scrollTo(d, { duration: 1.2 }) : d.scrollIntoView();
+}));
+
+// ---------- ¿hay WebGL? ----------
+async function arranca() {
+  if (forzarDom) return false;
+  try {
+    const t = document.createElement("canvas");
+    if (!(t.getContext("webgl2") || t.getContext("webgl"))) return false;
+    const THREE = await import("three");
+    montaWebGL(THREE);
+    return true;
+  } catch (e) { console.warn("WebGL no disponible, cinta DOM", e); return false; }
+}
+if (!(await arranca())) document.documentElement.classList.add("dom");
+
+function montaWebGL(THREE) {
+  const esc = $("#escenario"), lienzo = $("#lienzo");
+  const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const escena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.z = 10;
+
+  const vert = `varying vec2 vUv; uniform float uV;
+    void main(){ vUv = uv; vec3 p = position;
+      p.y += sin(uv.x * 3.14159) * uV * 0.16;                 // la velocidad hincha el plano
+      p.z -= p.x * p.x * abs(uV) * 1.6;                       // y lo curva
+      p.x *= 1.0 - abs(uV) * 0.05;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`;
+  const frag = `varying vec2 vUv; uniform sampler2D uTex; uniform float uV; uniform float uLejos; uniform vec3 uFondo;
+    void main(){ vec2 uv = (vUv - 0.5) * (1.0 - abs(uV) * 0.06) + 0.5;
+      vec3 c = texture2D(uTex, uv).rgb;
+      c = mix(c, uFondo, uLejos * 0.38);                      // los lejanos se funden con la mantequilla
+      gl_FragColor = vec4(c, 1.0); }`;
+  const geo = new THREE.PlaneGeometry(1, 1, 20, 20);
+  const carga = new THREE.TextureLoader();
+  const fondo = new THREE.Color("#F4E3B1");
+  const mallas = ITEMS.map((it, i) => {
+    const tex = carga.load(it.img, () => { tex.needsUpdate = true; });
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: false,
+      uniforms: { uTex: { value: tex }, uV: { value: 0 }, uLejos: { value: 0 }, uFondo: { value: fondo } } });
+    const m = new THREE.Mesh(geo, mat); m.userData.i = i; escena.add(m); return m;
+  });
+
+  let W = 1, H = 1, planoW = 1, planoH = 1, sep = 1, pxPorItem = 300;
+  function mide() {
+    const r = esc.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+    renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
+    const visH = 2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z;
+    const movil = W < 760;
+    planoH = Math.min(visH * (movil ? P.ALTO_MOVIL : P.ALTO_PC), (visH * W / H) * (movil ? 1.1 : 0.5));
+    planoW = planoH * 0.75; sep = planoW * 1.2;
+    pxPorItem = sep * (H / visH);
+    mallas.forEach((m) => m.scale.set(planoW, planoH, 1));
+  }
+  new ResizeObserver(mide).observe(esc); mide();
+
+  // ---- colocación sin solapes: el arco aleja los planos y la perspectiva los junta, así que se reparte el ancho YA proyectado ----
+  const zDe = (ad) => -Math.pow(ad, 1.5) * P.ARCO_Z * planoW;
+  const factor = (ad) => cam.position.z / (cam.position.z - zDe(ad));
+  const medioAncho = (ad) => {                                     // lo que ocupa medio plano en pantalla (incluye el ladeo)
+    const s = THREE.MathUtils.lerp(1, P.ESCALA_LEJOS, Math.min(ad, 1)), g = ad * 0.025;
+    return ((planoW * Math.cos(g) + planoH * Math.sin(g)) * s / 2) * factor(ad);
+  };
+  const centroVisto = (n) => {                                     // centro proyectado del plano que está a n puestos
+    let c = 0;
+    for (let k = 1; k <= n; k++) c += medioAncho(k - 1) + medioAncho(k) + P.HUECO * planoW * factor(k);
+    return c;
+  };
+  const xDe = (d) => {
+    const ad = Math.abs(d), a = Math.floor(ad), t = ad - a;
+    return (Math.sign(d) * (centroVisto(a) * (1 - t) + centroVisto(a + 1) * t)) / factor(ad);
+  };
+
+  // ---- estado del muelle ----
+  let x = 0, vel = 0, objetivo = 0, arrastrando = false, uV = 0, activo = -1;
+  let ultimoX = 0, ultimoT = 0, velPuntero = 0, movido = 0, idRueda = 0;
+  const envuelve = (d) => ((((d + N / 2) % N) + N) % N) - N / 2;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  esc.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    arrastrando = true; movido = 0; ultimoX = e.clientX; ultimoT = performance.now(); velPuntero = 0;
+    esc.setPointerCapture(e.pointerId); esc.classList.add("agarrado");
+  });
+  esc.addEventListener("pointermove", (e) => {
+    if (!arrastrando) return;
+    const dx = e.clientX - ultimoX, ahora = performance.now(), dt = Math.max(1, ahora - ultimoT);
+    movido += Math.abs(dx);
+    const dItems = -dx / pxPorItem;
+    x += dItems; objetivo = x;
+    velPuntero = velPuntero * 0.7 + (dItems / dt * 1000) * 0.3;   // elementos por segundo, suavizado
+    ultimoX = e.clientX; ultimoT = ahora;
+  });
+  const suelta = (e) => {
+    if (!arrastrando) return; arrastrando = false; esc.classList.remove("agarrado");
+    if (movido < 6) { selecciona(e); return; }                    // fue un toque, no un arrastre
+    vel = velPuntero;
+    objetivo = Math.round(x + vel * P.LANZA);                      // inercia + ajuste al más cercano
+  };
+  esc.addEventListener("pointerup", suelta); esc.addEventListener("pointercancel", suelta);
+
+  const rayo = new THREE.Raycaster(), p2 = new THREE.Vector2();
+  function selecciona(e) {
+    const r = esc.getBoundingClientRect();
+    p2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    rayo.setFromCamera(p2, cam);
+    const h = rayo.intersectObjects(mallas)[0];
+    if (h) objetivo = Math.round(x + envuelve(h.object.userData.i - x));
+  }
+  esc.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    objetivo += d * P.RUEDA;
+    clearTimeout(idRueda); idRueda = setTimeout(() => { objetivo = Math.round(objetivo); }, 140);
+  }, { passive: false });
+  esc.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { objetivo = Math.round(objetivo) + 1; e.preventDefault(); }
+    if (e.key === "ArrowLeft")  { objetivo = Math.round(objetivo) - 1; e.preventDefault(); }
+  });
+
+  // ---- DOM del elemento activo ----
+  const eNombre = $("#nombre"), ePrecio = $("#precio"), eCuenta = $("#cuenta"), eNota = $("#nota");
+  function ponInfo(i, anima) {
+    const it = ITEMS[i];
+    eNombre.textContent = it.n; ePrecio.textContent = it.p; eNota.textContent = it.nota;
+    eCuenta.textContent = String(i + 1).padStart(2, "0") + " / " + String(N).padStart(2, "0");
+    if (anima && window.gsap) {
+      gsap.fromTo(eNombre, { clipPath: "inset(0 0 100% 0)", y: 24 }, { clipPath: "inset(0 0 0% 0)", y: 0, duration: 0.7, ease: "power4.out" });
+      gsap.fromTo([ePrecio, eNota], { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", stagger: 0.05 });
+    }
+  }
+  ponInfo(0, false);
+
+  // ---- bucle (dentro de gsap.ticker) ----
+  let visible = true;
+  new IntersectionObserver((es) => (visible = es[0].isIntersecting), { threshold: 0.01 }).observe(esc);
+  gsap.ticker.add((_, dtms) => {
+    if (!visible) return;
+    const dt = Math.min(dtms / 1000, 1 / 30);
+    if (!arrastrando) {                                            // muelle crítico-ish hacia el objetivo
+      vel += ((objetivo - x) * P.K - vel * P.C) * dt;
+      x += vel * dt;
+    }
+    const vInst = arrastrando ? velPuntero : vel;
+    uV += (clamp(vInst * P.CURVA, -1, 1) - uV) * 0.12;
+    const idx = ((Math.round(x) % N) + N) % N;
+    if (idx !== activo) { activo = idx; ponInfo(idx, true); }
+    mallas.forEach((m) => {
+      const d = envuelve(m.userData.i - x), ad = Math.abs(d);
+      const s = THREE.MathUtils.lerp(1, P.ESCALA_LEJOS, clamp(ad, 0, 1));
+      m.visible = ad < 4.2;
+      m.position.set(xDe(d), -ad * ad * P.ARCO_Y * planoH * 2, zDe(ad));
+      m.rotation.set(0, -d * P.ARCO_ROT, d * 0.025);
+      m.scale.set(planoW * s, planoH * s, 1);
+      m.material.uniforms.uV.value = uV;
+      m.material.uniforms.uLejos.value = clamp(ad / 3, 0, 1);
+    });
+    renderer.render(escena, cam);
+  });
+}
+</script>
+</body>
+</html>

@@ -30,4 +30,5 @@ Abrir en paralelo con `read_file` al planificar o auditar motion/3D (y validar e
 - **Cine Scroll (FFmpeg + Canvas + WebCodecs) & WebGL/GLSL:** `skills/scroll-video-ffmpeg-webcodecs/SKILL.md` | `skills/webgl-shaders-postprocessing/SKILL.md`
 - **Suite Oficial GSAP:** `skills/gsap-core/SKILL.md` | `skills/gsap-timeline/SKILL.md` | `skills/gsap-scrolltrigger/SKILL.md` | `skills/gsap-react/SKILL.md` | `skills/gsap-plugins/SKILL.md` | `skills/gsap-utils/SKILL.md` | `skills/gsap-performance/SKILL.md` | `skills/gsap-frameworks/SKILL.md`
 - **Sistemas Cinematicos & Lenis:** `skills/cinematic-gsap-lenis-motion-system/SKILL.md` | `skills/site-motion-excellence-director/SKILL.md` | `skills/motion-design/SKILL.md` | `skills/web-motion-auditor/SKILL.md`
+- **Blender 5 y assets CC0:** `skills/blender-5-studio/SKILL.md` | `skills/polyhaven-assets/SKILL.md` (herramientas en `herramientas/3d/`; Blender no viene con Nova)
 - **3D & Artefactos Interactivos:** `skills/threejs-web-experience/SKILL.md` | `skills/gemini-motion-artifacts/SKILL.md` | `skills/procedural-film/SKILL.md`

@@ -1,7 +1,7 @@
 """Graba la web bajando como una persona y saca hojas de fotogramas para revisar efectos (solapes, tirones, textos tapados).
 Uso: python pelicula_scroll.py <url> <salida_dir> [--ancho 1440 --alto 900 --paso 90 --cada 6 --rapido]
 --rapido: ademas hace una pasada brusca (saltos grandes) para cazar animaciones que se pisan.
-29/11 (Claude, el usuario: "dale scroll a tu propia web para que veas tus errores con fotogramas")."""
+29/11 (el usuario: "dale scroll a tu propia web para que veas tus errores con fotogramas")."""
 import sys
 from pathlib import Path
 

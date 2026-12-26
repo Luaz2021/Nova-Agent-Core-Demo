@@ -1,0 +1,53 @@
+{
+  "nota": "OPCIONAL y no viene activado: ensenalo al usuario y pide su OK antes de instalar nada. Probado en Windows con Blender 5.2 el 12/12/2026 (12 herramientas; el modo seguro rechaza import os). macOS y Linux: sin probar.",
+  "servidor": "mcp-for-blender (ahujasid/blender-mcp)",
+  "version_fijada": "2.5.2",
+  "licencia": "GPL-3.0 desde la 2.4.0. Solo se usa como herramienta externa (no se copia ni se incrusta su codigo); revisar antes de redistribuir nada derivado.",
+  "seguridad": [
+    "El socket TCP del addon (puerto 9876) NO tiene autenticacion: cualquier proceso local que conecte puede ejecutar acciones en Blender. Mantenerlo solo en localhost (127.0.0.1), nunca expuesto a la red.",
+    "BLENDER_MCP_SAFE_MODE=1 en 'env' para limitar herramientas peligrosas (p. ej. Python arbitrario). Comprobado en el codigo de la 2.5.2 (blender_mcp/safe_mode.py) y en prueba real.",
+    "Arrancar el servidor del addon solo mientras se trabaje y pararlo despues."
+  ],
+  "sintaxis_uvx": "uvx 0.13.6 (comprobada con 'uvx --help'): paquete@version o --from paquete==version comando. Se usa --from porque deja claro paquete y comando.",
+  "antigravity_y_claude_desktop": {
+    "mcpServers": {
+      "blender": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "mcp-for-blender==2.5.2",
+          "mcp-for-blender"
+        ],
+        "env": {
+          "BLENDER_MCP_SAFE_MODE": "1",
+          "BLENDER_MCP_DISABLE_TELEMETRY": "1"
+        }
+      }
+    }
+  },
+  "alternativa_args_uvx": [
+    "mcp-for-blender@2.5.2"
+  ],
+  "claude_code_comando": "claude mcp add blender --env BLENDER_MCP_SAFE_MODE=1 --env BLENDER_MCP_DISABLE_TELEMETRY=1 -- uvx --from mcp-for-blender==2.5.2 mcp-for-blender",
+  "gemini_cli_settings_json": {
+    "mcpServers": {
+      "blender": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "mcp-for-blender==2.5.2",
+          "mcp-for-blender"
+        ],
+        "env": {
+          "BLENDER_MCP_SAFE_MODE": "1",
+          "BLENDER_MCP_DISABLE_TELEMETRY": "1"
+        }
+      }
+    }
+  },
+  "alternativas_opcionales_sin_auditar": {
+    "solo_assets_cc0_polyhaven_ambientcg": "https://github.com/TimotheFCN/blender-assets-mcp",
+    "geometry_nodes_tipado": "https://github.com/ageless-h/blender-mcp",
+    "seguridad_sin_bpy_crudo": "https://github.com/HoldMyBeer-gg/blenderwright"
+  }
+}

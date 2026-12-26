@@ -14,6 +14,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from rutas_clon import WORKSPACE  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
 RUNTIME = BASE / "clon-interacciones.js"
@@ -117,7 +118,7 @@ def contrato(carpeta):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    carpeta = Path(args[0]) if args else Path((BASE.parent / "workspace" / "ultimo_analisis.txt").read_text(encoding="utf-8").strip())
+    carpeta = Path(args[0]) if args else Path((WORKSPACE / "ultimo_analisis.txt").read_text(encoding="utf-8").strip())
     out = carpeta / "construccion"
     for nombre in ("index.html", "index_base.html", "index_final.html"):
         p = out / nombre

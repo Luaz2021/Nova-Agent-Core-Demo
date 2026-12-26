@@ -9,7 +9,7 @@
 //   (antes el codigo OAuth de Mobbin salio como "[adjunto local: ...]"). Una v3+ se puede sustituir sin reabrir
 //   Antigravity (quitar()); las v1/v2 no guardaban sus escuchas: con una de ellas hay que reabrir Antigravity.
 (() => {
-  const VERSION = 3;
+  const VERSION = 4;
   const previa = window.__novaAduana;
   if (previa && previa.version >= VERSION) return 'ya';
   if (previa && typeof previa.quitar !== 'function') return 'vieja: reabre Antigravity';
@@ -112,11 +112,11 @@
       let nombre = nombreClave(clave, antes);
       if (nombres.includes(nombre)) nombre += `_${nombres.length + 1}`;  // dos claves del mismo servicio
       if (vivo()) window.novaAduana(JSON.stringify({ clave, nombre }));
-      resto = resto.split(clave).join(vivo() ? `[clave guardada en el cofre: ${nombre}]` : '[clave NO enviada]');
+      resto = resto.split(clave).join(vivo() ? `[clave retenida: ${nombre} — decide en la ventana de Nova]` : '[clave NO enviada]');
       nombres.push(nombre);
     }
     document.execCommand('insertText', false, resto);
-    aviso(vivo() ? `Clave guardada en el cofre como ${nombres.join(', ')}. No ha salido de tu ordenador.`
+    aviso(vivo() ? `He retenido algo que parece una clave (${nombres.join(', ')}). Decide en la ventana de Nova qué hago con ello.`
                  : 'Clave retenida: el guardián no responde (¿Nova Voz cerrada?). No se ha enviado a la nube.');
     window.__novaAduana.ultimo = { via: 'clave', n: halladas.length, t: Date.now() };
     return true;
@@ -128,7 +128,7 @@
     const texto = textoEditor();
     if (texto && (texto.match(RE_CLAVE) || []).length) {
       e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
-      aviso('Hay una clave de API en el mensaje: no lo envío. Bórrala y pégala con Ctrl+V: la guardo en el cofre.');
+      aviso('Hay una clave de API en el mensaje: no lo envío. Bórrala y pégala con Ctrl+V y te pregunto qué hacer.');
     }
   });
 

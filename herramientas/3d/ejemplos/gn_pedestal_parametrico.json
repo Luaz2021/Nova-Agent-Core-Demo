@@ -1,0 +1,24 @@
+{
+  "nombre_grupo": "GN_Pedestal_Parametrico",
+  "objeto": "Pedestal_Hero",
+  "nodos": [
+    {"id": "in", "tipo": "NodeGroupInput", "pos": [-400, 0]},
+    {
+      "id": "cilindro",
+      "tipo": "GeometryNodeMeshCylinder",
+      "pos": [-200, 0],
+      "inputs": {"Vertices": 48, "Radius": 0.6, "Depth": 0.18}
+    },
+    {
+      "id": "subir",
+      "tipo": "GeometryNodeTransform",
+      "pos": [50, 0],
+      "inputs": {"Translation": [0.0, 0.0, 0.09]}
+    },
+    {"id": "out", "tipo": "NodeGroupOutput", "pos": [300, 0]}
+  ],
+  "enlaces": [
+    ["cilindro", "Mesh", "subir", "Geometry"],
+    ["subir", "Geometry", "out", "Geometry"]
+  ]
+}

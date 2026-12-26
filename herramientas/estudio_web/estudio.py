@@ -1,16 +1,17 @@
 r"""
-NOVA · ESTUDIO WEB (15/11/2026, Claude, a pedido del usuario). Sustituye a gema_esqueleto y a la "Gema" en markdown.
+NOVA · ESTUDIO WEB (15/11/2026). Sustituye a gema_esqueleto y a la "Gema" en markdown.
 
 Idea: Nova es la DIRECTORA DE ARTE y decide el diseno con lo que sabe. La biblioteca es su caja de herramientas
-(efectos, CDN, buscador de fotos), no un molde. Qwen pica el HTML con las clases que ella definio. El CODIGO revisa
+(efectos, CDN, buscador de fotos), no un molde. Ella (Hydrogen) escribe estilos y secciones (30/11: ya no Qwen). El CODIGO revisa
 lo medible; Nova y el usuario juzgan el gusto mirando 2 hojas de capturas.
 
   1. ficha    <carpeta> "<pedido>"        -> estudio/ficha.json para rellenar + que NO repetir de webs anteriores
-  2. fotos    <carpeta> --buscar "..."    -> baja candidatas y hace UNA hoja numerada para elegir mirandolas
+  2. fotos    <carpeta> --buscar "..." [--tema X]  -> candidatas del BANCO DE MEDIOS (Flow); si faltan, generar.py kit
+                                           (Flow). Eliges LEYENDO estudio/fotos_candidatas.md. Internet: --internet
   3. validar  <carpeta>                   -> contraste, neones, tipografias, repeticion, fotos. Crea estilos/00_tokens.css
                                              y el resumen para ENSENARSELO AL USUARIO antes de construir.
-  4. (Nova)   estudio/estilos/NN_*.css (cada uno <= 150 lineas) + estudio/secciones.json (+ secciones/<id>.html suyas)
-  5. picar    <carpeta> [--solo a,b]      -> Qwen escribe el HTML de las secciones "autor": "qwen"
+  4. (Nova)   estudio/estilos/NN_*.css (cada uno <= 400 lineas) + estudio/secciones.json + secciones/<id>.html
+  5. picar    <carpeta> [--solo a,b]      -> OPCIONAL: Qwen local solo para secciones marcadas "autor": "qwen"
   6. montar   <carpeta>                   -> index.html + estilos.css (+ app.js si hay estudio/extra.js)
   7. revisar  <carpeta>                   -> baja por la web en PC y movil, mide, mira las fotos con InternVL
                                              -> estudio/revision.md + capturas/hoja_pc.jpg + hoja_movil.jpg
@@ -47,8 +48,17 @@ sys.path.insert(0, str(BIBLIOTECA))
 sys.path.insert(0, str(AG / "scripts"))
 
 # NOVA_ESTUDIO_TELEMETRIA / NOVA_ESTUDIO_MEMORIA: solo para pruebas (no tocar la telemetria ni la memoria reales)
-TELEMETRIA = Path(os.environ.get("NOVA_ESTUDIO_TELEMETRIA") or AG / "memory" / "registros" / "telemetria_hooks.jsonl")
+# Registros: los que diga nova_rutas.registros_dir; plan B: la carpeta local de siempre
+try:
+    import nova_rutas as _nova_rutas_reg
+
+    REG_DIR = _nova_rutas_reg.registros_dir(crear=True)
+except Exception:
+    REG_DIR = Path.home() / ".gemini" / "antigravity" / "memory" / "registros"
+TELEMETRIA = Path(os.environ.get("NOVA_ESTUDIO_TELEMETRIA") or REG_DIR / "telemetria_hooks.jsonl")
 SKILLS = AG / "almacen" / "skills"
+# El Python de Nova tal como se escribe en la terminal de este sistema
+PY = ("& " if os.name == "nt" else "") + f'"{os.environ.get("NOVA_PYTHON") or sys.executable}"'
 # Skills por fase. "obligatorias": el estudio comprueba en la telemetria del hook que Nova las LEYO (ultimas 12 h).
 SKILLS_DIRECCION = ["frontend-design-direction", "typography-system", "color-palette-builder"]
 SKILLS_PIEZA = {"video-scroll": ["scroll-video-ffmpeg-webcodecs"], "webgl": ["webgl-shaders-postprocessing"],
@@ -68,7 +78,7 @@ SKILLS_OPCIONALES = {
     "web-motion-auditor": "auditar animaciones y reduced-motion",
     "web-legal-compliance": "aviso legal / cookies si la web es real",
 }
-MAX_LINEAS_NOVA = 150  # el hook bloquea mas de 150 lineas de web por archivo escritas desde la nube
+MAX_LINEAS_NOVA = 400  # 30/11 Hydrogen: el hook bloquea mas de 400 lineas de web por archivo de una vez
 TIPOS_PIEZA = {"foto", "tipografia", "ilustracion", "video-scroll", "canvas", "webgl", "3d"}
 PIEZA_VIVA = {"video-scroll", "canvas", "webgl", "3d"}
 # display sin caracter: sirven para texto, no para titulares de una web "top"
@@ -133,22 +143,21 @@ Despues: estudio.py validar <carpeta> -> ensena el resumen al usuario y espera s
 GUIA_CONSTRUIR = """
 CONSTRUIR (despues del "vale" del usuario):
  a) estudio/estilos/00_tokens.css YA esta hecho (variables y fuentes de la ficha): no lo toques.
- b) Escribe tu el sistema en estudio/estilos/10_base.css, 20_componentes.css, 30_secciones.css... (cada archivo <= 150
-    lineas; el hook bloquea mas). Usa SOLO var(--...) de 00_tokens.css. Encima de cada clase que Qwen deba usar pon
-    un comentario  /* qwen: .clase = para que sirve */  -> Qwen recibe esa guia.
+ b) Escribe tu el sistema en estudio/estilos/10_base.css, 20_componentes.css, 30_secciones.css... (cada archivo <= 400
+    lineas; el hook bloquea mas). Usa SOLO var(--...) de 00_tokens.css.
  c) estudio/secciones.json:
     {"secciones": [
       {"id": "portada", "autor": "nova"},                         <- la escribes tu en estudio/secciones/portada.html
-      {"id": "carta", "autor": "qwen",                            <- la pica Qwen
+      {"id": "carta", "autor": "nova",                            <- tambien tuya (todas son "nova" por defecto)
        "estructura": "section.carta > div.contenedor > h2.titulo-seccion + ul.lista-carta > li.plato (h3 + p + span.precio)",
        "textos": {"titulo": "...", "platos": [{"nombre": "Flat white", "texto": "Leche entera...", "precio": "3,20 EUR", "alt": "..."}]},
-       (cada texto CON NOMBRE: titulo, texto, boton, alt... Nunca listas sueltas ["a", "b", "c"]: Qwen no sabe cual va donde)
+       (cada texto CON NOMBRE: titulo, texto, boton, alt... Nunca listas sueltas ["a", "b", "c"])
        "fotos": ["assets/barra.jpg"]},
       {"id": "galeria", "autor": "efecto", "efecto": "horizontal", "datos": {...}, "fotos": [...]}  <- kit de la biblioteca
     ]}
-    Lo tuyo (portada, pieza principal, navegacion, pie...) va en estudio/secciones/<id>.html (<= 150 lineas cada uno)
-    y, si hace falta JS, en estudio/extra.js (<= 150 lineas). Qwen hace el volumen: listas, cartas, fichas, formularios.
- d) estudio.py picar <carpeta>  ->  estudio.py montar <carpeta>  ->  estudio.py revisar <carpeta>
+    Cada seccion va en estudio/secciones/<id>.html (<= 400 lineas cada uno) y, si hace falta JS, en estudio/extra.js.
+    Las escribes TU (Hydrogen). "autor": "qwen" + estudio.py picar solo si el usuario pide hacerlo en local.
+ d) estudio.py montar <carpeta>  ->  estudio.py revisar <carpeta>
  e) Arregla SOLO lo que diga revision.md (edit_file pequeno), vuelve a montar y revisar. Maximo 3 rondas; despues,
     ensena al usuario las hojas de capturas y lo que queda.
 """
@@ -381,7 +390,7 @@ def orden_ficha(a) -> int:
               f"{adn['paleta']['accent']} · {adn['tipografia']['display']} + {adn['tipografia']['texto']} · foto '{adn.get('estilo_foto')}' · "
               f"efecto firma {adn['efecto_firma']['id']} (1 firma + max 3 micro). Fotos de muestra: generar.py kit <carpeta>")
     else:
-        print(f"PRIMERO el brief y el ADN: & $env:NOVA_PYTHON \"{DISENO / 'entrevista.py'}\" preguntas <carpeta> \"<pedido>\" -> "
+        print(f"PRIMERO el brief y el ADN: {PY} \"{DISENO / 'entrevista.py'}\" preguntas <carpeta> \"<pedido>\" -> "
               f"adn.py <carpeta> (rellena paleta y fuentes sin repetir webs anteriores)")
     print("QUE COMPRA EL CLIENTE -> QUE ENSENA LA WEB:")
     for k, v in QUE_COMPRA.items():
@@ -430,22 +439,105 @@ def bajar(url: str, ruta: Path) -> bool:
     return False
 
 
-def orden_fotos(a) -> int:
-    import medios
+def _banco_medios() -> Path:
+    """08/12: banco de medios (nova_rutas); plan B: la carpeta local de siempre."""
+    try:
+        import nova_rutas
+        return nova_rutas.banco_medios_dir(crear=False)
+    except Exception:
+        return DISENO / "datos" / "banco_medios"
 
+
+def candidatas_banco(consultas: list[str], n: int, tema: str = "") -> list[dict]:
+    """30/11 (N11): las mejores fotos del BANCO DE MEDIOS (Flow, ya etiquetadas y con 'que se ve') para estas consultas."""
+    if str(DISENO) not in sys.path:
+        sys.path.insert(0, str(DISENO))
+    import generar
+
+    def raiz(w: str) -> str:  # "cafeteria"/"cafe", "barras"/"barra": se comparan por raiz, no palabra exacta
+        return w[:5] if len(w) > 5 else w
+
+    tema_n = generar.normal(tema) if tema else ""
+    mejores: dict[str, tuple[float, dict]] = {}
+    for it in generar.indice():
+        if it.get("tipo") != "foto" or it.get("estado") == "no_usar":
+            continue
+        if not (_banco_medios() / it["archivo"]).exists():
+            continue
+        palabras = set(it.get("etiquetas", [])) | set(generar.etiquetas(str(it.get("que", ""))))
+        raices = {raiz(w) for w in palabras}
+        temas = [generar.normal(t) for t in it.get("temas", [])]
+        bonus = 0.5 if tema_n and any(tema_n in t or t in tema_n for t in temas) else 0.0
+        for c in consultas or [tema]:
+            q = generar.etiquetas(c)
+            if not q:
+                continue
+            nota = sum(1 for w in q if raiz(w) in raices or any(p.startswith(w) or w.startswith(p) for p in palabras)) / len(q)
+            nota = min(1.0, nota + bonus)
+            if nota >= 0.34 and nota > mejores.get(it["id"], (0, None))[0]:
+                mejores[it["id"]] = (round(nota, 2), it)
+    orden = sorted(mejores.values(), key=lambda x: (-x[0], len(x[1].get("usos", []))))
+    return [dict(it, _nota=nota) for nota, it in orden[:n]]
+
+
+def orden_fotos(a) -> int:
+    """30/11 (N11: primero lo que ya hay en el banco, luego Google Flow):
+    1) BANCO DE MEDIOS (fotos de Flow ya pagadas y descritas) -> 2) si faltan, se GENERAN con Flow (generar.py kit) ->
+    3) internet (Openverse/Wikimedia) SOLO con --internet. Nova elige LEYENDO estudio/fotos_candidatas.md (que se ve,
+    tamano, formato), no mirando la hoja: la hoja de miniaturas queda para el usuario."""
     carpeta = Path(a.carpeta).resolve()
     destino = carpeta / "assets" / "candidatas"
     destino.mkdir(parents=True, exist_ok=True)
+    consultas = [c.strip() for c in (a.buscar or a.categoria or "").split("|") if c.strip()]
+    bajadas, etiquetas, creditos, lista = [], [], [], []
+    import shutil
+
+    for n, it in enumerate(candidatas_banco(consultas, a.n, getattr(a, "tema", "") or ""), 1):
+        origen = _banco_medios() / it["archivo"]
+        ruta = destino / f"b{n:02d}{origen.suffix}"
+        shutil.copy2(origen, ruta)
+        bajadas.append(ruta)
+        etiquetas.append(f"b{n:02d} {it.get('ancho')}x{it.get('alto')}")
+        creditos.append({"archivo": f"assets/candidatas/{ruta.name}", "credito": "Banco de medios de Nova (Google Flow)",
+                         "id_banco": it["id"]})
+        lista.append(f"- **{ruta.name}** · {it.get('ancho')}x{it.get('alto')} ({it.get('ratio', '?')}) · tema "
+                     f"{', '.join(it.get('temas', [])) or '-'} · coincide {int(it['_nota'] * 100)} %\n"
+                     f"  Que se ve: {str(it.get('que', '')).replace('For the business:', '').strip()[:220]}"
+                     + (f" (estilo: {it['estilo_foto']})" if it.get("estilo_foto") else ""))
+    faltan = a.n - len(bajadas)
+    if faltan > 0 and getattr(a, "internet", False):
+        bajadas, etiquetas, creditos, lista = _fotos_internet(a, destino, faltan, bajadas, etiquetas, creditos, lista)
+        faltan = a.n - len(bajadas)
+    escribir_json(destino / "creditos.json", creditos)
+    hoja(bajadas, dir_estudio(carpeta) / "fotos_candidatas.jpg", 300, 4, etiquetas)  # para el usuario
+    md = dir_estudio(carpeta) / "fotos_candidatas.md"
+    md.parent.mkdir(parents=True, exist_ok=True)  # sin ninguna foto la hoja no la crea
+    md.write_text("# Fotos candidatas\n\nElige LEYENDO esto (no hace falta mirar la hoja de miniaturas).\n\n"
+                  + ("\n".join(lista) if lista else "(ninguna)") + "\n", encoding="utf-8")
+    print(f"[FOTOS] {len(bajadas)} candidatas en {destino} ({sum(1 for x in creditos if 'id_banco' in x)} del banco de medios)")
+    print(f"[FOTOS] ELIGE LEYENDO {md} (que se ve, tamano y formato de cada una). No abras la hoja .jpg: es para el usuario.")
+    print("        Copia las elegidas a assets/ con un nombre claro y ponlas en ficha.fotos con lo que se ve de verdad.")
+    if faltan > 0:
+        print(f"[FOTOS] Faltan {faltan}: GENERALAS con Google Flow (al ritmo de una persona, quedan en el banco):\n"
+              f'        {PY} "{DISENO / "generar.py"}" kit "{carpeta}"\n'
+              "        (Flow suelto: sigue diseno/GUIA_FLOW.md, 06/12: Nova genera sola). "
+              "Internet solo si el usuario lo pide: estudio.py fotos ... --internet")
+    return 0 if bajadas else 1
+
+
+def _fotos_internet(a, destino, faltan, bajadas, etiquetas, creditos, lista):
+    """El camino de antes (Openverse/Wikimedia o la biblioteca generica), ahora SOLO con --internet."""
+    import medios
+
     if a.buscar:  # SOLO fotos del tema (Openverse/Wikimedia): las genericas de Picsum son las que estropeaban las webs
         fotos = []
         for consulta in [c.strip() for c in a.buscar.split("|") if c.strip()]:
             for f in medios.buscar_tema(consulta, a.n):
                 if f.get("image") and all(f["image"] != x["url"] for x in fotos):
                     fotos.append({"url": f["image"], "credito": f"{f.get('creator', '')} / {f.get('via', '')} ({f.get('license', '')})"})
-        fotos = fotos[: a.n]
+        fotos = fotos[:faltan]
     else:
-        fotos = medios.elegir(a.categoria or "", a.n, "", a.semilla)
-    bajadas, etiquetas, creditos = [], [], []
+        fotos = medios.elegir(a.categoria or "", faltan, "", a.semilla)
     for n, f in enumerate(fotos, 1):
         url = f.get("url") or f.get("src")
         if not url:
@@ -467,13 +559,9 @@ def orden_fotos(a) -> int:
         bajadas.append(ruta)
         etiquetas.append(f"c{n:02d} {info.get('ancho')}x{info.get('alto')} {' '.join(marca)}")
         creditos.append({"archivo": f"assets/candidatas/{ruta.name}", "credito": f.get("credito", ""), "url": url})
-    escribir_json(destino / "creditos.json", creditos)
-    h = hoja(bajadas, dir_estudio(carpeta) / "fotos_candidatas.jpg", 300, 4, etiquetas)
-    print(f"[FOTOS] {len(bajadas)} candidatas en {destino}")
-    if h:
-        print(f"[FOTOS] MIRA esta hoja (1 imagen) y elige: {h}")
-        print("        Copia las elegidas a assets/ con un nombre claro y ponlas en ficha.fotos con lo que se ve de verdad.")
-    return 0 if bajadas else 1
+        lista.append(f"- **{ruta.name}** · {info.get('ancho')}x{info.get('alto')} · de internet ({f.get('credito', '')[:80]})"
+                     + (f" · {' '.join(marca)}" if marca else "") + "\n  Que se ve: (sin descripcion: foto de internet)")
+    return bajadas, etiquetas, creditos, lista
 
 
 # ---------------------------------------------------------------- 3. validar
@@ -485,7 +573,7 @@ DISENO = AG / "herramientas" / "diseno"  # 28/11 cerebro de diseno: entrevista, 
 def validar_ficha(carpeta: Path, ficha: dict) -> tuple[list[str], list[str], dict]:
     fallos, avisos, extra = [], [], {}
     if not (carpeta / "diseno" / "brief.json").exists():  # 28/11: sin brief no hay front
-        fallos.append(f"falta el brief: & $env:NOVA_PYTHON \"{DISENO / 'entrevista.py'}\" preguntas \"{carpeta}\" \"<pedido>\" "
+        fallos.append(f"falta el brief: {PY} \"{DISENO / 'entrevista.py'}\" preguntas \"{carpeta}\" \"<pedido>\" "
                       "(o 'auto' si el usuario dice 'tu decides') y despues adn.py: rellena paleta y fuentes de la ficha sin repetir webs")
     crit = ficha.get("criterio") or {}
     compra = str(crit.get("que_compra", "")).strip().lower()
@@ -824,7 +912,7 @@ def orden_picar(a) -> int:
     if len(clases_ok) < 5:
         print("[PICAR] Casi no hay clases en estudio/estilos/*.css: escribe primero el sistema (10_base.css, 20_...).")
         return 2
-    qwen = [s for s in spec["secciones"] if s.get("autor", "qwen") == "qwen"]
+    qwen = [s for s in spec["secciones"] if s.get("autor", "nova") == "qwen"]
     solo = {x.strip() for x in a.solo.split(",") if x.strip()}
     if solo:
         qwen = [s for s in qwen if s["id"] in solo]
@@ -896,7 +984,7 @@ def orden_montar(a) -> int:
     validada = leer_json(est / "ficha_validada.json", {}) or {}
     cuerpo, faltan, largos, usa_kit = [], [], [], False
     for sec in spec.get("secciones", []):
-        sid, autor = sec["id"], sec.get("autor", "qwen")
+        sid, autor = sec["id"], sec.get("autor", "nova")
         if autor == "efecto":
             if sec.get("efecto") not in efectos.BLOQUES:
                 faltan.append(f"#{sid}: efecto '{sec.get('efecto')}' no existe ({', '.join(efectos.BLOQUES)})")
@@ -966,8 +1054,8 @@ def orden_montar(a) -> int:
 </html>
 """
     (carpeta / "index.html").write_text(pagina, encoding="utf-8")
-    q = sum(lineas(est / "secciones" / f"{s['id']}.html") for s in spec.get("secciones", []) if s.get("autor", "qwen") == "qwen")
-    n = sum(lineas(est / "secciones" / f"{s['id']}.html") for s in spec.get("secciones", []) if s.get("autor") == "nova")
+    q = sum(lineas(est / "secciones" / f"{s['id']}.html") for s in spec.get("secciones", []) if s.get("autor", "nova") == "qwen")
+    n = sum(lineas(est / "secciones" / f"{s['id']}.html") for s in spec.get("secciones", []) if s.get("autor", "nova") == "nova")
     n += sum(lineas(c) for c in estilos if c.name != "00_tokens.css") + lineas(est / "extra.js")
     total = max(q + n, 1)
     print(f"[MONTAR] index.html + estilos.css en {carpeta}. Lineas: Qwen {q} ({q * 100 // total} %) · Nova {n} ({n * 100 // total} %)")
@@ -1378,7 +1466,7 @@ def orden_herramientas(_a) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Estudio web de Nova (directora de arte + Qwen + revisor)")
+    ap = argparse.ArgumentParser(description="Estudio web de Nova (directora de arte Hydrogen + revisor)")
     sub = ap.add_subparsers(dest="orden", required=True)
     p = sub.add_parser("ficha")
     p.add_argument("carpeta")
@@ -1386,10 +1474,12 @@ def main() -> int:
     p.add_argument("--forzar", action="store_true")
     p = sub.add_parser("fotos")
     p.add_argument("carpeta")
-    p.add_argument("--buscar", default="", help='tema en ingles; varias busquedas con |: "sourdough loaf|bakery oven"')
+    p.add_argument("--buscar", default="", help='palabras en ESPANOL (las del banco); varias con |: "pan de masa madre|horno"')
     p.add_argument("--categoria", default="")
     p.add_argument("--n", type=int, default=12)
     p.add_argument("--semilla", type=int, default=0)
+    p.add_argument("--tema", default="", help="tema del banco (cafeteria, gimnasio, pasteleria...): prioriza esas fotos")
+    p.add_argument("--internet", action="store_true", help="si faltan, buscar tambien en internet (solo si el usuario lo pide)")
     sub.add_parser("validar").add_argument("carpeta")
     p = sub.add_parser("picar")
     p.add_argument("carpeta")

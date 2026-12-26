@@ -1,0 +1,19 @@
+{
+ "detectar": "chocolater|bombon|bomb[oó]n|cacao|pralin|trufas? de chocolate|chocolate artesan|tableta",
+ "fotos": "chocolate|cocoa|praline|truffle|bonbon|chocolate bar|cacao",
+ "no_fotos": "hot chocolate mug|brownie mix|candy wrapper",
+ "buscar": [
+  "artisan chocolate bar",
+  "chocolate pralines",
+  "chocolatier",
+  "cacao beans",
+  "chocolate truffles box"
+ ],
+ "paletas": [
+  "negro-cafe-crema",
+  "espresso-crema",
+  "tostador-cobre",
+  "galeria-noche"
+ ],
+ "_premium": "Si piden web PREMIUM de producto (colección de sabores, regalo, Navidad): herramientas\\diseno\\kit_premium_3d\\plantilla_escaparate_capas (LEEME). Fotos: GUIA_FLOW.md seccion 7."
+}

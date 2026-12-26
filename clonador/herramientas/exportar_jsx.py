@@ -21,6 +21,8 @@ import shutil
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "motor"))
+from rutas_clon import WORKSPACE  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent  # clones_web/
 sys.dont_write_bytecode = True
@@ -379,7 +381,7 @@ def main():
         Path(args[0])
         if args
         else Path(
-            (RAIZ / "workspace" / "ultimo_analisis.txt")
+            (WORKSPACE / "ultimo_analisis.txt")
             .read_text(encoding="utf-8")
             .strip()
         )

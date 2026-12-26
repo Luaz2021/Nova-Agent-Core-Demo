@@ -1,7 +1,9 @@
 r"""
-NOVA · PUERTA UNICA DE WEBS (28/11/2026, Claude). Para el usuario que dice "quiero una web bonita".
-Junta TODO el cerebro de diseno y sale una web 100 % HECHA y profesional (modo muestra: fotos de muestra profesionales
-del banco o generadas con IA y textos de ejemplo verosimiles), lista para que el cliente cambie sus fotos y datos:
+NOVA · PUERTA UNICA DE WEBS (28/11/2026.
+06/12/2026: TODO encargo de web (escritorio o movil, normal o premium) va al ESTUDIO DE DISENO (estudio_diseno.py, skill nova-diseno-estudio) con un
+nivel normal|chill|top|premium escrito en idea.md; `nueva` ya NO monta moldes de la biblioteca por defecto: imprime el comando del estudio y sale con 4.
+El montaje antiguo (moldes de la biblioteca o capitulos) solo existe con la bandera explicita `--molde biblioteca|capitulos` y avisa de que no es el camino.
+Lo que sigue describe ese montaje antiguo (modo muestra: fotos del banco o generadas con IA y textos de ejemplo verosimiles):
   1. brief      (entrevista.py: preguntas con opciones, o --auto si el usuario dice "tu decides")
   2. ADN        (adn.py: paleta 60-30-10, 2 fuentes, estilo, foto, efecto firma; sin repetir webs anteriores)
   3. datos      (datos.json del cliente o MUESTRA escrita por Qwen en local; nunca resenas inventadas)
@@ -9,10 +11,14 @@ del banco o generadas con IA y textos de ejemplo verosimiles), lista para que el
   5. montar     (almacen/biblioteca_web/montar.py con la direccion del ADN)
   6. juez       (detector_ia.py: 0 FALLAS o no se entrega) + memoria unica + CAMBIAR_ANTES_DE_PUBLICAR.md
 Uso:
-  & $env:NOVA_PYTHON "<NOVA_HOME>\antigravity\herramientas\diseno\web.py" nueva <carpeta> "<pedido>" [--auto] [--nombre ".."]
-        [--fotos-n 6] [--video] [--sin-ia] [--sin-detector]
+  <PYTHON> "<NOVA_HOME>/antigravity/herramientas/diseno/web.py" nueva <carpeta> "<pedido>" [--auto] [--nombre ".."]
+        [--fotos-n 6] [--video] [--sin-ia] [--sin-detector] [--molde biblioteca|capitulos]     (sin --molde: va al estudio, rc 4)
+  Molde (solo con la bandera): reloj / joya / coche de lujo (o --molde capitulos) -> plantilla "capitulos a sangre" (estilos/capitulos.py;
+  el despiece con fotogramas sigue siendo a mano). --molde biblioteca -> biblioteca (montar.py).
 Salida 0 = web lista y sin fallas · 1 = montada pero el detector ve fallas (leer diseno/detector_ia.md) · 3 = faltan las
-respuestas de la entrevista (hazle las preguntas al usuario) · 2 = mal llamado.
+respuestas de la entrevista (hazle las preguntas al usuario) · 2 = mal llamado · 4 = va al ESTUDIO DE DISENO (imprime el comando exacto;
+siempre, salvo con --molde). Para el montaje antiguo, solo si el usuario lo pide expresamente: --molde biblioteca.
+  web.py diseno <carpeta> "<pedido>"  -> estudio de diseno por pasos (estudio_diseno.py; skill nova-diseno-estudio).
 """
 
 from __future__ import annotations
@@ -26,6 +32,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
+sys.path.insert(1, str(AQUI / "estilos"))  # capitulos.py (molde premium de lujo)
 from comun import AG, BIBLIOTECA, apuntar, carpeta_diseno, escribir_json, leer_json, modelos, normal  # noqa: E402
 
 PROHIBIDAS = ["bienvenid", "siguiente nivel", "experiencia unica", "experiencia única", "calidad y confianza", "sin friccion",
@@ -100,7 +107,7 @@ CAMBIAR = ["Telefono, email, Instagram y direccion (son de ejemplo)", "Horario (
            "Resenas: no se ponen hasta que haya resenas REALES (Google, clientes)"]
 
 
-def datos_muestra(carpeta: Path, brief: dict) -> tuple[dict, list[str]]:
+def datos_muestra(carpeta: Path, brief: dict, con_qwen: bool = True) -> tuple[dict, list[str]]:
     """datos.json de la biblioteca rellenado como DEMO. Devuelve (datos, lista de lo que el cliente debe cambiar)."""
     plantilla = leer_json(BIBLIOTECA / "plantilla_datos.json", {}) or {}
     datos = json.loads(json.dumps(plantilla))
@@ -113,7 +120,7 @@ def datos_muestra(carpeta: Path, brief: dict) -> tuple[dict, list[str]]:
     datos["negocio"].update({"nombre": nombre, "tipo": brief.get("pedido", ""), "ciudad": ciudad, "direccion": f"Calle Mayor 1{', ' + ciudad if ciudad else ''}",
                              "telefono": tel, "email": f"hola@{slug}.es", "instagram": f"@{slug}", "notas": ""})
     datos["reservas"] = {"tipo": "telefono", "valor": tel}
-    gen = contenido_qwen(brief, ciudad)
+    gen = contenido_qwen(brief, ciudad) if con_qwen else {}
     for clave in ("destacados", "carta", "faq", "horario"):
         if isinstance(gen.get(clave), list) and gen[clave]:
             datos[clave] = gen[clave]
@@ -129,12 +136,112 @@ def datos_muestra(carpeta: Path, brief: dict) -> tuple[dict, list[str]]:
     return datos, list(CAMBIAR)
 
 
+# ------------------------------------------------------------------------------------------------ cierre comun (detector, memoria, lista, mensajes)
+def _detector(a, carpeta: Path, d: Path) -> dict:
+    """Pasa detector_ia (perfil web) sobre el index.html y escribe diseno/detector_ia.md."""
+    resultado = {"fallas": [], "avisos": []}
+    if not a.sin_detector:
+        import detector_ia as DET
+        resultado = DET.revisar(str(carpeta / "index.html"), "web")
+        (d / "detector_ia.md").write_text(DET.informe_md(resultado), encoding="utf-8")
+        for x in resultado["fallas"]:
+            print(f"[FALLA] {x['nombre']}: {x['donde']} -> {x['arreglo']}")
+        for x in resultado["avisos"]:
+            print(f"[AVISO] {x['nombre']}: {x['donde']}")
+    return resultado
+
+
+def _cerrar(carpeta: Path, d: Path, t0: float, resultado: dict, cambiar: list[str], fila: dict) -> int:
+    """Memoria unica, CAMBIAR_ANTES_DE_PUBLICAR.md y mensajes finales. Devuelve el codigo de salida."""
+    apuntar(fila)
+    if cambiar:
+        (carpeta / "CAMBIAR_ANTES_DE_PUBLICAR.md").write_text(
+            "# Cambiar antes de publicar\n\nEsta web es una MUESTRA completa. Antes de publicarla, el cliente tiene que poner lo suyo:\n\n"
+            + "\n".join(f"- [ ] {x}" for x in cambiar) + "\n\nDatos en `datos.json` (y fotos en `assets/`). Luego: web.py nueva <carpeta> otra vez.\n",
+            encoding="utf-8")
+    ok = not resultado["fallas"]
+    print(f"[WEB] {'LISTA' if ok else 'MONTADA CON FALLAS'} en {time.time() - t0:.0f} s: {carpeta / 'index.html'}"
+          + ("" if ok else f" · lee {d / 'detector_ia.md'} y arregla (o ajusta el ADN y repite)"))
+    print("[WEB] Ensenale al usuario la web y la lista CAMBIAR_ANTES_DE_PUBLICAR.md. Revision con capturas: "
+          f"<PYTHON> \"{AG / 'herramientas' / 'revision_visual' / 'revisar.py'}\" \"{carpeta}\"")
+    return 0 if ok else 1
+
+
+# ------------------------------------------------------------------------------------------------ molde capitulos (lujo)
+SLOTS_FOTO = ["montado", "claro", "macro_1", "macro_2", "macro_3", "uso"]
+
+
+def _ruta(x) -> str | None:
+    """Ruta de una foto/video que puede venir como str o como dict {src: ..}."""
+    if isinstance(x, dict):
+        x = x.get("src")
+    return str(x) if x else None
+
+
+def montar_capitulos(a, carpeta: Path, d: Path, t0: float, brief: dict, adn: dict, datos: dict, ruta_datos: Path, tipo: str) -> int:
+    """Rama 'capitulos': monta la plantilla premium (estilos/capitulos.py) con los textos del cliente o la muestra del tipo.
+    NO pasa por concepto / composicion / juez de estructura: el arco de capitulos es fijo a proposito."""
+    import capitulos as CAP
+
+    escribir_json(ruta_datos, datos)  # guarda las fotos elegidas (como en la rama biblioteca)
+    cambiar: list[str] = []  # (la lista de la biblioteca habla de carta y horario: aqui no aplica)
+    marca = ((brief.get("negocio") or {}).get("nombre") or a.nombre or "").strip()
+    muestra = bool(datos.get("_muestra"))
+    c = datos.get("capitulos") if not muestra and isinstance(datos.get("capitulos"), dict) else None
+    if c:
+        c = dict(c)
+        c["marca"] = c.get("marca") or marca or CAP.MUESTRAS[tipo]["marca"]
+        print("[WEB] Textos de los capitulos: los del cliente (datos.json > capitulos)")
+    else:
+        c = json.loads(json.dumps(CAP.MUESTRAS[tipo]))
+        if marca:
+            c["marca"] = marca
+        cambiar += ["Textos de los capítulos (de ejemplo): marca, producto, ficha de piezas, manifiesto y cierre",
+                                   "Fotos de producto: montado (frente sobre negro), claro (sobre gris), 3 macros y en uso (son de muestra)"]
+    fotos = [_ruta(f) for f in (datos.get("fotos") or [])]
+    medios = {s: (fotos[i] if i < len(fotos) else None) for i, s in enumerate(SLOTS_FOTO)}
+    medios["video"] = _ruta(datos.get("video"))
+    fotogramas = CAP.contar_fotogramas(carpeta)
+    if fotogramas == 0:
+        cambiar.append("despiece: vídeo de Veo + ffmpeg en fotogramas/ (ver LEEME de la plantilla: kit_premium_3d/plantilla_capitulos_a_sangre)")
+    avisos = CAP.montar(carpeta, c, medios, fotogramas, muestra)
+    print(f"[WEB] Montada con molde capitulos (tipo {tipo}) · marca {c['marca']} · {fotogramas} fotogramas · "
+          f"{'muestra' if muestra else 'datos del cliente'}")
+    for x in avisos:
+        print(f"[WEB] aviso: {x}")
+    resultado = _detector(a, carpeta, d)
+    return _cerrar(carpeta, d, t0, resultado, cambiar,
+                   {"proyecto": carpeta.name, "puerta": "web.py", "molde": "capitulos", "categoria": f"lujo_{tipo}",
+                    "sensacion": adn["sensacion"], "bg": adn["paleta"]["bg"], "accent": adn["paleta"]["accent"],
+                    "display": adn["tipografia"]["display"], "texto": adn["tipografia"]["texto"],
+                    "esqueleto": "-", "paleta": adn["paleta"].get("id")})  # sin portada/orden: no hay composicion (arco fijo)
+
+
 # ------------------------------------------------------------------------------------------------ flujo
+PIDE_ESTUDIO = re.compile(r"\b(premium|con efectos|muy vistosa|vistosa|tipo awwwards|awwwards|demo|practica|de prueba|"
+                          r"que impacte|webgl|3d|cinematografica)\b")
+
+
+def pide_estudio(pedido: str) -> bool:
+    """05/12: pedidos que van al estudio de diseno y no a la biblioteca basica."""
+    return bool(PIDE_ESTUDIO.search(normal(pedido or "")))
+
+
 def nueva(a) -> int:
     import adn as ADN
     import entrevista as ENT
 
     carpeta = Path(a.carpeta).resolve()
+    texto_pedido = a.pedido or (leer_json(carpeta / "diseno" / "brief.json", {}) or {}).get("pedido", "")
+    if not a.molde:
+        # 06/12 (Claude): puerta unica. Toda web va al estudio de diseno, con nivel; los moldes ya no son el camino por defecto.
+        motivo = "premium, con efectos, demo o practica" if pide_estudio(texto_pedido) else "cualquier web"
+        print(f"[WEB] Este encargo ({motivo}) NO se monta con moldes de la biblioteca: toda web, de escritorio o de móvil, va al ESTUDIO DE DISENO "
+              "(skill nova-diseno-estudio) con un nivel normal|chill|top|premium (se escribe en idea.md; lee METODO_DISENADOR.md):")
+        print(f'  <PYTHON> "{AQUI / "web.py"}" diseno "{carpeta}" "{texto_pedido}"')
+        print("[WEB] (Montaje antiguo solo si el usuario lo pide expresamente: repite con --molde biblioteca o --molde capitulos.)")
+        return 4
+    print(f"[WEB] AVISO: montaje antiguo con --molde {a.molde}. Ya no es el camino: toda web va al estudio de diseno (web.py diseno). Sigo porque se pidio expresamente.")
     carpeta.mkdir(parents=True, exist_ok=True)
     d = carpeta_diseno(carpeta)
     t0 = time.time()
@@ -154,6 +261,12 @@ def nueva(a) -> int:
     adn, _ = ADN.crear(carpeta)
     print(f"[WEB] ADN: {adn['sensacion_nombre']} · {adn['paleta']['bg']}/{adn['paleta']['accent']} · {adn['tipografia']['display']} + "
           f"{adn['tipografia']['texto']} · estilo {adn['estilo_biblioteca'] or 'auto'} · firma {adn['efecto_firma']['id']}")
+    # molde: capitulos (lujo: reloj, joya, coche de lujo) o biblioteca (todo lo demas, flujo de siempre)
+    import capitulos as CAP
+    tipo = "" if a.molde == "biblioteca" else CAP.es_lujo(brief.get("pedido") or a.pedido)
+    if a.molde == "capitulos" and not tipo:
+        tipo = "reloj"
+        print("[WEB] aviso: --molde capitulos pero el pedido no dice reloj, joya ni coche de lujo: uso la muestra 'reloj'")
     # 3. datos
     ruta_datos = carpeta / "datos.json"
     cambiar: list[str] = []
@@ -166,7 +279,7 @@ def nueva(a) -> int:
         else:
             print("[WEB] datos.json del cliente encontrado: se usan SUS datos")
     else:
-        datos, cambiar = datos_muestra(carpeta, brief)
+        datos, cambiar = datos_muestra(carpeta, brief, con_qwen=not tipo)  # capitulos: no hace falta Qwen (carta, faq...)
         escribir_json(ruta_datos, datos)
         print(f"[WEB] Modo MUESTRA: datos de ejemplo en {ruta_datos} (lista de cambios en CAMBIAR_ANTES_DE_PUBLICAR.md)")
     # 4. medios
@@ -174,6 +287,10 @@ def nueva(a) -> int:
         if (carpeta / "assets").exists() and brief.get("fotos") == "propias" else []
     if propias:
         datos["fotos"] = [{"src": f"assets/{p.name}", "alt": p.stem.replace("_", " ")} for p in propias]
+    elif tipo and not datos.get("fotos"):
+        # 03/12: el kit da planos genericos de negocio y el banco casa por palabras sueltas (salian helados en una
+        # relojeria). Lujo necesita packshots del cliente: sin fotos propias la muestra sale sin imagenes y CAMBIAR las pide.
+        print("[WEB] Molde capitulos: sin fotos propias no se usan fotos del banco ni del kit (hacen falta packshots del producto)")
     elif not datos.get("fotos"):
         import os
 
@@ -186,6 +303,8 @@ def nueva(a) -> int:
             print(f"[WEB] Fotos: {len(r['fotos'])} ({r['nuevas']} generadas con IA y guardadas en el banco, {r['reusadas']} reutilizadas)")
         if r.get("video"):
             datos["video"] = r["video"]
+    if tipo:  # molde capitulos (lujo): no necesita la biblioteca
+        return montar_capitulos(a, carpeta, d, t0, brief, adn, datos, ruta_datos, tipo)
     sys.path.insert(0, str(BIBLIOTECA))
     import identidad
     import montar
@@ -226,15 +345,7 @@ def nueva(a) -> int:
     for x in (avisos_txt + avisos_m)[:12]:
         print(f"[WEB] aviso: {x}")
     # 6. juez
-    resultado = {"fallas": [], "avisos": []}
-    if not a.sin_detector:
-        import detector_ia as DET
-        resultado = DET.revisar(str(carpeta / "index.html"), "web")
-        (d / "detector_ia.md").write_text(DET.informe_md(resultado), encoding="utf-8")
-        for x in resultado["fallas"]:
-            print(f"[FALLA] {x['nombre']}: {x['donde']} -> {x['arreglo']}")
-        for x in resultado["avisos"]:
-            print(f"[AVISO] {x['nombre']}: {x['donde']}")
+    resultado = _detector(a, carpeta, d)
     # juez de ORIGINALIDAD de estructura (28/11): ni copia de una web reciente ni el orden de plantilla de siempre
     plantilla = ["hero", "destacados", "carta", "reservar", "horario", "visitanos", "faq"]
     if comp["parecido_max"] > 0.5:
@@ -244,21 +355,11 @@ def nueva(a) -> int:
     if COMP.parecido(comp["orden"], plantilla) > 0.5:
         resultado["avisos"].append({"nombre": "Orden de plantilla", "donde": " > ".join(comp["orden"]), "arreglo": "otro arco"})
         print("[AVISO] El orden se parece al de plantilla de siempre")
-    apuntar({"proyecto": carpeta.name, "puerta": "web.py", "categoria": cat, "sensacion": adn["sensacion"], "bg": adn["paleta"]["bg"],
-             "accent": adn["paleta"]["accent"], "display": adn["tipografia"]["display"], "texto": adn["tipografia"]["texto"],
-             "esqueleto": adn.get("estilo_biblioteca", ""), "paleta": adn["paleta"].get("id"),
-             "portada": comp["portada"], "orden": comp["orden"]})
-    if cambiar:
-        (carpeta / "CAMBIAR_ANTES_DE_PUBLICAR.md").write_text(
-            "# Cambiar antes de publicar\n\nEsta web es una MUESTRA completa. Antes de publicarla, el cliente tiene que poner lo suyo:\n\n"
-            + "\n".join(f"- [ ] {x}" for x in cambiar) + "\n\nDatos en `datos.json` (y fotos en `assets/`). Luego: web.py nueva <carpeta> otra vez.\n",
-            encoding="utf-8")
-    ok = not resultado["fallas"]
-    print(f"[WEB] {'LISTA' if ok else 'MONTADA CON FALLAS'} en {time.time() - t0:.0f} s: {carpeta / 'index.html'}"
-          + ("" if ok else f" · lee {d / 'detector_ia.md'} y arregla (o ajusta el ADN y repite)"))
-    print("[WEB] Ensenale al usuario la web y la lista CAMBIAR_ANTES_DE_PUBLICAR.md. Revision con capturas: "
-          f"& $env:NOVA_PYTHON \"{AG / 'herramientas' / 'revision_visual' / 'revisar.py'}\" \"{carpeta}\"")
-    return 0 if ok else 1
+    return _cerrar(carpeta, d, t0, resultado, cambiar,
+                   {"proyecto": carpeta.name, "puerta": "web.py", "categoria": cat, "sensacion": adn["sensacion"], "bg": adn["paleta"]["bg"],
+                    "accent": adn["paleta"]["accent"], "display": adn["tipografia"]["display"], "texto": adn["tipografia"]["texto"],
+                    "esqueleto": adn.get("estilo_biblioteca", ""), "paleta": adn["paleta"].get("id"),
+                    "portada": comp["portada"], "orden": comp["orden"]})
 
 
 def main() -> int:
@@ -273,8 +374,16 @@ def main() -> int:
     p.add_argument("--video", action="store_true", help="video de portada (Pexels o movimiento lento local desde la foto)")
     p.add_argument("--sin-ia", action="store_true", help="no generar fotos (solo banco/biblioteca)")
     p.add_argument("--sin-detector", action="store_true")
+    p.add_argument("--molde", choices=["biblioteca", "capitulos"], default=None,
+                   help="montaje ANTIGUO con moldes (solo si el usuario lo pide): sin esta bandera `nueva` manda al estudio de diseno")
     p.add_argument("--nuevo-concepto", action="store_true", help="volver a escribir la idea y los titulos aunque ya existan")
+    pd = sub.add_parser("diseno", help="estudio de diseno por pasos (equivale a estudio_diseno.py iniciar)")
+    pd.add_argument("carpeta")
+    pd.add_argument("pedido")
     a = ap.parse_args()
+    if a.orden == "diseno":
+        import estudio_diseno as ED
+        return ED.main(["iniciar", a.carpeta, a.pedido])
     if a.orden == "nueva" and not a.pedido and not (Path(a.carpeta) / "diseno" / "brief.json").exists():
         print("[WEB] Falta el pedido: web.py nueva <carpeta> \"quiero una web para mi heladeria en Valencia\"")
         return 2

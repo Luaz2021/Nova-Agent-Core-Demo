@@ -1,0 +1,11 @@
+{
+  "id": "vista_previa_cursor",
+  "nombre_es": "Vista previa que sigue al cursor",
+  "nombre_en": "hover image reveal",
+  "categoria": "interaccion",
+  "que_es": "Al pasar el cursor sobre un elemento de una lista aparece su imagen flotando junto al puntero, con un recorte circular y un retardo suave.",
+  "como_se_reconoce": "Una imagen pequena con borde circular que aparece al entrar en la fila y va detras del cursor con un retardo; al salir se oculta.",
+  "como_se_hace": "pointerenter: mostrar el contenedor fijo; pointermove: lerp de posicion (x += (px-x)·0.2) en requestAnimationFrame; clip-path circular al mostrarse; pointerleave: ocultar. En tactil: no aplicar, abrir detalle al tocar.",
+  "ejemplo": "Carta de postres en el video Capa Zero / Bruma (hover reveal).",
+  "recetario": null
+}

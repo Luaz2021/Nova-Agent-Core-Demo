@@ -5,7 +5,7 @@ except Exception:
     pass
 # -*- coding: utf-8 -*-
 """
-PASO 3 · VERIFICAR (y que Qwen repare)
+PASO 3 · VERIFICAR (nota de cada sección; lo de debajo del 90 % lo arregla Hydrogen)
 
   python verificar.py                (usa el último análisis)
   python verificar.py --solo=10      (solo las 10 primeras secciones)
@@ -15,9 +15,11 @@ Por cada sección del clon (construccion/index.html), 4 controles:
   1. parecido visual con la original (PC 60 % + móvil 40 %)
   2. lista de comprobación automática, sacada de las medidas de la original (textos, tamaños, pesos, colores, columnas, fondo...)
   3. estructura (carrusel, texto encima de imagen)
-  4. Qwen con ojos describe lo que ve distinto (solo si falla)
-Aprobada si parecido >= 90 % y lista >= 90 %. Si no: Qwen Coder la repara (máx. 3 intentos, se queda la mejor versión).
-Lo que siga en rojo va a pendientes_nova.md: lo arregla Claude con código y lo apunta en correcciones.md (antes -> después).
+  4. (heredado, apagado) InternVL describe lo que ve distinto: solo con --intentos=N
+Aprobada si parecido >= 90 % y lista >= 90 %. Por defecto NO repara (--intentos=0). --intentos=N enciende la reparación
+heredada de Qwen Coder (máx. N intentos, se queda la mejor versión).
+Lo que siga en rojo va a pendientes_nova.md: Hydrogen (Nova) pica el código y mira las capturas con ojos_hydrogen.py
+(python ojos_hydrogen.py captura.png --pregunta "..."), lo apunta en correcciones.md (antes -> después) y Claude revisa.
 Al final: index_final.html con medios de libre uso.
 """
 import base64
@@ -36,6 +38,7 @@ sys.path.insert(0, str(BASE))
 import comparar as cmp  # noqa: E402
 from construir import (CAR_POR_TOKEN, NUM_PREDICT, OLLAMA, MODELO, copiar_imgs, escribir_forense, log, preguntar,  # noqa: E402
                        revision_html, vestir_final)
+from rutas_clon import WORKSPACE  # noqa: E402
 
 def _modelo_nova(clave, defecto):
     try:
@@ -188,9 +191,9 @@ def plano_de(carpeta, n):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opc = {k: int(v) for k, v in re.findall(r"--(umbral|lista|solo|intentos)=(\d+)", " ".join(sys.argv))}
-    max_intentos = opc.get("intentos", 0)  # 29/11 (el usuario): sin reparaciones de Qwen por defecto (las hace Claude); --intentos=N para encenderlas
+    max_intentos = opc.get("intentos", 0)  # 29/11 (el usuario): sin reparaciones de Qwen por defecto (las hace Hydrogen; Claude revisa); --intentos=N para encenderlas
     umbral, umbral_lista, solo = opc.get("umbral", 90), opc.get("lista", 90), opc.get("solo", 0)
-    carpeta = Path(args[0]) if args else Path(((BASE.parent / "workspace") / "ultimo_analisis.txt").read_text(encoding="utf-8").strip())
+    carpeta = Path(args[0]) if args else Path((WORKSPACE / "ultimo_analisis.txt").read_text(encoding="utf-8").strip())
     datos = json.loads((carpeta / "datos.json").read_text(encoding="utf-8"))
     ref_dir = Path(datos["carpeta_referencia"])
     spec = json.loads((ref_dir / "spec.json").read_text(encoding="utf-8"))
@@ -290,7 +293,7 @@ def main():
                 copiar_imgs(n, ref_dir, med, img_dir)
                 ruta.write_text(html, encoding="utf-8")
         rr = mejor[1]
-        est = ("escena (vídeo)" if s.get("escena") else "aprobada" if aprobada(rr) else f"para Claude{' · ' + motivo if motivo else ''}")
+        est = ("escena (vídeo)" if s.get("escena") else "aprobada" if aprobada(rr) else f"para Hydrogen{' · ' + motivo if motivo else ''}")
         estado[n] = {"nota": rr["similitud"], "pc": rr["escritorio"], "movil": rr["movil"], "lista": rr["lista"],
                      "diferencias": rr["diferencias"], "intentos": intento, "umbral": umbral, "estado": f"{est} · lista {rr['lista']}%"
                      if not est.startswith("escena") else est}
@@ -302,10 +305,12 @@ def main():
     pend = [n for n, e in normales.items() if not e["estado"].startswith("aprobada")]
     media = round(sum(e["nota"] for e in normales.values()) / max(len(normales), 1))
     media_l = round(sum(e["lista"] for e in normales.values()) / max(len(normales), 1))
-    L = [f"# Pendientes para Claude — {datos['url']}", "",
+    L = [f"# Pendientes para Hydrogen (Nova) — {datos['url']}", "",
          f"Parecido medio {media}% · lista media {media_l}% · aprobadas {len(normales) - len(pend)}/{len(normales)} "
          f"(parecido >= {umbral}% y lista >= {umbral_lista}%)", "",
-         "Nova: arregla el CÓDIGO de cada sección en construccion/index.html y apunta en correcciones.md el antes -> después.", ""]
+         "Hydrogen: mira cada pareja de capturas (original vs clon) con ojos_hydrogen.py, arregla el CÓDIGO de la sección en "
+         "construccion/index.html y apunta en correcciones.md el antes -> después. Claude lo revisa.",
+         f"Ojos: <PYTHON> \"{Path(__file__).resolve().parent / 'ojos_hydrogen.py'}\" <orig.png> <gen.png> --pregunta \"¿qué cambia en el clon frente a la original?\"", ""]
     for n in pend:
         e = estado[n]
         L.append(f"## Sección {n}: parecido {e['nota']}% (PC {e['pc']}%, móvil {e['movil']}%) · lista {e['lista']}% · {e['estado']}")
@@ -313,7 +318,7 @@ def main():
         L += [f"- imágenes: construccion/img/orig_{n}_pc.png vs gen_{n}_pc.png (y _movil)", ""]
     (out / "pendientes_nova.md").write_text("\n".join(L), encoding="utf-8")
     if not (out / "correcciones.md").exists():
-        (out / "correcciones.md").write_text(f"# Correcciones de Nova — {datos['url']}\n\nSolo código: por sección, lo que dejó Qwen (antes), "
+        (out / "correcciones.md").write_text(f"# Correcciones de Nova — {datos['url']}\n\nSolo código: por sección, lo que dejó el motor (antes), "
                                              "el código corregido (después) y las diferencias medidas.\n", encoding="utf-8")
     est_forense = {n: {**e, "estado": "aprobada" if e["estado"].startswith("aprobada") else e["estado"]} for n, e in estado.items()}
     escribir_forense(out, carpeta, datos, historial, est_forense, umbral)

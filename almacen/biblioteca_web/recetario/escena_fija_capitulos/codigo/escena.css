@@ -1,0 +1,17 @@
+/* Escena fija con capítulos: ESTRUCTURA. Sacado de una web de prueba propia
+   Cada capítulo (.cap) lleva sus colores en variables: style="--bg:#D8432B; --fg:#F6F0E4". */
+.escena { position: relative; height: 480svh; background: var(--bg0, #F6F0E4); }   /* PARAM: duración total (≈120svh por capítulo) */
+.escena__fijo { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.cap { position: absolute; inset: 0; opacity: 0; visibility: hidden; }              /* todos apilados; solo se ve el activo */
+.cap.on { visibility: visible; }
+.progreso { position: absolute; z-index: 5; list-style: none; }
+.progreso__relleno { transform-origin: left; transform: scaleX(0); }
+
+/* móvil: el pin se mantiene; la composición del capítulo la define el tema (imagen arriba, texto abajo) */
+@media (max-width: 760px) { .escena { height: 400svh; } }
+
+/* reduced motion / ?rm=1 (clase en <html>): 4 bloques apilados normales, cada uno con su color */
+html.rm .escena { height: auto; background: none; }
+html.rm .escena__fijo { position: static; height: auto; overflow: visible; }
+html.rm .cap { position: relative; inset: auto; opacity: 1; visibility: visible; min-height: 100svh; background: var(--bg); color: var(--fg); }
+html.rm .progreso { display: none; }

@@ -4,7 +4,7 @@ Solo en proyectos de CLIENTE (en pruebas, webs de amigos y propias el despliegue
 Objetivo: que el presupuesto al cliente cubra TODO lo que el proyecto cuesta, incluidas las herramientas de IA, y
 saber en cada momento cuánto se ha gastado frente a lo presupuestado.
 
-**Presupuesto aprobado:** {{importe}} € · Documento: `documentos_generados\{{proyecto}}\presupuesto...pdf`
+**Presupuesto aprobado:** {{importe}} € · Documento: `documentos_generados/{{proyecto}}\presupuesto...pdf`
 (lo genera Nova con `redactar.py`, tipo `presupuesto`) · Fecha de aprobación: {{AAAA-MM-DD}}
 
 ## 1. Costes del servicio (lo que el proyecto necesita para funcionar)
@@ -22,7 +22,7 @@ que traspasarlas. Si las paga el usuario, se refacturan.
 | Copias de seguridad | {{...}} | | | | | |
 
 ## 2. Herramientas del usuario que se usan en el proyecto (se reparten entre proyectos)
-Reparto: % del mes dedicado a este proyecto (o tokens reales de `scripts\nova_cost_logger.py`).
+Reparto: % del mes dedicado a este proyecto (o tokens reales de `scripts/nova_cost_logger.py`).
 
 | Herramienta | € / mes total | % para este proyecto | € para este proyecto | Para qué se usa aquí |
 |---|---|---|---|---|

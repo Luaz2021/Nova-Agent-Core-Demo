@@ -1,0 +1,11 @@
+{
+  "id": "vuelo_al_carrito",
+  "nombre_es": "Vuelo al carrito",
+  "nombre_en": "fly to cart",
+  "categoria": "transiciones",
+  "que_es": "Al añadir un producto, su imagen sale del formulario, describe un arco hacia el icono de la bolsa, gira y se encoge hasta desaparecer; la bolsa responde con un pequeño latido.",
+  "como_se_reconoce": "Una copia de la imagen describe una curva (sube y baja), rota y pierde tamaño durante unos 0,85 s; al llegar, el icono del carrito hace un rebote breve.",
+  "como_se_hace": "Clonar la imagen en position:fixed; img.animate(fotogramas, {duration: 850, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards'}); cada fotograma: translate(dx·s, dy·s - sin(s·π)·140px) rotate(s·220deg) scale(1 - s·0.84); al terminar, quitar la copia y dar rebote a la bolsa. Con reduced-motion: solo el rebote.",
+  "ejemplo": "Video Capa Zero / Bruma (fly to cart). Solo en tiendas con carrito real.",
+  "recetario": null
+}

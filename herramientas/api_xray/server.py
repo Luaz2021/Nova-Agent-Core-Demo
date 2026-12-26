@@ -8,7 +8,8 @@ import urllib.error
 import urllib.parse
 
 from core.diagnostics import analyze_diagnostics
-from core.exporter import build_markdown_report, build_sqlite_bytes
+from core.exporter import build_inserts_sql, build_markdown_report, build_sqlite_bytes
+from core.fuente_local import probe_json
 from core.http_probe import probe_endpoint
 from core.schema_engine import infer_model
 from core.sql_generator import generate_schema_ddl
@@ -47,6 +48,15 @@ def run_scan(
     probe = probe_endpoint(
         url, headers=headers, fetch_all=fetch_all, max_records=max_records
     )
+    return _completar(probe)
+
+
+def run_scan_json(texto: str, nombre: str = "datos") -> dict[str, Any]:
+    """30/11 (N10): el mismo escaneo, pero de un JSON pegado o leido de un archivo."""
+    return _completar(probe_json(texto, nombre))
+
+
+def _completar(probe: dict[str, Any]) -> dict[str, Any]:
     model = infer_model(probe["records"], probe["root_name"])
     diagnostics = analyze_diagnostics(probe, model)
     ddl = {d: generate_schema_ddl(model, d) for d in ("sqlite", "mysql", "postgres")}
@@ -105,6 +115,15 @@ class ApiXRayHandler(BaseHTTPRequestHandler):
                 f"{root}_{dialect}.sql",
             )
             return
+        if sub == "/api/export/inserts":  # 30/11 (N10): esquema + INSERT con todos los datos
+            dialect = (query.get("dialect") or ["sqlite"])[0].lower()
+            self._send_bytes(
+                HTTPStatus.OK,
+                build_inserts_sql(scan["model"], dialect).encode("utf-8"),
+                "text/plain; charset=utf-8",
+                f"{root}_{dialect}_datos.sql",
+            )
+            return
         if sub == "/api/export/sqlite":
             self._send_bytes(
                 HTTPStatus.OK,
@@ -158,7 +177,15 @@ class ApiXRayHandler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(length).decode("utf-8"))
             if not isinstance(body, dict):
-                raise ValueError("La peticion debe ser un objeto JSON con 'url'.")
+                raise ValueError("La peticion debe ser un objeto JSON con 'url' o con 'json'.")
+            if isinstance(body.get("json"), str):  # 30/11 (N10): JSON pegado o archivo, sin red
+                try:
+                    scan = run_scan_json(body["json"], str(body.get("nombre") or "datos"))
+                except json.JSONDecodeError as exc:
+                    raise ValueError(f"El JSON no es valido (linea {exc.lineno}, columna {exc.colno}): {exc.msg}") from exc
+                self.store.set(scan)
+                self._send_json(HTTPStatus.OK, scan)
+                return
             url = str(body.get("url") or "").strip()
             headers = (
                 body.get("headers") if isinstance(body.get("headers"), dict) else {}

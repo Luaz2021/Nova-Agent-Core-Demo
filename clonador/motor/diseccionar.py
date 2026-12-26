@@ -39,6 +39,7 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 from extraer import (CSS_DESPLEGAR, JS_DESPLEGAR, JS_LIMPIAR, JS_SECCIONES, JS_MEDIR, MAX_SECCIONES,  # noqa: E402
                      capturar, fuente_google, preparar_pagina)
+from rutas_clon import WORKSPACE  # noqa: E402
 
 ANCHOS = {"movil": (375, 812), "tablet": (768, 1024), "escritorio": (1280, 800)}
 
@@ -525,7 +526,7 @@ def diseccionar(url, clonar=False):
     print(f"DISECCIONADOR - {url}")
     spec, carpeta_sec = extraer(url, forzar=True)          # secciones, medidas y recortes (escritorio + móvil)
     host = carpeta_sec.name
-    out = (BASE.parent / "workspace") / host
+    out = WORKSPACE / host
     (out / "capturas").mkdir(parents=True, exist_ok=True)
     d = {"url": url, "fecha": time.strftime("%Y-%m-%d %H:%M"), "fuentes_google": spec["fuentes_google"]}
     with sync_playwright() as pw:

@@ -15,9 +15,9 @@ en lugar de 4.000 tokens de un PNG en alta resolución.
 """
 from pathlib import Path
 from PIL import Image
+from rutas_clon import WORKSPACE  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
-WORKSPACE = Path(__file__).resolve().parent.parent / "workspace"  # 22/11: sale de la carpeta del motor (PC y laptop)
 
 
 def optimizar_careo(carpeta=None):

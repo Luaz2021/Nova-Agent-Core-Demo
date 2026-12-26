@@ -588,7 +588,9 @@ def get_antigravity_ws_url():
         except Exception:
             continue
         pages = [t for t in targets if t.get("type") == "page" and not str(t.get("url", "")).startswith("data:")]
-        pages.sort(key=lambda t: t.get("title") != "Antigravity")
+        # 15/12 (Antigravity 2.41.1): si la carga del chat falla queda una pagina SIN url ni titulo que no evalua;
+        # va la ultima para no engancharse a ella si hay otra buena
+        pages.sort(key=lambda t: (not t.get("url"), t.get("title") != "Antigravity"))
         if pages:
             return pages[0]["webSocketDebuggerUrl"]
     return None
@@ -1174,21 +1176,23 @@ def _procesar_adjunto(ruta):
 
 
 def recibir_clave(d):
-    """12/11 (Claude): GUARDIAN DE CLAVES. Una clave de API pegada en el chat va al cofre (vault\\google_cloud.env) y a
-    las variables de Windows; a la nube solo llega su NOMBRE. El valor nunca se escribe en el log."""
+    """06/12 (Claude): GUARDIAN DE CLAVES. Una clave pegada en el chat ya NO se guarda sola: se lanza la ventana
+    de Nova (guardian_claves.py detectada) y el usuario decide. El JSON va por stdin; el valor nunca se escribe en el log."""
     try:
-        import importlib.util
-        spec = importlib.util.spec_from_file_location(
-            "guardian_claves", os.path.join(os.path.dirname(os.path.abspath(__file__)), "guardian_claves.py"))
-        guardian = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(guardian)
+        aqui = os.path.dirname(os.path.abspath(__file__))
         clave = str(d.get("clave") or "")
-        nombre = d.get("nombre") or guardian.nombre_para(clave, d.get("contexto", ""))
-        nombre, ya = guardian.guardar(clave, nombre)
-        log_event(f"Guardian de claves: {nombre} {'ya estaba en el cofre' if ya else 'guardada en el cofre'} "
-                  f"(termina en ...{clave[-3:]}), sin pasar por la nube")
+        nombre = str(d.get("nombre") or "CLAVE")
+        pyw = os.environ.get("NOVA_PYTHONW") or os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+        if not os.path.exists(pyw):
+            pyw = sys.executable
+        p = subprocess.Popen([pyw, os.path.join(aqui, "guardian_claves.py"), "detectada"],
+                             stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             creationflags=0x08000000 if os.name == "nt" else 0)
+        p.stdin.write(json.dumps({"clave": clave, "nombre": nombre, "contexto": d.get("contexto", "")}).encode("utf-8"))
+        p.stdin.close()
+        log_event(f"Guardian de claves: posible clave retenida ({nombre}), preguntando al usuario")
     except Exception as e:
-        log_event(f"Guardian de claves: no se pudo guardar ({e.__class__.__name__})")
+        log_event(f"Guardian de claves: no se pudo abrir la ventana ({e.__class__.__name__})")
 
 
 def recibir_adjunto(payload):
@@ -1219,6 +1223,10 @@ def recibir_adjunto(payload):
         log_event(f"Aduana: error recibiendo adjunto: {e}")
 
 
+class _VentanaMuda(Exception):
+    """15/12: la ventana del chat no contesta a nada (colgada o en blanco): toca reconectar."""
+
+
 def vigilar_aduana():
     """Conexion CDP fija con Antigravity: inyecta aduana.js, le da latido cada 3 s y recibe los adjuntos."""
     avisado = False
@@ -1246,7 +1254,10 @@ def vigilar_aduana():
                 log_event("Aduana de adjuntos activa (Shift al pegar = pasar como siempre)")
                 avisado = True
             latido = 0.0
+            respuesta = time.time()  # 15/12: ultima respuesta de la ventana; sin ninguna en 20 s, se reconecta
             while True:
+                if time.time() - respuesta > 20:
+                    raise _VentanaMuda("la ventana del chat no responde")
                 if time.time() - latido > 3:
                     send("Runtime.evaluate", {"expression": "window.__novaAduanaLatido = Date.now()"})
                     latido = time.time()
@@ -1254,13 +1265,17 @@ def vigilar_aduana():
                     msg = json.loads(ws.recv())
                 except websocket.WebSocketTimeoutException:
                     continue
+                if "id" in msg:
+                    respuesta = time.time()
                 metodo = msg.get("method")
                 if metodo == "Runtime.bindingCalled" and msg.get("params", {}).get("name") == "novaAduana":
                     threading.Thread(target=recibir_adjunto, args=(msg["params"].get("payload", ""),), daemon=True).start()
                 elif metodo == "Runtime.executionContextCreated":
                     send("Runtime.evaluate", {"expression": js})
                     latido = 0.0
-        except Exception:
+        except Exception as e:
+            if isinstance(e, _VentanaMuda):  # 15/12: una ventana colgada ya no deja la aduana enganchada para siempre
+                log_event("Aduana: la ventana del chat no responde; me reconecto")
             time.sleep(3)  # Antigravity cerrado o recargando: se reconecta solo
         finally:
             if ws is not None:

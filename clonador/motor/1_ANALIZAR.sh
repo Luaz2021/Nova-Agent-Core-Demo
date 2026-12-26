@@ -13,4 +13,4 @@ asegurar_ollama
 OJOS=""; ollama show qwen2.5vl:7b >/dev/null 2>&1 || { echo "Qwen con ojos no esta instalado: se analiza sin ojos."; OJOS="--sin-ojos"; }
 echo "Analizando $URL (3-6 minutos)..."
 "$PY" -u analizar.py "$URL" $OJOS || { echo "Esta web no se pudo analizar: mira el aviso de arriba y prueba otra."; exit 1; }
-echo "Terminado (los informes estan en pruebas_Qwen/)."
+echo "Terminado. Los informes estan en $("$PY" rutas_clon.py)"

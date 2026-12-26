@@ -1,4 +1,4 @@
-# NOVA DIRECTOR (v3.3 · Windows, macOS y Linux)
+# NOVA DIRECTOR (Windows, macOS y Linux)
 
 Orquestador casero para **proyectos grandes** (app completa, full stack, varios módulos). Nace de 5 pruebas medidas el
 26/11/2026 con la misma API. Principio: **"el arquitecto no vive en la
@@ -14,17 +14,37 @@ El aviso en el chat usa el puerto de depuración de Antigravity (si no está, so
 El hook detecta "app completa", "full stack", "sistema de gestión", "desde cero", "front y back", `/director`... y manda
 leer `herramientas\carriles\carril_proyecto.md`. Nova escribe `TAREA.md`, avisa en una línea y lanza:
 ```
-<PYTHON> "<NOVA_HOME>/antigravity/herramientas/director/nova_director.py" lanzar "<carpeta>" --idea "<carpeta>\TAREA.md"
+<PYTHON> "<NOVA_HOME>\antigravity\herramientas\director\nova_director.py" lanzar "<carpeta>" --idea "<carpeta>/TAREA.md"
 ```
 Después no hace nada. **Marina avisa** al acabar, al pausar o si se para (clips `voice_cache\marina\aviso_director_*`).
 `resumen` le da a Nova todo para explicártelo. Tras una pausa: `lanzar "<carpeta>" --continuar`.
+
+## Cambios del 22/12/2026 (ensayo real con una app pequeña)
+- **Proporcional:** la tabla de tamaños del catálogo manda. Pequeño = 1-2 fases, sin pausas ni fase de diseño, y la revisión cara
+  (paso 2) solo si el paso 1 encuentra algo crítico o alto.
+- **Progreso:** `estado` empieza por %, qué hace y qué falta; se escribe solo en `<proyecto>\.director\PROGRESO.md`.
+- **`auditoria "<carpeta>"`:** lo último antes de entregar (0 tokens). Lanza a la vez lo que ya existía (criterios, `nova_seguridad`,
+  `revisor_construccion`, `radiografia`, revisión visual y, con tamaño fijado, despliegue y producción) y lo junta en un mensaje y en
+  `.director\AUDITORIA.md`. Sale con 0 listo, 1 hay que arreglar, 3 algo sin comprobar. `lanzar` la pasa sola al final.
+- **Lanzador:** la última fase deja `levantar.bat` (Windows), `levantar.command` (macOS) o `levantar.sh` (Linux).
+- **Arranque:** `fases.json` trae `arranque` con `{puerto}`; las pruebas usan `APP_DATOS=.director\datos_prueba`, nunca los datos reales.
+- **Git:** un proyecto que nace vacío recibe `git init` (sin commits): sin `.git` el escáner de seguridad no miraba nada.
+- **Un `Test-Path x` suelto como criterio daba siempre por bueno** (solo PowerShell, que sale con 0): ahora falla si no existe.
+- **`DIRECTOR_MODO=accept-edits`:** agy solo escribe; si intenta un comando, el turno se corta. El director avisa en cada encargo y
+  ejecuta él los criterios. `DIRECTOR_REGISTROS=<carpeta>`: pruebas sin ensuciar el registro de errores.
+- **Fallos menores:** si no queda nada grave, una pasada de Hydrogen arregla los de gravedad media y baja (menos los que contradicen el
+  enunciado); si rompe los criterios se vuelve a lo anterior y lo descartado queda en `.director\arreglo_descartado`.
+- **Proyecto que ya existe:** entra con radiografía (8+ archivos de código, con reintentos) y siempre con la lista de archivos.
+- **Retomar** una fase cortada: primero prueba los criterios (si pasan, 0 tokens) y, si no, le cuenta al modelo qué falla.
+- Las copias de seguridad de la obra van a `antigravity\temporal\director_fotos` (dentro del proyecto confundían a los escáneres).
+- Tests: `<PYTHON> -m unittest test_director` en esta carpeta (~1 min, sin gastar cupo).
 
 ## Flujo
 | Paso | Quién | Qué |
 |---|---|---|
 | 1. Especificar + planos | Neon Medium | Lee el **catálogo** (`catalogo.md`: rutas sin_ui / con_ui / web_negocio / clon / legacy + tarjetas de herramientas). Escribe `spec.md` (R1..Rn "CUANDO..., EL SISTEMA DEBE..."), `preguntas.json` (si falta algo que cambia el diseño → PAUSA y pregunta), `arquitectura.md` (+ contrato API), `fases.json` (3-5 fases; `obra` o `pausa`) |
 | 2. Obra | Hydrogen High | Fases seguidas en la MISMA conversación (caché); paralelo solo sin archivos compartidos. Criterios = comandos que ejecuta el director (0 tokens). Falla → 2.º intento → Neon High → Carbon → para y avisa |
-| Pausas | Nova + el usuario | Diseño con el estudio web + **vale del usuario**, preguntas... Se dan por hechas cuando sus criterios pasan |
+| Pausas | Nova + el usuario | Preguntas y, solo si el enunciado lo pide, diseño con el estudio web + **vale del usuario**. Se dan por hechas cuando sus criterios pasan |
 | 3. Inspección | Neon Medium → Neon XHigh | Paso 1: TODO (escáneres + diff + spec + revisión visual si hay UI). Paso 2: XHigh solo en zonas críticas (si las hay). Arreglo crítico/alto por Hydrogen → reinspección Medium. Lo que **contradice el enunciado** no se toca: decide el usuario |
 
 Modos de inspección (`--inspeccion` o `inspeccion_modo` en `director.json`): `completa` · `ligera` (solo paso 1) · `ninguna` (solo máquinas).
@@ -65,5 +85,5 @@ en cada llamada. `--mode auto` no está disponible en la cuenta (no hace falta).
 devuelve el uso ACUMULADO (el director resta lo ya contado).
 
 ## Probar sin gastar
-`DIRECTOR_AGY=<simulador.py>` + `DIRECTOR_SIN_ESCANERES=1` (simulador de Claude en su scratchpad del 26/11: paralelo,
+`DIRECTOR_AGY=<simulador.py>` + `DIRECTOR_SIN_ESCANERES=1` (simulador incluido en `pruebas/agy_falso.py`: paralelo,
 reintentos, escalera hasta parar, preguntas → respuestas → continuar, pausa de diseño, 3 modos de inspección).

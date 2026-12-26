@@ -20,13 +20,16 @@ Herramienta local (0 tokens de nube, la grabación no sale del equipo). NO subas
 ## Reglas
 - Nada de URLs ni IDs de vídeo inventados: salen de la API o del DOM.
 - Éxito solo con datos reales: `duration > 0`, formato y audio comprobados.
-- El código grande lo pica Qwen (más de 150 líneas): tú haces el contrato.
+- El código lo escribes tú (Hydrogen) en archivos de <= 400 líneas, nunca pegado en el chat.
 
 ## Definición de hecho (el verificador)
 - Archivo final existe, dura lo previsto, tiene audio y la hoja de contacto está auditada.
 
 ## Escalar
 - Planificar un vídeo largo o una edición compleja -> orquestador casero (Carbon/Neon escribe PLAN.md, tú ejecutas) o consulta de ventana.
+
+## Edición con material real
+Cortar/unir/subtitular/mezclar/Kdenlive: lee `carril_edicion.md` (3 caminos: código, generativa, FFmpeg/Kdenlive) y pasa SIEMPRE `herramientas/video/edicion/revisor_video.py` antes de dar algo por hecho.
 
 ## Profundizar
 `almacen/skills/canvas-video-engine/SKILL.md` · `ffmpeg-toolkit` · `remotion-video-agent` · `hyperframes-director`

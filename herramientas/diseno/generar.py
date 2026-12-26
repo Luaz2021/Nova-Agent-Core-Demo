@@ -1,7 +1,7 @@
 r"""
-NOVA · BANCO DE MEDIOS + GENERADOR CON IA (28/11/2026, Claude; con permiso del usuario para gastar creditos).
+NOVA · BANCO DE MEDIOS + GENERADOR CON IA (28/11/2026; permiso del usuario para gastar creditos).
 Fotos (y videos) PROFESIONALES de muestra para que cada web salga 100 % hecha. Despues el cliente pone las suyas.
-TODO lo que se genera se GUARDA en herramientas/diseno/datos/banco_medios (viaja por Drive) con etiquetas, y ANTES de generar se
+TODO lo que se genera se GUARDA en el banco de medios (herramientas/diseno/datos/banco_medios, o NOVA_TRABAJO/banco_medios) con etiquetas, y ANTES de generar se
 busca en el banco: lo ya pagado se reutiliza en otras webs.
   buscar "<consulta>" [--tipo foto|video]                 -> lo que ya hay en el banco
   foto   <carpeta> --que "<lo que se ve>" [--nombre hero] [--ratio 16:9] [--calidad alta] [--nuevo] [--desde img]
@@ -11,7 +11,7 @@ busca en el banco: lo ya pagado se reutiliza en otras webs.
 Fotos: Gemini (gemini-3.1-flash-image; con --calidad alta gemini-3-pro-image) con la clave del cofre (GOOGLE_API_KEY /
 GEMINI_API_KEY). Videos: Pexels si hay PEXELS_API_KEY; si no, video LOCAL con FFmpeg desde una foto (movimiento lento
 de camara, 0 creditos). Nunca imprime claves.
-Uso: & $env:NOVA_PYTHON "<NOVA_HOME>\antigravity\herramientas\diseno\generar.py" <orden> ...
+Uso: <PYTHON> "<NOVA_HOME>/antigravity/herramientas/diseno/generar.py" <orden> ...
 """
 
 from __future__ import annotations
@@ -32,6 +32,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comun import BANCO, carpeta_diseno, escribir_json, leer_json, normal  # noqa: E402
+
+sys.path.insert(0, str(Path.home() / ".gemini" / "antigravity" / "scripts"))
+import nova_claves  # noqa: E402
 
 INDICE = BANCO / "indice.json"
 MODELO_FOTO = os.environ.get("NOVA_MODELO_FOTO", "gemini-3.1-flash-image")
@@ -76,17 +79,65 @@ def etiquetas(texto: str) -> list[str]:
     return sorted({w for w in re.findall(r"[a-z0-9ñ]+", normal(texto)) if len(w) > 2 and w not in VACIAS})
 
 
+# 03/12: palabras que salen en TODOS los pedidos del kit ("For the business: quiero una web... Shot: ...") o en
+# cualquier pedido: no dicen de que negocio es la foto, asi que no puntuan.
+GENERICAS = {"business", "shot", "quiero", "web", "pagina", "bonita", "bonito", "nuestra", "nuestro", "negocio", "empresa"}
+ADJETIVOS = {"artesanal", "artesano", "pequeno", "pequena", "familiar", "moderna", "moderno", "nueva", "nuevo", "local", "online",
+             "premium", "lujo", "elegante", "barrio", "centro", "tradicional", "independiente", "boutique"}
+
+
+def parecidas(a: str, b: str) -> bool:
+    """Misma familia de palabra: reloj ~ relojeria, joya ~ joyeria, cafe ~ cafeteria (la corta, sin su vocal final, es
+    el comienzo de la larga)."""
+    corta, larga = sorted((a, b), key=len)
+    raiz = corta[:-1] if len(corta) > 3 and corta[-1] in "aeiou" else corta
+    if not larga.startswith(raiz):
+        return False
+    # raiz de 3 letras solo con oficio en -eria/-ero/-era (joya ~ joyeria, cafe ~ cafeteria; NO veta ~ veterinaria)
+    return len(raiz) >= 4 or (len(raiz) == 3 and re.search(r"(eria|ero|era)s?$", larga) is not None)
+
+
+def palabras(texto: str) -> list[str]:
+    """Palabras con contenido EN ORDEN (etiquetas() las ordena alfabeticamente)."""
+    vistas, res = set(), []
+    for w in re.findall(r"[a-z0-9ñ]+", normal(texto)):
+        if len(w) > 2 and w not in VACIAS and w not in GENERICAS and w not in vistas:
+            vistas.add(w)
+            res.append(w)
+    return res
+
+
+def asunto(consulta: str) -> list[str]:
+    """De que negocio es el pedido del kit ('For the business: <esto>. Shot: ...'); [] si la consulta no es del kit."""
+    m = re.search(r"for the business:(.*?)(shot:|$)", normal(consulta), re.S)
+    return [w for w in palabras(m.group(1)) if w not in ADJETIVOS] if m else []
+
+
+def negocio_de(ws: list[str]) -> str:
+    """La palabra de negocio de una lista (sin adjetivos): la primera con oficio (-eria, -ista, -ador...) o la primera."""
+    ws = [w for w in ws if w not in ADJETIVOS]
+    return next((w for w in ws if re.search(r"(eria|ista|ador|adora|ario)$", w)), ws[0] if ws else "")
+
+
 def buscar_banco(consulta: str, tipo: str = "foto", tema: str = "", minimo: float = 0.6) -> list[tuple[float, dict]]:
-    q = set(etiquetas(consulta))
+    q = set(etiquetas(consulta)) - GENERICAS
     if not q:
         return []
+    neg = asunto(consulta)
     res = []
     for it in indice():
         if it.get("tipo") != tipo or not (BANCO / it["archivo"]).exists():
             continue
         if it.get("estado") == "no_usar":  # 29/11: piezas con fallo de IA marcadas a mano
             continue
-        tags = set(it.get("etiquetas", []))
+        # una foto del kit solo vale si es del MISMO tipo de negocio (antes casaban por las palabras del plano y
+        # salian helados en una relojeria). Si el negocio no se reconoce en los temas de la foto, no se usa.
+        # el negocio de la foto: el de SU pedido si lo tiene (hay helados guardados con tema 'cafeteria'), si no sus temas
+        suyo = asunto(it.get("que", ""))
+        temas_it = [negocio_de(suyo)] if suyo else [w for t in it.get("temas", []) for w in palabras(t)]
+        if neg and not any(parecidas(a, b) for a in neg for b in temas_it):
+            continue
+        tags = set(it.get("etiquetas", [])) - GENERICAS
         nota = len(q & tags) / len(q)
         if tema and tema not in it.get("temas", []):
             nota *= 0.7
@@ -121,9 +172,10 @@ def usar(item: dict, carpeta: Path, nombre: str) -> Path:
 
 # ------------------------------------------------------------------------------------------------ IA (Gemini)
 def cliente_gemini():
-    key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+    # 02/12: GEMINI primero. GOOGLE_API_KEY puede ser la de YouTube (el cofre local la guarda con ese nombre) y no vale para Gemini.
+    key = nova_claves.clave("GEMINI_API_KEY") or nova_claves.clave("GOOGLE_API_KEY")
     if not key:
-        raise RuntimeError("no hay GOOGLE_API_KEY / GEMINI_API_KEY (carga el cofre con nova_vault_sync.ps1)")
+        raise RuntimeError(nova_claves.falta("GEMINI_API_KEY"))
     from google import genai
     return genai.Client(api_key=key)
 
@@ -217,10 +269,13 @@ def lote_agy(peticiones: list[dict], trabajo: Path) -> dict[str, Path]:
     return hechas
 
 
+AVISO_FLOW = "Para Flow: sigue GUIA_FLOW.md (por la extension de Brave)"
+
+
 def generar_imagen(prompt: str, ratio: str = "16:9", alta: bool = False, desde: Path | None = None) -> tuple[bytes, str]:
-    """Una imagen. Orden de generadores: NOVA_GENERADOR (por defecto 'flow,agy,api')."""
+    """Una imagen. Orden de generadores: NOVA_GENERADOR (por defecto 'agy,api')."""
     errores = []
-    for gen in os.environ.get("NOVA_GENERADOR", "flow,agy,api").split(","):
+    for gen in os.environ.get("NOVA_GENERADOR", "agy,api").split(","):
         try:
             if gen.strip() == "flow" and not desde:  # Google Flow por el Brave del usuario (0 puntos)
                 import flow as FL
@@ -229,6 +284,7 @@ def generar_imagen(prompt: str, ratio: str = "16:9", alta: bool = False, desde: 
                     if hechos:
                         return hechos[0]["datos"], "Google Flow (Nano Banana 2.1)"
                 errores.append("flow: no disponible")
+                print(AVISO_FLOW)
             elif gen.strip() == "agy":
                 if not agy_con_cupo():
                     errores.append(f"agy: sin cupo de imagenes hasta {(leer_json(SIN_CUPO, {}) or {}).get('hasta_texto', '?')}")
@@ -322,9 +378,7 @@ def video_pexels(que: str, destino: Path) -> dict | None:
         return None
     url = "https://api.pexels.com/videos/search?" + urllib.parse.urlencode({"query": que, "orientation": "landscape", "size": "medium", "per_page": 6})
     try:
-        cabeceras = {"Authorization": key}  # la clave sale de PEXELS_API_KEY (entorno), nunca del codigo
-        cabeceras["User-Agent"] = "NovaDiseno"
-        with urllib.request.urlopen(urllib.request.Request(url, headers=cabeceras), timeout=20) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"Authorization": key, "User-Agent": "NovaDiseno/1.0"}), timeout=20) as r:
             vids = json.loads(r.read()).get("videos", [])
     except Exception:
         return None
@@ -369,8 +423,22 @@ def contexto(carpeta: Path) -> tuple[dict | None, str]:
     brief = leer_json(carpeta / "diseno" / "brief.json") or {}
     tema = normal((brief.get("negocio") or {}).get("receta") or (brief.get("negocio") or {}).get("categoria") or "")
     if not tema:
-        tema = next((w for w in etiquetas(brief.get("pedido", "")) if w not in ("web", "quiero", "bonita", "pagina")), "")
+        tema = tema_del_pedido(brief.get("pedido", ""))
     return adn, tema
+
+
+def tema_del_pedido(pedido: str) -> str:
+    """El negocio del pedido: antes era la primera palabra por orden alfabetico ('artesanal' en 'mi relojeria
+    artesanal'), y con ese tema se guardaban las fotos nuevas. Ahora: un tema que ya este en el banco, o una palabra de
+    negocio (-eria, -ista, -ador...), o la primera palabra que no sea un adjetivo."""
+    ws = [w for w in palabras(pedido) if w not in ADJETIVOS]
+    if not ws:
+        return ""
+    conocidos = {w for it in indice() for t in it.get("temas", []) for w in palabras(t)}
+    for w in ws:
+        if any(parecidas(w, c) for c in conocidos):
+            return w
+    return next((w for w in ws if re.search(r"(eria|ista|ador|adora|ario|eria)$", w)), ws[0])
 
 
 def orden_buscar(a) -> int:
@@ -434,8 +502,8 @@ def kit(carpeta: Path, n: int = 6, con_video: bool = False) -> dict:
             elegidas[i] = (usar(hits[0][1], carpeta, nombre), hits[0][1], False)
         else:
             faltan.append((i, nombre, que, ratio))
-    # 28/11 tarde: 1o GOOGLE FLOW por el Brave del usuario (Nano Banana, 0 puntos, ventana aparte sin quitarle el foco)
-    if faltan and "flow" in os.environ.get("NOVA_GENERADOR", "flow,agy,api"):
+    # 28/11 tarde: GOOGLE FLOW (solo si NOVA_GENERADOR lleva flow) por el Brave del usuario (Nano Banana, 0 puntos, ventana aparte sin quitarle el foco)
+    if faltan and "flow" in os.environ.get("NOVA_GENERADOR", "agy,api"):
         try:
             import flow as FL
             if FL.disponible()[0]:
@@ -457,14 +525,14 @@ def kit(carpeta: Path, n: int = 6, con_video: bool = False) -> dict:
                         item = registrar({"id": fid, "tipo": "foto", "archivo": archivo.as_posix(), "ancho": w, "alto": h, "ratio": ratio,
                                           "que": que, "prompt": prompt_foto(que, adn), "estilo_foto": (adn or {}).get("estilo_foto", ""),
                                           "temas": [t for t in [tema] if t], "etiquetas": etiquetas(f"{que} {tema}"),
-                                          "origen": "Google Flow (Nano Banana 2.1)", "licencia": "generada con Google AI Pro del autor",
+                                          "origen": "Google Flow (Nano Banana 2.1)", "licencia": "generada con Google AI Pro del usuario",
                                           "fecha": time.strftime("%Y-%m-%d %H:%M"), "usos": []})
                         elegidas[i] = (usar(item, carpeta, nombre), item, True)
                         faltan.remove((i, nombre, que, ratio))
                         print(f"[KIT] {nombre}: Google Flow")
         except ImportError:
             pass
-    if faltan and "agy" in os.environ.get("NOVA_GENERADOR", "flow,agy,api"):
+    if faltan and "agy" in os.environ.get("NOVA_GENERADOR", "agy,api"):
         for k in range(0, len(faltan), LOTE):
             if not agy_con_cupo():
                 print(f"[KIT] Antigravity sin cupo de imagenes hasta {(leer_json(SIN_CUPO, {}) or {}).get('hasta_texto', '?')}: "
@@ -490,7 +558,7 @@ def kit(carpeta: Path, n: int = 6, con_video: bool = False) -> dict:
                                   "origen": f"IA (Antigravity agy, {AGY_MODELO})", "licencia": "generada por Nova (uso libre en las webs de Nova)",
                                   "fecha": time.strftime("%Y-%m-%d %H:%M"), "usos": []})
                 elegidas[i] = (usar(item, carpeta, nombre), item, True)
-    reintentar = [f for f in faltan if f[0] not in elegidas] if (os.environ.get("NOVA_GENERADOR", "flow,agy,api") != "ninguno"
+    reintentar = [f for f in faltan if f[0] not in elegidas] if (os.environ.get("NOVA_GENERADOR", "agy,api") != "ninguno"
                                                                   and agy_con_cupo()) else []
     for i, nombre, que, ratio in reintentar:  # lo que el lote no hizo: de una en una (agy/api)
         try:

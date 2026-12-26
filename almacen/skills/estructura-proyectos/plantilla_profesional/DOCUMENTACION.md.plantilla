@@ -1,0 +1,38 @@
+# {{NOMBRE_PROYECTO}} · Documentación
+
+> Para personas (tú, tus compañeros, quien herede el proyecto). Sin jerga de IA.
+
+## Qué es
+{{Explicado en 3-4 líneas a alguien que no conoce el proyecto: qué hace y para quién.}}
+
+## Qué necesitas tener instalado
+- {{p. ej. Java 21, Node 20, MySQL 8, Docker...}}
+
+## Cómo instalarlo
+1. {{clonar el repositorio}}
+2. {{instalar dependencias}}
+3. {{crear el archivo de configuración a partir de `.env.example`}}
+
+## Cómo lanzarlo
+- En local: `{{comando}}` y abre {{dirección}}.
+- Para producción: {{ver docs/despliegue/DESPLIEGUE.md}}
+
+## Qué hace cada pieza
+| Pieza | Dónde está | Para qué sirve |
+|---|---|---|
+| {{pieza}} | `{{carpeta}}` | {{en una frase}} |
+
+## Cómo se prueba
+- Pruebas automáticas: `{{comando}}` (deben salir todas en verde).
+- Comprobación a mano: {{qué abrir y qué debería verse}}
+
+## Qué NO se toca
+- {{zona}}: {{por qué; qué se rompe si se toca}}
+Si necesitas cambiar algo de esto, pregunta antes.
+
+## A quién preguntar
+- Responsable del proyecto: {{el usuario}} · Contacto del cliente / empresa: {{...}}
+
+## Cómo trabajan aquí las IAs
+Las IAs leen `AGENTS.md`, `PLANO.md` y `ESTADO.md`, y dejan un archivo por sesión en `{{coordinacion}}/sesiones/`.
+Si usas una IA en este proyecto, pídele que lea `AGENTS.md` primero.

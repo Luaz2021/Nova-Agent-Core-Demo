@@ -1,0 +1,33 @@
+# Un solo comando:  docker compose up --build
+# Los valores salen del archivo .env (copia de .env.example). Nada de secretos aqui.
+services:
+  app:
+    build: .
+    # Tag por SHA del commit (vuelta atras: APP_TAG=<sha-anterior> docker compose up -d --no-build app). Ver docs/05-vuelta-atras.md
+    image: ${APP_IMAGE:-app}:${APP_TAG:-local}
+    env_file: .env
+    ports:
+      # Solo en 127.0.0.1: delante va el proxy inverso (Docker se salta el cortafuegos del host si se publica en 0.0.0.0)
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?falta POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:?falta POSTGRES_DB en .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  dbdata:

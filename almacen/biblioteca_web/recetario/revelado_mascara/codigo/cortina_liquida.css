@@ -1,0 +1,15 @@
+/* Sacado de una web de prueba propia
+   HTML mínimo: <section class="escena" style="position:relative;overflow:hidden">
+                  ...contenido...
+                  <div class="cortina c-atras" aria-hidden="true"></div>
+                  <div class="cortina c-frente" aria-hidden="true"></div>
+                </section>
+   --tinte lo pone el JS (color de la escena siguiente, mezclado en multiply). La textura (url) es la "ola":
+   cualquier imagen líquida/papel/tela a sangre; pídela a Flow (ver LEEME). */
+.cortina { position: absolute; inset: 0; z-index: 6; pointer-events: none; visibility: hidden;
+  background: url("../assets/ola_textura.webp") center / cover; }
+.cortina::after { content: ""; position: absolute; inset: 0; background: var(--tinte, transparent); mix-blend-mode: multiply; }
+.c-atras { filter: brightness(.86) saturate(1.1); }
+.c-frente::before { content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(100deg, rgba(255,255,255,.35), transparent 30%, transparent 70%, rgba(0,0,0,.12)); }
+@media (prefers-reduced-motion: reduce) { .cortina { display: none; } }

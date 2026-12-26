@@ -19,6 +19,7 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 from extraer import ESCRITORIO, NAV_ARGS  # noqa: E402
 from puente_interactividad import compactar  # noqa: E402
+from rutas_clon import WORKSPACE  # noqa: E402
 
 JS_VE = r"""([n, texto]) => { const raiz = document.querySelector(`[data-clon-sec="${n}"]`) || document.body;
   const t = texto.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -125,7 +126,7 @@ def probar(carpeta, html="index.html"):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opc = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
-    carpeta = Path(args[0]) if args else Path((BASE.parent / "workspace" / "ultimo_analisis.txt").read_text(encoding="utf-8").strip())
+    carpeta = Path(args[0]) if args else Path((WORKSPACE / "ultimo_analisis.txt").read_text(encoding="utf-8").strip())
     pct, bien, total, filas = probar(carpeta, opc.get("html", "index.html"))
     print("\n".join(filas))
     print(f"\nInteracciones: {bien} de {total} correctas ({pct} %) -> construccion/interacciones_prueba.md")

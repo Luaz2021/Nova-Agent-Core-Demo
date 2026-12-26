@@ -56,4 +56,20 @@ Un 3D a medida (configuradores, escenas propias) no sale de aquí: se hace con C
 ```
 python montar.py --datos <carpeta>/datos.json --categoria auto --out index.html
 ```
-(Nova lo hace sola con `nova_tarea.py --categoria auto --datos <carpeta>\datos.json`).
+(Nova lo hace sola con `nova_tarea.py --categoria auto --datos <carpeta>/datos.json`).
+
+## Webs PREMIUM de producto (no las monta esta biblioteca)
+Si el pedido es una tienda premium con colección de variantes (bombones, perfumes, cosmética, licores: el tipo
+`chocolateria` ya existe aquí para las webs normales), no se monta con `montar.py`: se copia
+`herramientas/diseno/kit_premium_3d/plantilla_escaparate_capas/` y se rellena según su LEEME. Para relojes, joyas y
+coches: `plantilla_capitulos_a_sangre/`; desde el 03/12 `web.py nueva ...` la monta sola (`estilos/capitulos.py`) cuando el
+pedido es reloj, joya o coche de lujo (o con `--molde capitulos`). El despiece con fotogramas sigue siendo a mano.
+
+## Tiendas deportivas y ecommerce "tipo Nike / On / Arc'teryx" (03/12/2026)
+- Tipo `comercio/tienda_deportiva` (zapatillas, sneakers, ropa deportiva, running, outdoor, tienda de deporte).
+- Estilos: `ecom-campana` (gran marca, condensada en MAYÚSCULAS, botones pastilla), `ecom-tecnico` (running técnico,
+  negro puro, pastillas finas) y `ecom-premium` (outdoor caro, todo recto, serifa en MAYÚSCULAS). También valen para
+  `tienda`. Paletas `ecom-*` en `general/paletas.json`.
+- Medidas reales (botones, tallas, ficha de producto, cesta) y qué estilo elegir según lo que pida el usuario:
+  `herramientas/diseno/REFERENCIAS_ECOMMERCE.md`. La ficha de producto, los filtros y la cesta NO los monta
+  `montar.py`: son un proyecto aparte que sigue esa guía.

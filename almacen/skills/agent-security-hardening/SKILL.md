@@ -164,13 +164,14 @@ Redact before values enter the logger, tracer, exception, or model context. Add 
 
 ## When NOT to Use
 
-- Use `security-review` for ordinary application authentication, authorization, SQL injection, XSS, CSRF, and API security.
-- Use `security-scan` for repository-wide automated vulnerability scanning.
+- Use `gemini-owasp-sentinel` for ordinary application authentication, authorization, SQL injection, XSS, CSRF, and API security.
+- Use `security-audit-cloudflare` for Cloudflare-side security auditing, and `gemini-git-guardian` for secrets and git history (`security-scan` does not exist in this installation).
 - Use infrastructure-specific guidance for host, container, firewall, or cloud hardening.
 - Do not use this skill for penetration testing, exploit development, or unauthorized access.
 
 ## Related Skills
 
-- `agent-harness-construction`
-- `security-review`
-- `security-scan`
+- `agent-harness-construction` (no existe en esta instalación)
+- `gemini-owasp-sentinel`
+- `security-audit-cloudflare`
+- `gemini-git-guardian`

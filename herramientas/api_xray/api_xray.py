@@ -4,7 +4,8 @@ import sys
 import urllib.parse
 import webbrowser
 
-from server import create_server, run_scan
+from core.exporter import build_inserts_sql
+from server import create_server, run_scan, run_scan_json
 
 
 def _print_cli_report(scan: dict, sql_dialect: str | None) -> None:
@@ -69,15 +70,35 @@ def main(argv: list[str] | None = None) -> int:
         choices=["sqlite", "mysql", "postgres"],
         help="Muestra el DDL SQL en modo --cli",
     )
+    parser.add_argument(  # 30/11 (N10)
+        "--json", default="",
+        help="Escanea un ARCHIVO .json (o '-' para pegarlo por la entrada) en vez de una URL, y sale",
+    )
+    parser.add_argument(  # 30/11 (N10)
+        "--inserts", choices=["sqlite", "mysql", "postgres"],
+        help="Con --cli o --json: guarda un .sql con el esquema y TODOS los datos (INSERT) para ese motor",
+    )
     args = parser.parse_args(argv)
 
-    if args.cli:
+    if args.cli or args.json:
         try:
-            scan = run_scan(args.cli, fetch_all=args.all)
+            if args.json:
+                if args.json == "-":
+                    texto, nombre = sys.stdin.read(), "datos"
+                else:
+                    ruta = Path(args.json)
+                    texto, nombre = ruta.read_text(encoding="utf-8-sig"), ruta.name
+                scan = run_scan_json(texto, nombre)
+            else:
+                scan = run_scan(args.cli, fetch_all=args.all)
         except Exception as exc:
             print(f"Error al escanear: {exc}", file=sys.stderr)
             return 1
         _print_cli_report(scan, args.sql)
+        if args.inserts:
+            destino = Path(f"{scan['model']['root_table']}_{args.inserts}_datos.sql")
+            destino.write_text(build_inserts_sql(scan["model"], args.inserts), encoding="utf-8")
+            print(f"\n[OK] Esquema + datos ({args.inserts}) guardados en {destino.resolve()}")
         return 0
 
     srv = create_server(args.port)

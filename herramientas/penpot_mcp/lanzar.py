@@ -22,7 +22,7 @@ import sys
 import time
 from pathlib import Path
 
-VERSION = "2.19.1"  # la web de Penpot va por 2.19.x (2.15.4 daba "Version mismatch")
+VERSION = "2.20.0"  # la web de Penpot va por 2.20 (con 2.19.1 da "Version mismatch"); en npm lleva la etiqueta next
 REMOTO = "mcp-remote@0.16.7"
 BASE = Path.home() / "nova_penpot_mcp"  # no LOCALAPPDATA: las apps MSIX de Windows lo redirigen y pnpm se pierde
 PK = BASE / "node_modules" / "@penpot" / "mcp"

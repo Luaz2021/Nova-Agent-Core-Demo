@@ -1,18 +1,23 @@
-# clones_web — motor de clonación de webs
+# Clonador: rehace en local una web de referencia
 
-Organizado el 2026-11-08. Esta carpeta es la copia de trabajo buena (no la de `.gemini/antigravity/motor_clones`).
+**Es para ESTUDIAR una referencia propia o con permiso. No se publican copias de webs ajenas.**
 
-| Carpeta | Qué es |
-|---|---|
-| `motor/` | El motor. Cadena oficial: `1_ANALIZAR` → `2_CREAR` → `3_VERIFICAR` (o `CLONAR.bat` para todo). Pendientes en `motor/PENDIENTES_MOTOR.md`. |
-| `herramientas/` | Utilidades fuera del motor (`exportar_react.py`: clon → `datos_web.ts` para React). |
-| `workspace/` | Salida de cada web clonada (`workspace/<web>/`). No va a git (pesa ~335 MB). |
-| `autopsias_dataset/` | Fallos de Qwen recogidos para entrenar. Lo usa `motor/autopsia_collector.py`. |
-| `archivo/` | Copias viejas y scripts sueltos. No se usan. Lista de lo movido en `archivo/MOVIMIENTOS_2026-11-08.txt`. |
+## Uso
+- Nova: `nova_tarea.py --referencia <url> --carpeta <carpeta>` (solo se ejecuta; no se retoca su codigo).
+- A mano: `motor/CLONAR.bat` (Windows), `motor/CLONAR.command` (macOS) o `motor/CLONAR.sh` (Linux). Tambien
+  `<PYTHON> motor/clonar.py <url>`. Hace analizar -> crear -> verificar y da la nota.
+- Antes de elegir una referencia: `<PYTHON> motor/radar.py <url>` dice si se deja clonar bien (estimacion, sin IA).
+- Mirarlo a ojo: `herramientas/revision/` (careo, diferencias, mosaico). A React: `herramientas/exportar_react.py`.
 
-## Modelos (Ollama)
-Se leen de `~/.gemini/antigravity/scripts/nova_modelos.json` (claves `coder` y `vl`).
-Por defecto: `qwen3.5:9b` (código) y `blaifa/InternVL3_5:8b` (ojos).
+## Donde quedan tus clones
+1. En la carpeta de la variable `NOVA_CLONES`, si la pones.
+2. En `clonador/workspace`, si ya tenias clones ahi: se siguen leyendo y guardando donde estan. No se mueve nada.
+3. En `~/clones_web/workspace`, en instalaciones nuevas.
 
-## Medir el motor sin IA
-`python motor/verificar.py workspace/<web> --intentos=0`
+`<PYTHON> motor/rutas_clon.py` dice cual se esta usando.
+
+## Que necesita
+Playwright con Chromium, Pillow y numpy. La IA local (Ollama) es opcional y va apagada: los modelos se leen de
+`~/.gemini/antigravity/scripts/nova_modelos.json` (claves `coder` y `vl`).
+
+Comprobar que esta entero: `<PYTHON> test_clonador_web.py`.

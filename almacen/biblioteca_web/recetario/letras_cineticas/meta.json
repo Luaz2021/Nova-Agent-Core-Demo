@@ -1,0 +1,16 @@
+{
+ "id": "letras_cineticas",
+ "nombre": "Letras 3D que se rompen con el scroll",
+ "que_cuenta": "La marca en letras de bulto (una malla por letra) que al bajar se alejan girando cada una por su lado, con contraluz que respira y contador de m² en la sección siguiente.",
+ "sectores": [
+  "estudio de arquitectura / diseño",
+  "cafetería o tostador con nombre corto",
+  "marca de moda o mobiliario"
+ ],
+ "coste_rendimiento": "medio",
+ "dificultad": "media",
+ "necesita_webgl": true,
+ "recursos": "Fuente typeface.json de Three (o convertida con facetype.js) y una palabra corta de 3-7 letras",
+ "peso_kb": 13,
+ "origen": "codigo propio de Nova, sacado de sus webs de prueba"
+}

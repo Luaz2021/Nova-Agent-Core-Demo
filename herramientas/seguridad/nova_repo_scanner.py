@@ -1,6 +1,6 @@
 r"""
 Nova Repo Sentinel - Escaner Estatico Zero-Tokens
-Ubicacion: <GoogleDrive>\Antigravity\scripts\nova_repo_scanner.py
+Ubicacion: <NOVA_HOME>/antigravity/herramientas/seguridad/nova_repo_scanner.py
 Escaneo ultrarrapido de repositorios y skills recien clonados (<400ms a 0 tokens).
 Detecta inyecciones de prompt, hooks maliciosos (postinstall) y payloads ofuscados.
 """

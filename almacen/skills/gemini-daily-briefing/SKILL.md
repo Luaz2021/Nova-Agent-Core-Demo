@@ -24,7 +24,7 @@ Esta habilidad convierte a **Nova** en el asistente de control diario del usuari
    - Leer `<NOVA_HOME>\antigravity\memory\tasks.md`.
 2. **Consultar la Memoria del Proyecto Activo:**
    - Si hay workspace abierto, buscar `.agents/memory.md`.
-   - Si no, revisar los archivos de memoria en `<NOVA_HOME>\antigravity\memory\` (`AutoCheck_Proyecto.md`, `Practica_Acceso_Datos.md`, etc.).
+   - Si no, revisar los archivos de memoria en `<NOVA_HOME>\antigravity\memory\` (`<proyecto>.md`, etc.).
 3. **Generar Respuesta Concisa (Briefing Ejecutivo):**
    - Saludo breve identificándose como **Nova**.
    - **🎯 Estado anterior:** En qué quedamos la última sesión.

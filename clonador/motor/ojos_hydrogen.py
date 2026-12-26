@@ -1,4 +1,4 @@
-"""OJOS CON HYDROGEN (29/11/2026, Claude): sustituye a InternVL para MIRAR capturas.
+"""OJOS CON HYDROGEN (29/11/2026, Claude con el usuario): sustituye a InternVL para MIRAR capturas.
 InternVL (local) daba "OK" falsos (titulo cortado de HALTER "bien centrado", logo doble de VETA sin ver). Hydrogen (Gemini 4)
 mira la imagen por la CLI de Antigravity (`agy -p`): el agente abre la imagen con su herramienta de leer archivos.
 

@@ -1,0 +1,75 @@
+{
+ "idea": "tienda deportiva tecnica: producto partido con foto grande y columna de compra, negro puro, botones pastilla finos, titulares en negrita sin mayusculas, datos tecnicos con lineas de 1px",
+ "referencia": "on.com (principios, nunca su marca). Guia: herramientas\\diseno\\REFERENCIAS_ECOMMERCE.md",
+ "variantes": {
+  "cabecera": "barra",
+  "hero": "partido",
+  "destacados": "tarjetas"
+ },
+ "efecto": null,
+ "cierre": null,
+ "orden": [
+  "cabecera",
+  "hero",
+  "destacados",
+  "carta",
+  "reservar",
+  "eventos",
+  "horario",
+  "resenas",
+  "visitanos",
+  "faq",
+  "pie"
+ ],
+ "quitar": [
+  "cinta"
+ ],
+ "pistas": [
+  "running",
+  "tecnico",
+  "rendimiento",
+  "zapatillas",
+  "suizo",
+  "laboratorio"
+ ],
+ "tipos": [
+  "tienda_deportiva",
+  "tienda",
+  "estudio"
+ ],
+ "paletas": [
+  "ecom-tecnico-1",
+  "ecom-tecnico-2",
+  "ecom-tecnico-3"
+ ],
+ "rasgos": {
+  "radius": 0,
+  "mayus": false,
+  "tracking": "-0.02em",
+  "escala": "grande",
+  "boton": "pastilla"
+ },
+ "tipografia": {
+  "class": "sans-display",
+  "display": {
+   "family": "Schibsted Grotesk",
+   "weights": [
+    700
+   ],
+   "settings": "tracking -0.02em"
+  },
+  "text": {
+   "family": "Schibsted Grotesk"
+  },
+  "detalle": {
+   "family": "JetBrains Mono",
+   "uso": "solo etiquetas pequenas de datos (talla, peso, drop) si se hace a mano; el motor no la carga"
+  },
+  "links": [
+   "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap"
+  ]
+ },
+ "fondo": null,
+ "decoradores": [],
+ "tres_d": {}
+}

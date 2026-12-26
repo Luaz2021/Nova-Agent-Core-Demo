@@ -39,21 +39,40 @@ Activo cuando el usuario trae SQL, una BD, DAO/repositorios, JDBC/JPA, una API o
 
 ## 4. Python / Node (si el backend no es Java)
 - Python: `sqlite3`/driver con parámetros (`?` o `%s`), nunca f-strings en SQL; `with` para la conexión; FastAPI con Pydantic v2.
-- Entorno: proyecto en una carpeta sincronizada (Google Drive, OneDrive, iCloud) -> `uv run --with-requirements requirements.txt <comando>` (NUNCA un `.venv` dentro de Drive: tarda minutos). Fuera de Drive, su `.venv`. Nunca pip en `NOVA_PYTHON`.
+- Entorno: proyecto en una carpeta sincronizada (Google Drive, OneDrive, iCloud) -> `uv run --with-requirements requirements.txt <comando>` (NUNCA un `.venv` dentro de esa carpeta: tarda minutos). Fuera de ella, su `.venv`. Nunca pip en `NOVA_PYTHON`.
 - Claves de firma (JWT, sesiones): de una variable de entorno y, si falta, ERROR al arrancar. Nunca un valor por defecto en el código (`os.environ.get("X", "dev-secret")` = cualquiera falsifica tokens). Dinero: `Decimal` y guardado como texto/entero de céntimos, nunca REAL/float.
 - Node: consultas parametrizadas (`$1`), librerías declaradas en `package.json` antes de usarlas.
+
+## 4b. Capas 05-07 segun el tamano (7 capas, 15/12; solo si el qa.json tiene "tamano")
+- QA: en M/L, `qa.py nivel1` en cada cambio; antes de push o PR a rama compartida, sello de nivel 2 por parte (la puerta
+  solo lo exige en M/L); al cerrar, `nivel3.py --proyecto <ruta> --auto` (incluye semgrep, gitleaks y osv-scanner: si falta
+  una herramienta sale NO EJECUTADA con como instalarla, nunca OK; un hallazgo alto o critico es FALLA).
+- Dependencias: antes de usar un framework o libreria, y ante cualquier aviso de osv-scanner, skill
+  `dependency-time-traveler` (leer `package.json`/`.d.ts`/version local; no inventar metodos de otra version).
+- Despliegue (capa 05): copia de `almacen/skills/estructura-proyectos/plantillas_despliegue/python-fastapi/` (o `node/`)
+  lo que pide el tamano: S = `docker-compose.yml` o un comando para levantarlo; M = + `Dockerfile`, `.dockerignore`,
+  `.env.example` y `.github/workflows/ci.yml`; L = + `docs/05-vuelta-atras.md` rellenado y ensayado. Antes de darlo por
+  bueno: `revisar_despliegue.py <raiz>` (en `herramientas/proyecto/`). Activar el deploy de la CI o cualquier IaC: OK del usuario.
+- Produccion y operacion (capas 06/07, solo M y L): `revisar_produccion.py <raiz>` debe dar "OK produccion". M: backups
+  cifrados de Postgres + prueba de restauracion + `docs/06-backups.md` con RPO y RTO. L, ademas: logs JSON con
+  `correlation_id` (`plantillas_produccion/logs/python/logging_json.py` o `logs/node/logging_json.js`), `docs/06-runbooks.md`
+  y `docs/07-slo.md`. Sustituye todos los `RELLENAR`. Nunca datos personales ni secretos en los logs. Un backup que no se
+  ha restaurado nunca no cuenta.
+- Incidente en produccion: postmortem sin culpa (`07-postmortem.md`) que termine en `test que lo evita: <ruta>`, escribe
+  ese test y registra la leccion con `incidente`, `proyecto` y `test` en `aprendido.jsonl`.
 
 ## 5. Definición de hecho (el verificador)
 - Compila / arranca: Java `mvn -q compile` (o `javac`); Python `<PYTHON> -m py_compile <archivo>`.
 - Cada operación tocada probada con un caso correcto y uno de error (dato inválido, id que no existe).
 - Si hay tests: `mvn test` / `<PYTHON> -m pytest` (o `-m unittest`).
 - Busca inyección antes de entregar: ninguna consulta con `+` o f-string metiendo valores.
+- Proyectos que no son Python/PHP (Node, Go, Rust, Java/Kotlin, .NET, Android, Tauri, Expo, Flet) → `orquestador_seguridad.py` antes de entregar (skill `seguridad-multilenguaje`).
 
 ## 6. Escalar (pirámide)
 - Diseño de un esquema grande, migración de datos o un fallo que se repite dos veces -> consulta al asesor (o ventana Carbon/Neon si el usuario lo pide).
 
 ## Profundizar (solo si hace falta, 1 skill)
-`almacen/skills/gemini-clean-architecture/SKILL.md` · `gemini-database-mastery` · `database-migrations` · `api-design` · `backend-patterns` · `fastapi-patterns` · `gemini-supabase-security`
+`almacen/skills/gemini-clean-architecture/SKILL.md` · `gemini-database-mastery` · `database-migrations` · `api-design` · `backend-patterns` · `fastapi-patterns` · `laravel-php` (Laravel/PHP, también en Plesk compartido) · `seguridad-multilenguaje` (no Python/PHP) · `gemini-supabase-security`
 
 <!-- ERRORES_YA_COMETIDOS:INICIO -->
 ## Errores que ya cometiste (no los repitas)

@@ -8,7 +8,7 @@ except Exception:
 PASOS 1-3 · ANALIZAR UNA WEB (todo con scripts + "ojos" opcionales)
 
   python analizar.py https://web.com          (o sin URL: lee url.txt)
-  python analizar.py URL --sin-ojos           (sin qwen2.5vl)
+  python analizar.py URL --con-ojos           (heredado: enciende InternVL; por defecto apagado)
   python analizar.py URL --sin-dinamico       (sin explorador_dinamico.py: análisis rápido, hover a la antigua)
   python analizar.py URL --paginas=4          (además, hasta 3 subpáginas del menú en subpaginas/)
 
@@ -45,6 +45,7 @@ import diseccionar as dz  # noqa: E402
 import medios  # noqa: E402
 from extraer import (CSS_DESPLEGAR, JS_DESPLEGAR, JS_LIMPIAR, JS_MEDIR, JS_SECCIONES, LOCALE, MAX_SECCIONES, NAV_ARGS, nombre_web,  # noqa: E402
                      MAX_ALTO, PaginaVacia, capturar, comprobar_pagina, extraer, fuente_google, preparar_pagina, remapear)
+from rutas_clon import WORKSPACE  # noqa: E402
 
 OLLAMA = "http://127.0.0.1:11434"
 def _modelo_nova(clave, defecto):
@@ -55,7 +56,7 @@ def _modelo_nova(clave, defecto):
         return defecto
 
 MODELO_OJOS = _modelo_nova("vl", "blaifa/InternVL3_5:8b")
-SALIDA = BASE.parent / "workspace"
+SALIDA = WORKSPACE
 
 PASOS = 9
 _T0 = [0.0]
@@ -719,7 +720,7 @@ def _analizar(url, con_ojos=True, max_paginas=1, dinamico=True):
     (SALIDA / "ultimo_analisis.txt").write_text(str(out), encoding="utf-8")
     try:
         from interacciones import explorar_interacciones
-        explorar_interacciones(url, carpeta_salida=out)
+        explorar_interacciones(url, carpeta_salida=out, con_ojos=con_ojos)
     except Exception as ex_interact:
         print(f"  (Aviso interacciones: {ex_interact})")
     if dinamico:

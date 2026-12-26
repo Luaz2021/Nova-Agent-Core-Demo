@@ -66,6 +66,13 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 OLLAMA = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
 NOVA_HOME = Path.home() / ".gemini"
 SALIDA_DEFECTO = NOVA_HOME / "antigravity" / "documentos_generados" / "destilados"
+try:  # si el usuario eligio otra carpeta de trabajo (NOVA_TRABAJO), los destilados van alli
+    sys.path.insert(0, str(NOVA_HOME / "antigravity" / "scripts"))
+    import nova_rutas as _nova_rutas
+
+    SALIDA_DEFECTO = _nova_rutas.documentos_dir(crear=False) / "destilados"
+except Exception:
+    pass
 
 # Frases del profe que suelen significar "mira la pantalla"
 PISTAS = re.compile(
@@ -256,6 +263,47 @@ def bajar_si_url(entrada, carpeta):
     if not vids:
         raise RuntimeError("yt-dlp no pudo bajar el video: " + (r.stderr or r.stdout)[-300:])
     return vids[0]
+
+
+def _vtt_a_segs(texto):
+    """VTT -> [{ini, fin, texto}]. Quita etiquetas y las lineas repetidas de los subtitulos automaticos."""
+    segs, ultima = [], ""
+    for bloque in re.split(r"\n\s*\n", texto.replace("\r", "")):
+        m = re.search(r"(\d+:)?(\d+):(\d+)[.,](\d+)\s*-->\s*(\d+:)?(\d+):(\d+)[.,](\d+)", bloque)
+        if not m:
+            continue
+        g = m.groups()
+        ini = int((g[0] or "0:")[:-1]) * 3600 + int(g[1]) * 60 + int(g[2]) + int(g[3]) / 1000
+        fin = int((g[4] or "0:")[:-1]) * 3600 + int(g[5]) * 60 + int(g[6]) + int(g[7]) / 1000
+        for linea in bloque[m.end():].split("\n")[1:]:  # [0] = resto de la linea de tiempos (align:...)
+            linea = re.sub(r"<[^>]+>", "", linea).replace("&nbsp;", " ").replace("&amp;", "&").strip()
+            if not linea or linea == ultima:
+                continue
+            segs.append(dict(ini=round(ini, 2), fin=round(fin, 2), texto=linea))
+            ultima = linea
+    return segs
+
+
+def bajar_subtitulos(url, carpeta, idioma):
+    """Plan B si yt-dlp no puede bajar el video: solo los subtitulos (manuales o automaticos), sin video."""
+    langs = []
+    for l in ([idioma] if idioma else []) + ["es", "en"]:
+        for v in (l, l + "-orig", l + ("-ES" if l == "es" else "-US")):
+            if v not in langs:
+                langs.append(v)
+    cmd = [sys.executable, "-m", "yt_dlp", "--no-playlist", "--skip-download", "--write-subs", "--write-auto-subs",
+           "--sub-langs", ",".join(langs), "--sub-format", "vtt", "-o", str(carpeta / "subs.%(ext)s"), url]
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    vtts = list(carpeta.glob("subs*.vtt"))
+    if not vtts:
+        raise RuntimeError("tampoco hay subtitulos: " + (r.stderr or r.stdout)[-300:])
+    orden = {l: i for i, l in enumerate(langs)}
+    vtts.sort(key=lambda f: orden.get(f.name.split(".")[-2], 99))
+    elegido = vtts[0]
+    segs = _vtt_a_segs(elegido.read_text(encoding="utf-8", errors="replace"))
+    if not segs:
+        raise RuntimeError(f"subtitulos vacios en {elegido.name}")
+    return segs, elegido.name.split(".")[-2].split("-")[0]
 
 
 def duracion(video):
@@ -503,20 +551,40 @@ def main():
     out = Path(a.out) if a.out else SALIDA_DEFECTO / f"{datetime.now():%Y%m%d_%H%M}_{nombre}"
     (out / "capturas").mkdir(parents=True, exist_ok=True)
 
-    video = bajar_si_url(a.entrada, out)
-    if a.desde or a.hasta:
-        video = recortar(video, a_segundos(a.desde), a_segundos(a.hasta), out)
-    dur = duracion(video)
+    modelo_w = plan["whisper"]
+    idioma = a.idioma or ("es" if a.modo == "clase" else None)
+    solo_subs = False
+    try:
+        video = bajar_si_url(a.entrada, out)
+    except RuntimeError as e:
+        if not re.match(r"https?://", a.entrada):
+            raise
+        # Plan B (09/12/2026): YouTube a veces niega el video (403 / formato no disponible) pero da los subtitulos
+        log(f"AVISO: {str(e)[:160]}")
+        log("AVISO: sigo SOLO CON SUBTITULOS (sin video: no hay capturas ni analisis de lo que se ve).")
+        t = time.time()
+        segs, lengua = bajar_subtitulos(a.entrada, out, idioma)
+        if a.desde or a.hasta:
+            ini_r = a_segundos(a.desde) if a.desde else 0.0
+            fin_r = a_segundos(a.hasta) if a.hasta else None
+            segs = [dict(s, ini=round(s["ini"] - ini_r, 2), fin=round(s["fin"] - ini_r, 2)) for s in segs
+                    if s["ini"] >= ini_r and (fin_r is None or s["ini"] < fin_r)]
+        video, solo_subs, disp, modelo_w = None, True, "subtitulos de YouTube", "no"
+        dur = max((s["fin"] for s in segs), default=0.0)
+        tiempos["transcribir"] = round(time.time() - t, 1)
+    if not solo_subs:
+        if a.desde or a.hasta:
+            video = recortar(video, a_segundos(a.desde), a_segundos(a.hasta), out)
+        dur = duracion(video)
     log(f"Video: {nombre} | {mmss(dur)} | modo {a.modo} | salida {out}")
 
     # 1. Oir (antes se descargan de la GPU los modelos de Ollama que haya dejado otra tarea)
-    if plan["dispositivo"] == "cuda":
-        liberar_ollama()
-    t = time.time()
-    modelo_w = plan["whisper"]
-    idioma = a.idioma or ("es" if a.modo == "clase" else None)
-    segs, lengua, disp = transcribir(video, modelo_w, idioma, plan["dispositivo"] == "cpu")
-    tiempos["transcribir"] = round(time.time() - t, 1)
+    if not solo_subs:
+        if plan["dispositivo"] == "cuda":
+            liberar_ollama()
+        t = time.time()
+        segs, lengua, disp = transcribir(video, modelo_w, idioma, plan["dispositivo"] == "cpu")
+        tiempos["transcribir"] = round(time.time() - t, 1)
     (out / "transcripcion.txt").write_text(
         "\n".join(f"[{mmss(s['ini'])}] {s['texto']}" for s in segs), encoding="utf-8")
     log(f"1/4 Transcrito: {len(segs)} frases, {sum(len(s['texto'].split()) for s in segs)} palabras "
@@ -524,8 +592,8 @@ def main():
 
     # 2. Momentos a mirar
     t = time.time()
-    cortes, fuerza = escenas(video, a.modo, dur)
-    momentos = elegir_momentos(cortes, fuerza, segs, a.modo, dur)
+    cortes, fuerza = escenas(video, a.modo, dur) if not solo_subs else ([], [])  # sin video no hay nada que mirar
+    momentos = elegir_momentos(cortes, fuerza, segs, a.modo, dur) if not solo_subs else []
     tiempos["escenas"] = round(time.time() - t, 1)
     log(f"2/4 Cambios de pantalla: {len(cortes)} | momentos a mirar: {len(momentos)} ({tiempos['escenas']} s)")
 
@@ -550,7 +618,8 @@ def main():
             except Exception as e:
                 desc = f"(InternVL no respondio: {str(e)[:80]})"
         vista.append(dict(t=round(tm, 2), motivo=motivo, captura=img.name, descripcion=desc))
-    descargar_modelo(modelo_vl)  # libera la GPU para Qwen (clave en 8 GB)
+    if momentos:
+        descargar_modelo(modelo_vl)  # libera la GPU para Qwen (clave en 8 GB)
     tiempos["ver"] = round(time.time() - t, 1)
     with open(out / "vista.md", "w", encoding="utf-8") as f:
         for v in vista:
@@ -572,12 +641,15 @@ def main():
         cab = (f"# {titulo}\n\n> Destilado en local el {datetime.now():%d/%m/%Y %H:%M} | {mmss(dur)} | modo {a.modo} | "
                f"Whisper {modelo_w} ({disp}) | {len(vista)} capturas. Transcripcion: transcripcion.txt, "
                f"capturas: vista.md\n\n")
+        if solo_subs:
+            cab += ("> AVISO: YouTube no dejo bajar el video; resumen hecho SOLO con los subtitulos "
+                    "(sin capturas: lo que se ve en pantalla no esta analizado).\n\n")
         (out / "resumen.md").write_text(cab + resumen + "\n", encoding="utf-8")
         log(f"4/4 Resumen listo ({tiempos['resumir']} s)")
 
     tiempos["total"] = round(time.time() - t0, 1)
     datos = dict(entrada=a.entrada, modo=a.modo, duracion_s=round(dur, 1), idioma=lengua, whisper=modelo_w,
-                 dispositivo=disp, equipo=perfil, plan=plan, cortes=cortes,
+                 dispositivo=disp, solo_subtitulos=solo_subs, equipo=perfil, plan=plan, cortes=cortes,
                  momentos=[dict(t=v["t"], motivo=v["motivo"]) for v in vista], tiempos=tiempos)
     (out / "datos.json").write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
     for tmp in ("trozo.mp4",):

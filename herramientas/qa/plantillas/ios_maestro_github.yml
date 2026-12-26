@@ -1,0 +1,80 @@
+# Plantilla de GitHub Actions: flujos Maestro en un simulador de iOS (QA nivel 3, MOV-27).
+#
+# QUE ES: un workflow que, en un runner macOS de GitHub, compila la app para el simulador de iOS, arranca un simulador
+#   (xcrun simctl), instala Maestro y ejecuta la carpeta de flujos `qa_maestro` (la que genera
+#   `python gherkin_a_flujos.py <proyecto> --maestro qa_maestro --app-id com.x.y`). Sube el junit, las capturas y el log
+#   como artefactos. Es la unica via para iOS: sin Mac no hay simulador.
+# COMO USARLA: copia este archivo a `.github/workflows/ios_maestro.yml` del repositorio del proyecto, ajusta las variables de
+#   `env` (BUNDLE_ID, el paso de compilacion que corresponda: Flet o Flutter) y haz commit. Se lanza a mano desde la pestana
+#   Actions > "QA iOS Maestro" > Run workflow. Los secretos de las variables ${X} de los flujos van como GitHub Secrets
+#   (nunca en el repositorio) y se declaran abajo en `env`.
+# ESTADO: NO esta activada en ningun repositorio. Mientras no se copie, el informe de Android dice
+#   "iOS: no cubierto" (solo por CI macOS con esta plantilla).
+# COSTE: los runners macOS gastan minutos de GitHub Actions (cuentan mas que los de Linux); por eso solo hay
+#   `workflow_dispatch`: no se dispara con push ni con pull request.
+
+name: QA iOS Maestro
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ios-maestro:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      BUNDLE_ID: com.ejemplo.app            # AJUSTAR: el mismo appId que usan los YAML de Maestro
+      FLUJOS: qa_maestro                     # carpeta de flujos dentro del repositorio
+      # QA_ADMIN_USUARIO: ${{ secrets.QA_ADMIN_USUARIO }}   # AJUSTAR: una linea por variable ${X} de los flujos
+      # QA_ADMIN_CLAVE: ${{ secrets.QA_ADMIN_CLAVE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # --- Compilar la app para el simulador: deja SOLO UNA de las dos variantes ---
+      # Variante Flutter:
+      # - uses: subosito/flutter-action@v2
+      #   with: { channel: stable }
+      # - run: flutter build ios --simulator
+      #   (la app queda en build/ios/iphonesimulator/Runner.app)
+      # Variante Flet (necesita Flutter y Python; `flet build ipa` firma para dispositivo, asi que para el simulador
+      #   usa la compilacion de Flutter que genera Flet: consulta la documentacion de tu version de Flet):
+      # - uses: actions/setup-python@v5
+      #   with: { python-version: "3.12" }
+      # - run: pip install flet && flet build ipa
+      - name: Localizar la app compilada
+        run: |
+          APP=$(find build -name "*.app" -path "*iphonesimulator*" | head -n 1)
+          test -n "$APP" || { echo "No se encontro ninguna .app para el simulador: revisa el paso de compilacion"; exit 1; }
+          echo "APP_PATH=$APP" >> "$GITHUB_ENV"
+
+      - name: Arrancar un simulador de iOS
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -m1 "iPhone" | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "Simulador: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP_PATH"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Instalar Maestro (script oficial)
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Ejecutar los flujos
+        run: |
+          mkdir -p resultados/capturas
+          cd resultados/capturas
+          maestro --device "$UDID" test "$GITHUB_WORKSPACE/$FLUJOS" --format junit --output ../maestro.xml 2>&1 | tee ../maestro.log
+        # Las variables ${X} de los YAML las lee Maestro del entorno si se pasan con -e; si tus flujos las usan, anade
+        # `-e QA_ADMIN_USUARIO="$QA_ADMIN_USUARIO"` etc. al comando de arriba. No imprimas los valores.
+
+      - name: Subir resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-ios-maestro
+          path: |
+            resultados/maestro.xml
+            resultados/maestro.log
+            resultados/capturas/

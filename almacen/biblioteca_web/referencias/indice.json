@@ -1,0 +1,1212 @@
+[
+ {
+  "id": "miu_miu_a_house",
+  "nombre": "Miu Miu - A House That We Shaped",
+  "url": "https://immersivebags.miumiu.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Moda lujo",
+  "sectores_vecinos": [
+   "hotel",
+   "restaurante con varias salas",
+   "tienda fisica"
+  ],
+  "nivel": "premium",
+  "idea": "La web es una casa con habitaciones que se recorre.",
+  "momento_firma": "Entrar por puertas y tocar objetos (telefono, bolso, perchero) que abren producto.",
+  "tecnicas": [
+   "escena_fija_capitulos"
+  ],
+  "tecnicas_otras": "navegacion por estancias; objetos interactivos que abren producto",
+  "paleta": "paredes de piedra, contraventanas azules y rojo Miu Miu (descripcion, sin hex)",
+  "tipografias": null,
+  "que_robar": "Relato por estancias: la web como lugar recorrible.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo miu_miu_a_house",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "La portada ya es una habitación que se recorre y tiene objetos que se cogen."
+  }
+ },
+ {
+  "id": "max_mara_tuscan_journey",
+  "nombre": "The Tuscan Journey (Weekend Max Mara)",
+  "url": "https://weekend-mm-2026-pasticcino-bag-master.monogrid.io/en/",
+  "origen": "panorama_awwwards",
+  "sector": "Moda",
+  "sectores_vecinos": [
+   "artesania",
+   "taller",
+   "viajes"
+  ],
+  "nivel": "premium",
+  "idea": "Un viaje en tren por capitulos donde el bolso se hace en una mesa de taller.",
+  "momento_firma": "Mesa de taller cenital con el bolso a medio hacer, tijeras e hilos; formulario disfrazado de billete.",
+  "tecnicas": [
+   "escena_fija_capitulos"
+  ],
+  "tecnicas_otras": "escena cenital de oficio; formulario con forma de ticket; collage retro",
+  "paleta": "tickets y collage retro (descripcion, sin hex)",
+  "tipografias": null,
+  "que_robar": "Escena cenital de oficio y el formulario disfrazado de objeto del relato.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo max_mara_tuscan_journey",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Vagón de tren con el paisaje pasando por la ventana. Vista la portada y la introducción, no las tres paradas."
+  }
+ },
+ {
+  "id": "delta_cafes",
+  "nombre": "Delta Cafes",
+  "url": "https://deltacafes.com/en",
+  "origen": "panorama_awwwards",
+  "sector": "Cafe (cadena)",
+  "sectores_vecinos": [
+   "cafeteria",
+   "tostador",
+   "tienda de te"
+  ],
+  "nivel": "top",
+  "idea": "Un quiz que recomienda el cafe con el catalogo orbitando alrededor de la pregunta.",
+  "momento_firma": "Los paquetes orbitan en circulo alrededor de 'Como empiezas el dia?'.",
+  "tecnicas": [
+   "revelado_mascara",
+   "piezas_flotantes_profundidad",
+   "particulas_producto"
+  ],
+  "tecnicas_otras": "quiz recomendador de producto; panel de cristal sobre video; 'desde 1961' con fotos de archivo sepia",
+  "paleta": "marron y amarillo (descripcion, sin hex)",
+  "tipografias": null,
+  "que_robar": "Quiz que recomienda producto, fotos en mascara de forma (oval) y archivo historico.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo delta_cafes",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Muy viva (archivo, ruta del café, quiz), pero la portada es menú y botón sobre vídeo: eso en premium no vale."
+  }
+ },
+ {
+  "id": "king_river_wagyu",
+  "nombre": "King River Wagyu",
+  "url": "https://kingriver.com.au/",
+  "origen": "panorama_awwwards",
+  "sector": "Carne premium",
+  "sectores_vecinos": [
+   "jamon",
+   "aceite",
+   "vino",
+   "charcuteria"
+  ],
+  "nivel": "chill",
+  "idea": "Un unico etalonaje rojo/negro y el producto iluminado como una joya.",
+  "momento_firma": "La caja del producto brilla con luz roja en la oscuridad.",
+  "tecnicas": [],
+  "tecnicas_otras": "etalonaje unico rojo/negro; producto iluminado; mapa de granjas; claroscuro",
+  "paleta": "rojo sangre y negro (descripcion, sin hex)",
+  "tipografias": null,
+  "que_robar": "Etalonaje unico y producto con luz propia. Referencia directa para VETA (jamon).",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo king_river_wagyu",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Portada de vídeo con menú normal; brillan las dos cajas, y la segunda mitad es corporativa, con fotos en cajas."
+  }
+ },
+ {
+  "id": "cartier_choeur_des_pierres",
+  "nombre": "Cartier - Le Choeur des Pierres",
+  "url": "https://www.cartier.com/en-fr/lechoeurdespierres",
+  "origen": "panorama_awwwards",
+  "sector": "Joyeria",
+  "sectores_vecinos": [
+   "relojeria",
+   "ceramica",
+   "cosmetica premium"
+  ],
+  "nivel": "premium",
+  "idea": "Premium sereno: la gema en macro sobre seda, revelado lento y casi nada de texto.",
+  "momento_firma": "La piedra se revela sobre seda blanca, se acerca y pasa al collar.",
+  "tecnicas": [],
+  "tecnicas_otras": "macro sobre textura; revelado lento; mucho aire",
+  "paleta": "seda blanca, serif fina (descripcion, sin hex)",
+  "tipografias": [
+   "serif fina"
+  ],
+  "que_robar": "Producto en macro sobre una textura y casi nada de texto.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo cartier_choeur_des_pierres",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": false,
+   "porque": "NO COMPROBADA: bloquea el acceso automático (403)."
+  }
+ },
+ {
+  "id": "santioni_notturno",
+  "nombre": "Santioni Spirits - Notturno",
+  "url": "https://santionispirits.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Licores",
+  "sectores_vecinos": [
+   "cocteleria",
+   "bar",
+   "bodega"
+  ],
+  "nivel": "premium",
+  "idea": "Universo ilustrado a tinta con historia por vinetas.",
+  "momento_firma": "El coctel se sirve dentro de la ilustracion; pantalla de carga con sello de marca.",
+  "tecnicas": [
+   "escena_fija_capitulos"
+  ],
+  "tecnicas_otras": "ilustracion propia; pantalla de carga con sello",
+  "paleta": "tinta (descripcion, sin hex)",
+  "tipografias": null,
+  "que_robar": "Relato por capitulos con ilustracion propia (dificil: pide ilustrador).",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo santioni_notturno",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": false,
+   "porque": "NO COMPROBADA: pide confirmar la mayoría de edad y no se pasó de ahí."
+  }
+ },
+ {
+  "id": "dialed_coffee",
+  "nombre": "Dialed Coffee",
+  "url": "https://www.dialedcoffee.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Bebida",
+  "sectores_vecinos": [
+   "cafeteria",
+   "refrescos",
+   "marca joven"
+  ],
+  "nivel": "top",
+  "idea": "El fondo cambia de color segun el sabor y la lata vuela entre papeles.",
+  "momento_firma": "Lata volando con 'GET DIALED. STAY DIALED.' gigante detras; tema por sabor.",
+  "tecnicas": [
+   "texto_detras_objeto",
+   "piezas_flotantes_profundidad",
+   "particulas_producto"
+  ],
+  "tecnicas_otras": "tema/fondo por sabor; mini-carrito fijo",
+  "paleta": "rojo para Original Black, cambia por sabor (descripcion)",
+  "tipografias": null,
+  "que_robar": "Universos por sabor: tema por producto, producto volando y tipografia detras.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo dialed_coffee",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "La lata vuela entre papeles y el fondo cambia con el sabor."
+  }
+ },
+ {
+  "id": "agrumea_farm",
+  "nombre": "Agrumea Farm",
+  "url": "https://www.agrumeafarm.it/en",
+  "origen": "panorama_awwwards",
+  "sector": "Mermeladas",
+  "sectores_vecinos": [
+   "panaderia",
+   "pasteleria",
+   "aceite",
+   "conservas"
+  ],
+  "nivel": "top",
+  "idea": "Tarros 3D girando en arco con texto en curva detras.",
+  "momento_firma": "Carrusel orbital de tarros y frutas ilustradas planas a pantalla completa.",
+  "tecnicas": [
+   "piezas_flotantes_profundidad",
+   "texto_detras_objeto"
+  ],
+  "tecnicas_otras": "texto en curva; Three.js + GSAP (segun el panorama)",
+  "paleta": "crema y granate (descripcion, sin hex)",
+  "tipografias": null,
+  "que_robar": "Carrusel orbital de producto y texto en curva.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo agrumea_farm",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Tarros en órbita con texto en curva detrás. Con la rueda no se pasó de la portada."
+  }
+ },
+ {
+  "id": "era_residence",
+  "nombre": "Era Residence",
+  "url": "https://www.era-residence.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Inmobiliaria",
+  "sectores_vecinos": [
+   "floristeria",
+   "restaurante",
+   "hotel"
+  ],
+  "nivel": "top",
+  "idea": "Recortes que se salen del marco de la foto.",
+  "momento_firma": "Buganvillas recortadas que rompen el marco; 'ERA' en serif condensada gigante.",
+  "tecnicas": [],
+  "tecnicas_otras": "romper el marco con un recorte; planos de pisos como grafico editorial",
+  "paleta": "descripcion: serif condensada, tonos de jardin (sin hex)",
+  "tipografias": [
+   "serif condensada"
+  ],
+  "que_robar": "Romper el marco con un recorte (flor, hoja, ingrediente) y planos como grafico.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo era_residence",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Arcos que se abren al bajar y buganvillas recortadas fuera del marco."
+  }
+ },
+ {
+  "id": "belgrade_arbor",
+  "nombre": "Belgrade Arbor",
+  "url": "https://belgradearbor.rs/en",
+  "origen": "panorama_awwwards",
+  "sector": "Inmobiliaria",
+  "sectores_vecinos": [
+   "arquitectura",
+   "interiorismo",
+   "hotel"
+  ],
+  "nivel": "top",
+  "idea": "Fotos con mascaras de forma y el boceto de arquitecto que pasa a render.",
+  "momento_firma": "Mosaico roto de cristales y el dibujo que se convierte en foto.",
+  "tecnicas": [
+   "revelado_mascara"
+  ],
+  "tecnicas_otras": "boceto a render; mascara de arco",
+  "paleta": "verde y crema (descripcion, sin hex)",
+  "tipografias": null,
+  "que_robar": "Mascaras de forma (arco, fragmentos) y el 'boceto a foto'.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo belgrade_arbor",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Fotos en fragmentos que se mueven y texto que se enciende al leer."
+  }
+ },
+ {
+  "id": "forge_automotive",
+  "nombre": "Forge Automotive",
+  "url": "https://forgeautomotive.co.uk/",
+  "origen": "panorama_awwwards",
+  "sector": "Taller de coches",
+  "sectores_vecinos": [
+   "taller",
+   "moto",
+   "barberia"
+  ],
+  "nivel": "top",
+  "idea": "Negro, un solo rojo y coches recortados en fila.",
+  "momento_firma": "Tres coches sobre negro y un 404 con detalle de tubos de escape.",
+  "tecnicas": [],
+  "tecnicas_otras": "404 con personalidad",
+  "paleta": "negro y rojo de acento (descripcion, sin hex)",
+  "tipografias": [
+   "serif fina"
+  ],
+  "que_robar": "Referencia para talleres: negro, un acento y un 404 con personalidad.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo forge_automotive",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": false,
+   "porque": "NO COMPROBADA: no se pudo pasar de la pantalla de entrada."
+  }
+ },
+ {
+  "id": "spyker_cars",
+  "nombre": "Spyker",
+  "url": "https://www.spykercars.com",
+  "origen": "panorama_awwwards",
+  "sector": "Coches lujo",
+  "sectores_vecinos": [
+   "cafeteria",
+   "hotel",
+   "restaurante"
+  ],
+  "nivel": "top",
+  "idea": "Un dia con el coche contado por horas.",
+  "momento_firma": "Capitulos THE MORNING / THE EVENING en foto de cine.",
+  "tecnicas": [
+   "escena_fija_capitulos"
+  ],
+  "tecnicas_otras": "relato por horas del dia",
+  "paleta": null,
+  "tipografias": null,
+  "que_robar": "Relato por horas del dia (desayuno, tarde, noche).",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo spyker_cars",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Capítulos por horas del día. Se ha visto solo una parte (carga lenta)."
+  }
+ },
+ {
+  "id": "white_desert",
+  "nombre": "White Desert",
+  "url": "https://white-desert.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Viajes lujo",
+  "sectores_vecinos": [
+   "hotel",
+   "turismo",
+   "outdoor"
+  ],
+  "nivel": "chill",
+  "idea": "Condensada gigante a sangre sobre la foto.",
+  "momento_firma": "'ANTARCTICA' enorme sobre la foto, columnas verticales y menu tipo indice.",
+  "tecnicas": [],
+  "tecnicas_otras": "tipografia condensada a sangre sobre foto sin caja",
+  "paleta": null,
+  "tipografias": [
+   "condensada"
+  ],
+  "que_robar": "Tipografia condensada a sangre sobre foto, sin caja.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo white_desert",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Fotos enormes, acordeón y campamentos en horizontal: sereno; las piezas no responden ni hay relato."
+  }
+ },
+ {
+  "id": "tengile_malamala",
+  "nombre": "Tengile MalaMala",
+  "url": "https://tengilemalamala.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Hotel safari",
+  "sectores_vecinos": [
+   "hotel",
+   "turismo rural",
+   "bodega"
+  ],
+  "nivel": "chill",
+  "idea": "Hotel sereno: foto a sangre y collage editorial en crema.",
+  "momento_firma": "Serif fina enorme sobre foto y collage de fotos pequenas sobre crema con '1950' grande.",
+  "tecnicas": [],
+  "tecnicas_otras": "collage editorial",
+  "paleta": "crema (descripcion, sin hex)",
+  "tipografias": [
+   "serif fina"
+  ],
+  "que_robar": "Foto a sangre y collage editorial en crema.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo tengile_malamala",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Hotel sereno: foto a sangre y collage flotante, sin escenas que cambien."
+  }
+ },
+ {
+  "id": "sobha_privy_collection",
+  "nombre": "Sobha - The Privy Collection",
+  "url": "https://sobha-privy-collection.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Inmobiliaria lujo",
+  "sectores_vecinos": [
+   "joyeria",
+   "hotel boutique",
+   "restaurante de lujo"
+  ],
+  "nivel": "chill",
+  "idea": "Lujo oscuro con cursiva y una sola foto.",
+  "momento_firma": "Retrato en claroscuro con serif cursiva ('The art OF THE SUBLIME').",
+  "tecnicas": [],
+  "tecnicas_otras": "cursiva para la palabra clave",
+  "paleta": "negro (descripcion, sin hex)",
+  "tipografias": [
+   "serif cursiva"
+  ],
+  "que_robar": "Lujo oscuro: cursiva para la palabra que importa y una sola foto.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo sobha_privy_collection",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Vídeo negro elegante y fotos que crecen con suavidad; nada más actúa."
+  }
+ },
+ {
+  "id": "vero_new_york",
+  "nombre": "Vero New York",
+  "url": "https://verostudio.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Escultura de vestidos",
+  "sectores_vecinos": [
+   "moda",
+   "joyeria a medida",
+   "mobiliario a medida"
+  ],
+  "nivel": "top",
+  "idea": "La foto metida dentro de la frase y un configurador con vista previa.",
+  "momento_firma": "'WHERE your WEDDING [foto] DRESS BECOMES art' con la foto en la frase.",
+  "tecnicas": [],
+  "tecnicas_otras": "foto dentro del texto; configurador con vista previa",
+  "paleta": null,
+  "tipografias": null,
+  "que_robar": "Foto dentro del texto y configurador con vista previa.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo vero_new_york",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "El vestido pasa de tela a escultura al bajar, por delante del texto."
+  }
+ },
+ {
+  "id": "hozon",
+  "nombre": "Hozon",
+  "url": "https://aestudio.studio/hozon",
+  "origen": "panorama_awwwards",
+  "sector": "Encurtidos (app)",
+  "sectores_vecinos": [
+   "panaderia",
+   "heladeria",
+   "conservas"
+  ],
+  "nivel": "normal",
+  "idea": "Producto con sus ingredientes recortados flotando y sans gigante detras.",
+  "momento_firma": "Tarro con rodajas de pepino flotando y 'HOZON' enorme detras.",
+  "tecnicas": [
+   "texto_detras_objeto",
+   "piezas_flotantes_profundidad"
+  ],
+  "tecnicas_otras": "sans gigante + serif cursiva para el remate",
+  "paleta": "negro, verde agua al final (descripcion, sin hex)",
+  "tipografias": [
+   "sans negra",
+   "serif cursiva"
+  ],
+  "que_robar": "Producto + ingredientes recortados flotando; sans gigante + cursiva para el remate.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo hozon",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "LA WEB HA CAMBIADO: ya no hay tarro ni pepinos, es la página de una app con tarjetas. La idea vieja solo queda en la captura del 05/12."
+  }
+ },
+ {
+  "id": "odyssee_clinic",
+  "nombre": "Odyssee Clinic",
+  "url": "https://www.odysseeclinic.com.au/",
+  "origen": "panorama_awwwards",
+  "sector": "Clinica estetica",
+  "sectores_vecinos": [
+   "spa",
+   "dentista",
+   "cosmetica"
+  ],
+  "nivel": "chill",
+  "idea": "Textura macro en blanco y negro y dos frases.",
+  "momento_firma": "Gotas o burbujas macro a pantalla completa: 'Guided by science - refined through care'.",
+  "tecnicas": [],
+  "tecnicas_otras": "textura macro B/N",
+  "paleta": "blanco y negro (descripcion)",
+  "tipografias": [
+   "serif fina"
+  ],
+  "que_robar": "Referencia para clinicas: textura macro y dos frases; nada de fotos de stock.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo odyssee_clinic",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Piel y gotas en macro, mucho aire y movimiento suave. Ahora también hay retratos a color."
+  }
+ },
+ {
+  "id": "le_delizie_del_tartufo",
+  "nombre": "Le Delizie del Tartufo",
+  "url": "https://www.ledeliziedeltartufo.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Trufa",
+  "sectores_vecinos": [
+   "jamon",
+   "aceite",
+   "vino",
+   "queseria"
+  ],
+  "nivel": "chill",
+  "idea": "Paisaje de origen con la ficha de compra superpuesta.",
+  "momento_firma": "Paisaje italiano con serif grande y ficha (tarro + precio) encima.",
+  "tecnicas": [],
+  "tecnicas_otras": "ficha de producto superpuesta al paisaje",
+  "paleta": null,
+  "tipografias": [
+   "serif grande"
+  ],
+  "que_robar": "Producto de origen: paisaje + ficha de compra encima.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo le_delizie_del_tartufo",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Paisaje con ficha de compra y pie con el perro en movimiento."
+  }
+ },
+ {
+  "id": "santal_arch",
+  "nombre": "Santal",
+  "url": "https://santalarch.com",
+  "origen": "panorama_awwwards",
+  "sector": "Arquitectura",
+  "sectores_vecinos": [
+   "estudio",
+   "interiorismo"
+  ],
+  "nivel": "top",
+  "idea": "Tipografia cortada por el borde superior.",
+  "momento_firma": "'SANTAL' cortado por arriba sobre rejilla fina.",
+  "tecnicas": [],
+  "tecnicas_otras": "tipografia cortada por el borde",
+  "paleta": "gris claro (descripcion)",
+  "tipografias": null,
+  "que_robar": "Tipografia cortada por el borde.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo santal_arch",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Malla de palabras que gira en 3D y se abre hacia los proyectos: el scroll cuenta."
+  }
+ },
+ {
+  "id": "likova_space",
+  "nombre": "Likova",
+  "url": "https://likova.space",
+  "origen": "panorama_awwwards",
+  "sector": "Oficinas",
+  "sectores_vecinos": [
+   "inmobiliaria",
+   "coworking"
+  ],
+  "nivel": "chill",
+  "idea": "Limpio corporativo con mucho blanco.",
+  "momento_firma": "Edificio sobre cielo degradado y logo con punto.",
+  "tecnicas": [],
+  "tecnicas_otras": "limpio corporativo",
+  "paleta": "blanco, cielo degradado (descripcion)",
+  "tipografias": null,
+  "que_robar": "Limpio corporativo con mucho blanco.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo likova_space",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "El nombre se recoge en la cabecera y el edificio sube. Vista la primera parte de una página muy larga."
+  }
+ },
+ {
+  "id": "sweet_tape",
+  "nombre": "Sweet Tape",
+  "url": "https://sweet-tape.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Cinta adhesiva",
+  "sectores_vecinos": [
+   "papeleria",
+   "packaging",
+   "marca joven"
+  ],
+  "nivel": "top",
+  "idea": "El material del producto como grafico.",
+  "momento_firma": "Trozos de cinta real pegando los textos y rollos flotando; 'STICK BY YOU'.",
+  "tecnicas": [
+   "piezas_flotantes_profundidad"
+  ],
+  "tecnicas_otras": "material del producto como grafico; menu en etiquetas",
+  "paleta": "verde acido (descripcion)",
+  "tipografias": [
+   "sans pesada"
+  ],
+  "que_robar": "El material del producto (cinta, papel, hilo) como grafico.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo sweet_tape",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Palabras gigantes en horizontal con los rollos cruzando, y rollos que caen en el pie."
+  }
+ },
+ {
+  "id": "yaas_energy",
+  "nombre": "YAAS Energy",
+  "url": "https://yaas-energy.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Bebida",
+  "sectores_vecinos": [
+   "marca joven",
+   "snacks"
+  ],
+  "nivel": "top",
+  "idea": "Mascota + lettering gigante.",
+  "momento_firma": "Latas con mascotas (fruta con gafas) y 404 con la mascota.",
+  "tecnicas": [],
+  "tecnicas_otras": "mascota; 404 con la mascota",
+  "paleta": "degradado naranja-rosa (descripcion)",
+  "tipografias": null,
+  "que_robar": "Mascota y lettering para marca joven.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo yaas_energy",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Latas que vuelan sobre el nombre, color por sabor y galería curva. El final (tarjetas y preguntas) es normal."
+  }
+ },
+ {
+  "id": "carnilove",
+  "nombre": "Carnilove",
+  "url": "https://carnilove.ashfall.studio/",
+  "origen": "panorama_awwwards",
+  "sector": "Comida de perro",
+  "sectores_vecinos": [
+   "veterinaria",
+   "tienda de mascotas"
+  ],
+  "nivel": "chill",
+  "idea": "Producto en su paisaje con tipografia de cartel.",
+  "momento_firma": "'TRUST THEIR INSTINCT' en sans pesada granate con sacos en pradera.",
+  "tecnicas": [],
+  "tecnicas_otras": "producto en su paisaje",
+  "paleta": "granate (descripcion)",
+  "tipografias": [
+   "sans pesada"
+  ],
+  "que_robar": "Producto en su paisaje y tipografia de cartel.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo carnilove",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Sacos en la pradera y una línea que guía el recorrido entre fotos."
+  }
+ },
+ {
+  "id": "aardvark_book_club",
+  "nombre": "Aardvark Book Club",
+  "url": "https://aardvarkbookclub.com",
+  "origen": "panorama_awwwards",
+  "sector": "Libros",
+  "sectores_vecinos": [
+   "papeleria",
+   "tienda",
+   "suscripcion"
+  ],
+  "nivel": "chill",
+  "idea": "Producto cayendo y enmarcando el titular.",
+  "momento_firma": "Libros 3D cayendo por los bordes.",
+  "tecnicas": [
+   "piezas_flotantes_profundidad"
+  ],
+  "paleta": "amarillo y rosa (descripcion)",
+  "tipografias": null,
+  "que_robar": "Producto cayendo por los bordes y enmarcando el titular.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo aardvark_book_club",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Libros que flotan y caja que se abre al bajar; el resto es tienda."
+  }
+ },
+ {
+  "id": "decathlon_yestalgia",
+  "nombre": "Decathlon Yestalgia",
+  "url": "https://decathlonyestalgia.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Deporte",
+  "sectores_vecinos": [
+   "moda",
+   "campana de marca"
+  ],
+  "nivel": "chill",
+  "idea": "Estilo de epoca como campana.",
+  "momento_firma": "Retro 80 (Memphis): rayos, zigzags y pegatinas.",
+  "tecnicas": [],
+  "tecnicas_otras": "estilo de epoca (Memphis 80s)",
+  "paleta": null,
+  "tipografias": null,
+  "que_robar": "Estilo de epoca como campana.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo decathlon_yestalgia",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Ilustración de los 80 y titulares que se tuercen; debajo, catálogo."
+  }
+ },
+ {
+  "id": "serotoninn",
+  "nombre": "Serotoninn",
+  "url": "https://serotoninn.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Moda",
+  "sectores_vecinos": [
+   "tienda",
+   "calzado"
+  ],
+  "nivel": "normal",
+  "idea": "Modelo recortada con el nombre gigante y UI en las esquinas.",
+  "momento_firma": "'SEROTONINN' en condensada sobre la modelo recortada.",
+  "tecnicas": [],
+  "tecnicas_otras": "UI en esquinas",
+  "paleta": "crema (descripcion)",
+  "tipografias": [
+   "condensada"
+  ],
+  "que_robar": "Modelo recortada + nombre gigante, UI en las esquinas.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo serotoninn",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": false,
+   "porque": "NO COMPROBADA: pide verificación (429). Era pro, que ya no existe; normal provisional."
+  }
+ },
+ {
+  "id": "zeroz_otsuka",
+  "nombre": "Zeroz",
+  "url": "https://otsuka-air.jp/",
+  "origen": "panorama_awwwards",
+  "sector": "Alimento funcional",
+  "sectores_vecinos": [
+   "bebida",
+   "suplementos"
+  ],
+  "nivel": "top",
+  "idea": "Producto con luz propia.",
+  "momento_firma": "El producto brilla en verde en la oscuridad.",
+  "tecnicas": [],
+  "tecnicas_otras": "producto con luz propia",
+  "paleta": "verde y negro (descripcion)",
+  "tipografias": null,
+  "que_robar": "Producto con luz propia.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo zeroz_otsuka",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "La luz estalla y abre cada capítulo; fotos y partículas en profundidad."
+  }
+ },
+ {
+  "id": "the_candy_vault",
+  "nombre": "The Candy Vault",
+  "url": "https://www.thecandyvault.com.au/",
+  "origen": "panorama_awwwards",
+  "sector": "Golosinas",
+  "sectores_vecinos": [
+   "heladeria",
+   "pasteleria"
+  ],
+  "nivel": "normal",
+  "idea": "Formas organicas de color para dulces.",
+  "momento_firma": "Estanteria de tarros, formas blob de color y caramelos 3D.",
+  "tecnicas": [],
+  "tecnicas_otras": "formas blob",
+  "paleta": "rosa y morado (descripcion)",
+  "tipografias": null,
+  "que_robar": "Formas organicas de color para dulces y heladerias.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo the_candy_vault",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Tienda alegre y clara: titular en curva, formas de color y rejilla de productos."
+  }
+ },
+ {
+  "id": "nama_well",
+  "nombre": "Nama",
+  "url": "https://namawell.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Licuadoras",
+  "sectores_vecinos": [
+   "electrodomesticos",
+   "tienda"
+  ],
+  "nivel": "normal",
+  "idea": "Catalogo limpio con producto en blanco.",
+  "momento_firma": "Producto sobre blanco.",
+  "tecnicas": [],
+  "paleta": null,
+  "tipografias": null,
+  "que_robar": "Catalogo limpio.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo nama_well",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Tienda limpia de catálogo, sin momento propio."
+  }
+ },
+ {
+  "id": "matcha_yama",
+  "nombre": "Matcha Yama",
+  "url": "https://matchayama.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Te / tienda",
+  "sectores_vecinos": [
+   "cafeteria",
+   "tienda online"
+  ],
+  "nivel": "normal",
+  "idea": "Tienda limpia con movil primero.",
+  "momento_firma": "Tienda sencilla y clara.",
+  "tecnicas": [],
+  "paleta": null,
+  "tipografias": null,
+  "que_robar": "Movil primero y tienda limpia.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo matcha_yama",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Tienda sencilla con tipografía propia y una foto muy buena."
+  }
+ },
+ {
+  "id": "letz_kola",
+  "nombre": "Let'z Kola",
+  "url": "https://www.letzkola.lu/en/",
+  "origen": "panorama_awwwards",
+  "sector": "Bebida",
+  "sectores_vecinos": [
+   "refrescos",
+   "cerveceria artesana"
+  ],
+  "nivel": "top",
+  "idea": "Botella centrada sobre el escudo de la marca.",
+  "momento_firma": "Botella sobre el escudo en crema.",
+  "tecnicas": [],
+  "paleta": "crema (descripcion)",
+  "tipografias": null,
+  "que_robar": "Producto centrado sobre el escudo de la marca.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo letz_kola",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Siete escenas fijas con paisaje en silueta, círculo que se abre y color por sabor."
+  }
+ },
+ {
+  "id": "myfrida",
+  "nombre": "MyFrida",
+  "url": "https://myfrida.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Cuidado bebe",
+  "sectores_vecinos": [
+   "tienda",
+   "cosmetica"
+  ],
+  "nivel": "chill",
+  "idea": "Bolsa con frutas flotando sobre rosa.",
+  "momento_firma": "Bolsa + frutas flotantes sobre rosa.",
+  "tecnicas": [
+   "piezas_flotantes_profundidad"
+  ],
+  "paleta": "rosa (descripcion)",
+  "tipografias": null,
+  "que_robar": "Producto con ingredientes flotando.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo myfrida",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Producto y fruta flotando, un color por gama y bordes que gotean."
+  }
+ },
+ {
+  "id": "esr_bespoke",
+  "nombre": "ESR Bespoke",
+  "url": "https://www.esrbespoke.au/",
+  "origen": "panorama_awwwards",
+  "sector": "Taller",
+  "sectores_vecinos": [
+   "taller",
+   "sastreria",
+   "coches"
+  ],
+  "nivel": "chill",
+  "idea": "Negro, logo enorme y casi nada mas.",
+  "momento_firma": "Logo enorme sobre negro.",
+  "tecnicas": [],
+  "paleta": "negro (descripcion)",
+  "tipografias": null,
+  "que_robar": "Minimalismo extremo: logo y nada mas.",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo esr_bespoke",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Portada de vídeo, foto que crece y lista de marcas que cambia el detalle."
+  }
+ },
+ {
+  "id": "impasto_forno_antico",
+  "nombre": "Impasto",
+  "url": "https://www.impastofornoantico.com/",
+  "origen": "panorama_awwwards",
+  "sector": "Panaderia",
+  "sectores_vecinos": [
+   "pizzeria",
+   "pasteleria",
+   "restaurante"
+  ],
+  "nivel": "chill",
+  "idea": "Lista de panes con foto al pasar el raton.",
+  "momento_firma": "FOCACCIA / CIABATTA / SOURDOUGH en lista con foto al hover.",
+  "tecnicas": [],
+  "tecnicas_otras": "lista tipografica con foto al hover",
+  "paleta": "oscuro (descripcion)",
+  "tipografias": null,
+  "que_robar": "Lista tipografica con foto al pasar el raton (en vivo se queda corta).",
+  "que_no_copiar": "Su composicion, paleta y textos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo impasto_forno_antico",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Vídeo dentro del titular y harina en macro; sobria, pero respira."
+  }
+ },
+ {
+  "id": "sour_boys",
+  "nombre": "Sour Boys",
+  "url": "https://sour.gg/",
+  "origen": "panorama_awwwards",
+  "sector": "Golosinas",
+  "sectores_vecinos": [
+   "marca joven"
+  ],
+  "nivel": "normal",
+  "idea": "Golosinas como videojuego ilustrado.",
+  "momento_firma": "Mundo ilustrado tipo videojuego.",
+  "tecnicas": [],
+  "tecnicas_otras": "ilustracion propia",
+  "paleta": null,
+  "tipografias": null,
+  "que_robar": "Marca como mundo de juego.",
+  "que_no_copiar": "Solo inspiracion: no se haria para un cliente (pide ilustrador o 3D a medida).",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo sour_boys",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Muy ilustrada, pero funciona como una tienda corriente. Solo inspiración."
+  }
+ },
+ {
+  "id": "siglitos",
+  "nombre": "Siglitos",
+  "url": "https://siglitos.com",
+  "origen": "panorama_awwwards",
+  "sector": "Personajes 3D",
+  "sectores_vecinos": [
+   "marca joven"
+  ],
+  "nivel": "premium",
+  "idea": "Personajes 3D en piscina y cartas de poderes.",
+  "momento_firma": "Personajes 3D en piscina.",
+  "tecnicas": [],
+  "tecnicas_otras": "3D a medida",
+  "paleta": null,
+  "tipografias": null,
+  "que_robar": "Coleccionables con cartas de poderes.",
+  "que_no_copiar": "Solo inspiracion: no se haria para un cliente (pide ilustrador o 3D a medida).",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo siglitos",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Mundo 3D con personajes vivos desde la portada. Solo inspiración."
+  }
+ },
+ {
+  "id": "grail_app",
+  "nombre": "Grail",
+  "url": "https://grail-app.com/",
+  "origen": "panorama_awwwards",
+  "sector": "App",
+  "sectores_vecinos": [
+   "software"
+  ],
+  "nivel": "top",
+  "idea": "App con 3D oscuro.",
+  "momento_firma": "3D oscuro.",
+  "tecnicas": [],
+  "tecnicas_otras": "3D a medida",
+  "paleta": "oscuro (descripcion)",
+  "tipografias": null,
+  "que_robar": "Ambiente 3D oscuro.",
+  "que_no_copiar": "Solo inspiracion: no se haria para un cliente (pide ilustrador o 3D a medida).",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo grail_app",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Cartas 3D que caen dentro del móvil y capítulos apilados. Solo inspiración."
+  }
+ },
+ {
+  "id": "the_watch_fs60p",
+  "nombre": "The Watch FS 60P",
+  "url": "https://thewatch.60fps.fr/",
+  "origen": "panorama_awwwards",
+  "sector": "Relojeria",
+  "sectores_vecinos": [
+   "joyeria",
+   "producto tecnico"
+  ],
+  "nivel": "premium",
+  "idea": "Reloj en WebGL en tiempo real.",
+  "momento_firma": "Reloj renderizado en WebGL en tiempo real.",
+  "tecnicas": [],
+  "tecnicas_otras": "WebGL en tiempo real",
+  "paleta": null,
+  "tipografias": null,
+  "que_robar": "Producto manipulable en tiempo real.",
+  "que_no_copiar": "Solo inspiracion: no se haria para un cliente (pide ilustrador o 3D a medida).",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo the_watch_fs60p",
+  "fuente_datos": "descripcion propia tras ver la web",
+  "captura": null,
+  "nivel_revision": {
+   "fecha": "2026-12-24",
+   "comprobada": true,
+   "porque": "Reloj 3D que gira, se despieza y se rodea de partículas. Solo inspiración."
+  }
+ },
+ {
+  "id": "sgrappa",
+  "nombre": "Sgrappa",
+  "url": "https://www.awwwards.com/inspiration/sgrappa-scroll-with-depth-effect",
+  "origen": "investigacion_05_12",
+  "sector": "Gastronomia",
+  "sectores_vecinos": [
+   "restaurante",
+   "bodega"
+  ],
+  "nivel": null,
+  "idea": "Scroll con efecto de profundidad.",
+  "momento_firma": "Efecto de profundidad al hacer scroll (segun el nombre del enlace).",
+  "tecnicas": [
+   "piezas_flotantes_profundidad"
+  ],
+  "paleta": null,
+  "tipografias": null,
+  "que_robar": null,
+  "que_no_copiar": "Su composicion y efectos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo sgrappa",
+  "fuente_datos": "solo nombre y enlace; sin verificar",
+  "captura": null
+ },
+ {
+  "id": "yoshi_yoshi_sushi",
+  "nombre": "Yoshi Yoshi",
+  "url": "https://www.contra.com/p/rNlmXAPb-yoshi-yoshi-interactive-3-d-sushi-experience-web-gl",
+  "origen": "investigacion_05_12",
+  "sector": "Sushi / gastronomia",
+  "sectores_vecinos": [
+   "restaurante",
+   "comida para llevar"
+  ],
+  "nivel": null,
+  "idea": "Experiencia 3D interactiva de sushi en WebGL.",
+  "momento_firma": "Sushi 3D interactivo (segun el titulo del enlace).",
+  "tecnicas": [],
+  "paleta": null,
+  "tipografias": null,
+  "que_robar": null,
+  "que_no_copiar": "Su composicion y efectos; solo se estudia el principio.",
+  "estado_captura": "sin capturar: usa _herramientas/capturar_referencias.py --solo yoshi_yoshi_sushi",
+  "fuente_datos": "solo nombre y enlace; sin verificar",
+  "captura": null
+ }
+]

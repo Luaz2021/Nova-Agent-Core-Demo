@@ -1,12 +1,12 @@
 r"""
-NOVA · ENTREVISTA DE DISENO (28/11/2026, Claude).
+NOVA · ENTREVISTA DE DISENO (28/11/2026.
 Para usuarios que NO saben de diseno ("quiero una web bonita"): 5 preguntas con OPCIONES, nunca abiertas del tipo
 "que estilo quieres". Con las respuestas escribe <carpeta>/diseno/brief.json (las 5 lineas de un brief de verdad).
   preguntas <carpeta> "<pedido>"            -> diseno/entrevista.json + imprime las preguntas para hacerselas al usuario
   responder <carpeta> --nombre .. --sensacion 2 [--colores "#hex,#hex"] [--fotos muestra|propias] [--compra producto]
             [--web-que-gusta URL] [--publico ".."] [--notas ".."]   -> diseno/brief.json
   auto      <carpeta> "<pedido>" [--nombre ..]  -> brief.json eligiendo Nova (cuando el usuario dice "tu decides")
-Uso: & $env:NOVA_PYTHON "<NOVA_HOME>\antigravity\herramientas\diseno\entrevista.py" <orden> ...
+Uso: <PYTHON> "<NOVA_HOME>/antigravity/herramientas/diseno/entrevista.py" <orden> ...
 """
 
 from __future__ import annotations

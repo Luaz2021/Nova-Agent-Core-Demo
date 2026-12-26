@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbe &amp; Hijo · Relojería — secuencia en canvas ligada al scroll</title>
+<link rel="icon" href="data:,">
+<!--
+  TÉCNICA: secuencia de fotogramas (webp) dibujada en <canvas> y ligada al scroll (pin de ScrollTrigger).
+  El scroll NO mueve el canvas: solo decide qué fotograma se dibuja. Una ficha técnica cambia en 3 paradas.
+  PARÁMETROS (objeto CONFIG en el script):
+    CONFIG.frames.desktop / movil   -> carpeta y nº de fotogramas (assets/f = 94, assets/m = 63)
+    CONFIG.pinVh.desktop / movil    -> alto del tramo fijado, en vh (500 / 380): más vh = giro más lento
+    CONFIG.lerp                     -> suavizado del fotograma (0.14). 1 = pegado al scroll, 0.05 = muy blando
+    CONFIG.paradas                  -> progreso (0-1) donde cambia la ficha [0, .34, .68]
+    CONFIG.dprMax                   -> resolución máxima del canvas (1.5)
+  ADAPTAR: cambia la carpeta de fotogramas (nombres 001.webp...), CONFIG.frames y los textos de #ficha.
+  Precarga progresiva: primero fotograma 1 y último, luego cada 8, 4, 2 y el resto; se dibuja el más cercano cargado.
+  Reduced motion (o ?rm=1) y fallo de imágenes: fotograma clave fijo + ficha completa, sin pin ni Lenis.
+-->
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=boska@400,500,700,400i&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.4/dist/lenis.css">
+<script>
+  (function () {
+    var rm = /[?&]rm=1/.test(location.search) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (rm) document.documentElement.classList.add('rm');
+  })();
+</script>
+<style>
+  :root{
+    --grafito:#15161A; --grafito-2:#1d1f25; --laton:#C9A15B; --hueso:#ECE7DD;
+    --hueso-70:rgba(236,231,221,.72); --linea:rgba(236,231,221,.18);
+    --titular:'Boska', 'Times New Roman', serif;
+    --mono:'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    --m:clamp(20px,4.4vw,72px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--grafito)}
+  body{background:var(--grafito);color:var(--hueso);font-family:var(--mono);font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img,canvas{display:block}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- escena fijada ---------- */
+  .secuencia{position:relative;height:500vh}
+  .escena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+  .lienzo{position:absolute;inset:0;width:100%;height:100%}
+  .escena::after{ /* viñeta para que el texto respire sobre el fotograma */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 55%, transparent 55%, rgba(21,22,26,.75) 100%),
+      linear-gradient(180deg, rgba(21,22,26,.55) 0%, transparent 28%, transparent 78%, rgba(21,22,26,.85) 100%);
+  }
+  .marca{position:absolute;z-index:3;left:var(--m);right:var(--m);top:clamp(18px,3.4vh,34px);display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--hueso-70)}
+  .marca b{font-family:var(--titular);font-weight:500;font-size:18px;letter-spacing:.01em;text-transform:none;color:var(--hueso)}
+  .marca b i{color:var(--laton);font-style:italic}
+
+  .titular{position:absolute;z-index:3;left:var(--m);top:15vh;font-family:var(--titular);font-weight:500;line-height:.9;letter-spacing:-.025em;font-size:clamp(3.4rem,8.1vw,9.6rem)}
+  .titular span{display:block}
+  .titular .l{color:var(--laton);font-style:italic;font-weight:400}
+
+  .ficha{position:absolute;z-index:3;right:var(--m);top:15vh;width:min(330px,28vw);border-top:1px solid var(--laton);padding-top:14px}
+  .ficha-cab{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--hueso-70)}
+  .ficha-cab em{font-style:normal;color:var(--laton)}
+  .ficha-cuerpo{display:grid;margin-top:18px}
+  .dato{grid-area:1/1;opacity:0;visibility:hidden}
+  .dato.on{opacity:1;visibility:visible}
+  .dato h3{font-weight:500;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--laton)}
+  .dato .cifra{display:block;font-weight:500;font-size:clamp(3.6rem,7.2vw,7.4rem);line-height:1;letter-spacing:-.06em;margin:10px 0 12px -.04em;white-space:nowrap}
+  .dato .cifra small{font-size:.32em;letter-spacing:0;margin-left:.15em;color:var(--hueso-70)}
+  .dato p{color:var(--hueso-70);max-width:30ch;font-size:12.5px}
+  .dato dl{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:11.5px;border-top:1px solid var(--linea);padding-top:10px}
+  .dato dt{color:var(--hueso-70)} .dato dd{text-align:right}
+
+  .riel{position:absolute;z-index:3;left:var(--m);right:var(--m);bottom:clamp(20px,5vh,48px)}
+  .riel-pista{position:relative;height:1px;background:var(--linea)}
+  .riel-relleno{position:absolute;left:0;top:-1px;height:3px;width:100%;background:var(--laton);transform-origin:left;transform:scaleX(0)}
+  .riel-marcas{position:relative;height:26px;margin-top:10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--hueso-70)}
+  .riel-marcas span{position:absolute;top:0;transition:color .3s}
+  .riel-marcas span.on{color:var(--hueso)}
+  .riel-marcas span::before{content:"";position:absolute;left:0;top:-17px;width:1px;height:9px;background:var(--laton)}
+  .riel-marcas .m1{left:0}.riel-marcas .m2{left:34%}.riel-marcas .m3{left:68%}
+  .riel-marcas .cuenta{left:auto;right:0;color:var(--hueso-70);text-transform:none;letter-spacing:.04em}
+  .riel-marcas .cuenta::before{display:none}
+
+  .carga{position:absolute;z-index:4;right:var(--m);bottom:calc(clamp(20px,5vh,48px) + 52px);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--laton);transition:opacity .6s}
+  .carga.fin{opacity:0}
+
+  /* ---------- banco (cierre) ---------- */
+  .banco{position:relative;background:var(--hueso);color:var(--grafito);padding:clamp(64px,12vh,140px) var(--m)}
+  .banco-rejilla{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;border-top:1px solid var(--grafito);padding-top:22px}
+  .banco h2{grid-column:1 / span 7;font-family:var(--titular);font-weight:500;font-size:clamp(2.6rem,6vw,6.6rem);line-height:.95;letter-spacing:-.025em}
+  .banco h2 i{font-weight:400;color:#8a6a2c}
+  .banco .lado{grid-column:9 / span 4;align-self:end;font-size:12.5px;max-width:36ch}
+  .banco .lado p+p{margin-top:12px}
+  .tabla{grid-column:1 / -1;margin-top:clamp(40px,8vh,90px);border-top:1px solid var(--grafito)}
+  .tabla div{display:grid;grid-template-columns:3fr 6fr 3fr;padding:14px 0;border-bottom:1px solid rgba(21,22,26,.25);font-size:12.5px;align-items:baseline}
+  .tabla dt{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+  .tabla dd:last-child{text-align:right;font-weight:500}
+  .pie{background:var(--grafito);color:var(--hueso-70);padding:26px var(--m);display:flex;justify-content:space-between;gap:20px;font-size:11px;letter-spacing:.06em;flex-wrap:wrap}
+
+  /* ---------- versión estática (reduced motion / sin imágenes) ---------- */
+  .estatica{display:none;position:relative;padding:var(--m)}
+  .estatica figure{position:relative}
+  .estatica img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+  .estatica .titular,.estatica .ficha{position:static;width:auto}
+  .estatica .titular{margin:6vh 0 4vh;font-size:clamp(3rem,10vw,8rem)}
+  .estatica .fichas{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--laton);margin-top:28px}
+  .estatica .fichas .dato{grid-area:auto;opacity:1;visibility:visible;padding:18px 20px 22px 0}
+  .estatica .fichas .dato + .dato{padding-left:20px;border-left:1px solid var(--linea)}
+  .estatica .fichas .cifra{font-size:clamp(3rem,6vw,6rem)}
+  html.rm .secuencia,html.sin-secuencia .secuencia{display:none}
+  html.rm .estatica,html.sin-secuencia .estatica{display:block}
+
+  /* ---------- móvil: composición vertical ---------- */
+  @media (max-width:760px){
+    .secuencia{height:420vh}
+    .lienzo{top:19svh;height:34svh;bottom:auto}
+    .escena::after{background:linear-gradient(180deg, rgba(21,22,26,.0) 0%, rgba(21,22,26,0) 70%, rgba(21,22,26,.85) 100%)}
+    .lienzo-marco{display:block}
+    .titular{top:7svh;font-size:clamp(2.6rem,14vw,4.4rem);line-height:.88}
+    .titular span:nth-child(2){display:inline}
+    .titular .l{display:inline;margin-left:.2em}
+    .ficha{left:var(--m);right:var(--m);top:56svh;width:auto}
+    .dato .cifra{font-size:clamp(3rem,17vw,4.6rem);margin:6px 0 6px -.04em}
+    .dato p{font-size:12px;max-width:none}
+    .dato dl{display:none}
+    .riel-marcas .m2{left:34%}.riel-marcas .cuenta{display:none}
+    .carga{bottom:auto;top:calc(7svh - 20px);right:var(--m)}
+    .marca span:last-child{display:none}
+    .banco-rejilla{display:block}
+    .banco .lado{margin-top:24px}
+    .tabla div{grid-template-columns:1fr auto;row-gap:2px}
+    .tabla dd:nth-of-type(1){grid-column:1 / -1;order:3;color:rgba(21,22,26,.75)}
+    .estatica .fichas{grid-template-columns:1fr}
+    .estatica .fichas .dato + .dato{padding-left:0;border-left:0;border-top:1px solid var(--linea)}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Escena fijada con la secuencia ===== -->
+<main>
+<section class="secuencia" id="secuencia" aria-label="Despiece de un reloj">
+  <div class="escena" id="escena">
+    <canvas class="lienzo" id="lienzo" role="img" aria-label="Despiece animado de un reloj mecánico: se separan el cristal, el bisel, la esfera, la maquinaria y la caja"></canvas>
+
+    <div class="marca"><b>Orbe <i>&amp;</i> Hijo</b><span>Relojería · taller desde 1961</span></div>
+
+    <h1 class="titular"><span>La hora,</span><span class="l">pieza</span><span>a pieza.</span></h1>
+
+    <aside class="ficha" aria-live="polite">
+      <div class="ficha-cab"><span>Ficha técnica</span><em id="fichaN">01/03</em></div>
+      <div class="ficha-cuerpo" id="ficha">
+        <article class="dato on">
+          <h3>Calibre</h3>
+          <span class="cifra">O-7</span>
+          <p>Automático, cuerda por rotor de oro rosa. Lo montamos y lo regulamos aquí, en Calle del Cobre.</p>
+          <dl><dt>Frecuencia</dt><dd>28 800 alt/h</dd><dt>Rubíes</dt><dd>26</dd><dt>Diámetro</dt><dd>26,2 mm</dd></dl>
+        </article>
+        <article class="dato" aria-hidden="true">
+          <h3>Reserva de marcha</h3>
+          <span class="cifra">72<small>h</small></span>
+          <p>Tres días de cuerda completa: lo dejas el viernes y el lunes sigue en hora.</p>
+          <dl><dt>Barrilete</dt><dd>doble</dd><dt>Precisión</dt><dd>±4 s/día</dd><dt>Altura</dt><dd>5,1 mm</dd></dl>
+        </article>
+        <article class="dato" aria-hidden="true">
+          <h3>Piezas</h3>
+          <span class="cifra">38</span>
+          <p>Cada una se limpia, se pule y se coloca a mano. Once horas de banco por reloj.</p>
+          <dl><dt>Montaje</dt><dd>11 h</dd><dt>Tornillos</dt><dd>17</dd><dt>Garantía</dt><dd>5 años</dd></dl>
+        </article>
+      </div>
+    </aside>
+
+    <div class="carga" id="carga" aria-hidden="true">Fotogramas 000/000</div>
+
+    <div class="riel" aria-hidden="true">
+      <div class="riel-pista"><div class="riel-relleno" id="relleno"></div></div>
+      <div class="riel-marcas" id="marcas"><span class="m1 on">01 Calibre</span><span class="m2">02 Reserva</span><span class="m3">03 Piezas</span><span class="cuenta" id="cuenta">F 001/094</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Versión estática (reduced motion o sin imágenes) ===== -->
+<section class="estatica" aria-label="Despiece de un reloj (versión estática)">
+  <figure><img src="assets/f/058.webp" width="1120" height="630" alt="Reloj mecánico despiezado en el aire: cristal, bisel, esfera, maquinaria y caja sobre fondo negro"></figure>
+  <h2 class="titular"><span>La hora,</span> <span class="l">pieza</span> <span>a pieza.</span></h2>
+  <div class="fichas">
+    <article class="dato"><h3>Calibre</h3><span class="cifra">O-7</span><p>Automático, cuerda por rotor de oro rosa. Lo montamos y lo regulamos aquí, en Calle del Cobre.</p></article>
+    <article class="dato"><h3>Reserva de marcha</h3><span class="cifra">72<small>h</small></span><p>Tres días de cuerda completa: lo dejas el viernes y el lunes sigue en hora.</p></article>
+    <article class="dato"><h3>Piezas</h3><span class="cifra">38</span><p>Cada una se limpia, se pule y se coloca a mano. Once horas de banco por reloj.</p></article>
+  </div>
+</section>
+
+<section class="banco">
+  <div class="banco-rejilla">
+    <h2>Revisión completa, <i>sin sorpresas.</i></h2>
+    <div class="lado">
+      <p>Abrimos la caja delante de ti, te enseñamos qué hay que cambiar y no tocamos nada sin tu visto bueno.</p>
+      <p>Calle del Cobre 14 · martes a sábado, 10-14 h y 17-20 h.</p>
+    </div>
+    <dl class="tabla">
+      <div><dt>Revisión</dt><dd>Limpieza, engrase, regulación y cambio de juntas</dd><dd>180 €</dd></div>
+      <div><dt>Plazo</dt><dd>Tres semanas; si hay que pedir una pieza, te avisamos</dd><dd>21 días</dd></div>
+      <div><dt>Garantía</dt><dd>Sobre el trabajo de banco</dd><dd>2 años</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+<footer class="pie"><span>Orbe &amp; Hijo · Relojería</span><span>Negocio ficticio para el recetario de momentos de firma</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  if (root.classList.contains('rm')) return;           // reduced motion: se queda la versión estática
+
+  var CONFIG = {
+    frames: { desktop: { dir: 'assets/f/', n: 94 }, movil: { dir: 'assets/m/', n: 63 } },
+    pinVh: { desktop: 500, movil: 420 },
+    lerp: 0.14,                  // suavizado del fotograma que se dibuja
+    paradas: [0, 0.34, 0.68],    // progreso donde cambia la ficha
+    dprMax: 1.5
+  };
+
+  var esMovil = matchMedia('(max-width: 760px)').matches;
+  var set = esMovil ? CONFIG.frames.movil : CONFIG.frames.desktop;
+  var N = set.n;
+  var pad = function (i) { return ('00' + i).slice(-3); };
+
+  var canvas = document.getElementById('lienzo');
+  var ctx = canvas.getContext('2d', { alpha: false });
+  var seccion = document.getElementById('secuencia');
+  var cargaEl = document.getElementById('carga');
+  var relleno = document.getElementById('relleno');
+  var cuentaEl = document.getElementById('cuenta');
+  var fichaN = document.getElementById('fichaN');
+  var datos = [].slice.call(document.querySelectorAll('#ficha .dato'));
+  var marcas = [].slice.call(document.querySelectorAll('#marcas span:not(.cuenta)'));
+
+  function recurrir() { root.classList.add('sin-secuencia'); }
+  if (!ctx) { recurrir(); return; }
+
+  seccion.style.height = (esMovil ? CONFIG.pinVh.movil : CONFIG.pinVh.desktop) + 'vh';
+
+  /* ---------- precarga progresiva ---------- */
+  var imgs = new Array(N);
+  var cargadas = 0, fallos = 0;
+  var orden = [];
+  (function () {
+    var visto = {};
+    [0, N - 1].concat([8, 4, 2, 1].reduce(function (a, paso) {
+      for (var i = 0; i < N; i += paso) a.push(i);
+      return a;
+    }, [])).forEach(function (i) { if (!visto[i]) { visto[i] = 1; orden.push(i); } });
+  })();
+
+  function pintarCarga() {
+    cargaEl.textContent = 'Fotogramas ' + pad(cargadas) + '/' + pad(N);
+    if (cargadas + fallos >= N) setTimeout(function () { cargaEl.classList.add('fin'); }, 900);
+  }
+
+  function cargar(i) {
+    return new Promise(function (ok) {
+      var im = new Image();
+      im.onload = function () { imgs[i] = im; cargadas++; pintarCarga(); sucio = true; ok(); };
+      im.onerror = function () { fallos++; pintarCarga(); ok(); };
+      im.src = set.dir + pad(i + 1) + '.webp';
+    });
+  }
+  function cola() {
+    var k = 0;
+    function siguiente() {
+      if (k >= orden.length) return Promise.resolve();
+      return cargar(orden[k++]).then(siguiente);
+    }
+    return Promise.all([siguiente(), siguiente(), siguiente(), siguiente(), siguiente()]);
+  }
+
+  /* ---------- dibujo ---------- */
+  var cw = 0, ch = 0, dpr = 1, sucio = true;
+  var actual = 0, objetivo = 0, dibujado = -1;
+
+  function medir() {
+    dpr = Math.min(window.devicePixelRatio || 1, CONFIG.dprMax);
+    var r = canvas.getBoundingClientRect();
+    cw = Math.max(1, Math.round(r.width * dpr));
+    ch = Math.max(1, Math.round(r.height * dpr));
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    sucio = true;
+  }
+
+  function masCercana(i) {
+    if (imgs[i]) return imgs[i];
+    for (var d = 1; d < N; d++) {
+      if (imgs[i - d]) return imgs[i - d];
+      if (imgs[i + d]) return imgs[i + d];
+    }
+    return null;
+  }
+
+  function dibujar(i) {
+    var im = masCercana(i);
+    if (!im) return;
+    var s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);   // "cover"
+    var w = im.naturalWidth * s, h = im.naturalHeight * s;
+    ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
+
+  /* ---------- ficha ---------- */
+  var parada = -1;
+  function irAParada(p) {
+    if (p === parada) return;
+    var previa = parada;
+    parada = p;
+    var dir = previa < 0 ? 0 : (p > previa ? 1 : -1);
+    datos.forEach(function (d, i) {
+      if (i === p) {
+        d.setAttribute('aria-hidden', 'false');
+        d.classList.add('on');
+        gsap.killTweensOf(d.children);
+        gsap.fromTo(d.children, { yPercent: dir * 40, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: .7, ease: 'power3.out', stagger: .06, overwrite: true });
+      } else if (d.classList.contains('on')) {
+        d.setAttribute('aria-hidden', 'true');
+        gsap.killTweensOf(d.children);
+        gsap.to(d.children, { yPercent: -dir * 30, opacity: 0, duration: .35, ease: 'power2.in', stagger: .03,
+          onComplete: function () { if (parada !== i) d.classList.remove('on'); } });
+      }
+    });
+    fichaN.textContent = '0' + (p + 1) + '/03';
+    marcas.forEach(function (m, i) { m.classList.toggle('on', i === p); });
+  }
+
+  /* ---------- un solo reloj: GSAP ticker + Lenis + ScrollTrigger ---------- */
+  gsap.registerPlugin(ScrollTrigger);
+  var lenis = new Lenis({ lerp: 0.1 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+  gsap.ticker.lagSmoothing(0);
+
+  var progreso = 0;
+  ScrollTrigger.create({
+    trigger: seccion, start: 'top top', end: 'bottom bottom',
+    onUpdate: function (self) {
+      progreso = self.progress;
+      objetivo = progreso * (N - 1);
+      relleno.style.transform = 'scaleX(' + progreso.toFixed(4) + ')';
+      var p = 0;
+      CONFIG.paradas.forEach(function (x, i) { if (progreso >= x) p = i; });
+      irAParada(p);
+    }
+  });
+
+  // pausa el dibujo cuando la escena no está en pantalla
+  var visible = true;
+  new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) sucio = true; }, { rootMargin: '100px' }).observe(seccion);
+
+  gsap.ticker.add(function () {
+    if (!visible) return;
+    actual += (objetivo - actual) * CONFIG.lerp;
+    if (Math.abs(objetivo - actual) < 0.01) actual = objetivo;
+    var f = Math.round(actual);
+    if (f !== dibujado || sucio) {              // solo redibuja si cambia el fotograma
+      dibujar(f);
+      if (f !== dibujado) cuentaEl.textContent = 'F ' + pad(f + 1) + '/' + pad(N);
+      dibujado = f; sucio = false;
+    }
+  });
+
+  var rt;
+  addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { medir(); ScrollTrigger.refresh(); }, 120); });
+
+  medir();
+  pintarCarga();
+  irAParada(0);
+  cola().then(function () {
+    if (cargadas === 0) recurrir();
+    else { sucio = true; ScrollTrigger.refresh(); }
+  });
+})();
+</script>
+</body>
+</html>

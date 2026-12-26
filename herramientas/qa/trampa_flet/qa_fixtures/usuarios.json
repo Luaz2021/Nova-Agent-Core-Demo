@@ -1,0 +1,4 @@
+{"documents": [
+  {"name": "projects/falso/databases/(default)/documents/usuarios/u1", "fields": {"nombre": {"stringValue": "Ana"}, "estado": {"stringValue": "Activo"}}},
+  {"name": "projects/falso/databases/(default)/documents/usuarios/u2", "fields": {"nombre": {"stringValue": "Luis"}, "estado": {"stringValue": "Bloqueado"}}}
+]}

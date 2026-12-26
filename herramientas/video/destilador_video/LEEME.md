@@ -14,8 +14,12 @@ Un motor, dos modos. Todo en LOCAL: **Whisper oye, InternVL ve, Qwen redacta** (
 (destilar.py salta solo a su entorno `~/nova_destilador/env`; si falta, dice como instalarlo.)
 Opciones: `--out DIR`, `--modelo small|medium|large-v3-turbo` (clase: medium; referencia: small),
 `--desde 40:00 --hasta 55:00` (solo un trozo), `--sin-vista`, `--sin-resumen`, `--cpu`.
-Salida por defecto: `antigravity\documentos_generados\destilados\<fecha>_<nombre>\`
+Salida por defecto: `<NOVA_HOME>/antigravity/documentos_generados/destilados/<fecha>_<nombre>/` (o `NOVA_TRABAJO/documentos/destilados`, si el usuario eligió otra carpeta)
 (`resumen.md`, `transcripcion.txt`, `vista.md`, `capturas\`, `datos.json`).
+
+**Plan B con URL (09/12/2026):** si yt-dlp no puede bajar el video (YouTube da 403 / "Requested format is not available"),
+sigue SOLO CON LOS SUBTITULOS (manuales o automaticos; idioma pedido, luego es, luego en). Avisa en el log y en
+`resumen.md`, no hay capturas y `datos.json` lleva `"solo_subtitulos": true`. Si tampoco hay subtitulos, falla con el error.
 
 ## Medido en el PC (RTX 3060 12 GB)
 - Clase de 3 min: **85 s** (Whisper medium 21 s, pantallas 1 s, InternVL 3 capturas 19 s, Qwen 44 s).
