@@ -6,7 +6,8 @@ arrancar y, como no hay consola, nadie se enteraba (aviso 23). Aqui:
   - lo que imprime la pieza, tambien si revienta, va a ~/.gemini/antigravity/memory/registros/<pieza>.log;
   - se espera a que responda (el puente, por su puerto) o a que siga viva; si no, se dice por que y sale con 1.
 
-    python nova_lanzar.py brave|vigia|despierta|adjuntos|memoria [--json]
+    python nova_lanzar.py brave|vigia|despierta|adjuntos|memoria|voz|aduana|voz_live [--json]
+    python nova_lanzar.py vigia --al-iniciar | --quitar     (dejarla puesta al iniciar sesion, o quitarla; LO EJECUTA EL USUARIO)
     python nova_lanzar.py estado          (que piezas estan en marcha; no lanza nada)
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nova_comun  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parent
+VOZ = SCRIPTS.parent / "herramientas" / "voz"
 PUERTO_BRAVE = int(os.environ.get("NOVA_BRAVE_PORT", "5005"))
 # pieza -> (que es, script, argumentos, modulos que necesita)
 PIEZAS = {
@@ -31,6 +33,9 @@ PIEZAS = {
     "despierta": ("equipo despierto en tareas largas", SCRIPTS / "nova_awake_sentinel.py", (), ()),
     "adjuntos": ("puente de adjuntos", SCRIPTS / "nova_puente_capturas.py", ("--daemon",), ()),
     "memoria": ("guardian de memoria", SCRIPTS / "nova_buffer_guardian.py", ("--daemon",), ()),
+    "voz": ("voz de Nova", VOZ / "nova_voz.py", (), ()),
+    "aduana": ("aduana de adjuntos y claves", VOZ / "nova_voz.py", ("--solo-aduana",), ()),
+    "voz_live": ("conversacion por voz", VOZ / "nova_voz_live.py", (), ()),
 }
 MAX_LOG = 1_000_000
 
@@ -78,6 +83,26 @@ def en_marcha(pieza: str) -> bool:
         return _es_la_pieza(int(_pid_f(pieza).read_text(encoding="utf-8")), PIEZAS[pieza][1])
     except (OSError, ValueError):
         return False
+
+
+def parar(pieza: str) -> bool:
+    """Para una pieza lanzada desde aqui (y solo esa: se comprueba que el proceso guardado sigue siendo ella)."""
+    f = _pid_f(pieza)
+    try:
+        pid = int(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    vivo = _es_la_pieza(pid, PIEZAS[pieza][1])
+    if vivo:
+        nova_comun.matar_arbol(pid)
+    f.unlink(missing_ok=True)
+    return vivo
+
+
+def tarea(pieza: str) -> nova_comun.Tarea:
+    """Se pone la pieza misma, no este lanzador: systemd cierra lo que deja suelto un programa que termina."""
+    _, script, args, _ = PIEZAS[pieza]
+    return nova_comun.Tarea(pieza, (nova_comun.python_nova(False), script, *args), al_iniciar=True)
 
 
 def _faltan(py: Path, modulos: tuple) -> list[str]:
@@ -143,6 +168,15 @@ def main(argv: list[str]) -> int:
     if piezas == ["estado"]:
         res = [{"pieza": p, "ok": en_marcha(p), "texto": f"{PIEZAS[p][0]}: {'en marcha' if en_marcha(p) else 'parado'}"} for p in PIEZAS]
         codigo = 0
+    elif piezas and all(p in PIEZAS for p in piezas) and "--quitar" in argv:
+        for p in piezas:
+            nova_comun.quitar_tarea(tarea(p))
+        res = [{"pieza": p, "ok": True, "texto": f"{PIEZAS[p][0]}: ya no se abre al iniciar sesion"} for p in piezas]
+        codigo = 0
+    elif piezas and all(p in PIEZAS for p in piezas) and "--al-iniciar" in argv:
+        puestas = [nova_comun.instalar_tarea(tarea(p)) for p in piezas]
+        res = [{"pieza": p, "ok": bien, "texto": f"{PIEZAS[p][0]}: al iniciar sesion, {detalle}"} for p, (bien, detalle) in zip(piezas, puestas)]
+        codigo = 0 if all(bien for bien, _ in puestas) else 1
     elif piezas and all(p in PIEZAS for p in piezas):
         res = [lanzar(p) for p in piezas]
         codigo = 0 if all(r["ok"] for r in res) else 1

@@ -172,10 +172,10 @@ while ($true) {
     if ($vozPyw -and (Test-Path $mcpScript)) {
         Start-Process -FilePath $vozPyw -ArgumentList "`"$mcpScript`" apagar" -WindowStyle Hidden -Wait
     }
-    # v3.3: revisor semanal (recoge la telemetria y escribe el informe si el ultimo tiene 7+ dias)
-    $revisorScript = "$scriptDir\nova_revisor.py"
-    if ($vozPyw -and (Test-Path $revisorScript)) {
-        Start-Process -FilePath $vozPyw -ArgumentList "`"$revisorScript`" --recolectar --si-toca" -WindowStyle Hidden -Wait
+    # v4: puente de contexto, revisor semanal (informe si el ultimo tiene 7+ dias) y copia de la ultima conversacion
+    $sesionScript = "$scriptDir\nova_sesion.py"
+    if ($vozPyw -and (Test-Path $sesionScript)) {
+        Start-Process -FilePath $vozPyw -ArgumentList "`"$sesionScript`" --guardar" -WindowStyle Hidden -Wait
     }
 
     # 5. "Sube los cambios" al cerrar (solo si Nova Sync esta configurado)

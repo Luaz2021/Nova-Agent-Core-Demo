@@ -4,8 +4,8 @@ NOVA · REVISOR SEMANAL (09/11/2026, Claude, a pedido del usuario)
 Que hizo Nova, cuanto gasto y donde fallo. Lo lee TODO en local (0 tokens).
 
   --recolectar   Guarda un resumen de cada conversacion de brain\ en memory\registros\actividad_nova.json
-                 (Antigravity borra conversaciones viejas: asi no se pierden). Lo lanza auto_save_session.ps1 al
-                 cerrar Antigravity y la tarea semanal.
+                 (Antigravity borra conversaciones viejas: asi no se pierden). Lo lanza nova_sesion.py --guardar al
+                 cerrar Antigravity.
   --informe      Escribe <documentos>\informes_nova\informe_<fecha>.md con los ultimos --dias (7).
 
 Uso:  <PYTHON> <NOVA_HOME>\antigravity\scripts\nova_revisor.py --recolectar --informe [--dias 7]
@@ -539,7 +539,7 @@ def main() -> int:
     ap.add_argument("--informe", action="store_true")
     ap.add_argument("--dias", type=int, default=7)
     # 20/11 (Claude): no existia ninguna tarea semanal que hiciera el informe (el ultimo era del 15/11).
-    # --si-toca lo genera solo si el ultimo informe tiene 7+ dias; lo lanza auto_save_session.ps1 al cerrar Antigravity.
+    # --si-toca lo genera solo si el ultimo informe tiene 7+ dias; lo lanza nova_sesion.py --guardar al cerrar Antigravity.
     ap.add_argument("--si-toca", action="store_true")
     a = ap.parse_args()
     if a.si_toca:

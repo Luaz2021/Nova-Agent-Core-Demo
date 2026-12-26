@@ -115,6 +115,7 @@ ZONA_BLINDADA = (
     _w(Path.home() / ".gemini" / "config") + "\\",  # hooks.json, GEMINI.md, skills
     _w(Path.home() / ".gemini" / "antigravity" / "scripts" / "nova_doctor.ps1"),  # escribe hooks.json
     _w(Path.home() / ".gemini" / "antigravity" / "scripts" / "session_guard.ps1"),
+    _w(Path.home() / ".gemini" / "antigravity" / "scripts" / "nova_sesion.py"),
     # 17/11: el sync ("solo Subir escribe en Drive", blindado), el Doctor multiplataforma y el actualizador.
     # Si Nova pudiera editarlos, podria saltarse el blindaje.
     _w(Path.home() / ".gemini" / "antigravity" / "scripts" / "nova_sync.py"),
@@ -3156,6 +3157,10 @@ def regla_contenido(nombre: str, args: dict, conv: str = "", modo: str = "charla
             "Forzar borrados masivos o desconectar Nova Sync lo decide el usuario: dile que lo ejecute el en una "
             "terminal si de verdad lo quiere. Tu usa nova_sync_pedir.py bajar|subir|espejo|estado|configurar."
         )
+    # v4: lo que se queda puesto al iniciar sesion es configuracion del equipo: lo pone el usuario
+    if cmd_limpio and (re.search(r"(?i)nova_(sesion|lanzar)\.py\b.*(--instalar|--al-iniciar)\b", cmd_limpio)
+                       or re.search(r"(?i)registrar_nocturno\.py\b(?!.*--simular)", cmd_limpio)):
+        return "force_ask", "Esto deja un programa de Nova puesto en el inicio de tu equipo. Aprueba solo si lo has pedido (se quita con --quitar)."
     # v3.2 Pack de voz: la licencia de las voces (LICENCIA_VOCES.md) la acepta el USUARIO, nunca Nova por el
     consentido = False
     try:  # el usuario escribio "acepto la licencia de las voces" hace menos de 30 min (lo apunta nova_hook_turno.py)

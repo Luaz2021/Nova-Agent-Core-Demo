@@ -266,3 +266,12 @@ def test_la_prueba_del_doctor_no_gasta_avisos():
                        input=json.dumps({"conversationId": "doctor", "lastUserInput": ""}), timeout=60)
     assert json.loads(r.stdout) == {} and json.loads(f.read_text(encoding="utf-8")) == {"avisado": False}
     f.unlink()
+
+
+@pytest.mark.parametrize("cola,pregunta", [("nova_sesion.py --instalar", True), ("nova_lanzar.py vigia --al-iniciar", True),
+                                           ("registrar_nocturno.py --hora 02:00", True), ("registrar_nocturno.py --simular", False),
+                                           ("nova_lanzar.py estado", False)])
+def test_lo_que_se_queda_en_el_inicio_lo_aprueba_el_usuario(cola, pregunta):
+    script, _, args = cola.partition(" ")
+    d = orden(f'& "$env:NOVA_PYTHON" "{AG / "scripts" / script}" {args}')
+    assert (d["decision"] == "force_ask" and "inicio de tu equipo" in json.dumps(d, ensure_ascii=False)) is pregunta, d

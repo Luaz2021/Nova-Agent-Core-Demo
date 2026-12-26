@@ -566,9 +566,11 @@ def revisar_ollama(reparar: bool) -> None:
 def doctor_windows() -> None:
     ps = AG / "scripts" / "nova_doctor.ps1"
     if WIN and ps.exists() and not casa_de_pruebas():
+        import nova_comun
         print("[DOCTOR] Doctor completo de Windows (Python propio, hooks, Ollama, voz)...")
         subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps),
-                        "-SinServicios", "-SinAviso"], check=False)
+                        "-SinServicios", "-SinAviso"], check=False,
+                       **({} if sys.stdout else nova_comun.sin_ventana()))  # lanzado con pythonw: que no salga una consola
 
 
 def main() -> int:
