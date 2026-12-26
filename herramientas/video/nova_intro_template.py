@@ -1,8 +1,8 @@
 """
 NOVA - intro de logo cyberpunk, 10 s, 1920x1080, 30 fps, con pista de ritmo sintetizada (120 BPM).
 
-    python nova_intro.py            -> nova_intro.mp4
-    python nova_intro.py --frames 75,150,240   -> solo guarda esos fotogramas en PNG (para revisar)
+    python nova_intro_template.py   -> nova_intro.mp4
+    python nova_intro_template.py --frames 75,150,240   -> solo guarda esos fotogramas en PNG (para revisar)
 
 Todo se dibuja con codigo (numpy + Pillow) y se codifica con FFmpeg. Sin recursos externos.
 """

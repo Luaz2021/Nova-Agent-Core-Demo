@@ -1,0 +1,27 @@
+{
+  "titulo": "Teaser demo estudio 3D",
+  "formato": "9:16",
+  "estilo_visual": "35mm cinema film look, subtle grain, crisp architectural shadows, high dynamic range",
+  "biblia_personaje": "Young male creative technologist, 24 years old, matte black overshirt, minimalist silver watch, calm focus",
+  "planos": [
+    {
+      "id": "P01_Establecimiento",
+      "duracion_s": 4,
+      "encuadre": "wide shot, 28mm lens, studio desk with warm monitor glow",
+      "camara": "slow dolly-in toward the desk",
+      "accion": "subject leans forward and taps a mechanical keyboard as a 3D viewport lights up",
+      "luz": "cool key light from monitor balanced with warm tungsten desk lamp",
+      "continuidad": "ends framed on hands and screen reflection",
+      "seed": 1037
+    },
+    {
+      "id": "P02_Detalle_Accion",
+      "duracion_s": 3.5,
+      "encuadre": "close-up, 50mm anamorphic, shallow depth of field",
+      "camara": "static locked-off",
+      "accion": "subject adjusts headphones and nods slightly while inspecting a rendered 3D scene",
+      "luz": "soft rim light along jawline, dark moody background",
+      "continuidad": "clean cut to final title card"
+    }
+  ]
+}
