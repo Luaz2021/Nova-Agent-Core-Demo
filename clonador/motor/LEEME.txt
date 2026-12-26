@@ -1,15 +1,19 @@
 PRUEBA FINAL - clonar una web para ESTUDIO (uso local, no publicar copias de marcas ajenas)
 
 >>> LO NORMAL: CLONAR.bat (o: python clonar.py https://web.com) <<<
-    Hace TODO seguido, sin Qwen y en local: analizar -> crear -> verificar, y al final un resumen con la nota,
-    las secciones por debajo del 90 % (para Claude) y las rutas de: index.html (clon), index_final.html (medios
+    Hace TODO seguido, en local y sin Qwen ni InternVL: analizar -> crear -> verificar, y al final un resumen con la nota,
+    las secciones por debajo del 90 % (las arregla Hydrogen, que mira las capturas con ojos_hydrogen.py; Claude revisa) y las rutas de: index.html (clon), index_final.html (medios
     libres), revision.html (careo), react/datos_web.ts (datos REALES para React) e interacciones_prueba.md.
-    Varias webs: lote.py (lote.txt), con el mismo flujo sin Qwen. Desde el vigilante: "clonar https://...".
+    Varias webs: lote.py (lote.txt), con el mismo flujo. Desde el vigilante: "clonar https://...".
+
+RADAR de referencias (antes de elegir o clonar, sin IA): python radar.py https://web1 https://web2 [--salida=carpeta]
+    -> radar/<fecha>/<web>/radar.md (semaforo, motivos, nota esperada ESTIMADA, senales, paleta, secciones) y resumen.md.
+    Con CLONAR: python clonar.py https://web.com --radar  (deja el radar en workspace/<web>/radar/).
 
 Los pasos sueltos (para repetir solo uno):
 
   1_ANALIZAR.bat    Pega la URL (o Enter para la de url.txt). Mide la web, fotos PC/tablet/móvil (carga
-                    móvil de verdad), hover, vídeo del scroll y Qwen con ojos describe cada sección.
+                    móvil de verdad), hover y vídeo del scroll (InternVL solo con --con-ojos: heredado, apagado).
                     -> pruebas_Qwen\<web>\ : informe_pc.md, informe_movil.md, diferencias_pc_movil.md,
                        fichas_secciones.md, capturas\, referencia\
 
@@ -17,7 +21,7 @@ Los pasos sueltos (para repetir solo uno):
                     y marca imágenes/vídeos. -> construccion\index.html
 
   3_VERIFICAR.bat   Cada sección contra la original: parecido visual + lista de comprobación automática
-                    + estructura (carrusel, texto sobre imagen) + Qwen con ojos. Aprobada con 90% y 90%.
+                    + estructura (carrusel, texto sobre imagen). Aprobada con 90% y 90%.
                     Si no, Qwen la repara (3 intentos). Puedes verificar solo las primeras N secciones.
                     -> construccion\revision.html, pendientes_claude.md, analisis_fallos_qwen.md,
                        index_final.html (con fotos y vídeos de libre uso)

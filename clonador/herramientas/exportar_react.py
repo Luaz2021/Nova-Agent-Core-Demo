@@ -23,6 +23,8 @@ RAIZ = Path(__file__).resolve().parent.parent  # clones_web/
 sys.path.insert(0, str(RAIZ / "motor"))
 sys.dont_write_bytecode = True  # no deja nada en motor/__pycache__
 from extraer import ESCRITORIO, NAV_ARGS  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "motor"))
+from rutas_clon import WORKSPACE  # noqa: E402
 
 # por sección: grupos de tarjetas (hijos repetidos de un mismo padre) y lo suelto (titulares, textos, enlaces)
 JS_DATOS = r"""
@@ -277,7 +279,7 @@ def exportar(carpeta):
     }
     comprobar(datos, fiel, crudo.get("separadores", []))
     ts = (
-        f"// Generado por clones_web/motor/exportar_react.py desde {spec['url']} ({time.strftime('%Y-%m-%d %H:%M')}).\n"
+        f"// Generado por clonador_web/herramientas/exportar_react.py desde {spec['url']} ({time.strftime('%Y-%m-%d %H:%M')}).\n"
         "// Son los textos, precios y fotos REALES de la web: no se editan a mano (se regenera) ni los escribe la IA.\n\n"
         "export interface Imagen { src: string; alt: string; ancho: number; alto: number }\n"
         "export interface Enlace { texto: string; estilo: 'boton' | 'enlace' }\n"
@@ -337,7 +339,7 @@ def main():
         Path(args[0])
         if args
         else Path(
-            (RAIZ / "workspace" / "ultimo_analisis.txt")
+            (WORKSPACE / "ultimo_analisis.txt")
             .read_text(encoding="utf-8")
             .strip()
         )

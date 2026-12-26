@@ -11,7 +11,7 @@ LOTE: pasa webs por la cadena oficial (analizar -> crear -> verificar) y deja un
   python lote.py reintentar       (lee reintentar.txt)
   python lote.py https://web.com  (UNA web; para una sola es mejor clonar.py, que enseña cada paso en directo)
 
-Sin Qwen (como clonar.py):  analizar --sin-ojos -> crear -> verificar --intentos=0, todas las secciones
+Sin Qwen ni InternVL (como clonar.py):  analizar --sin-ojos -> crear -> verificar --intentos=0, todas las secciones
 Cada paso recibe la carpeta de SU web (no depende de ultimo_analisis.txt, que cualquier análisis pisa).
 Resultado: workspace/resumen_<lote>.md (se actualiza después de cada web) y resumen_<lote>.json.
 Si una web bloquea o falla, se apunta y se sigue con la siguiente.
@@ -22,11 +22,12 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from rutas_clon import WORKSPACE  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
-SALIDA = Path(__file__).resolve().parent.parent / "workspace"  # 22/11: sale de la carpeta del motor (PC y laptop)
-SOLO, INTENTOS = 0, 0          # sin Qwen: todas las secciones medidas, sin reparaciones (las hace Claude)
+SALIDA = WORKSPACE
+SOLO, INTENTOS = 0, 0          # sin Qwen: todas las secciones medidas, sin reparaciones (las hace Hydrogen; Claude revisa)
 
 
 def correr(args, limite):

@@ -5,15 +5,16 @@ except Exception:
     pass
 # -*- coding: utf-8 -*-
 """
-CLONAR · el flujo entero en un solo paso, sin IA (sin Qwen) y en local
+CLONAR · el flujo entero en un solo paso, en local y sin IA local (ni Qwen ni InternVL)
 
   python clonar.py https://web.com          (o sin URL: lee url.txt)
   python clonar.py https://web.com --paginas=3     (además, hasta 2 subpáginas del menú)
+  python clonar.py https://web.com --radar         (antes de clonar, radar C8 -> workspace/<web>/radar/; no cambia nada sin el flag)
 
   1. analizar   mide la web (PC + iPhone 14 Pro), fotos de referencia, interacciones (sin "ojos")
   2. crear      clon fiel -> Tailwind, interacciones (clon-interacciones.js) y datos para React (react/datos_web.ts)
   3. verificar  nota de cada sección contra la original, versión final con medios libres y prueba de interacciones
-                (sin reparaciones de Qwen: lo que quede por debajo del 90 % lo arregla Claude con código)
+                (lo que quede por debajo del 90 % va a pendientes_nova.md: Hydrogen (Nova) pica el código y mira las capturas con ojos_hydrogen.py; Claude revisa)
 
 Cada paso recibe la carpeta de SU web (no depende de ultimo_analisis.txt). Al final, un resumen con las rutas.
 """
@@ -21,6 +22,7 @@ import re
 import subprocess
 import time
 from pathlib import Path
+from rutas_clon import WORKSPACE  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
@@ -51,13 +53,23 @@ def main():
     url = args[0] if args else (BASE / "url.txt").read_text(encoding="utf-8").strip().splitlines()[0].strip()
     t0 = time.time()
 
-    # 22/11 (Claude): DOCUMENTO CONGELADO para todo el clon (ver extraer.goto_congelado): webs que cambian el contenido
+    # 03/12: --radar = radar de referencias C8 ANTES de clonar (mide canvas, vídeo, iframes, fuentes...).
+    # Solo informa (semáforo y nota esperada estimada); si falla, el clon sigue. Sin el flag no se toca nada.
+    # Va ANTES del documento congelado: así el radar ve la web tal cual (PC y móvil por separado).
+    if "--radar" in sys.argv:
+        from extraer import nombre_web
+        dir_radar = WORKSPACE / nombre_web(url) / "radar"
+        c, sal = paso("0/3 RADAR (referencias C8, solo informa)", ["radar.py", url, "--directo", f"--salida={dir_radar}"], 600)
+        linea = [x for x in sal.splitlines() if x.startswith("Radar:")]
+        print(f"  {linea[-1] if linea else 'Radar: sin resultado (el clon sigue)'}", flush=True)
+
+    # 22/11: DOCUMENTO CONGELADO para todo el clon (ver extraer.goto_congelado): webs que cambian el contenido
     # en cada carga (proyectos al azar) dan la MISMA página a las fotos de PC, de móvil y a la captura del clon.
     # Carpeta nueva en cada clon (empieza vacía): así un clon nuevo sí recoge los cambios reales de la web.
     import hashlib
     import os
     import shutil
-    congelado = BASE.parent / "workspace" / "_congelado" / hashlib.sha1(url.encode()).hexdigest()[:12]
+    congelado = WORKSPACE / "_congelado" / hashlib.sha1(url.encode()).hexdigest()[:12]
     shutil.rmtree(congelado, ignore_errors=True)
     congelado.mkdir(parents=True, exist_ok=True)
     os.environ["CLON_CONGELAR_DIR"] = str(congelado)
@@ -80,7 +92,7 @@ def main():
         print("\n✖ Falló el paso de crear: mira el error de arriba.")
         sys.exit(1)
 
-    c, salida = paso("3/3 VERIFICAR (nota de cada sección, sin Qwen)", ["verificar.py", str(carpeta), "--intentos=0"], 3600)
+    c, salida = paso("3/3 VERIFICAR (nota de cada sección; lo de debajo del 90 % para Hydrogen)", ["verificar.py", str(carpeta), "--intentos=0"], 3600)
     nota = re.findall(r"Parecido medio (\d+)% · lista media (\d+)% · aprobadas (\d+)/(\d+)", salida)
     inter = re.findall(r"interacciones: (\d+) de (\d+) correctas", salida)
     bajas = re.findall(r"sección (\d+) \(\d+/\d+\).*?\n\s+parecido (\d+)%", salida)
@@ -100,7 +112,7 @@ def main():
                          ("Interacciones", out / "interacciones_prueba.md")):
         if ruta.exists():
             print(f"  {nombre:30s} {ruta}")
-    (BASE.parent / "workspace" / "ultimo_analisis.txt").write_text(str(carpeta), encoding="utf-8")
+    (WORKSPACE / "ultimo_analisis.txt").write_text(str(carpeta), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ COMPARADOR: mide cuánto se parece la página generada a la original, sección p
     exactas en lenguaje Tailwind ("usa text-[44px] en vez de 28px").
 """
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -84,7 +85,7 @@ def similitud(ruta_ref, ruta_gen, cajas_ref=None, cajas_gen=None):
 
 
 # ---------------------------------------------------------------- medir la página generada
-def medir_generada(ruta_html, carpeta):
+def medir_generada(ruta_html, carpeta, ref_dir=None):
     """Renderiza la página generada, recorta cada <div data-clon-sec> y mide sus textos."""
     from playwright.sync_api import sync_playwright
     carpeta = Path(carpeta)
@@ -104,7 +105,7 @@ def medir_generada(ruta_html, carpeta):
             except Exception:
                 page.wait_for_timeout(3000)
             page.wait_for_timeout(700)
-            # 22/11 (Claude, W1): alarma de CSS ROTO. Un error de sintaxis (p. ej. un @font-face mal reescrito) hace que el
+            # 22/11 (W1): alarma de CSS ROTO. Un error de sintaxis (p. ej. un @font-face mal reescrito) hace que el
             # navegador tire todo el CSS de detrás y el clon sale en Times y sin colores SIN que nada avise (python.org).
             # Compara las reglas escritas en los <style> con las que el navegador entendió. Solo avisa: no toca la nota.
             if nombre == "escritorio":
@@ -129,8 +130,28 @@ def medir_generada(ruta_html, carpeta):
                 # con su caja propia, como las fotos de la original (captura del elemento, solapes incluidos)
                 y, a = s.get("y_caja", s["y"]), s.get("alto_caja", s["alto"])
                 y0, y1 = max(0, y), min(img.height, y + max(a, 1))
+                if s.get("caja_f") and ref_dir:
+                    # 03/12: la foto de la original es una captura de elemento de Playwright, que redondea HACIA FUERA
+                    # (sale 1 px mas alta que round(alto) en casi todas las secciones; el 20 % de la nota es el alto). La parte
+                    # decimal de la posicion es distinta en la web y en el clon, asi que no se copia la regla: si la foto de la
+                    # original mide lo mismo que la caja del clon redondeada hacia fuera (entre 0 y <2 px mas: solo sub-pixel, nunca
+                    # contenido), el recorte del clon tiene el alto de esa foto. El borde de arriba sigue siendo round().
+                    try:
+                        hr = Image.open(Path(ref_dir) / f"sec_{s['n']}_{nombre}.png").height
+                        if -1e-6 <= hr - (s["caja_f"][1] - s["caja_f"][0]) < 2.0:
+                            y1 = min(img.height, y0 + hr)
+                    except Exception:
+                        pass
+                alt = carpeta / f"gen_{s['n']}_{nombre}_alt.png"
+                alt.unlink(missing_ok=True)
                 if y1 - y0 >= 4:
                     img.crop((0, y0, img.width, y1)).save(carpeta / f"gen_{s['n']}_{nombre}.png")
+                    # fase sub-pixel: Playwright recorta la foto de la original desde floor(top); el clon cae en otra fraccion y
+                    # su borde de arriba (round) puede quedar 1 px desplazado. Segundo recorte desde floor(top): comparar() se
+                    # queda con el que mas se parece (tolerancia de un pixel de fase, no de contenido).
+                    if s.get("caja_f") and ref_dir and math.floor(s["caja_f"][0] + 1e-6) != y0 and y0 > 0:
+                        y0b = math.floor(s["caja_f"][0] + 1e-6)
+                        img.crop((0, y0b, img.width, min(img.height, y0b + (y1 - y0)))).save(alt)
                 d = res.setdefault(s["n"], {})
                 d[nombre] = s
             res.setdefault("_desborde", {})[nombre] = ancho_real > w + 1
@@ -226,7 +247,7 @@ def lista_comprobacion(sec_ref, difs_completas):
 def comparar(spec, carpeta_orig, ruta_html, carpeta_trabajo):
     carpeta_orig, carpeta_trabajo = Path(carpeta_orig), Path(carpeta_trabajo)
     carpeta_trabajo.mkdir(parents=True, exist_ok=True)
-    gen = medir_generada(ruta_html, carpeta_trabajo)
+    gen = medir_generada(ruta_html, carpeta_trabajo, ref_dir=carpeta_orig)
     por_sec = {}
     total_peso, total = 0, 0.0
     for s in spec["secciones"]:
@@ -240,6 +261,12 @@ def comparar(spec, carpeta_orig, ruta_html, carpeta_trabajo):
             # sin foto de la original en esa vista (el análisis no localizó la sección en móvil) no hay con qué
             # comparar: esa vista no cuenta; si la original la tiene y el clon no, es un 0
             sims[vista] = (similitud(ref, g, c_ref, c_gen) if g.exists() else 0) if ref.exists() else None
+            alt = carpeta_trabajo / f"gen_{n}_{vista}_alt.png"
+            if ref.exists() and g.exists() and alt.exists():
+                otra = similitud(ref, alt, c_ref, c_gen)
+                if otra > sims[vista]:
+                    sims[vista] = otra
+                    alt.replace(g)  # la imagen de revision enseña el recorte que se ha puntuado
         if sims["movil"] is None or sims["escritorio"] is None:
             sim = round(sims["escritorio"] if sims["movil"] is None else sims["movil"] or 0)
         else:

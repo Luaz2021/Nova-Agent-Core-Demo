@@ -48,7 +48,7 @@ SALE: `estudio\ficha.json`, `estudio\estilos\00_tokens.css`. Entonces son DOS fa
      Criterio: `Test-Path .director\vale_diseno.txt`.
   Las fases de pantallas dependen de las dos y usan SOLO `var(--...)` de `00_tokens.css`.
 
-**clonador** (`clones_web/motor/clonar.py <url>`, en la carpeta del usuario) · copia una web de referencia al 97-100 % · solo
+**clonador** (`<NOVA_HOME>/antigravity/clonador/motor/clonar.py <url>`) · copia una web de referencia al 97-100 % · solo
 cuando el usuario da una URL que quiere igual o "como esta".
 
 **radiografía** (`<H>\codebase_memory\radiografia.py analizar|impacto|cambios`) · entender un proyecto existente sin

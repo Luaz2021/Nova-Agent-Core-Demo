@@ -23,7 +23,7 @@ import json
 import re
 from pathlib import Path
 
-from extraer import (ESCRITORIO, MOVIL, LOCALE, CSS_DESPLEGAR, JS_DESPLEGAR, JS_LIMPIAR, JS_SECCIONES, MAX_SECCIONES, NAV_ARGS,
+from extraer import (es_de_sistema, ESCRITORIO, MOVIL, LOCALE, CSS_DESPLEGAR, JS_DESPLEGAR, JS_LIMPIAR, JS_SECCIONES, MAX_SECCIONES, NAV_ARGS,
                      fuente_google, marcar_secciones, opciones_movil, preparar_pagina, recargar_medios, remapear)
 
 PROPS = [
@@ -42,7 +42,7 @@ PROPS = [
     "text-align", "text-transform", "text-decoration-line", "text-decoration-color", "white-space", "word-break",
     "text-overflow", "overflow-x", "overflow-y", "opacity", "visibility", "transform", "transform-origin",
     "box-shadow", "text-shadow", "filter", "mix-blend-mode",
-    # 22/11 (Claude, W1): «isolation: isolate» crea un contexto de apilamiento. apple.com lo pone en cada tarjeta y la
+    # 22/11 (W1): «isolation: isolate» crea un contexto de apilamiento. apple.com lo pone en cada tarjeta y la
     # foto va con z-index:-1 DENTRO de ella; sin copiarlo, la foto se pintaba detrás del fondo blanco (sec. 5 sin fotos).
     # backdrop-filter: el desenfoque «cristal» de cabeceras y tarjetas (también crea contexto de apilamiento).
     "isolation", "backdrop-filter", "-webkit-backdrop-filter",
@@ -59,7 +59,7 @@ PROPS = [
     "object-fit", "object-position", "vertical-align", "list-style-type", "aspect-ratio", "clip-path",
     "fill", "stroke", "cursor",
     "scrollbar-width",          # carruseles: Apple oculta la barra con scrollbar-width:none (si no, sale una barra gris)
-    # 29/11 noche (Claude, W1): tablas. python.org (cita de Success Stories) usa border-collapse:collapse; sin copiarlo
+    # 29/11 noche (W1): tablas. python.org (cita de Success Stories) usa border-collapse:collapse; sin copiarlo
     # la tabla vuelve a separate + 2 px de border-spacing y crece 10 px (todo lo de debajo baja)
     "border-collapse", "border-spacing",
 ]
@@ -154,7 +154,7 @@ JS_CAPTURA = r"""
       && ['auto', 'normal', 'stretch'].includes(cs.alignSelf);
     const flexFila = enFlex && psP.flexDirection.startsWith('row') && ['normal', 'flex-start', 'start'].includes(psP.justifyContent) && enFlujo === 1;
     const enBloque = cs.display === 'block' && psP && ['block', 'flow-root'].includes(psP.display);
-    // 22/11 (Claude, W1): si el padre tiene TEXTO suelto, lo que «desplaza» al hijo es ese texto (no un centrado oculto):
+    // 22/11 (W1): si el padre tiene TEXTO suelto, lo que «desplaza» al hijo es ese texto (no un centrado oculto):
     // el <i class="indicator"> vacío tras «Aviso Legal» recibía margin-left = ancho del texto y el enlace salía al doble
     const padreConTexto = padre && [...padre.childNodes].some(x => x.nodeType === 3 && x.textContent.trim());
     // ...ni a un FLOTANTE: lo que lo coloca al lado del anterior es el propio float (python.org: las 4 columnas recibían
@@ -175,11 +175,12 @@ JS_CAPTURA = r"""
     // ...y tampoco un elemento de una fila flex que no crece solo (flex-grow 0): sin ancho se encoge a su contenido
     // (la barra legal de un pie de WordPress pasa de 1610 a 1066 px y los enlaces se parten)
     const itemFila = enFlex && psP.flexDirection.startsWith('row') && parseFloat(cs.flexGrow) === 0;
-    // 22/11 (Claude, W1): también por DISPLAY, no solo por etiqueta: apple.com monta el menú del pie con un <nav>
+    // 22/11 (W1): también por DISPLAY, no solo por etiqueta: apple.com monta el menú del pie con un <nav>
     // display:table; sin width:100% se encogía de 1260 a 800 px y los enlaces saltaban de línea (sec. 9)
     const encogeDisplay = ['table', 'inline-table', 'inline-block', 'inline-flex', 'inline-grid'].includes(cs.display);
+    let conservarAncho = false;
     let encoge = ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'FIELDSET', 'TABLE'].includes(tag) || encogeDisplay || itemFila;
-    // 22/11 (Claude, W1): si el PADRE mide lo que su contenido (un enlace flex que envuelve su texto), el hijo lo «llena»
+    // 22/11 (W1): si el PADRE mide lo que su contenido (un enlace flex que envuelve su texto), el hijo lo «llena»
     // por definición y width:100% crea un círculo (el ancho del padre depende del hijo y al revés): en el clon de
     // webstudiomarketing.es los enlaces legales del pie salían al DOBLE (82 -> 163 px). Se mide el padre con max-content.
     if (encoge && ocupaTodo && padre && padre !== document.body) {
@@ -187,15 +188,29 @@ JS_CAPTURA = r"""
       padre.style.setProperty('width', 'max-content', 'important');
       const mcP = padre.getBoundingClientRect().width;
       if (pW) padre.style.setProperty('width', pW, pP); else padre.style.removeProperty('width');
-      if (Math.abs(mcP - padre.getBoundingClientRect().width) <= 1) encoge = false;
+      if (Math.abs(mcP - padre.getBoundingClientRect().width) <= 1) {
+        encoge = false;
+        // 03/12: el padre mide lo mismo que su contenido, pero si el contenido de ESTE elemento no le da ese ancho
+        // (botón de hamburguesa de wsm: width 18px con sus tres rayas absolute, el texto a font-size 0) sin ancho en px se
+        // colapsa a 0 y arrastra a su padre (el botón salía de 30 px en vez de 48). Si con width:auto se colapsa a 0, se
+        // conserva el ancho en px.
+        if (!esRepl && !absoluto && cs.display !== 'none') {
+          const pW2 = el.style.getPropertyValue('width'), pP2 = el.style.getPropertyPriority('width');
+          el.style.setProperty('width', 'auto', 'important');
+          const wAuto = el.getBoundingClientRect().width;
+          if (pW2) el.style.setProperty('width', pW2, pP2); else el.style.removeProperty('width');
+          if (wAuto < 2 && r.width > 4) conservarAncho = true;   // solo si sin ancho se COLAPSA a 0
+        }
+      }
     }
-    if (ocupaTodo && !esRepl && !absoluto && encoge) est['width'] = '100%';
+    if (conservarAncho) { /* ancho en px tal cual */ }
+    else if (ocupaTodo && !esRepl && !absoluto && encoge) est['width'] = '100%';
     else if (ocupaTodo && !esRepl && !absoluto) delete est['width'];
     else if (!esRepl && !absoluto && !sinHijos && cs.display === 'block' && !cs.width.endsWith('px')) delete est['width'];
     // ancho que solo envuelve al contenido (un <span> de enlace mide justo lo que su texto): fijarlo en px es frágil,
     // con la fuente servida por Google el texto mide una décima más y salta de línea. Se prueba con max-content y,
     // si mide lo mismo, el ancho lo vuelve a decidir el contenido
-    if (est['width'] && est['width'] !== '100%' && !esRepl && !absoluto && !sinHijos && (el.textContent || '').trim()) {
+    if (!conservarAncho && est['width'] && est['width'] !== '100%' && !esRepl && !absoluto && !sinHijos && (el.textContent || '').trim()) {
       const prevW = el.style.getPropertyValue('width'), prioW = el.style.getPropertyPriority('width');
       el.style.setProperty('width', 'max-content', 'important');
       const mc = el.getBoundingClientRect().width;
@@ -215,7 +230,7 @@ JS_CAPTURA = r"""
       // la caja que ocupan los hijos en flujo
       const enFlujo = [...el.children].map(h => [h, getComputedStyle(h)]).filter(([h, s]) => s.display !== 'none' && s.position !== 'absolute' && s.position !== 'fixed')
         .map(([h]) => h.getBoundingClientRect());
-      // 22/11 (Claude, W1): si ALGÚN hijo va fuera del flujo, el Range lo cuenta igual. Elementor mete en cada botón social
+      // 22/11 (W1): si ALGÚN hijo va fuera del flujo, el Range lo cuenta igual. Elementor mete en cada botón social
       // un <span> «solo lectores de pantalla» absolute a -150.000 px: el Range medía 150.027 px de contenido, el botón
       // «no tenía altura propia» y en el clon salía aplastado (30x15 en vez de 30x30). Entonces manda la caja en flujo.
       const rangoHijos = enFlujo.length ? Math.max(...enFlujo.map(q => q.bottom)) - Math.min(...enFlujo.map(q => q.top)) : 0;
@@ -229,7 +244,7 @@ JS_CAPTURA = r"""
       if (r.height - pv - contenido > 4 && !esMargen && !['inline'].includes(cs.display)) {
         est['min-height'] = (cs.boxSizing === 'border-box' ? r.height : r.height - pv).toFixed(2) + 'px';
       }
-      // 29/11 noche (Claude, W1): bloque con TEXTO PROPIO. La fuente sustituta tiene otra ascendente/descendente y la
+      // 29/11 noche (W1): bloque con TEXTO PROPIO. La fuente sustituta tiene otra ascendente/descendente y la
       // caja de línea cambia aunque el line-height sea el mismo: los h2 de python.org (icono Pythonicon + Flux) miden
       // 31,2 px y con Source Sans 3 30,2: 1 px por título que se va sumando (sec. 3 móvil -5 px al llegar a Success
       // Stories). Su altura medida queda como mínimo: con la fuente original no cambia nada y con la sustituta no encoge.
@@ -249,7 +264,7 @@ JS_CAPTURA = r"""
         }
       }
     }
-    // 22/11 (Claude, W1): imagen/picture/svg/vídeo EN LÍNEA que llena su contenedor sin hueco: con la fuente sustituta
+    // 22/11 (W1): imagen/picture/svg/vídeo EN LÍNEA que llena su contenedor sin hueco: con la fuente sustituta
     // (otras medidas de ascendente/descendente) aparece un hueco bajo la línea base y la foto sube (apple sec. 7: 7 px,
     // 222 -> 215). Alineada arriba se ve igual que en la original y ya no depende de la fuente.
     if (['IMG', 'PICTURE', 'SVG', 'VIDEO', 'CANVAS'].includes(tag) && ['inline', 'inline-block'].includes(cs.display)
@@ -259,7 +274,7 @@ JS_CAPTURA = r"""
       const otros = [...padre.childNodes].filter(x => x !== el && ((x.nodeType === 3 && x.textContent.trim()) || (x.nodeType === 1 && getComputedStyle(x).display !== 'none'))).length;
       if (!otros && r.height > 8 && Math.abs(interior - r.height) <= 3) est['vertical-align'] = 'top';
     }
-    // 22/11 (Claude, W1): Chrome informa como «flow-root» lo que la web escribió como display:-webkit-box + line-clamp;
+    // 22/11 (W1): Chrome informa como «flow-root» lo que la web escribió como display:-webkit-box + line-clamp;
     // escrito tal cual en el clon, el corte a N líneas con «…» NO se activa (títulos de wsm a 2 líneas en vez de 1)
     if (cs.webkitLineClamp && cs.webkitLineClamp !== 'none') {
       est['display'] = '-webkit-box'; est['-webkit-line-clamp'] = cs.webkitLineClamp; est['-webkit-box-orient'] = 'vertical';
@@ -282,21 +297,21 @@ JS_CAPTURA = r"""
       // con display:none no se pinta (Apple pone el › en ::before y ::after y oculta uno): no se copia
       if (c && c !== 'none' && c !== 'normal' && p.getPropertyValue('display') !== 'none') {
         const o = { content: c };
-        // 22/11 (Claude, W1): + clear/float/visibility: el «clearfix» (::after{content:"";display:table;clear:both}) da
+        // 22/11 (W1): + clear/float/visibility: el «clearfix» (::after{content:"";display:table;clear:both}) da
         // altura a las filas de flotantes; sin clear el contenedor medía 0 (python.org)
         for (const q of ['display', 'position', 'top', 'right', 'bottom', 'left', 'width', 'height', 'clear', 'float', 'color', 'background-color', 'background-image',
           'background-size', 'font-family', 'font-size', 'font-weight', 'line-height', 'margin-right', 'margin-left',
-          // 29/11 (Claude): el ">>>" de python.org (::before, Flux 24px) lleva letter-spacing -1.5px y salia a 0: mas ancho
+          // 29/11: el ">>>" de python.org (::before, Flux 24px) lleva letter-spacing -1.5px y salia a 0: mas ancho
           'letter-spacing', 'text-transform', 'font-style', 'white-space', 'text-decoration-line', 'word-spacing',
           'padding-left', 'padding-right', 'padding-top', 'padding-bottom', 'vertical-align', 'border-top-left-radius',
           'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius', 'transform', 'opacity', 'z-index',
-          // 29/11 noche (Claude, W1): TRIÁNGULOS hechos con bordes (el pico amarillo de la cita de python.org: ::after de
+          // 29/11 noche (W1): TRIÁNGULOS hechos con bordes (el pico amarillo de la cita de python.org: ::after de
           // 0x0 con border-top 24px amarillo y los laterales transparentes). Sin bordes salía un cuadro vacío.
           'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
           'border-top-style', 'border-right-style', 'border-bottom-style', 'border-left-style',
           'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
           'margin-top', 'margin-bottom', 'box-sizing', 'box-shadow',
-          // 22/11 (Claude, W1): iconos dibujados con MÁSCARA (logo de Apple y › del pie de apple.com): sin ella el ::before
+          // 22/11 (W1): iconos dibujados con MÁSCARA (logo de Apple y › del pie de apple.com): sin ella el ::before
           // es un cuadro del color de fondo
           '-webkit-mask-image', '-webkit-mask-size', '-webkit-mask-position', '-webkit-mask-repeat',
           'mask-image', 'mask-size', 'mask-position', 'mask-repeat'])
@@ -311,7 +326,7 @@ JS_CAPTURA = r"""
         d[ps === '::before' ? 'antes' : 'despues'] = o;
       }
     }
-    // 29/11 noche (Claude, W1): color del ::placeholder (python.org lo pone #BBB como el texto; sin copiarlo sale el gris
+    // 29/11 noche (W1): color del ::placeholder (python.org lo pone #BBB como el texto; sin copiarlo sale el gris
     // por defecto de Chrome, #757575, más oscuro)
     if ((tag === 'INPUT' || tag === 'TEXTAREA') && el.placeholder) {
       const p = getComputedStyle(el, '::placeholder');
@@ -519,7 +534,7 @@ async (urls) => { const out = {};
 
 
 def incrustar_mascaras(css):
-    """22/11 (Claude, W1): las máscaras CSS (mask-image) se piden con CORS: abiertas desde el disco, la del servidor de la
+    """22/11 (W1): las máscaras CSS (mask-image) se piden con CORS: abiertas desde el disco, la del servidor de la
     web (apple.com/api-www/...: logo de Apple y › del pie) se bloquea y el icono desaparece. Se bajan aquí (Python, sin
     CORS) y van dentro del clon como data: (como las fuentes de iconos). Máx. 300 KB por máscara."""
     import base64
@@ -557,7 +572,7 @@ def incrustar_fuentes(page, caras):
             elegidas[b] = sorted(urls, key=lambda x: x[1] != "woff2")[0]
     datos = page.evaluate(JS_BAJAR_FUENTES, sorted({u for u, _ in elegidas.values()})) if elegidas else {}
     out = []
-    # 22/11 (Claude, W1): el src se quita ENTERO respetando paréntesis. python.org trae src:url(data:application/
+    # 22/11 (W1): el src se quita ENTERO respetando paréntesis. python.org trae src:url(data:application/
     # x-font-woff;charset=utf-8;base64,...): cortar en el primer «;» dejaba medio base64 suelto y el navegador
     # TIRABA todo el CSS de detrás (el clon salía en Times, sin colores). Se quitan todos los src y se pone uno.
     re_src = re.compile(r"src\s*:(?:[^;(){}]|\([^)]*\))+;?", re.I)
@@ -600,7 +615,7 @@ def es_de_iconos(familia):
 
 
 def es_mono(pila):
-    """29/11 noche (Claude, W1): pila de CÓDIGO (acaba en el genérico monospace: "Consolas, ..., monospace"). Se deja tal
+    """29/11 noche (W1): pila de CÓDIGO (acaba en el genérico monospace: "Consolas, ..., monospace"). Se deja tal
     cual: todo equipo tiene una monoespaciada (Consolas en Windows es la misma). Antes Consolas no estaba en la tabla, caía
     en Inter (proporcional) y el bloque de código de python.org salía descuadrado."""
     return bool(re.search(r"(^|,)\s*monospace\s*(,|$)", (pila or "").lower()))
@@ -643,6 +658,8 @@ def sustituir_fuentes(css):
         primera = m.group(1).split(",")[0].strip().strip("\"'")
         if es_de_iconos(primera):
             return m.group(0)              # los iconos (› de Apple, Font Awesome...) no tienen equivalente: se quedan
+        if es_de_sistema(primera):
+            return m.group(0)              # 03/12: fuente de sistema (Georgia, Arial...): la pila original tal cual
         if es_mono(m.group(1)):
             return m.group(0)              # código: la pila del sistema tal cual (siempre monoespaciada)
         g = fuente_google(primera)
@@ -699,7 +716,7 @@ async ([fuentes, mapa]) => {
     const ls = cs.letterSpacing === 'normal' ? 0 : (parseFloat(cs.letterSpacing) || 0);
     out[el.getAttribute('data-k')] = (ls + delta).toFixed(3) + 'px';
   }
-  // 29/11 (Claude): tambien los ::before/::after con TEXTO (el ">>>" de python.org en Flux es mucho mas estrecho que en la
+  // 29/11: tambien los ::before/::after con TEXTO (el ">>>" de python.org en Flux es mucho mas estrecho que en la
   // sustituta y "Learn More" saltaba de linea). Clave "k::before" / "k::after".
   for (const el of document.querySelectorAll('[data-k]')) {
     for (const ps of ['::before', '::after']) {
@@ -716,7 +733,7 @@ async ([fuentes, mapa]) => {
       const fs = parseFloat(p.fontSize) || 16, delta = (wo - ws - 0.5) / n;
       if (!wo || !ws || Math.abs(delta) < 0.01 || Math.abs(delta) > fs * 0.35) continue;  // 0.15 perdia el movil (sec.2 97 -> 76 %)
       const ls = p.letterSpacing === 'normal' ? 0 : (parseFloat(p.letterSpacing) || 0);
-      // 29/11 noche (Claude, W1): SÍMBOLOS cortos (">>>", "›", "→") con mucha diferencia: con letter-spacing se montan
+      // 29/11 noche (W1): SÍMBOLOS cortos (">>>", "›", "→") con mucha diferencia: con letter-spacing se montan
       // unos sobre otros (-4,4 px por ">" en python.org) y el espaciado de detrás del último se come el hueco con el texto.
       // Encoger la letra lo dejaba diminuto (19,2 -> 12,8 px): caja del ancho ORIGINAL y el símbolo estrechado solo en
       // horizontal (scaleX desde la izquierda): mismo alto de letra, mismo hueco con el texto de al lado.
@@ -767,7 +784,7 @@ def binarios_google(page, familias):
     return [x for f in familias for x in _BINARIOS.get(f, [])]
 
 
-# 29/11 (Claude, W1): las fuentes de PAGO (SF Pro, Flux, Graphik...) no estan en Google Fonts. Antes la sustituta salia del
+# 29/11 (W1): las fuentes de PAGO (SF Pro, Flux, Graphik...) no estan en Google Fonts. Antes la sustituta salia del
 # NOMBRE (tabla FUENTES) y compensar_letras solo igualaba el ANCHO: la ALTURA (mayusculas, x, descendentes) no cuadraba y las
 # lineas se movian (python.org movil 72 %). Con la web original abierta, su fuente ya esta cargada: se mide en un canvas
 # contra varias libres y gana la mas parecida. Se guarda en fuentes_metricas_cache.json y extraer.fuente_google() la usa
@@ -858,7 +875,8 @@ def compensar_letras(page):
         except Exception as ex:
             print(f"  (elegir sustitutas: {ex})")
         mapa ={f: fuente_google(f.split(",")[0].strip().strip("\"'")) for f in page.evaluate(JS_FAMILIAS)
-                if not es_de_iconos(f.split(",")[0].strip().strip("\"'")) and not es_mono(f)}
+                if not es_de_iconos(f.split(",")[0].strip().strip("\"'")) and not es_mono(f)
+                and not es_de_sistema(f.split(",")[0])}
         fuentes = binarios_google(page, sorted(set(mapa.values())))
         if not fuentes:
             return {}
@@ -923,7 +941,7 @@ JS_FOTOGRAMA = r"""
 async ([k, src]) => { let e = document.querySelector(`[data-k="${k}"]`);
   if (!e && src) e = [...document.querySelectorAll('video')].find(v => (v.currentSrc || v.src) === src);
   if (!e) return null;
-  // 22/11 (Claude, W1): vídeo en bucle -> el fotograma del segundo 0, el mismo que fotografía extraer.foto_seccion
+  // 22/11 (W1): vídeo en bucle -> el fotograma del segundo 0, el mismo que fotografía extraer.foto_seccion
   if (e.tagName === 'VIDEO' && e.loop) await new Promise(ok => { const t = setTimeout(ok, 2500);
     e.addEventListener('seeked', () => { clearTimeout(t); setTimeout(ok, 80); }, { once: true }); e.pause();
     if (e.currentTime === 0 && e.readyState >= 2) { clearTimeout(t); ok(); } else e.currentTime = 0; });
@@ -1047,7 +1065,7 @@ def _foto_especial(page, k, destino, ref_img, src=""):
         img.crop(caja).save(destino)
 
 
-# 29/11 (Claude, python.org movil 71-74 %): hay webs que deciden el MOVIL con JavaScript al cargar, no solo con CSS:
+# 29/11 (python.org movil 71-74 %): hay webs que deciden el MOVIL con JavaScript al cargar, no solo con CSS:
 # Modernizr pone "touch"/"no-touch" en <html> y el CSS ensena "Menu" y "A A" y oculta "GO" segun esa clase. El motor mide el
 # movil redimensionando la pagina de PC (no tactil) y se perdia. Se carga UNA vez como movil real (iPhone, tactil) y sus
 # clases de <html> y <body> se copian a la pagina que se mide en movil (viva o copia congelada).

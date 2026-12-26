@@ -8,8 +8,8 @@ except Exception:
 import re
 import sys
 from pathlib import Path
+from rutas_clon import WORKSPACE  # noqa: E402
 
-WORKSPACE = Path(__file__).resolve().parent.parent / "workspace"  # 22/11: sale de la carpeta del motor (PC y laptop)
 
 
 def traducir(linea):
@@ -20,7 +20,7 @@ def traducir(linea):
     if p[0] == "analizar" and len(p) in (2, 3) and re.match(r"^https?://[^\s\"'&|<>^]+$", p[1]) and p[2:] in ([], ["--sin-dinamico"]):
         return [sys.executable, "-u", "analizar.py"] + p[1:]
     if p[0] in ("clonar", "cadena") and len(p) == 2 and re.match(r"^https?://[^\s\"'&|<>^]+$", p[1]):
-        return [sys.executable, "-u", "clonar.py", p[1]]        # el flujo entero, sin Qwen: analizar -> crear -> verificar
+        return [sys.executable, "-u", "clonar.py", p[1]]        # el flujo entero, sin Qwen ni InternVL: analizar -> crear -> verificar
     if p[0] == "construir_legado" and all(re.match(r"^--umbral=\d{2}$", x) for x in p[1:]):
         return [sys.executable, "-u", "construir.py", "--legacy"] + p[1:]   # cadena B retirada (Qwen desde cero)
     if p[0] == "vestir" and len(p) == 1:

@@ -26,11 +26,12 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from rutas_clon import WORKSPACE  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 sys.dont_write_bytecode = True
-CARPETA = BASE.parent / "workspace"
+CARPETA = WORKSPACE
 ORDEN = CARPETA / "orden.txt"
 ESTADO = CARPETA / "estado_vigilante.txt"
 REGISTRO = CARPETA / "registro_vigilante.txt"
