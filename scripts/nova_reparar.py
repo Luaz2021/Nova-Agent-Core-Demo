@@ -259,7 +259,7 @@ def informe(final_ok: bool) -> Path:
               f"- Python de Nova: {'si' if py else 'no'}", "", "| Paso | Estado | Detalle |", "|---|---|---|"]
     lineas += [f"| {r['paso']} | {r['estado']} | {anonimo(r['texto']).replace('|', '/')} |" for r in res]
     if not final_ok:
-        lineas += ["", "Envia ESTE archivo al creador (/reportar-fallo): no lleva tu nombre, rutas ni claves."]
+        lineas += ["", "Envia ESTE archivo al creador (/reportar-fallo, con --archivo): no lleva tu nombre, rutas ni claves."]
     f = REG / f"reparacion_{datetime.datetime.now():%Y%m%d_%H%M}.md"
     f.write_text("\n".join(lineas) + "\n", encoding="utf-8")
     return f

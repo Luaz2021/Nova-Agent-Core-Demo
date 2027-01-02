@@ -711,7 +711,7 @@ Esta versión introduce el **Motor de Vídeo Programático Dual**, el **Enrutado
 | Comando | Qué hace |
 | :--- | :--- |
 | 💌 `/creador [mensaje]` | Mensaje directo al creador en GitHub, con rutas, IPs y claves borradas antes |
-| 🐞 `/reportar-fallo` | Comparte un fallo que resolviste, sin datos privados |
+| 🐞 `/reportar-fallo` | Comparte un fallo que resolviste y los cambios exactos, sin datos privados. Lo revisas antes |
 | 🧩 `/compartir-skill [nombre]` | Propone una skill tuya para el núcleo, con tus créditos |
 | 📊 `/enviar-informe` | Informe de aprendizaje (solo lecciones y tipos de error); lo revisas antes |
 
